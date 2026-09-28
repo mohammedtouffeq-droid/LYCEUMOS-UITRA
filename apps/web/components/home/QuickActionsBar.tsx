@@ -5,6 +5,7 @@ import Link from 'next/link';
 
 export function QuickActionsBar() {
   const actions = [
+    { label: 'ℹ️ App Info (Md Ahmed)', href: '/app-info', icon: 'ℹ️' },
     { label: '100/100 Exam & MCQ Generator', href: '/exam-generator', icon: '🏆' },
     { label: 'Study Timer & Oral Recitation', href: '/study-timer', icon: '⏱️' },
     { label: 'AI Voice Help Agent', href: '/voice-agent', icon: '🎙️' },

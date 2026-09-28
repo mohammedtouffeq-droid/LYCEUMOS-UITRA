@@ -189,10 +189,12 @@ export default function Login() {
         <div className="auth-video-backdrop" style={{ position: 'absolute', inset: 0, zIndex: 0, opacity: 0.35 }}>
           <video
             src="/media/space/nasa-universe-flythrough-1080p.mp4"
+            poster="/media/space/galaxy-pia04623.webp"
             autoPlay
             loop
             muted
             playsInline
+            preload="none"
             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
           />
         </div>

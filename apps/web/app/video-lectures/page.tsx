@@ -151,6 +151,38 @@ export default function VideoLecturesPage() {
           </span>
           <button
             type="button"
+            onClick={() => { setSelectedLanguage('English'); setSearchQuery(''); setSelectedBoard(''); }}
+            style={{
+              padding: '6px 14px',
+              borderRadius: '20px',
+              backgroundColor: selectedLanguage === 'English' ? '#2563eb' : '#1e293b',
+              border: selectedLanguage === 'English' ? '1px solid #60a5fa' : '1px solid rgba(59, 130, 246, 0.4)',
+              color: '#ffffff',
+              fontSize: '0.82rem',
+              cursor: 'pointer',
+              fontWeight: 600,
+            }}
+          >
+            🇬🇧 English Medium (1,520+ Videos)
+          </button>
+          <button
+            type="button"
+            onClick={() => { setSelectedLanguage('Hindi'); setSearchQuery(''); setSelectedBoard(''); }}
+            style={{
+              padding: '6px 14px',
+              borderRadius: '20px',
+              backgroundColor: selectedLanguage === 'Hindi' ? '#ea580c' : '#1e293b',
+              border: selectedLanguage === 'Hindi' ? '1px solid #fb923c' : '1px solid rgba(255, 255, 255, 0.1)',
+              color: '#ffffff',
+              fontSize: '0.82rem',
+              cursor: 'pointer',
+              fontWeight: 600,
+            }}
+          >
+            🇮🇳 Hindi Medium (4,460+ Videos)
+          </button>
+          <button
+            type="button"
             onClick={() => quickFilter('trigonometry')}
             style={{
               padding: '5px 12px',

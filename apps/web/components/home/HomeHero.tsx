@@ -69,7 +69,7 @@ export function HomeHero({ isGuest, displayName }: HomeHeroProps) {
             loop
             muted
             playsInline
-            preload="metadata"
+            preload="none"
             onError={() => setVideoError(true)}
           />
         ) : (

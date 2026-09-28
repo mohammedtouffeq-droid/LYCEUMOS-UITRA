@@ -28,6 +28,7 @@ export const DEFAULT_NAV_GROUPS: NavigationGroup[] = [
       {href: '/', labelKey: 'nav.dashboard', icon: 'home'},
       {href: '/learning-os', labelKey: 'nav.learningOS', icon: 'sparkles'},
       {href: '/video-lectures', labelKey: 'nav.videoLectures', icon: 'video'},
+      {href: '/app-info', labelKey: 'nav.appInfo', icon: 'info'},
       {href: '/study-timer', labelKey: 'nav.studyTimer', icon: 'clock'},
       {href: '/exam-generator', labelKey: 'nav.examGenerator', icon: 'award'},
       {href: '/voice-agent', labelKey: 'nav.voiceAgent', icon: 'mic'},

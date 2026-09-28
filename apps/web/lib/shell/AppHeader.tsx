@@ -88,6 +88,27 @@ export function AppHeader({
           <span className="desktop-only" style={{fontSize: 13}}>{t('nav.profile')}</span>
         </Link>
         <Link
+          href="/app-info"
+          className="btn btn-ghost"
+          style={{
+            padding: '6px 12px',
+            borderRadius: 999,
+            background: 'rgba(16, 185, 129, 0.15)',
+            border: '1px solid rgba(16, 185, 129, 0.4)',
+            color: '#34d399',
+            fontSize: 12,
+            fontWeight: 600,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 5,
+            textDecoration: 'none',
+          }}
+          title="App Info & Developer Showcase (Md Ahmed)"
+        >
+          <span>ℹ️</span>
+          <span>App Info</span>
+        </Link>
+        <Link
           href="/patron"
           className="btn btn-ghost desktop-only"
           style={{
