@@ -1,0 +1,31 @@
+# Optional self-hosted AI worker dependencies.
+# Keep these separate from the base API requirements so normal web development stays lightweight.
+fastapi
+uvicorn[standard]
+websockets
+vllm
+langchain-core
+langchain-community
+llama-index
+qdrant-client
+sentence-transformers
+openai-whisper
+torch
+torchvision
+pillow
+redis
+
+docling
+unstructured[pdf]
+rank-bm25
+neo4j
+pint
+shapely
+z3-solver
+ruff
+tree-sitter# Level 6 vision stack: the base environment already supplies Pillow/OpenCV/Tesseract;
+# optional fine-tuned OCR can be added with transformers when a model is deployed.
+transformers
+sympy>=1.13,<2
+# Level D multimodal helpers
+pytesseract

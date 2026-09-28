@@ -1,0 +1,35 @@
+{
+  "name": "educore-web",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "syntax-check": "node ../../scripts/check_web_syntax.mjs",
+    "verify": "npm run prepare-space-assets && npm run syntax-check && npm run typecheck && npm run build",
+    "prepare-space-assets": "node scripts/prepare-space-assets.mjs",
+    "e2e": "playwright test -c ../../playwright.config.ts ../../e2e"
+  },
+  "dependencies": {
+    "next": "15.4.6",
+    "onnxruntime-web": "^1.22.0",
+    "react": "19.1.1",
+    "react-dom": "19.1.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.13.0",
+    "@playwright/test": "^1.55.0",
+    "@types/node": "22.0.0",
+    "@types/react": "19.0.0",
+    "@types/react-dom": "19.0.0",
+    "sharp": "^0.34.3",
+    "typescript": "5.7.3"
+  },
+  "packageManager": "npm@10.9.2",
+  "engines": {
+    "node": ">=22.16.0 <23",
+    "npm": ">=10.9.0 <11"
+  }
+}

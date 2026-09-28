@@ -1,0 +1,16 @@
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pydantic==2.9.2
+requests==2.32.3
+python-multipart==0.0.9
+pyjwt==2.9.0
+sqlalchemy==2.0.35
+alembic==1.13.3
+redis==5.0.8
+psycopg[binary]==3.2.3
+reportlab>=4.2,<5
+pypdf>=5,<7
+opencv-python-headless==4.10.0.84
+cryptography==43.0.1
+boto3==1.35.36
+python-docx>=1.1,<2

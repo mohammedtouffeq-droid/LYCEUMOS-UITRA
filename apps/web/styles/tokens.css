@@ -1,0 +1,231 @@
+/**
+ * Lyceum — Universal Learning OS
+ * Centralized Design Token System — Web Foundation
+ * Phase 1 / Task 1.1
+ *
+ * Rules:
+ * 1. Semantic tokens must be used instead of hardcoded raw colors or ad-hoc margins.
+ * 2. Primitives define scales; semantic tokens map primitives to UI intent.
+ * 3. Never override primitives directly; themes override semantic tokens.
+ */
+
+:root {
+  /* ==========================================================================
+     1. TYPOGRAPHY PRIMITIVES & SCALES
+     ========================================================================== */
+  --ly-font-family-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ly-font-family-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --ly-font-family-display: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Font Sizes */
+  --ly-font-size-2xs: 0.625rem;  /* 10px */
+  --ly-font-size-xs:  0.6875rem; /* 11px */
+  --ly-font-size-sm:  0.75rem;   /* 12px */
+  --ly-font-size-md:  0.875rem;  /* 14px */
+  --ly-font-size-base: 1rem;     /* 16px */
+  --ly-font-size-lg:  1.125rem;  /* 18px */
+  --ly-font-size-xl:  1.3125rem; /* 21px */
+  --ly-font-size-2xl: 1.5rem;    /* 24px */
+  --ly-font-size-3xl: 1.875rem;  /* 30px */
+  --ly-font-size-4xl: 2.375rem;  /* 38px */
+  --ly-font-size-5xl: 3rem;      /* 48px */
+  --ly-font-size-6xl: 4rem;      /* 64px */
+
+  /* Font Weights */
+  --ly-font-weight-regular: 400;
+  --ly-font-weight-medium: 500;
+  --ly-font-weight-semibold: 600;
+  --ly-font-weight-bold: 700;
+  --ly-font-weight-extrabold: 800;
+  --ly-font-weight-black: 900;
+
+  /* Line Heights */
+  --ly-line-height-none: 1.0;
+  --ly-line-height-tight: 1.2;
+  --ly-line-height-snug: 1.35;
+  --ly-line-height-normal: 1.5;
+  --ly-line-height-relaxed: 1.65;
+  --ly-line-height-loose: 1.85;
+
+  /* ==========================================================================
+     2. SPACING SCALE (Consistent 4px grid & logical spacing)
+     ========================================================================== */
+  --ly-space-0: 0px;
+  --ly-space-1: 0.25rem;  /* 4px */
+  --ly-space-2: 0.5rem;   /* 8px */
+  --ly-space-3: 0.75rem;  /* 12px */
+  --ly-space-4: 1rem;      /* 16px */
+  --ly-space-5: 1.25rem;  /* 20px */
+  --ly-space-6: 1.5rem;   /* 24px */
+  --ly-space-7: 1.75rem;  /* 28px */
+  --ly-space-8: 2rem;      /* 32px */
+  --ly-space-9: 2.25rem;  /* 36px */
+  --ly-space-10: 2.5rem;  /* 40px */
+  --ly-space-12: 3rem;    /* 48px */
+  --ly-space-14: 3.5rem;  /* 56px */
+  --ly-space-16: 4rem;    /* 64px */
+  --ly-space-20: 5rem;    /* 80px */
+
+  /* ==========================================================================
+     3. BORDER RADIUS SCALE
+     ========================================================================== */
+  --ly-radius-none: 0px;
+  --ly-radius-xs: 4px;
+  --ly-radius-sm: 8px;
+  --ly-radius-md: 10px;
+  --ly-radius-lg: 14px;
+  --ly-radius-xl: 18px;
+  --ly-radius-2xl: 24px;
+  --ly-radius-3xl: 32px;
+  --ly-radius-full: 9999px;
+
+  /* ==========================================================================
+     4. CONTROL, ICON & LAYOUT SIZING
+     ========================================================================== */
+  /* Control Heights (inputs, buttons, select triggers) */
+  --ly-control-height-sm: 32px;
+  --ly-control-height-md: 40px;
+  --ly-control-height-lg: 48px;
+
+  /* Icon Sizing */
+  --ly-icon-size-xs: 14px;
+  --ly-icon-size-sm: 18px;
+  --ly-icon-size-md: 22px;
+  --ly-icon-size-lg: 28px;
+  --ly-icon-size-xl: 36px;
+
+  /* Layout Constraints */
+  --ly-layout-sidebar-width: 250px;
+  --ly-layout-max-width: 1500px;
+  --ly-layout-auth-max-width: 1280px;
+  --ly-layout-nav-height: 62px;
+  --ly-layout-header-height: 68px;
+
+  /* ==========================================================================
+     5. MOTION TOKENS (Durations, Easing & Accessibility)
+     ========================================================================== */
+  --ly-motion-duration-fast: 150ms;
+  --ly-motion-duration-normal: 250ms;
+  --ly-motion-duration-slow: 400ms;
+  --ly-motion-duration-ambient: 700ms;
+
+  --ly-motion-ease-default: cubic-bezier(0.4, 0, 0.2, 1);
+  --ly-motion-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ly-motion-ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ly-motion-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ly-motion-ease-soft: cubic-bezier(0.18, 0.66, 0.22, 1);
+
+  /* Transition Presets */
+  --ly-transition-fast: all var(--ly-motion-duration-fast) var(--ly-motion-ease-default);
+  --ly-transition-normal: all var(--ly-motion-duration-normal) var(--ly-motion-ease-default);
+  --ly-transition-color: background-color var(--ly-motion-duration-normal) var(--ly-motion-ease-default),
+                         border-color var(--ly-motion-duration-normal) var(--ly-motion-ease-default),
+                         color var(--ly-motion-duration-normal) var(--ly-motion-ease-default),
+                         box-shadow var(--ly-motion-duration-normal) var(--ly-motion-ease-default);
+
+  /* ==========================================================================
+     6. FOCUS & ACCESSIBILITY TOKENS
+     ========================================================================== */
+  --ly-focus-ring-width: 3px;
+  --ly-focus-ring-offset: 2px;
+  --ly-disabled-opacity: 0.48;
+
+  /* ==========================================================================
+     7. DEFAULT SEMANTIC TOKENS (Base defaults - overridden by active theme)
+     ========================================================================== */
+  /* Surfaces & Backgrounds */
+  --ly-color-bg-canvas: #010205;
+  --ly-color-bg-subtle: #060913;
+  --ly-color-surface-default: rgba(9, 13, 21, 0.72);
+  --ly-color-surface-elevated: rgba(7, 10, 17, 0.86);
+  --ly-color-surface-subtle: rgba(255, 255, 255, 0.045);
+  --ly-color-surface-inset: #04060b;
+  --ly-color-surface-overlay: rgba(8, 10, 15, 0.94);
+  --ly-color-surface-hover: rgba(255, 255, 255, 0.06);
+  --ly-color-surface-active: rgba(255, 255, 255, 0.1);
+
+  /* Text & Foreground */
+  --ly-color-text-primary: #f7f9ff;
+  --ly-color-text-secondary: #c3cfdf;
+  --ly-color-text-tertiary: #97a4ba;
+  --ly-color-text-muted: #8b99b0;
+  --ly-color-text-inverse: #070d18;
+  --ly-color-text-brand: #91a7ff;
+
+  /* Borders & Dividers */
+  --ly-color-border-default: rgba(255, 255, 255, 0.085);
+  --ly-color-border-subtle: rgba(255, 255, 255, 0.05);
+  --ly-color-border-strong: rgba(255, 255, 255, 0.18);
+  --ly-color-border-focus: #91a7ff;
+
+  /* Brand / Primary / Accent */
+  --ly-color-primary-base: #91a7ff;
+  --ly-color-primary-hover: #a8baff;
+  --ly-color-primary-active: #7892fc;
+  --ly-color-primary-subtle: rgba(145, 167, 255, 0.12);
+  --ly-color-primary-contrast: #071023;
+
+  --ly-color-accent-base: #e5eaff;
+  --ly-color-accent-hover: #ffffff;
+  --ly-color-accent-subtle: rgba(229, 234, 255, 0.1);
+
+  /* Status: Success */
+  --ly-color-success-base: #58d6a0;
+  --ly-color-success-subtle: rgba(88, 214, 160, 0.12);
+  --ly-color-success-text: #78e2b6;
+  --ly-color-success-border: rgba(94, 222, 170, 0.22);
+
+  /* Status: Warning */
+  --ly-color-warning-base: #ffad67;
+  --ly-color-warning-subtle: rgba(255, 173, 103, 0.12);
+  --ly-color-warning-text: #ffbe85;
+  --ly-color-warning-border: rgba(255, 173, 103, 0.24);
+
+  /* Status: Error / Danger */
+  --ly-color-error-base: #f06a6a;
+  --ly-color-error-subtle: rgba(240, 106, 106, 0.14);
+  --ly-color-error-text: #f79494;
+  --ly-color-error-border: rgba(240, 106, 106, 0.26);
+
+  /* Status: Info */
+  --ly-color-info-base: #68a6ff;
+  --ly-color-info-subtle: rgba(104, 166, 255, 0.12);
+  --ly-color-info-text: #96c2ff;
+  --ly-color-info-border: rgba(104, 166, 255, 0.22);
+
+  /* Focus & Disabled */
+  --ly-color-focus-ring: #91a7ff;
+  --ly-color-disabled-surface: rgba(255, 255, 255, 0.04);
+  --ly-color-disabled-text: rgba(255, 255, 255, 0.32);
+  --ly-color-disabled-border: rgba(255, 255, 255, 0.05);
+
+  /* Card / Elevated Surface Tokens */
+  --ly-color-card-bg: rgba(9, 13, 21, 0.72);
+  --ly-color-card-border: rgba(255, 255, 255, 0.085);
+  --ly-color-card-border-hover: rgba(145, 167, 255, 0.24);
+
+  /* Overlay / Modal */
+  --ly-color-overlay-backdrop: rgba(2, 4, 8, 0.78);
+
+  /* Elevations & Shadows */
+  --ly-shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.22);
+  --ly-shadow-md: 0 12px 36px rgba(0, 0, 0, 0.32);
+  --ly-shadow-lg: 0 24px 80px rgba(0, 0, 0, 0.45);
+  --ly-shadow-glow: 0 0 28px rgba(145, 167, 255, 0.28);
+}
+
+/* ==========================================================================
+   8. REDUCED MOTION PREFERENCE OVERRIDE
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  :root * {
+    --ly-motion-duration-fast: 0.001ms !important;
+    --ly-motion-duration-normal: 0.001ms !important;
+    --ly-motion-duration-slow: 0.001ms !important;
+    --ly-motion-duration-ambient: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

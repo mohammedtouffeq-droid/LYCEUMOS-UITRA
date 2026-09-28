@@ -1,0 +1,1 @@
+import Link from 'next/link'; export default function NotFound(){return <main className="page-pad"><div className="empty rich-empty"><h2>Page not found</h2><p>This learning space does not exist.</p><Link className="btn btn-brand" href="/">Back to dashboard</Link></div></main>}

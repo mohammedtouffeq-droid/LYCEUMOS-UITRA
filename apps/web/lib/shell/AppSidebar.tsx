@@ -1,0 +1,260 @@
+'use client';
+
+import Link from 'next/link';
+import {usePathname} from 'next/navigation';
+import {useEffect, useRef, useState} from 'react';
+import {useI18n, type MessageKey} from '../../i18n';
+import LanguageSwitcher from '../../components/LanguageSwitcher';
+import Icon, {type IconName} from '../../components/Icons';
+import {useShell} from './useShell';
+
+export type NavigationItem = {
+  href: string;
+  labelKey: MessageKey;
+  icon: IconName;
+};
+
+export type NavigationGroup = {
+  id: string;
+  labelKey: MessageKey;
+  items: NavigationItem[];
+};
+
+export const DEFAULT_NAV_GROUPS: NavigationGroup[] = [
+  {
+    id: 'learn',
+    labelKey: 'nav.groupLearn',
+    items: [
+      {href: '/', labelKey: 'nav.dashboard', icon: 'home'},
+      {href: '/learning-os', labelKey: 'nav.learningOS', icon: 'sparkles'},
+      {href: '/video-lectures', labelKey: 'nav.videoLectures', icon: 'video'},
+      {href: '/study-timer', labelKey: 'nav.studyTimer', icon: 'clock'},
+      {href: '/exam-generator', labelKey: 'nav.examGenerator', icon: 'award'},
+      {href: '/voice-agent', labelKey: 'nav.voiceAgent', icon: 'mic'},
+      {href: '/curriculum', labelKey: 'nav.curriculum', icon: 'book'},
+      {href: '/practice', labelKey: 'nav.practice', icon: 'check'},
+      {href: '/tutor', labelKey: 'nav.aiTutor', icon: 'sparkles'},
+      {href: '/study-rooms', labelKey: 'nav.studyRooms', icon: 'users'},
+      {href: '/social', labelKey: 'nav.peopleMessages', icon: 'message'},
+    ],
+  },
+  {
+    id: 'intelligence',
+    labelKey: 'nav.groupIntelligence',
+    items: [
+      {href: '/learning-graph', labelKey: 'nav.learningGraph', icon: 'network'},
+      {href: '/learning-core', labelKey: 'nav.memoryEngine', icon: 'brain'},
+    ],
+  },
+  {
+    id: 'explore',
+    labelKey: 'nav.groupExplore',
+    items: [
+      {href: '/search', labelKey: 'nav.universalSearch', icon: 'search'},
+      {href: '/study-tools', labelKey: 'nav.studyTools', icon: 'layers'},
+      {href: '/resources', labelKey: 'nav.resources', icon: 'book'},
+    ],
+  },
+  {
+    id: 'manage',
+    labelKey: 'nav.groupManage',
+    items: [
+      {href: '/settings', labelKey: 'nav.controlCenter', icon: 'sliders'},
+      {href: '/app-info', labelKey: 'nav.appInfo', icon: 'info'},
+      {href: '/support', labelKey: 'nav.support', icon: 'help'},
+      {href: '/patron', labelKey: 'nav.patron', icon: 'sparkles'},
+    ],
+  },
+];
+
+export function routeIsActive(path: string, href: string) {
+  return href === '/' ? path === href : path === href || path.startsWith(`${href}/`);
+}
+
+export interface AppSidebarProps {
+  groups?: NavigationGroup[];
+  headerSlot?: React.ReactNode;
+  footerSlot?: React.ReactNode;
+}
+
+export function AppSidebar({groups = DEFAULT_NAV_GROUPS, headerSlot, footerSlot}: AppSidebarProps) {
+  const path = usePathname();
+  const {t} = useI18n();
+  const {sidebarOpen, setSidebarOpen, isMinimal} = useShell();
+
+  const activeGroup = groups.find(group => group.items.some(item => routeIsActive(path, item.href)));
+  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(
+    () => new Set(['learn', activeGroup?.id].filter(Boolean) as string[]),
+  );
+
+  const drawerRef = useRef<HTMLElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Auto-expand group containing active route on route change
+  useEffect(() => {
+    setSidebarOpen(false);
+    if (!activeGroup) return;
+    setExpandedGroups(current => {
+      if (current.has(activeGroup.id)) return current;
+      const next = new Set(current);
+      next.add(activeGroup.id);
+      return next;
+    });
+  }, [path, activeGroup?.id, setSidebarOpen]);
+
+  // Handle focus trapping and keyboard navigation when drawer is open on mobile
+  useEffect(() => {
+    if (!sidebarOpen) return;
+
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => closeButtonRef.current?.focus());
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setSidebarOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab' || !drawerRef.current) return;
+
+      const focusable = Array.from(
+        drawerRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter(element => element.offsetParent !== null);
+
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus();
+    };
+  }, [sidebarOpen, setSidebarOpen]);
+
+  function toggleGroup(id: string) {
+    setExpandedGroups(current => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  if (isMinimal) {
+    return null;
+  }
+
+  return (
+    <>
+      {sidebarOpen && (
+        <button
+          className="drawer-overlay"
+          type="button"
+          tabIndex={-1}
+          onClick={() => setSidebarOpen(false)}
+          aria-label={t('accessibility.closeNavigation')}
+        />
+      )}
+      <aside
+        ref={drawerRef}
+        id="primary-navigation"
+        className={sidebarOpen ? 'sidebar open' : 'sidebar'}
+        aria-label={t('accessibility.primaryNavigation')}
+        role={sidebarOpen ? 'dialog' : undefined}
+        aria-modal={sidebarOpen || undefined}
+        aria-labelledby="lyceum-brand"
+      >
+        <div className="brand">
+          <span className="brand-mark">
+            <Icon name="sparkles" size={19} />
+          </span>
+          <div className="brand-copy" id="lyceum-brand">
+            <b>{t('app.name')}</b>
+            <small>{t('app.tagline')}</small>
+          </div>
+          <button
+            ref={closeButtonRef}
+            className="nav-close"
+            type="button"
+            onClick={() => setSidebarOpen(false)}
+            aria-label={t('accessibility.closeNavigation')}
+          >
+            <Icon name="close" size={20} />
+          </button>
+        </div>
+
+        {headerSlot}
+
+        <nav className="sidebar-nav" aria-label={t('accessibility.primaryNavigation')}>
+          {groups.map(group => {
+            const expanded = expandedGroups.has(group.id);
+            return (
+              <section className="nav-group" key={group.id}>
+                <button
+                  className="nav-group-toggle"
+                  type="button"
+                  aria-expanded={expanded}
+                  aria-controls={`nav-group-${group.id}`}
+                  onClick={() => toggleGroup(group.id)}
+                >
+                  <span>{t(group.labelKey)}</span>
+                  <Icon name="chevron" size={14} />
+                </button>
+                <div
+                  className={expanded ? 'nav-group-links expanded' : 'nav-group-links'}
+                  id={`nav-group-${group.id}`}
+                >
+                  {group.items.map(item => {
+                    const active = routeIsActive(path, item.href);
+                    return (
+                      <Link
+                        onClick={() => setSidebarOpen(false)}
+                        className={active ? 'active' : ''}
+                        aria-current={active ? 'page' : undefined}
+                        key={item.href}
+                        href={item.href}
+                      >
+                        <Icon name={item.icon} />
+                        <span>{t(item.labelKey)}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
+        </nav>
+
+        {footerSlot}
+
+        <div className="sidebar-bottom">
+          <Link
+            href="/account"
+            className={path === '/account' ? 'active' : ''}
+            aria-current={path === '/account' ? 'page' : undefined}
+            onClick={() => setSidebarOpen(false)}
+          >
+            <Icon name="gear" size={16} /> {t('nav.accountAccess')}
+          </Link>
+          <LanguageSwitcher className="select sidebar-language" showLanguageName />
+          <span>{t('shell.offlineFirst')}</span>
+        </div>
+      </aside>
+    </>
+  );
+}

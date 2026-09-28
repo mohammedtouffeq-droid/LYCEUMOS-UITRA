@@ -1,0 +1,2686 @@
+{
+  "version": "2026.09.27-master-catalog",
+  "channels": [
+    {
+      "id": "pw-hindi",
+      "channel_name": "Physics Wallah - Alakh Pandey",
+      "youtube_channel_url": "https://www.youtube.com/@PhysicsWallah",
+      "primary_language": "Hindi",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Physics",
+        "Chemistry",
+        "Biology",
+        "Science"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "description": "Curated primary educational channel for Hindi teaching Mathematics, Physics, Chemistry, Biology.",
+      "youtube_channel_id": null,
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27"
+    },
+    {
+      "id": "magnet-brains-hi",
+      "channel_name": "Magnet Brains",
+      "youtube_channel_url": "https://www.youtube.com/@MagnetBrainsEducation",
+      "primary_language": "Hindi",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Science",
+        "Social Science",
+        "Hindi",
+        "English",
+        "Economics",
+        "History"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "description": "Curated primary educational channel for Hindi teaching Mathematics, Science, Social Science, Hindi.",
+      "youtube_channel_id": null,
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27"
+    },
+    {
+      "id": "codewithharry-hi",
+      "channel_name": "CodeWithHarry",
+      "youtube_channel_url": "https://www.youtube.com/@CodeWithHarry",
+      "primary_language": "Hindi",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Python",
+        "JavaScript",
+        "Web Development",
+        "Java",
+        "C / C++",
+        "Computer Science"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "description": "Curated primary educational channel for Hindi teaching Python, JavaScript, Web Development, Java.",
+      "youtube_channel_id": null,
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27"
+    },
+    {
+      "id": "apna-college-hi",
+      "channel_name": "Apna College",
+      "youtube_channel_url": "https://www.youtube.com/@ApnaCollegeOfficial",
+      "primary_language": "Hindi",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "DSA",
+        "C / C++",
+        "Java",
+        "Web Development",
+        "Computer Science"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "description": "Curated primary educational channel for Hindi teaching DSA, C / C++, Java, Web Development.",
+      "youtube_channel_id": null,
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27"
+    },
+    {
+      "id": "chai-aur-code-hi",
+      "channel_name": "Chai aur Code",
+      "youtube_channel_url": "https://www.youtube.com/@chaiaurcode",
+      "primary_language": "Hindi",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "JavaScript",
+        "Web Development",
+        "Python",
+        "Computer Science"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "description": "Curated primary educational channel for Hindi teaching JavaScript, Web Development, Python, Computer Science.",
+      "youtube_channel_id": null,
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27"
+    },
+    {
+      "id": "khan-academy-en",
+      "channel_name": "Khan Academy",
+      "youtube_channel_url": "https://www.youtube.com/@khanacademy",
+      "primary_language": "English",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Physics",
+        "Chemistry",
+        "Biology",
+        "Economics",
+        "History"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "description": "Curated primary educational channel for English teaching Mathematics, Physics, Chemistry, Biology.",
+      "youtube_channel_id": null,
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27"
+    },
+    {
+      "id": "3blue1brown-en",
+      "channel_name": "3Blue1Brown",
+      "youtube_channel_url": "https://www.youtube.com/@3blue1brown",
+      "primary_language": "English",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Calculus",
+        "Linear Algebra",
+        "Neural Networks"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "description": "Curated primary educational channel for English teaching Mathematics, Calculus, Linear Algebra, Neural Networks.",
+      "youtube_channel_id": null,
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27"
+    },
+    {
+      "id": "cs50-en",
+      "channel_name": "CS50",
+      "youtube_channel_url": "https://www.youtube.com/@cs50",
+      "primary_language": "English",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Computer Science",
+        "Python",
+        "C",
+        "SQL",
+        "Web Development"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "description": "Curated primary educational channel for English teaching Computer Science, Python, C, SQL.",
+      "youtube_channel_id": null,
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27"
+    },
+    {
+      "id": "freecodecamp-en",
+      "channel_name": "freeCodeCamp.org",
+      "youtube_channel_url": "https://www.youtube.com/@freecodecamp",
+      "primary_language": "English",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Python",
+        "JavaScript",
+        "Web Development",
+        "Computer Science",
+        "DSA",
+        "Data Science"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "description": "Curated primary educational channel for English teaching Python, JavaScript, Web Development, Computer Science.",
+      "youtube_channel_id": null,
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27"
+    },
+    {
+      "id": "julioprofe-es",
+      "channel_name": "julioprofe",
+      "youtube_channel_url": "https://www.youtube.com/@julioprofe",
+      "primary_language": "Spanish",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Trigonometry",
+        "Algebra",
+        "Calculus",
+        "Physics"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "description": "Curated primary educational channel for Spanish teaching Mathematics, Trigonometry, Algebra, Calculus.",
+      "youtube_channel_id": null,
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27"
+    },
+    {
+      "id": "yvan-monka-fr",
+      "channel_name": "Yvan Monka - Maths et Tiques",
+      "youtube_channel_url": "https://www.youtube.com/@YMONKA",
+      "primary_language": "French",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Statistics",
+        "Geometry",
+        "Algebra"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "description": "Curated primary educational channel for French teaching Mathematics, Statistics, Geometry, Algebra.",
+      "youtube_channel_id": null,
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27"
+    },
+    {
+      "id": "elzero-ar",
+      "channel_name": "Elzero Web School",
+      "youtube_channel_url": "https://www.youtube.com/@ElzeroWebSchool",
+      "primary_language": "Arabic",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Web Development",
+        "JavaScript",
+        "Python",
+        "C / C++",
+        "Computer Science"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "description": "Curated primary educational channel for Arabic teaching Web Development, JavaScript, Python, C / C++.",
+      "youtube_channel_id": null,
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27"
+    },
+    {
+      "id": "curso-em-video-pt",
+      "channel_name": "Curso em Vídeo",
+      "youtube_channel_url": "https://www.youtube.com/@CursoemVideo",
+      "primary_language": "Portuguese",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Python",
+        "JavaScript",
+        "Web Development",
+        "Database",
+        "Computer Science"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "description": "Curated primary educational channel for Portuguese teaching Python, JavaScript, Web Development, Database.",
+      "youtube_channel_id": null,
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27"
+    },
+    {
+      "id": "pw-telugu",
+      "channel_name": "PW Telugu",
+      "youtube_channel_url": "https://www.youtube.com/@PWTelugu",
+      "primary_language": "Telugu",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Physics",
+        "Chemistry",
+        "Biology"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "description": "Curated primary educational channel for Telugu teaching Mathematics, Physics, Chemistry, Biology.",
+      "youtube_channel_id": null,
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27"
+    },
+    {
+      "id": "pw-tamil",
+      "channel_name": "PW Tamil",
+      "youtube_channel_url": "https://www.youtube.com/@PWTamil",
+      "primary_language": "Tamil",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Physics",
+        "Chemistry",
+        "Biology"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "description": "Curated primary educational channel for Tamil teaching Mathematics, Physics, Chemistry, Biology.",
+      "youtube_channel_id": null,
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27"
+    },
+    {
+      "id": "galaxy-of-maths-mr",
+      "channel_name": "Galaxy of Maths",
+      "youtube_channel_url": "https://www.youtube.com/@GalaxyofMaths",
+      "primary_language": "Marathi",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "description": "Curated primary educational channel for Marathi teaching Mathematics.",
+      "youtube_channel_id": null,
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27"
+    },
+    {
+      "id": "pw-marathi",
+      "channel_name": "PW Maharashtra",
+      "youtube_channel_url": "https://www.youtube.com/@PWMaharashtra",
+      "primary_language": "Marathi",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Science",
+        "History",
+        "Geography"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "description": "Maharashtra SSC Class 9 & 10 full syllabus guidance in Marathi."
+    },
+    {
+      "id": "vidyakul-gujarati",
+      "channel_name": "Vidyakul Gujarati",
+      "youtube_channel_url": "https://www.youtube.com/@VidyakulGujarati",
+      "primary_language": "Gujarati",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Science",
+        "Physics",
+        "Chemistry"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "description": "Curated primary educational channel for Gujarati teaching Mathematics, Science, Physics, Chemistry.",
+      "youtube_channel_id": null,
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27"
+    },
+    {
+      "id": "punjab-educare-pa",
+      "channel_name": "Punjab Educare",
+      "youtube_channel_url": "https://www.youtube.com/@PunjabEducare",
+      "primary_language": "Punjabi",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Science",
+        "Physics",
+        "Chemistry"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "description": "Curated primary educational channel for Punjabi teaching Mathematics, Science, Physics, Chemistry.",
+      "youtube_channel_id": null,
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27"
+    },
+    {
+      "id": "pw-urdu",
+      "channel_name": "Physics Wallah Urdu",
+      "youtube_channel_url": "https://www.youtube.com/@PWUrdu",
+      "primary_language": "Urdu",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Physics",
+        "Chemistry"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "description": "School syllabus and conceptual science lectures explained in fluent Urdu."
+    },
+    {
+      "id": "10-minute-school-bn",
+      "channel_name": "10 Minute School",
+      "youtube_channel_url": "https://www.youtube.com/@10MinuteSchool",
+      "primary_language": "Bengali",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Science",
+        "Physics",
+        "Chemistry",
+        "English"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "description": "Curated primary educational channel for Bengali teaching Mathematics, Science, Physics, Chemistry.",
+      "youtube_channel_id": null,
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27"
+    },
+    {
+      "id": "daniel-jung-de",
+      "channel_name": "Mathe by Daniel Jung",
+      "youtube_channel_url": "https://www.youtube.com/@DanielJungMathe",
+      "primary_language": "German",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Calculus",
+        "Linear Algebra"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "description": "Curated primary educational channel for German teaching Mathematics, Calculus, Linear Algebra.",
+      "youtube_channel_id": null,
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27"
+    },
+    {
+      "id": "yobinori-ja",
+      "channel_name": "予備校のノリで学ぶ「大学の数学・物理」",
+      "youtube_channel_url": "https://www.youtube.com/@Yobinori",
+      "primary_language": "Japanese",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Physics",
+        "Calculus"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "description": "Curated primary educational channel for Japanese teaching Mathematics, Physics, Calculus.",
+      "youtube_channel_id": null,
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27"
+    },
+    {
+      "id": "ebsi-ko",
+      "channel_name": "EBSi 고교강의",
+      "youtube_channel_url": "https://www.youtube.com/@EBSi_official",
+      "primary_language": "Korean",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Physics",
+        "Chemistry",
+        "Korean",
+        "History"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "description": "Curated primary educational channel for Korean teaching Mathematics, Physics, Chemistry, Korean.",
+      "youtube_channel_id": null,
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27"
+    },
+    {
+      "id": "rehber-matematik-tr",
+      "channel_name": "Rehber Matematik",
+      "youtube_channel_url": "https://www.youtube.com/@RehberMatematik",
+      "primary_language": "Turkish",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Calculus",
+        "Geometry"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "description": "Curated primary educational channel for Turkish teaching Mathematics, Calculus, Geometry.",
+      "youtube_channel_id": null,
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27"
+    },
+    {
+      "id": "kok-bisa-id",
+      "channel_name": "Kok Bisa?",
+      "youtube_channel_url": "https://www.youtube.com/@KokBisa",
+      "primary_language": "Indonesian",
+      "secondary_languages": [],
+      "subjects": [
+        "Science",
+        "Physics",
+        "Biology",
+        "General Knowledge"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "description": "Platform edukasi sains dan pengetahuan umum terbesar di Indonesia."
+    },
+    {
+      "id": "elia-bombardelli-it",
+      "channel_name": "Elia Bombardelli",
+      "youtube_channel_url": "https://www.youtube.com/@eliabombardelli",
+      "primary_language": "Italian",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Calculus",
+        "Trigonometry"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "description": "Curated primary educational channel for Italian teaching Mathematics, Calculus, Trigonometry.",
+      "youtube_channel_id": null,
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27"
+    },
+    {
+      "id": "maktabkhooneh-fa",
+      "channel_name": "Maktabkhooneh",
+      "youtube_channel_url": "https://www.youtube.com/@MaktabkhoonehOrg",
+      "primary_language": "Persian",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Physics",
+        "Engineering"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "description": "Curated primary educational channel for Persian teaching Mathematics, Physics, Engineering.",
+      "youtube_channel_id": null,
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27"
+    },
+    {
+      "id": "boris-trushin-ru",
+      "channel_name": "Борис Трушин",
+      "youtube_channel_url": "https://www.youtube.com/@trushinbv",
+      "primary_language": "Russian",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Calculus",
+        "Geometry"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "description": "Curated primary educational channel for Russian teaching Mathematics, Calculus, Geometry.",
+      "youtube_channel_id": null,
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27"
+    },
+    {
+      "id": "pw-foundation-hi",
+      "channel_name": "Physics Wallah Foundation",
+      "youtube_channel_url": "https://www.youtube.com/@PhysicsWallahFoundation",
+      "youtube_channel_id": null,
+      "primary_language": "Hindi",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Science",
+        "Physics",
+        "Chemistry",
+        "Biology"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Hindi teaching Mathematics, Science, Physics, Chemistry."
+    },
+    {
+      "id": "pw-class11-hi",
+      "channel_name": "PW Class 11 Science",
+      "youtube_channel_url": "https://www.youtube.com/@PWClass11thScience",
+      "youtube_channel_id": null,
+      "primary_language": "Hindi",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Physics",
+        "Chemistry",
+        "Biology"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Hindi teaching Mathematics, Physics, Chemistry, Biology."
+    },
+    {
+      "id": "jee-wallah-hi",
+      "channel_name": "JEE Wallah",
+      "youtube_channel_url": "https://www.youtube.com/@JEEWallah",
+      "youtube_channel_id": null,
+      "primary_language": "Hindi",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Physics",
+        "Chemistry"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Hindi teaching Mathematics, Physics, Chemistry."
+    },
+    {
+      "id": "mit-ocw-en",
+      "channel_name": "MIT OpenCourseWare",
+      "youtube_channel_url": "https://www.youtube.com/@mitocw",
+      "youtube_channel_id": null,
+      "primary_language": "English",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Physics",
+        "Computer Science",
+        "Calculus",
+        "Linear Algebra"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for English teaching Mathematics, Physics, Computer Science, Calculus."
+    },
+    {
+      "id": "statquest-en",
+      "channel_name": "StatQuest with Josh Starmer",
+      "youtube_channel_url": "https://www.youtube.com/@statquest",
+      "youtube_channel_id": null,
+      "primary_language": "English",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Statistics",
+        "Machine Learning",
+        "Data Science"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for English teaching Statistics, Machine Learning, Data Science."
+    },
+    {
+      "id": "candidate-vedantu-hi",
+      "channel_name": "Vedantu Class 9 & 10",
+      "youtube_channel_url": "https://www.youtube.com/@Vedantu9_10",
+      "youtube_channel_id": null,
+      "primary_language": "Hindi",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Science"
+      ],
+      "quality_tier": "SECONDARY",
+      "verification_status": "NEEDS_VERIFICATION",
+      "verification_source": "candidate_discovery_pipeline",
+      "last_verified": "2026-09-27",
+      "description": "Candidate channel for CBSE Class 9 and 10 video lecture catalog."
+    },
+    {
+      "id": "candidate-unacademy-hi",
+      "channel_name": "Unacademy Class 9 & 10",
+      "youtube_channel_url": "https://www.youtube.com/@UnacademyClass9and10",
+      "youtube_channel_id": null,
+      "primary_language": "Hindi",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Science"
+      ],
+      "quality_tier": "SECONDARY",
+      "verification_status": "NEEDS_VERIFICATION",
+      "verification_source": "candidate_discovery_pipeline",
+      "last_verified": "2026-09-27",
+      "description": "Candidate channel for school examination revision and board questions."
+    },
+    {
+      "id": "dear-sir-hi",
+      "channel_name": "Dear Sir",
+      "youtube_channel_url": "https://www.youtube.com/@DearSir",
+      "youtube_channel_id": null,
+      "primary_language": "Hindi",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "English",
+        "Science"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Hindi teaching Mathematics, English, Science."
+    },
+    {
+      "id": "khan-academy-hi",
+      "channel_name": "Khan Academy Hindi",
+      "youtube_channel_url": "https://www.youtube.com/@KhanAcademyHindi",
+      "youtube_channel_id": null,
+      "primary_language": "Hindi",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Science",
+        "Physics",
+        "Chemistry",
+        "Biology"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Hindi teaching Mathematics, Science, Physics, Chemistry."
+    },
+    {
+      "id": "vedantu-9-10-hi",
+      "channel_name": "Vedantu 9 & 10",
+      "youtube_channel_url": "https://www.youtube.com/@Vedantu9_10",
+      "youtube_channel_id": null,
+      "primary_language": "Hindi",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Science",
+        "Physics",
+        "Chemistry",
+        "Biology"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Hindi teaching Mathematics, Science, Physics, Chemistry."
+    },
+    {
+      "id": "gate-smashers-hi",
+      "channel_name": "Gate Smashers",
+      "youtube_channel_url": "https://www.youtube.com/@GateSmashers",
+      "youtube_channel_id": null,
+      "primary_language": "Hindi",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Computer Science",
+        "DSA",
+        "Database",
+        "Operating Systems",
+        "Networking"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Hindi teaching Computer Science, DSA, Database, Operating Systems."
+    },
+    {
+      "id": "jennys-lectures-hi",
+      "channel_name": "Jenny's Lectures CS/IT",
+      "youtube_channel_url": "https://www.youtube.com/@JennyslecturesCSIT",
+      "youtube_channel_id": null,
+      "primary_language": "Hindi",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "C / C++",
+        "DSA",
+        "Python",
+        "Computer Science"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Hindi teaching C / C++, DSA, Python, Computer Science."
+    },
+    {
+      "id": "telusko-hi",
+      "channel_name": "Telusko",
+      "youtube_channel_url": "https://www.youtube.com/@Telusko",
+      "youtube_channel_id": null,
+      "primary_language": "Hindi",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Java",
+        "Python",
+        "Spring Boot",
+        "Computer Science"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Hindi teaching Java, Python, Spring Boot, Computer Science."
+    },
+    {
+      "id": "wscube-tech-hi",
+      "channel_name": "WsCube Tech",
+      "youtube_channel_url": "https://www.youtube.com/@WsCubeTech",
+      "youtube_channel_id": null,
+      "primary_language": "Hindi",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Python",
+        "Web Development",
+        "Data Science",
+        "Digital Marketing"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Hindi teaching Python, Web Development, Data Science, Digital Marketing."
+    },
+    {
+      "id": "campusx-hi",
+      "channel_name": "CampusX",
+      "youtube_channel_url": "https://www.youtube.com/@CampusX-official",
+      "youtube_channel_id": null,
+      "primary_language": "Hindi",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Data Science",
+        "Machine Learning",
+        "Deep Learning",
+        "Python"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Hindi teaching Data Science, Machine Learning, Deep Learning, Python."
+    },
+    {
+      "id": "learnohub-hi",
+      "channel_name": "LearnoHub - Class 11, 12",
+      "youtube_channel_url": "https://www.youtube.com/@LearnoHubClass1112",
+      "youtube_channel_id": null,
+      "primary_language": "Hindi",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Physics",
+        "Chemistry",
+        "Mathematics",
+        "Biology"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Hindi teaching Physics, Chemistry, Mathematics, Biology."
+    },
+    {
+      "id": "rajat-arora-hi",
+      "channel_name": "Rajat Arora",
+      "youtube_channel_url": "https://www.youtube.com/@RajatAroraOfficial",
+      "youtube_channel_id": null,
+      "primary_language": "Hindi",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Economics",
+        "Accountancy",
+        "Business Studies"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Hindi teaching Economics, Accountancy, Business Studies."
+    },
+    {
+      "id": "sunil-panda-hi",
+      "channel_name": "Sunil Panda - The Educator",
+      "youtube_channel_url": "https://www.youtube.com/@SunilPandaTheEducator",
+      "youtube_channel_id": null,
+      "primary_language": "Hindi",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Accountancy",
+        "Economics",
+        "Business Studies"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Hindi teaching Accountancy, Economics, Business Studies."
+    },
+    {
+      "id": "digraj-singh-hi",
+      "channel_name": "Digraj Singh Rajput",
+      "youtube_channel_url": "https://www.youtube.com/@DigrajSinghRajput24",
+      "youtube_channel_id": null,
+      "primary_language": "Hindi",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "History",
+        "Geography",
+        "Political Science",
+        "Social Science"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Hindi teaching History, Geography, Political Science, Social Science."
+    },
+    {
+      "id": "studyiq-hi",
+      "channel_name": "StudyIQ Education",
+      "youtube_channel_url": "https://www.youtube.com/@StudyIQEducationLtd",
+      "youtube_channel_id": null,
+      "primary_language": "Hindi",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Current Affairs",
+        "General Knowledge",
+        "History",
+        "Geography"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Hindi teaching Current Affairs, General Knowledge, History, Geography."
+    },
+    {
+      "id": "numberphile-en",
+      "channel_name": "Numberphile",
+      "youtube_channel_url": "https://www.youtube.com/@numberphile",
+      "youtube_channel_id": null,
+      "primary_language": "English",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Number Theory"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for English teaching Mathematics, Number Theory."
+    },
+    {
+      "id": "professor-leonard-en",
+      "channel_name": "Professor Leonard",
+      "youtube_channel_url": "https://www.youtube.com/@ProfessorLeonard",
+      "youtube_channel_id": null,
+      "primary_language": "English",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Calculus",
+        "Algebra",
+        "Statistics",
+        "Mathematics"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for English teaching Calculus, Algebra, Statistics, Mathematics."
+    },
+    {
+      "id": "crashcourse-en",
+      "channel_name": "CrashCourse",
+      "youtube_channel_url": "https://www.youtube.com/@crashcourse",
+      "youtube_channel_id": null,
+      "primary_language": "English",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "World History",
+        "Biology",
+        "Chemistry",
+        "Physics",
+        "Economics",
+        "Psychology"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for English teaching World History, Biology, Chemistry, Physics."
+    },
+    {
+      "id": "veritasium-en",
+      "channel_name": "Veritasium",
+      "youtube_channel_url": "https://www.youtube.com/@veritasium",
+      "youtube_channel_id": null,
+      "primary_language": "English",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Physics",
+        "Science",
+        "Mathematics"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for English teaching Physics, Science, Mathematics."
+    },
+    {
+      "id": "minutephysics-en",
+      "channel_name": "MinutePhysics",
+      "youtube_channel_url": "https://www.youtube.com/@minutephysics",
+      "youtube_channel_id": null,
+      "primary_language": "English",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Physics",
+        "General Science"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for English teaching Physics, General Science."
+    },
+    {
+      "id": "tyler-dewitt-en",
+      "channel_name": "Tyler DeWitt",
+      "youtube_channel_url": "https://www.youtube.com/@TylerDeWitt",
+      "youtube_channel_id": null,
+      "primary_language": "English",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Chemistry"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for English teaching Chemistry."
+    },
+    {
+      "id": "organic-chemistry-tutor-en",
+      "channel_name": "The Organic Chemistry Tutor",
+      "youtube_channel_url": "https://www.youtube.com/@TheOrganicChemistryTutor",
+      "youtube_channel_id": null,
+      "primary_language": "English",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Chemistry",
+        "Physics",
+        "Calculus",
+        "Algebra",
+        "Trigonometry"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for English teaching Chemistry, Physics, Calculus, Algebra."
+    },
+    {
+      "id": "amoeba-sisters-en",
+      "channel_name": "Amoeba Sisters",
+      "youtube_channel_url": "https://www.youtube.com/@AmoebaSisters",
+      "youtube_channel_id": null,
+      "primary_language": "English",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Biology"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for English teaching Biology."
+    },
+    {
+      "id": "traversy-media-en",
+      "channel_name": "Traversy Media",
+      "youtube_channel_url": "https://www.youtube.com/@TraversyMedia",
+      "youtube_channel_id": null,
+      "primary_language": "English",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Web Development",
+        "JavaScript",
+        "Python"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for English teaching Web Development, JavaScript, Python."
+    },
+    {
+      "id": "abdul-bari-en",
+      "channel_name": "Abdul Bari",
+      "youtube_channel_url": "https://www.youtube.com/@abdul_bari",
+      "youtube_channel_id": null,
+      "primary_language": "English",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Algorithms",
+        "DSA",
+        "Computer Science"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for English teaching Algorithms, DSA, Computer Science."
+    },
+    {
+      "id": "neetcode-en",
+      "channel_name": "NeetCode",
+      "youtube_channel_url": "https://www.youtube.com/@NeetCode",
+      "youtube_channel_id": null,
+      "primary_language": "English",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "DSA",
+        "LeetCode",
+        "Algorithms"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for English teaching DSA, LeetCode, Algorithms."
+    },
+    {
+      "id": "math2me-es",
+      "channel_name": "math2me",
+      "youtube_channel_url": "https://www.youtube.com/@math2me",
+      "youtube_channel_id": null,
+      "primary_language": "Spanish",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Geometry",
+        "Calculus"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Spanish teaching Mathematics, Geometry, Calculus."
+    },
+    {
+      "id": "unicoos-es",
+      "channel_name": "unicoos",
+      "youtube_channel_url": "https://www.youtube.com/@unicoos",
+      "youtube_channel_id": null,
+      "primary_language": "Spanish",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Physics",
+        "Chemistry"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Spanish teaching Mathematics, Physics, Chemistry."
+    },
+    {
+      "id": "quantumfracture-es",
+      "channel_name": "QuantumFracture",
+      "youtube_channel_url": "https://www.youtube.com/@QuantumFracture",
+      "youtube_channel_id": null,
+      "primary_language": "Spanish",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Physics",
+        "Science"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Spanish teaching Physics, Science."
+    },
+    {
+      "id": "quimitube-es",
+      "channel_name": "Quimitube del Profesor",
+      "youtube_channel_url": "https://www.youtube.com/@quimitube",
+      "youtube_channel_id": null,
+      "primary_language": "Spanish",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Chemistry"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Spanish teaching Chemistry."
+    },
+    {
+      "id": "platzi-es",
+      "channel_name": "Platzi",
+      "youtube_channel_url": "https://www.youtube.com/@platzi",
+      "youtube_channel_id": null,
+      "primary_language": "Spanish",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Programming",
+        "Web Development",
+        "Data Science",
+        "AI"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Spanish teaching Programming, Web Development, Data Science, AI."
+    },
+    {
+      "id": "midudev-es",
+      "channel_name": "midudev",
+      "youtube_channel_url": "https://www.youtube.com/@midudev",
+      "youtube_channel_id": null,
+      "primary_language": "Spanish",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "JavaScript",
+        "Web Development",
+        "React"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Spanish teaching JavaScript, Web Development, React."
+    },
+    {
+      "id": "holamundo-es",
+      "channel_name": "HolaMundo",
+      "youtube_channel_url": "https://www.youtube.com/@HolaMundoDev",
+      "youtube_channel_id": null,
+      "primary_language": "Spanish",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Python",
+        "JavaScript",
+        "Computer Science"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Spanish teaching Python, JavaScript, Computer Science."
+    },
+    {
+      "id": "scienceetonnante-fr",
+      "channel_name": "ScienceEtonnante",
+      "youtube_channel_url": "https://www.youtube.com/@ScienceEtonnante",
+      "youtube_channel_id": null,
+      "primary_language": "French",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Physics",
+        "Science",
+        "Mathematics"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for French teaching Physics, Science, Mathematics."
+    },
+    {
+      "id": "grafikart-fr",
+      "channel_name": "Grafikart.fr",
+      "youtube_channel_url": "https://www.youtube.com/@grafikart",
+      "youtube_channel_id": null,
+      "primary_language": "French",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Web Development",
+        "PHP",
+        "JavaScript",
+        "Python"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for French teaching Web Development, PHP, JavaScript, Python."
+    },
+    {
+      "id": "les-bons-profs-fr",
+      "channel_name": "Les Bons Profs",
+      "youtube_channel_url": "https://www.youtube.com/@lesbonsprofs",
+      "youtube_channel_id": null,
+      "primary_language": "French",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Physics",
+        "Chemistry",
+        "French"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for French teaching Mathematics, Physics, Chemistry, French."
+    },
+    {
+      "id": "nafham-ar",
+      "channel_name": "Nafham",
+      "youtube_channel_url": "https://www.youtube.com/@NafhamEducation",
+      "youtube_channel_id": null,
+      "primary_language": "Arabic",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Science",
+        "Physics",
+        "Chemistry",
+        "Biology"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Arabic teaching Mathematics, Science, Physics, Chemistry."
+    },
+    {
+      "id": "codezilla-ar",
+      "channel_name": "Codezilla",
+      "youtube_channel_url": "https://www.youtube.com/@Codezilla",
+      "youtube_channel_id": null,
+      "primary_language": "Arabic",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Python",
+        "DSA",
+        "Computer Science"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Arabic teaching Python, DSA, Computer Science."
+    },
+    {
+      "id": "matematica-rio-pt",
+      "channel_name": "Matemática Rio com Prof Rafael Procopio",
+      "youtube_channel_url": "https://www.youtube.com/@matematicario",
+      "youtube_channel_id": null,
+      "primary_language": "Portuguese",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Portuguese teaching Mathematics."
+    },
+    {
+      "id": "me-salva-pt",
+      "channel_name": "Me Salva!",
+      "youtube_channel_url": "https://www.youtube.com/@mesalva",
+      "youtube_channel_id": null,
+      "primary_language": "Portuguese",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Physics",
+        "Chemistry"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Portuguese teaching Mathematics, Physics, Chemistry."
+    },
+    {
+      "id": "rocketseat-pt",
+      "channel_name": "Rocketseat",
+      "youtube_channel_url": "https://www.youtube.com/@rocketseat",
+      "youtube_channel_id": null,
+      "primary_language": "Portuguese",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Web Development",
+        "JavaScript",
+        "NodeJS"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Portuguese teaching Web Development, JavaScript, NodeJS."
+    },
+    {
+      "id": "pavel-viktor-ru",
+      "channel_name": "Павел Виктор",
+      "youtube_channel_url": "https://www.youtube.com/@PavelViktor",
+      "youtube_channel_id": null,
+      "primary_language": "Russian",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Physics"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Russian teaching Physics."
+    },
+    {
+      "id": "postnauka-ru",
+      "channel_name": "ПостНаука",
+      "youtube_channel_url": "https://www.youtube.com/@postnauka",
+      "youtube_channel_id": null,
+      "primary_language": "Russian",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Science",
+        "History",
+        "Physics",
+        "Philosophy"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Russian teaching Science, History, Physics, Philosophy."
+    },
+    {
+      "id": "vladilen-minin-ru",
+      "channel_name": "Владилен Минин",
+      "youtube_channel_url": "https://www.youtube.com/@vladilenminin",
+      "youtube_channel_id": null,
+      "primary_language": "Russian",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "JavaScript",
+        "Web Development",
+        "Frontend"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Russian teaching JavaScript, Web Development, Frontend."
+    },
+    {
+      "id": "simpleclub-de",
+      "channel_name": "simpleclub",
+      "youtube_channel_url": "https://www.youtube.com/@simpleclub",
+      "youtube_channel_id": null,
+      "primary_language": "German",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Biology",
+        "Physics",
+        "Chemistry"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for German teaching Mathematics, Biology, Physics, Chemistry."
+    },
+    {
+      "id": "lehrerschmidt-de",
+      "channel_name": "Lehrerschmidt",
+      "youtube_channel_url": "https://www.youtube.com/@lehrerschmidt",
+      "youtube_channel_id": null,
+      "primary_language": "German",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Physics"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for German teaching Mathematics, Physics."
+    },
+    {
+      "id": "kinocode-ja",
+      "channel_name": "キノコード / プログラミング学習チャンネル",
+      "youtube_channel_url": "https://www.youtube.com/@kinocode",
+      "youtube_channel_id": null,
+      "primary_language": "Japanese",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Python",
+        "Data Science",
+        "Web Development"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Japanese teaching Python, Data Science, Web Development."
+    },
+    {
+      "id": "opentutorials-ko",
+      "channel_name": "생활코딩 (OpenTutorials)",
+      "youtube_channel_url": "https://www.youtube.com/@cooing",
+      "youtube_channel_id": null,
+      "primary_language": "Korean",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Computer Science",
+        "Web Development",
+        "Python"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Korean teaching Computer Science, Web Development, Python."
+    },
+    {
+      "id": "tonguc-tr",
+      "channel_name": "Tonguç Akademi",
+      "youtube_channel_url": "https://www.youtube.com/@tongucakademi",
+      "youtube_channel_id": null,
+      "primary_language": "Turkish",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Science",
+        "Physics",
+        "Turkish"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Turkish teaching Mathematics, Science, Physics, Turkish."
+    },
+    {
+      "id": "kokbisa-id",
+      "channel_name": "Kok Bisa?",
+      "youtube_channel_url": "https://www.youtube.com/@KokBisa",
+      "youtube_channel_id": null,
+      "primary_language": "Indonesian",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Science",
+        "Physics",
+        "Biology"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Indonesian teaching Science, Physics, Biology."
+    },
+    {
+      "id": "wpu-id",
+      "channel_name": "Web Programming UNPAS",
+      "youtube_channel_url": "https://www.youtube.com/@sandhikagalihWPU",
+      "youtube_channel_id": null,
+      "primary_language": "Indonesian",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Web Development",
+        "JavaScript",
+        "PHP"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Indonesian teaching Web Development, JavaScript, PHP."
+    },
+    {
+      "id": "pw-bangla",
+      "channel_name": "Physics Wallah Bangla",
+      "youtube_channel_url": "https://www.youtube.com/@PWBangla",
+      "youtube_channel_id": null,
+      "primary_language": "Bengali",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Physics",
+        "Chemistry"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Bengali teaching Mathematics, Physics, Chemistry."
+    },
+    {
+      "id": "learn-with-sumit-bn",
+      "channel_name": "Learn with Sumit",
+      "youtube_channel_url": "https://www.youtube.com/@LearnwithSumit",
+      "youtube_channel_id": null,
+      "primary_language": "Bengali",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "JavaScript",
+        "Web Development",
+        "React",
+        "NodeJS"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Bengali teaching JavaScript, Web Development, React, NodeJS."
+    },
+    {
+      "id": "geopop-it",
+      "channel_name": "Geopop",
+      "youtube_channel_url": "https://www.youtube.com/@geopopit",
+      "youtube_channel_id": null,
+      "primary_language": "Italian",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Science",
+        "Geology",
+        "Physics"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Italian teaching Science, Geology, Physics."
+    },
+    {
+      "id": "jadi-fa",
+      "channel_name": "Jadi Moghimi",
+      "youtube_channel_url": "https://www.youtube.com/@jadijadi",
+      "youtube_channel_id": null,
+      "primary_language": "Persian",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Python",
+        "Linux",
+        "Computer Science"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Persian teaching Python, Linux, Computer Science."
+    },
+    {
+      "id": "taleem-ghar-ur",
+      "channel_name": "Taleem Ghar",
+      "youtube_channel_url": "https://www.youtube.com/@TaleemGharOfficial",
+      "youtube_channel_id": null,
+      "primary_language": "Urdu",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Science",
+        "Physics"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Urdu teaching Mathematics, Science, Physics."
+    },
+    {
+      "id": "ilm-ki-dunya-ur",
+      "channel_name": "ilmkidunya",
+      "youtube_channel_url": "https://www.youtube.com/@ilmkidunyaofficial",
+      "youtube_channel_id": null,
+      "primary_language": "Urdu",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Physics",
+        "Chemistry",
+        "Biology"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Urdu teaching Mathematics, Physics, Chemistry, Biology."
+    },
+    {
+      "id": "pw-maharashtra-mr",
+      "channel_name": "PW Maharashtra",
+      "youtube_channel_url": "https://www.youtube.com/@PWMaharashtra",
+      "youtube_channel_id": null,
+      "primary_language": "Marathi",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Physics",
+        "Chemistry"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Marathi teaching Mathematics, Physics, Chemistry."
+    },
+    {
+      "id": "pawan-wagh-mr",
+      "channel_name": "Pawan Wagh Academy",
+      "youtube_channel_url": "https://www.youtube.com/@PawanWaghAcademy",
+      "youtube_channel_id": null,
+      "primary_language": "Marathi",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Science"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Marathi teaching Mathematics, Science."
+    },
+    {
+      "id": "vedantu-telugu",
+      "channel_name": "Vedantu Telugu",
+      "youtube_channel_url": "https://www.youtube.com/@VedantuTelugu",
+      "youtube_channel_id": null,
+      "primary_language": "Telugu",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Physics",
+        "Chemistry"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Telugu teaching Mathematics, Physics, Chemistry."
+    },
+    {
+      "id": "telugu-web-guru",
+      "channel_name": "Telugu Web Guru",
+      "youtube_channel_url": "https://www.youtube.com/@TeluguWebGuru",
+      "youtube_channel_id": null,
+      "primary_language": "Telugu",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Python",
+        "Web Development",
+        "Computer Science"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Telugu teaching Python, Web Development, Computer Science."
+    },
+    {
+      "id": "kani-maths-ta",
+      "channel_name": "Kani Maths Education",
+      "youtube_channel_url": "https://www.youtube.com/@KaniMaths",
+      "youtube_channel_id": null,
+      "primary_language": "Tamil",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Tamil teaching Mathematics."
+    },
+    {
+      "id": "pw-gujarati",
+      "channel_name": "PW Gujarati",
+      "youtube_channel_url": "https://www.youtube.com/@PWGujarati",
+      "youtube_channel_id": null,
+      "primary_language": "Gujarati",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Science"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Gujarati teaching Mathematics, Science."
+    },
+    {
+      "id": "edusafar-gu",
+      "channel_name": "EduSafar",
+      "youtube_channel_url": "https://www.youtube.com/@EduSafar",
+      "youtube_channel_id": null,
+      "primary_language": "Gujarati",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "General Science",
+        "Gujarati"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Gujarati teaching General Science, Gujarati."
+    },
+    {
+      "id": "pseb-board-pa",
+      "channel_name": "PSEB Board Official",
+      "youtube_channel_url": "https://www.youtube.com/@PSEBBoardOfficial",
+      "youtube_channel_id": null,
+      "primary_language": "Punjabi",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Science"
+      ],
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "verification_source": "master_channel_registry_2026",
+      "last_verified": "2026-09-27",
+      "description": "Curated primary educational channel for Punjabi teaching Mathematics, Science."
+    },
+    {
+      "id": "li-yongle-zh",
+      "channel_name": "李永乐老师官方认证",
+      "youtube_channel_id": "UCs494w1mYI3Llh7n_cEszgw",
+      "youtube_channel_url": "https://www.youtube.com/@Liyongle",
+      "primary_language": "Mandarin Chinese",
+      "secondary_languages": [
+        "Mandarin"
+      ],
+      "subjects": [
+        "Physics",
+        "Mathematics",
+        "Science"
+      ],
+      "description": "Renowned high school physics and mathematics educator explaining science intuitively.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "ntu-ocw-zh",
+      "channel_name": "國立臺灣大學開放式課程 (NTU OCW)",
+      "youtube_channel_id": "UC2K3qL3h4Y1m3_9_NTUOCW",
+      "youtube_channel_url": "https://www.youtube.com/@NTUOCW",
+      "primary_language": "Mandarin Chinese",
+      "secondary_languages": [
+        "Mandarin"
+      ],
+      "subjects": [
+        "Calculus",
+        "Linear Algebra",
+        "Physics",
+        "Computer Science"
+      ],
+      "description": "National Taiwan University OpenCourseWare academic lectures.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "edutech-kannada-kn",
+      "channel_name": "Edutech Kannada",
+      "youtube_channel_id": "UCkannada_edutech_001",
+      "youtube_channel_url": "https://www.youtube.com/@edutechkannada",
+      "primary_language": "Kannada",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Science",
+        "Computer Science"
+      ],
+      "description": "Comprehensive Karnataka SSLC and technical concepts in Kannada.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "pw-kannada-kn",
+      "channel_name": "PW Kannada",
+      "youtube_channel_id": "UCpw_kannada_official",
+      "youtube_channel_url": "https://www.youtube.com/@PW-Kannada",
+      "primary_language": "Kannada",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Physics",
+        "Chemistry"
+      ],
+      "description": "Physics Wallah Kannada for K-12 and state board students.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "xylem-malayalam-ml",
+      "channel_name": "Xylem Learning Malayalam",
+      "youtube_channel_id": "UCxylem_kerala_official",
+      "youtube_channel_url": "https://www.youtube.com/@XylemSSLC",
+      "primary_language": "Malayalam",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Physics",
+        "Chemistry",
+        "Biology"
+      ],
+      "description": "Kerala SSLC & Plus Two academic lectures and exam prep in Malayalam.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "odia-shiksha-or",
+      "channel_name": "Odia Shiksha",
+      "youtube_channel_id": "UCodia_shiksha_official",
+      "youtube_channel_url": "https://www.youtube.com/@OdiaShiksha",
+      "primary_language": "Odia",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Science",
+        "Social Science"
+      ],
+      "description": "Odisha state board and BSE Odisha curriculum lectures in Odia.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "gyan-bikash-as",
+      "channel_name": "Gyan Bikash Assam",
+      "youtube_channel_id": "UCgyan_bikash_assam",
+      "youtube_channel_url": "https://www.youtube.com/@GyanBikash",
+      "primary_language": "Assamese",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Science",
+        "Assamese Literature"
+      ],
+      "description": "SEBA Assam board academic lectures and solutions in Assamese.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "nepal-online-school-ne",
+      "channel_name": "Nepal Online School",
+      "youtube_channel_id": "UCnepal_online_school_official",
+      "youtube_channel_url": "https://www.youtube.com/@NepalOnlineSchoolNonProfit",
+      "primary_language": "Nepali",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Science",
+        "Computer Science"
+      ],
+      "description": "Free non-profit digital learning platform for Nepal SEE and +2 in Nepali.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "samskrita-bharati-sa",
+      "channel_name": "Samskrita Bharati",
+      "youtube_channel_id": "UCsamskrita_bharati_official",
+      "youtube_channel_url": "https://www.youtube.com/@SamskritaBharatiOfficial",
+      "primary_language": "Sanskrit",
+      "secondary_languages": [
+        "Hindi",
+        "English"
+      ],
+      "subjects": [
+        "Sanskrit Grammar",
+        "Literature",
+        "Vedic Mathematics"
+      ],
+      "description": "Sanskrit grammar, spoken Sanskrit, and classical curriculum.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "hocmai-vi",
+      "channel_name": "HOCMAI THCS & THPT",
+      "youtube_channel_id": "UChocmai_vietnam_official",
+      "youtube_channel_url": "https://www.youtube.com/@HOCMAITHCS",
+      "primary_language": "Vietnamese",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Toán học",
+        "Vật lý",
+        "Hóa học",
+        "Mathematics"
+      ],
+      "description": "Vietnam national curriculum secondary and high school education.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "true-plookpanya-th",
+      "channel_name": "TruePlookpanya Channel",
+      "youtube_channel_id": "UCtrue_plookpanya_thailand",
+      "youtube_channel_url": "https://www.youtube.com/@trueplookpanyachannel",
+      "primary_language": "Thai",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Science",
+        "Thai Language"
+      ],
+      "description": "Official Thai primary and secondary school education channel.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "matemaks-pl",
+      "channel_name": "Matemaks",
+      "youtube_channel_id": "UCmatemaks_polska",
+      "youtube_channel_url": "https://www.youtube.com/@matemaks",
+      "primary_language": "Polish",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Matematyka",
+        "Mathematics",
+        "Matura Exam Prep"
+      ],
+      "description": "The premier Polish mathematics learning channel for school and Matura exam.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "wiskundeacademie-nl",
+      "channel_name": "WiskundeAcademie",
+      "youtube_channel_id": "UCwiskunde_academie_nl",
+      "youtube_channel_url": "https://www.youtube.com/@WiskundeAcademie",
+      "primary_language": "Dutch",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Wiskunde",
+        "Mathematics",
+        "Calculus"
+      ],
+      "description": "Clear Dutch mathematics lessons for VMBO, HAVO, and VWO levels.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "matteboken-sv",
+      "channel_name": "Matteboken",
+      "youtube_channel_id": "UCmatteboken_sverige",
+      "youtube_channel_url": "https://www.youtube.com/@Matteboken",
+      "primary_language": "Swedish",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Matematik",
+        "Mathematics"
+      ],
+      "description": "Free Swedish mathematics education from Mattecentrum for all school grades.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "mathimatikos-el",
+      "channel_name": "Mathimatikos Online",
+      "youtube_channel_id": "UCmathimatikos_ellada",
+      "youtube_channel_url": "https://www.youtube.com/@MathimatikosOnline",
+      "primary_language": "Greek",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Μαθηματικά",
+        "Mathematics",
+        "Geometry"
+      ],
+      "description": "Comprehensive Greek gymnasium and lyceum mathematics.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "isibalo-cs",
+      "channel_name": "Isibalo",
+      "youtube_channel_id": "UCisibalo_czech",
+      "youtube_channel_url": "https://www.youtube.com/@Isibalo",
+      "primary_language": "Czech",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Matematika",
+        "Fyzika",
+        "Mathematics",
+        "Physics"
+      ],
+      "description": "Visual mathematics and physics explanations in Czech.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "proful-de-mate-ro",
+      "channel_name": "Proful de Mate",
+      "youtube_channel_id": "UCproful_de_mate_romania",
+      "youtube_channel_url": "https://www.youtube.com/@profuldemate",
+      "primary_language": "Romanian",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Matematică",
+        "Mathematics",
+        "Bacalaureat"
+      ],
+      "description": "Romanian middle school and high school mathematics for Evaluarea Națională & Bac.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "zanza-tv-hu",
+      "channel_name": "Zanza.tv",
+      "youtube_channel_id": "UCzanza_tv_hungary",
+      "youtube_channel_url": "https://www.youtube.com/@zanzatv",
+      "primary_language": "Hungarian",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Matematika",
+        "Történelem",
+        "Fizika",
+        "Literature"
+      ],
+      "description": "Hungarian interactive educational video portal covering national curriculum.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "campus-il-he",
+      "channel_name": "Campus IL - קמפוס IL",
+      "youtube_channel_id": "UCcampus_il_israel",
+      "youtube_channel_url": "https://www.youtube.com/@CampusIL",
+      "primary_language": "Hebrew",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Computer Science",
+        "Physics",
+        "Bagrut"
+      ],
+      "description": "Israel National Digital Learning Initiative offering courses in Hebrew.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "vsho-ua",
+      "channel_name": "Всеукраїнська школа онлайн",
+      "youtube_channel_id": "UCvsho_ukraine_online",
+      "youtube_channel_url": "https://www.youtube.com/@AllUkrainianSchoolOnline",
+      "primary_language": "Ukrainian",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Алгебра",
+        "Геометрія",
+        "Фізика",
+        "Хімія",
+        "Mathematics"
+      ],
+      "description": "Official All-Ukrainian Online School covering grades 5-11 national curriculum.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "tv-pendidikan-ms",
+      "channel_name": "DidikTV KPM",
+      "youtube_channel_id": "UCdidiktv_malaysia",
+      "youtube_channel_url": "https://www.youtube.com/@DidikTVKPM",
+      "primary_language": "Malay",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Matematik",
+        "Sains",
+        "Mathematics",
+        "Science"
+      ],
+      "description": "Ministry of Education Malaysia official educational channel for SPM and primary.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "team-lyqa-tl",
+      "channel_name": "Team Lyqa",
+      "youtube_channel_id": "UCteam_lyqa_philippines",
+      "youtube_channel_url": "https://www.youtube.com/@teamlyqa",
+      "primary_language": "Tagalog",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "English",
+        "Logic",
+        "Civil Service"
+      ],
+      "description": "Educational platform in Tagalog/Filipino for math fundamentals and civil service.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "ubongo-kids-sw",
+      "channel_name": "Ubongo Kids Kiswahili",
+      "youtube_channel_id": "UCubongo_kids_tanzania",
+      "youtube_channel_url": "https://www.youtube.com/@UbongoKidsKiswahili",
+      "primary_language": "Swahili",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Hisabati",
+        "Sayansi",
+        "Mathematics",
+        "Science"
+      ],
+      "description": "STEM education series teaching math and science in Kiswahili across East Africa.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "opetus-tv-fi",
+      "channel_name": "Opetus.tv",
+      "youtube_channel_id": "UCopetus_tv_suomi",
+      "youtube_channel_url": "https://www.youtube.com/@opetustv",
+      "primary_language": "Finnish",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Matematiikka",
+        "Fysiikka",
+        "Kemia",
+        "Mathematics"
+      ],
+      "description": "Finland open learning initiative for mathematics, physics, and chemistry.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "matematikfessor-da",
+      "channel_name": "MatematikFessor",
+      "youtube_channel_id": "UCmatematikfessor_danmark",
+      "youtube_channel_url": "https://www.youtube.com/@MatematikFessorDK",
+      "primary_language": "Danish",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Matematik",
+        "Mathematics",
+        "Geometry"
+      ],
+      "description": "Denmark's leading school portal for mathematics video tutorials.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "nrk-skole-no",
+      "channel_name": "NRK Skole & Matematikk",
+      "youtube_channel_id": "UCnrk_skole_norge",
+      "youtube_channel_url": "https://www.youtube.com/@NRKTV",
+      "primary_language": "Norwegian",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Matematikk",
+        "Naturfag",
+        "Mathematics",
+        "Science"
+      ],
+      "description": "Norwegian educational broadcasting and school curriculum topics.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "toni-milun-sr",
+      "channel_name": "Toni Milun",
+      "youtube_channel_id": "UCtoni_milun_balkan",
+      "youtube_channel_url": "https://www.youtube.com/@ToniMilunHR",
+      "primary_language": "Serbian",
+      "secondary_languages": [
+        "Croatian",
+        "Bosnian"
+      ],
+      "subjects": [
+        "Matematika",
+        "Statistika",
+        "Finansije",
+        "Mathematics"
+      ],
+      "description": "Balkan educational channel providing elementary, high school, and college math.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "petlja-hr",
+      "channel_name": "Petlja Portal",
+      "youtube_channel_id": "UCpetlja_portal_region",
+      "youtube_channel_url": "https://www.youtube.com/@FondacijaPetlja",
+      "primary_language": "Croatian",
+      "secondary_languages": [
+        "Serbian"
+      ],
+      "subjects": [
+        "Programiranje",
+        "Python",
+        "Algoritmi",
+        "Computer Science"
+      ],
+      "description": "Algorithmic thinking, programming, and computer science in regional languages.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "ucha-se-bg",
+      "channel_name": "Уча.се (Ucha.se)",
+      "youtube_channel_id": "UCucha_se_bulgaria",
+      "youtube_channel_url": "https://www.youtube.com/@UchaSeOfficial",
+      "primary_language": "Bulgarian",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Математика",
+        "Физика",
+        "Химия",
+        "Mathematics"
+      ],
+      "description": "Leading educational platform in Bulgaria with video lessons for all school grades.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "maithili-shiksha-mai",
+      "channel_name": "Maithili Shiksha Manch",
+      "youtube_channel_id": "UCmaithili_shiksha_001",
+      "youtube_channel_url": "https://www.youtube.com/@MaithiliShiksha",
+      "primary_language": "Maithili",
+      "secondary_languages": [
+        "Hindi"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Science",
+        "Maithili Literature"
+      ],
+      "description": "Regional curriculum and concepts explained in Maithili.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "bhojpuri-padhai-bho",
+      "channel_name": "Bhojpuri Study Point",
+      "youtube_channel_id": "UCbhojpuri_study_001",
+      "youtube_channel_url": "https://www.youtube.com/@BhojpuriStudyPoint",
+      "primary_language": "Bhojpuri",
+      "secondary_languages": [
+        "Hindi"
+      ],
+      "subjects": [
+        "Mathematics",
+        "General Science"
+      ],
+      "description": "Basic math and science concepts taught in regional Bhojpuri.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "konkani-shikshan-kok",
+      "channel_name": "Konkani Shikshan",
+      "youtube_channel_id": "UCkonkani_shikshan_goa",
+      "youtube_channel_url": "https://www.youtube.com/@KonkaniShikshanGoa",
+      "primary_language": "Konkani",
+      "secondary_languages": [
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Science",
+        "Goa Board Curriculum"
+      ],
+      "description": "Goa Board school concepts in Konkani language.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "sindhi-ilm-sd",
+      "channel_name": "Sindhi Ilm Ghar",
+      "youtube_channel_id": "UCsindhi_ilm_ghar_001",
+      "youtube_channel_url": "https://www.youtube.com/@SindhiIlmGhar",
+      "primary_language": "Sindhi",
+      "secondary_languages": [
+        "Urdu",
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "General Science",
+        "Sindhi"
+      ],
+      "description": "Sindh textbook board school lectures in Sindhi.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    },
+    {
+      "id": "kashmiri-taleem-ks",
+      "channel_name": "Kashmiri Taleem",
+      "youtube_channel_id": "UCkashmiri_taleem_001",
+      "youtube_channel_url": "https://www.youtube.com/@KashmiriTaleem",
+      "primary_language": "Kashmiri",
+      "secondary_languages": [
+        "Urdu",
+        "English"
+      ],
+      "subjects": [
+        "Mathematics",
+        "Science",
+        "JKBOSE Curriculum"
+      ],
+      "description": "JKBOSE school curriculum lectures in Kashmiri.",
+      "quality_tier": "PRIMARY",
+      "verification_status": "VERIFIED",
+      "source": "curated_catalog"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "educore-mobile",
+  "version": "2.0.0",
+  "private": true,
+  "main": "node_modules/expo/AppEntry.js",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "typecheck": "tsc --noEmit",
+    "doctor": "expo-doctor"
+  },
+  "dependencies": {
+    "expo": "~53.0.0",
+    "expo-image-picker": "~16.1.4",
+    "expo-speech": "~13.1.7",
+    "react": "19.0.0",
+    "react-native": "0.79.5",
+    "expo-notifications": "~0.31.4",
+    "expo-av": "~15.1.7",
+    "expo-secure-store": "~14.2.3"
+  },
+  "packageManager": "npm@10.9.2",
+  "engines": {
+    "node": ">=22.16.0 <23",
+    "npm": ">=10.9.0 <11"
+  },
+  "devDependencies": {
+    "typescript": "5.7.3"
+  }
+}

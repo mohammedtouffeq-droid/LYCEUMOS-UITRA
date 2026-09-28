@@ -1,0 +1,3 @@
+export function LoadingState({label='Loading your learning space…'}:{label?:string}){return <div className="state state-loading" role="status" aria-live="polite"><span className="spinner"/> {label}</div>}
+export function ErrorState({message,onRetry}:{message:string;onRetry?:()=>void}){return <div className="state state-error" role="alert"><div><b>Something needs attention</b><p>{message}</p></div>{onRetry&&<button className="btn btn-ghost" onClick={onRetry}>Try again</button>}</div>}
+export function EmptyState({title,body,action}:{title:string;body:string;action?:React.ReactNode}){return <div className="empty rich-empty"><div className="empty-icon" aria-hidden>◌</div><h3>{title}</h3><p>{body}</p>{action}</div>}

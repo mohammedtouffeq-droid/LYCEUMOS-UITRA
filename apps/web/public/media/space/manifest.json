@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "sourceUrl": "https://images-assets.nasa.gov/image/PIA18033/PIA18033~orig.jpg",
+      "credit": "NASA / Suomi NPP / VIIRS",
+      "sourceIdentifier": "NASA PIA18033",
+      "localPath": "/media/space/earth-pia18033.webp",
+      "width": 1600,
+      "height": 1600,
+      "fileSizeBytes": 449760,
+      "sha256": "5a2cbc30954275a7822284e44e54e249b44e25aaf85470dae1f452d824bdca12",
+      "presentationType": "orb"
+    },
+    {
+      "sourceUrl": "https://images-assets.nasa.gov/image/as08-14-2383/as08-14-2383~orig.jpg",
+      "credit": "NASA / Bill Anders / Apollo 8",
+      "sourceIdentifier": "NASA AS08-14-2383",
+      "localPath": "/media/space/earthrise-as08-14-2383.webp",
+      "width": 1600,
+      "height": 1600,
+      "fileSizeBytes": 73272,
+      "sha256": "266eab2895066045429cd3de3d463a379088c1259b85d6bae7ae953eda905804",
+      "presentationType": "full-frame"
+    },
+    {
+      "sourceUrl": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/mars/downloadable_items/3/9/39200_hubble-mars-opposition-2016.jpg?crop=faces%2Cfocalpoint&fit=clip&h=2000&w=2000",
+      "credit": "NASA / ESA / Hubble Heritage",
+      "sourceIdentifier": "NASA Mars Hubble portrait",
+      "localPath": "/media/space/mars-hubble-2016.webp",
+      "width": 1600,
+      "height": 1600,
+      "fileSizeBytes": 52220,
+      "sha256": "f16d24de9a1b76861433f05ade3cb8b7ba5c484e7f95994ab12d25ec4d51b0ca",
+      "presentationType": "orb"
+    },
+    {
+      "sourceUrl": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/webb/science/2023/10/STScI-01HCX1B69H5ZEF6S18S0F6PM1V.png?crop=faces%2Cfocalpoint&fit=clip&h=1615&w=1603",
+      "credit": "NASA / ESA / CSA / STScI",
+      "sourceIdentifier": "NASA Webb Jupiter NIRCam",
+      "localPath": "/media/space/jupiter-webb.webp",
+      "width": 1588,
+      "height": 1600,
+      "fileSizeBytes": 221452,
+      "sha256": "8910d7a32abdb015810bd0c91e7bae518eb82c4ff66748b69a82fdd97d9ed837",
+      "presentationType": "orb"
+    },
+    {
+      "sourceUrl": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/earths-moon/outreach-materials/NASA-LRO-Moon-mosaic.png?crop=faces%2Cfocalpoint&fit=clip&h=1041&w=1041",
+      "credit": "NASA / LRO / LROC",
+      "sourceIdentifier": "NASA Moon Mosaic",
+      "localPath": "/media/space/moon-lro.webp",
+      "width": 1041,
+      "height": 1041,
+      "fileSizeBytes": 241292,
+      "sha256": "330b72069dd5d6516567c8edbffff7f30af3f9af62fb9292799c8de58227c765",
+      "presentationType": "orb"
+    },
+    {
+      "sourceUrl": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/solar/2023/09/9/98852main_gcenter_xray_rgb.jpg?crop=faces%2Cfocalpoint&fit=clip&h=1158&w=2987",
+      "credit": "NASA / UMass / D. Wang et al.",
+      "sourceIdentifier": "NASA Chandra Galactic Center",
+      "localPath": "/media/space/galactic-center-chandra.webp",
+      "width": 1600,
+      "height": 620,
+      "fileSizeBytes": 72904,
+      "sha256": "59b96525ca21c6da6ac3b7094cf80ecc82e0d4c43d23b693e1bfae2800ea1140",
+      "presentationType": "full-frame"
+    },
+    {
+      "sourceUrl": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia03/pia03239/PIA03239.jpg?crop=faces%2Cfocalpoint&fit=clip&h=6000&w=27000",
+      "credit": "NASA / JPL-Caltech / U. Wisconsin",
+      "sourceIdentifier": "NASA PIA03239",
+      "localPath": "/media/space/milky-way-pia03239.webp",
+      "width": 1280,
+      "height": 284,
+      "fileSizeBytes": 160568,
+      "sha256": "ca0a175175b9ef61d1d63d01ae04ccca859718114d0b786b32c266be7b4e06de",
+      "presentationType": "full-frame"
+    },
+    {
+      "sourceUrl": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia04/pia04623/PIA04623.jpg?crop=faces%2Cfocalpoint&fit=clip&h=1010&w=989",
+      "credit": "NASA / JPL-Caltech",
+      "sourceIdentifier": "NASA PIA04623",
+      "localPath": "/media/space/galaxy-pia04623.webp",
+      "width": 989,
+      "height": 1010,
+      "fileSizeBytes": 31304,
+      "sha256": "6a0debd54861586433362c833108ee62ce0bc45368be4449c85f75bb4f755fc9",
+      "presentationType": "full-frame"
+    },
+    {
+      "sourceUrl": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/solar/2023/09/s/SlicesOfSDO_rotor_stand.4Kx4K.03000-1.jpg?crop=faces%2Cfocalpoint&fit=clip&h=4096&w=4096",
+      "credit": "NASA / GSFC / SDO",
+      "sourceIdentifier": "NASA Slices of the Sun",
+      "localPath": "/media/space/sun-sdo-slices.webp",
+      "width": 1600,
+      "height": 1600,
+      "fileSizeBytes": 302352,
+      "sha256": "7e7d2c022e0b114a95aa6fe7d7999de540c8e187fc989bc7194704ff54acab49",
+      "presentationType": "orb"
+    }
+  ],
+  "generatedBy": "scripts/prepare-space-assets.mjs",
+  "generatedAtBuild": true
+}

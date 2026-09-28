@@ -1,0 +1,3 @@
+import * as SecureStore from 'expo-secure-store';
+export const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:8000';
+export async function api(path:string, options:any={}){const token=await SecureStore.getItemAsync('educore_token');const headers={...(options.headers||{}), 'Content-Type':'application/json', 'X-Lyceum-Client':'mobile', ...(token?{Authorization:`Bearer ${token}`}:{})};const r=await fetch(API_URL+path,{...options,headers});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:(d.detail?.message||d.message||`HTTP ${r.status}`));return d;}

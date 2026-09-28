@@ -1,0 +1,1 @@
+{"model":"lyceum-int8.onnx","quantization":"int8/uint8","runtime":"onnx-webgpu-or-wasm","offline_only":true}
