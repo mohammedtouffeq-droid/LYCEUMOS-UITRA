@@ -5,13 +5,16 @@ import Link from 'next/link';
 
 export function QuickActionsBar() {
   const actions = [
-    { label: 'Learning OS', href: '/learning-os', icon: '🪐' },
-    { label: 'Adaptive Practice', href: '/practice', icon: '✦' },
-    { label: 'AI Tutor', href: '/tutor', icon: '💬' },
+    { label: '100/100 Exam & MCQ Generator', href: '/exam-generator', icon: '🏆' },
+    { label: 'Study Timer & Oral Recitation', href: '/study-timer', icon: '⏱️' },
+    { label: 'AI Voice Help Agent', href: '/voice-agent', icon: '🎙️' },
+    { label: 'AI Tutor & Multimodal', href: '/tutor', icon: '✨' },
+    { label: 'Video Lectures', href: '/video-lectures', icon: '🎥' },
+    { label: 'Global Learning OS', href: '/learning-os', icon: '🪐' },
     { label: 'Curricula (23 Boards)', href: '/curriculum', icon: '📚' },
-    { label: 'Exam Sprints', href: '/exam-sprint', icon: '⚡' },
+    { label: 'Adaptive Practice', href: '/practice', icon: '🎯' },
     { label: 'Study Rooms', href: '/study-rooms', icon: '👥' },
-    { label: 'Knowledge Graph', href: '/learning-graph', icon: '🕸️' },
+    { label: 'Knowledge Graph', href: '/learning-graph', icon: '🌐' },
   ];
 
   return (

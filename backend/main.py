@@ -299,6 +299,13 @@ app.include_router(micro_goal_rewards.router, tags=['micro-goals'])
 app.include_router(voice_visual_canvas.router, tags=['voice-visual-canvas'])
 app.include_router(tier56.router, tags=['tier5-tier6'])
 
+from routers import exam_engine
+from routers import study_timer_oral
+from routers import voice_help_agent
+app.include_router(exam_engine.router)
+app.include_router(study_timer_oral.router)
+app.include_router(voice_help_agent.router)
+
 @app.get("/health", tags=["system"])
 def health_check():
     return {"status": "ok", "platform": "Lyceum Learning OS", "version": "v23"}
