@@ -20,6 +20,7 @@ import {
   LyceumUniverseView,
   EcosystemNavigator,
   GuestLearningCockpit,
+  TinyWinsGardenWidget,
   type HomeViewMode,
 } from '../components/home';
 import { WorldGamificationEngine } from '../components/gamification/WorldGamificationEngine';
@@ -97,6 +98,9 @@ export default function Home() {
 
         {/* Super Gamification Engine: Knowledge Flame, Streak Shields, Squad & Quests */}
         <WorldGamificationEngine />
+
+        {/* SuperMemo SM-2 Botanical Garden */}
+        <TinyWinsGardenWidget />
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, margin: '14px 0' }}>
           <HomeViewSwitcher currentMode={viewMode} onModeChange={setViewMode} />
@@ -205,6 +209,9 @@ export default function Home() {
             mastery={summary.stats.mastery}
             revisionDue={summary.stats.revision_due}
           />
+
+          {/* SuperMemo SM-2 Botanical Garden */}
+          <TinyWinsGardenWidget />
 
           {/* Primary Dashboard Grid */}
           <div className="home-grid wide-first" style={{ marginTop: 18 }}>

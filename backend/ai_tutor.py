@@ -32,6 +32,6 @@ def get_tutor_reply(history:list,student_message:str,explain_level:str='intermed
     elif provider=='gemini':
       payload={'contents':[{'role':'user','parts':[{'text':student_message}]}],'systemInstruction':{'parts':[{'text':f'You are EduCore personal tutor. {LEVEL_INSTRUCTIONS.get(explain_level,LEVEL_INSTRUCTIONS["intermediate"])}'}]},'generationConfig':{'maxOutputTokens':1200}}
       try:
-       r=requests.post(f'https://generativelanguage.googleapis.com/v1beta/models/{os.getenv("AI_MODEL","gemini-2.5-flash")}:generateContent',params={'key':key},json=payload,timeout=45); r.raise_for_status(); d=r.json(); return ''.join(p.get('text','') for p in (d.get('candidates') or [{}])[0].get('content',{}).get('parts',[])).strip() or _offline_reply(student_message)
+       r=requests.post(f'https://generativelanguage.googleapis.com/v1beta/models/{os.getenv("GEMINI_MODEL", os.getenv("AI_MODEL","gemini-3.5-flash-lite"))}:generateContent',params={'key':key},json=payload,timeout=45); r.raise_for_status(); d=r.json(); return ''.join(p.get('text','') for p in (d.get('candidates') or [{}])[0].get('content',{}).get('parts',[])).strip() or _offline_reply(student_message)
       except Exception: logger.exception('Gemini tutor failure')
     return 'The configured AI provider is unavailable right now. Please retry later.'

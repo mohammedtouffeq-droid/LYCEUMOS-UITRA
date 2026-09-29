@@ -1,0 +1,92 @@
+# ==============================================================================
+# 1. SECRETS, SIGNING KEYS & CREDENTIALS (CRITICAL FOR GITHUB SAFETY)
+# ==============================================================================
+.env
+.env.*
+!.env.example
+credentials/
+**/credentials/
+credentials.json
+**/credentials.json
+!credentials.example.json
+!**/credentials.example.json
+key.properties
+**/key.properties
+!key.properties.example
+!**/key.properties.example
+*.keystore
+*.jks
+*.p8
+*.p12
+*.pem
+*.key
+*.mobileprovision
+
+# ==============================================================================
+# 2. LOCAL DATABASES & USER / STUDENT DATA (PRIVACY COMPLIANCE)
+# ==============================================================================
+*.db
+*.sqlite
+*.sqlite3
+data/
+**/data/
+backend/.data/
+*.sqlite-journal
+*.db-journal
+
+# ==============================================================================
+# 3. LARGE ARCHIVES & BINARY BUILDS (PREVENT GITHUB REPO BLOAT)
+# ==============================================================================
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
+*.apk
+*.aab
+*.ipa
+
+# ==============================================================================
+# 4. DEPENDENCIES & PACKAGE CACHES
+# ==============================================================================
+node_modules/
+**/node_modules/
+.pnp
+.pnp.js
+
+# ==============================================================================
+# 5. BUILD ARTIFACTS & FRAMEWORK OUTPUTS
+# ==============================================================================
+.next/
+**/dist/
+**/build/
+coverage/
+test-results/
+.turbo/
+
+# ==============================================================================
+# 6. MOBILE ARTIFACTS (EXPO / REACT NATIVE)
+# ==============================================================================
+.expo/
+**/apps/mobile/.expo/
+.expo-shared/
+apps/mobile/android/
+apps/mobile/ios/
+
+# ==============================================================================
+# 7. PYTHON RUNTIME ARTIFACTS
+# ==============================================================================
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.log
+
+# ==============================================================================
+# 8. OS & IDE ARTIFACTS
+# ==============================================================================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

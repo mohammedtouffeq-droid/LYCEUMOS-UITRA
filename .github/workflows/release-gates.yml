@@ -1,0 +1,131 @@
+name: Lyceum Release Gates
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+concurrency:
+  group: release-gates-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install backend dependencies
+        working-directory: backend
+        run: pip install -r requirements-dev.txt
+      - name: Compile backend
+        run: python -m compileall -q backend
+      - name: Backend test suite
+        env:
+          PYTHONPATH: backend
+          DATABASE_URL: sqlite:////tmp/lyceum-ci.db
+        run: python -m pytest -q --disable-warnings backend/test_*.py
+      - name: Route uniqueness
+        env:
+          PYTHONPATH: backend
+          DATABASE_URL: sqlite:////tmp/lyceum-route.db
+        run: |
+          python - <<'PY'
+          from main import app
+          pairs=[(r.path, tuple(sorted(getattr(r, 'methods', []) or []))) for r in app.routes if hasattr(r, 'path')]
+          assert len(pairs) == len(set(pairs)), 'duplicate route/method pair detected'
+          print(f'Route audit PASS: {len(pairs)} route entries')
+          PY
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Install web dependencies
+        run: npm install --no-audit --no-fund
+      - name: Web verification
+        run: npm run verify
+      - name: Start production server
+        run: |
+          nohup npm run start > /tmp/lyceum-web.log 2>&1 &
+          echo $! > /tmp/lyceum-web.pid
+          node -e "const u='http://127.0.0.1:3000/'; let i=0; (async()=>{while(i++<60){try{const r=await fetch(u); if(r.ok)process.exit(0)}catch{} await new Promise(r=>setTimeout(r,1000));} process.exit(1)})()"
+      - name: HTTP smoke test
+        run: node -e "fetch('http://127.0.0.1:3000/').then(r=>{if(!r.ok)process.exit(1);console.log('HTTP smoke PASS',r.status)})"
+
+  mobile:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Install mobile dependencies
+        run: npm install --no-audit --no-fund
+      - name: Mobile TypeScript
+        run: npm run typecheck
+      - name: Expo dependency validation
+        run: npx expo-doctor
+      - name: Expo Android bundle
+        run: npx expo export --platform android
+
+  e2e:
+    needs: web
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Start web server
+        run: |
+          nohup npm run start > /tmp/lyceum-web-e2e.log 2>&1 &
+          npx --yes wait-on http://127.0.0.1:3000
+      - name: Browser E2E
+        run: npx playwright test ../../e2e
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Docker Compose build
+        run: docker compose build
+      - name: Docker Compose up
+        run: docker compose up -d
+      - name: Service health
+        run: |
+          docker compose ps
+          curl --fail --retry 20 --retry-delay 2 http://127.0.0.1:8000/health/live
+      - name: API smoke
+        run: curl --fail http://127.0.0.1:8000/health/ready
+      - name: Cleanup
+        if: always()
+        run: docker compose down -v
+
+  cloud:
+    if: ${{ vars.LYCEUM_LIVE_URL != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Production health
+        env:
+          LIVE_URL: ${{ vars.LYCEUM_LIVE_URL }}
+        run: |
+          curl --fail --retry 15 --retry-delay 5 "$LIVE_URL/health/live"
+          curl --fail --retry 15 --retry-delay 5 "$LIVE_URL/health/ready"

@@ -302,11 +302,12 @@ app.include_router(tier56.router, tags=['tier5-tier6'])
 from routers import exam_engine
 from routers import study_timer_oral
 from routers import voice_help_agent
-from routers import app_info
+from routers import classroom_powerhouse
 app.include_router(exam_engine.router)
 app.include_router(study_timer_oral.router)
 app.include_router(voice_help_agent.router)
 app.include_router(app_info.router)
+app.include_router(classroom_powerhouse.router)
 
 @app.get("/health", tags=["system"])
 def health_check():

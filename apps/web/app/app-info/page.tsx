@@ -26,12 +26,12 @@ interface FAQItem {
 const FAQS: FAQItem[] = [
   {
     id: 'faq-1',
-    category: 'System Architect',
-    question: 'Who designed and engineered the Lyceum Global Learning OS?',
+    category: 'Founder & CEO Spotlight',
+    question: 'Who is the Founder & CEO of Lyceum, and what is his vision for global education?',
     answer: [
-      'Lyceum Global Learning OS was conceptualized, designed, and engineered by Lead Software Developer & System Architect Md Ahmed.',
-      'Ahmed spearheaded every layer of this comprehensive educational ecosystem—from the high-throughput FastAPI backend pipelines and automated YouTube oEmbed verification engines to the fluid, responsive Next.js and React Native mobile shells.',
-      'His dedication to software craft and educational access turned a complex global curriculum vision into a living, high-performance platform.'
+      'Lyceum Global Learning OS was founded and is spearheaded by visionary Founder & Chief Executive Officer Md Ahmed.',
+      'Under Md Ahmed’s extraordinary leadership and engineering brilliance, Lyceum was built to dismantle educational inequality worldwide—delivering 100% free, world-class, structured learning across 53 languages to every student on Earth.',
+      'As CEO and Chief System Architect, Ahmed personally pioneered the zero-latency FastAPI backend pipelines, automated YouTube oEmbed verification engines, spaced repetition memory gardens, and the responsive cross-platform web and mobile interfaces that power this global learning operating system.'
     ]
   },
   {
@@ -199,9 +199,10 @@ export default function AppInfoPage() {
   return (
     <AppShell>
       <PageHeader
-        title="App Information & Developer Showcase"
-        subtitle="Explore system architecture, curriculum engineering, and community feedback for Lyceum Global Learning OS."
-        badge={<StatusBadge status="verified" label="v23 Verified Release" />}
+        title="About the Founder & CEO • App Architecture"
+        eyebrow="GLOBAL LEARNING OS • LEADERSHIP"
+        description="Discover the architectural vision of Founder & CEO Md Ahmed, curriculum engineering, and learner reviews for Lyceum."
+        actions={<StatusBadge intent="success">v23 Verified Release</StatusBadge>}
       />
 
       <ContentContainer>
@@ -235,63 +236,67 @@ export default function AppInfoPage() {
               }}
             />
 
-            <div style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', gap: '36px', alignItems: 'center' }}>
+            <div style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', gap: '32px', alignItems: 'center' }}>
               
-              {/* Photo Column */}
-              <div style={{ flex: '0 0 240px', display: 'flex', flexDirection: 'column', alignItems: 'center', margin: '0 auto' }}>
+              {/* Photo Column - Circular Avatar (Thoda Chota) */}
+              <div style={{ flex: '0 0 180px', display: 'flex', flexDirection: 'column', alignItems: 'center', margin: '0 auto' }}>
                 <div
                   style={{
                     position: 'relative',
-                    width: '210px',
-                    height: '270px',
-                    borderRadius: '18px',
+                    width: '136px',
+                    height: '136px',
+                    borderRadius: '50%',
                     padding: '4px',
                     background: 'linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%)',
-                    boxShadow: '0 12px 30px rgba(56, 189, 248, 0.35)',
-                    transition: 'transform 0.3s ease'
+                    boxShadow: '0 0 30px rgba(56, 189, 248, 0.45), 0 8px 24px rgba(0, 0, 0, 0.6)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
                   }}
                 >
                   <img
                     src="/md_ahmed.jpg"
-                    alt="Md Ahmed - Lead Software Developer & System Architect"
+                    alt="Md Ahmed - Founder & Chief Executive Officer (CEO) of Lyceum"
                     style={{
                       width: '100%',
                       height: '100%',
                       objectFit: 'cover',
-                      borderRadius: '14px',
+                      borderRadius: '50%',
                       display: 'block'
                     }}
                   />
                   <div
                     style={{
                       position: 'absolute',
-                      bottom: '-12px',
+                      bottom: '-8px',
                       left: '50%',
                       transform: 'translateX(-50%)',
                       background: 'linear-gradient(135deg, #0284c7 0%, #4f46e5 100%)',
                       color: '#ffffff',
-                      fontSize: '11px',
-                      fontWeight: 700,
-                      padding: '4px 14px',
+                      fontSize: '10px',
+                      fontWeight: 800,
+                      padding: '3px 12px',
                       borderRadius: '20px',
                       whiteSpace: 'nowrap',
-                      letterSpacing: '0.05em',
+                      letterSpacing: '0.06em',
                       textTransform: 'uppercase',
-                      boxShadow: '0 4px 12px rgba(0, 0, 0, 0.4)'
+                      boxShadow: '0 4px 12px rgba(0, 0, 0, 0.5)',
+                      border: '1px solid rgba(255, 255, 255, 0.2)'
                     }}
                   >
-                    Architect & Developer
+                    👑 Founder & CEO
                   </div>
                 </div>
 
-                <div style={{ marginTop: '22px', textAlign: 'center' }}>
-                  <div style={{ fontSize: '13px', color: '#94a3b8', fontWeight: 500 }}>Global System Architect</div>
-                  <div style={{ fontSize: '12px', color: '#38bdf8', fontWeight: 600, marginTop: '2px' }}>Lyceum Global Learning OS</div>
+                <div style={{ marginTop: '18px', textAlign: 'center' }}>
+                  <div style={{ fontSize: '15px', color: '#f8fafc', fontWeight: 800, letterSpacing: '0.01em' }}>Md Ahmed</div>
+                  <div style={{ fontSize: '12px', color: '#38bdf8', fontWeight: 600, marginTop: '2px' }}>CEO & Lead System Architect</div>
+                  <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '1px' }}>Lyceum Global Learning OS</div>
                 </div>
               </div>
 
-              {/* Tribute & Details Column */}
-              <div style={{ flex: '1 1 500px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              {/* Tribute & Details Column (Converted into Q: Format with Tareefe) */}
+              <div style={{ flex: '1 1 500px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                   <span
                     style={{
@@ -300,11 +305,12 @@ export default function AppInfoPage() {
                       padding: '4px 12px',
                       borderRadius: '12px',
                       fontSize: '12px',
-                      fontWeight: 600,
-                      border: '1px solid rgba(56, 189, 248, 0.3)'
+                      fontWeight: 700,
+                      border: '1px solid rgba(56, 189, 248, 0.35)',
+                      letterSpacing: '0.02em'
                     }}
                   >
-                    Visionary Engineering
+                    👑 FOUNDER & CEO SPOTLIGHT
                   </span>
                   <span
                     style={{
@@ -317,24 +323,37 @@ export default function AppInfoPage() {
                       border: '1px solid rgba(168, 85, 247, 0.3)'
                     }}
                   >
-                    Full-Stack Software Developer
+                    Chief Executive Officer & System Architect
+                  </span>
+                  <span
+                    style={{
+                      background: 'rgba(34, 197, 94, 0.15)',
+                      color: '#4ade80',
+                      padding: '4px 12px',
+                      borderRadius: '12px',
+                      fontSize: '12px',
+                      fontWeight: 600,
+                      border: '1px solid rgba(34, 197, 94, 0.3)'
+                    }}
+                  >
+                    100% Free Education Visionary
                   </span>
                 </div>
 
-                <h1 style={{ fontSize: '30px', fontWeight: 800, color: '#f8fafc', margin: 0, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
-                  App Designed & Developed by <span style={{ background: 'linear-gradient(135deg, #38bdf8, #818cf8)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Md Ahmed</span>
+                <h1 style={{ fontSize: '26px', fontWeight: 800, color: '#f8fafc', margin: 0, letterSpacing: '-0.02em', lineHeight: 1.3 }}>
+                  <span style={{ color: '#38bdf8' }}>Q:</span> About the Founder & CEO of Lyceum — <span style={{ background: 'linear-gradient(135deg, #38bdf8, #818cf8, #c084fc)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Md Ahmed</span>
                 </h1>
 
                 <p style={{ fontSize: '15px', color: '#cbd5e1', lineHeight: 1.7, margin: 0 }}>
-                  <strong style={{ color: '#ffffff' }}>Md Ahmed</strong> is an extraordinarily talented Software Developer and Systems Architect whose dedication to technological innovation and democratized education brought the <em>Lyceum Global Learning OS</em> into existence. Conceptualizing and engineering every core pillar of the platform, Ahmed designed an ultra-scalable learning infrastructure capable of cataloging, orchestrating, and streaming over 100,000 real educational lectures across 53 world languages and 30 academic disciplines.
+                  <strong style={{ color: '#ffffff' }}>Md Ahmed</strong> is the visionary <strong style={{ color: '#38bdf8' }}>Founder & Chief Executive Officer (CEO)</strong> of Lyceum Global Learning OS. His visionary intellect, extraordinary software craftsmanship, and heartfelt passion for democratized education brought this revolutionary global learning platform into existence. Conceptualizing and engineering every core pillar of Lyceum from the very beginning, Ahmed created an ultra-scalable learning infrastructure dedicated to delivering 100% free, world-class education to every student on Earth—without paywalls, subscriptions, or geographic restrictions.
                 </p>
 
                 <p style={{ fontSize: '15px', color: '#cbd5e1', lineHeight: 1.7, margin: 0 }}>
-                  Driven by an uncompromising commitment to engineering craftsmanship and system integrity, Md Ahmed established the benchmark <strong style={{ color: '#38bdf8' }}>“Zero-Hallucination & Authentic YouTube Ingestion”</strong> standard. Under this principle, every video lecture is tied directly to verified public educational channels, validated with real-time oEmbed status checks, and indexed chapter-by-chapter across CBSE Classes 6–12, Higher Education, and Modern Computer Science.
+                  Under Md Ahmed’s inspiring leadership as CEO, Lyceum instituted the uncompromising <strong style={{ color: '#38bdf8' }}>“Zero-Hallucination & Authentic YouTube Ingestion”</strong> standard. Every single educational lecture is tied directly to verified public educational channels, validated with real-time oEmbed status checks, and indexed chapter-by-chapter across CBSE Classes 6–12, Higher Education, and Modern Computer Science. His architectural mastery seamlessly connects high-throughput asynchronous FastAPI microservices, live Google Gemini intelligence, SuperMemo SM-2 spaced repetition gardens, and fluid cross-platform responsiveness across both desktop browsers and native mobile applications.
                 </p>
 
                 <p style={{ fontSize: '15px', color: '#cbd5e1', lineHeight: 1.7, margin: 0 }}>
-                  His architectural mastery bridges high-throughput asynchronous backend pipelines, instant full-text SQLite indexing, and fluid cross-platform responsiveness across both desktop web browsers and native mobile applications. Md Ahmed’s work exemplifies modern software engineering at its highest potential—creating a seamless, empowering, and completely free learning gateway for millions of students worldwide.
+                  Md Ahmed’s dedication to empowering students, teachers, and curious minds exemplifies technology and leadership at its highest potential—turning an audacious dream of universal, free global learning into a living, vibrant reality used and cherished by learners worldwide.
                 </p>
 
                 {/* Architecture Highlights Badges */}
@@ -372,7 +391,7 @@ export default function AppInfoPage() {
                 >
                   “Building the future of global, democratized education with precision engineering, clean code, and zero compromise on quality.”
                   <span style={{ display: 'block', fontStyle: 'normal', fontWeight: 700, color: '#38bdf8', fontSize: '12px', marginTop: '4px' }}>
-                    — Md Ahmed, Lead Software Developer
+                    — Md Ahmed, Founder & Chief Executive Officer (CEO)
                   </span>
                 </div>
 

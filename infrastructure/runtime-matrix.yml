@@ -1,0 +1,19 @@
+version: 1
+purpose: Canonical runtime compatibility matrix for Lyceum services.
+backend:
+  python: "3.12"
+  base_image: "python:3.12-slim"
+  dependency_lock: "backend/requirements.txt"
+sandbox:
+  python: "3.12"
+  base_image: "python:3.12-alpine"
+  isolation: "separate-untrusted-runtime"
+web:
+  node: "20 LTS recommended"
+  framework: "Next.js 15.4.6"
+  dependency_manifest: "apps/web/package.json"
+policy:
+  containers_must_not_be_assumed_identical: true
+  ci_must_validate_each_runtime_separately: true
+  production_images_require_vulnerability_scanning: true
+  rebuild_on_security_patch: true

@@ -1,0 +1,14 @@
+version: 1
+local:
+  database: SQLite
+  cache: in-process only
+production:
+  database: PostgreSQL
+  pooling: SQLAlchemy pool_pre_ping + bounded pool
+  reads: DATABASE_READ_URL (optional replica)
+  writes: DATABASE_WRITE_URL or DATABASE_URL
+  cache: Redis-compatible adapter boundary
+  regions: deployment-owned; code routes by configured region
+failover:
+  owner: managed database provider
+  drill_required: true

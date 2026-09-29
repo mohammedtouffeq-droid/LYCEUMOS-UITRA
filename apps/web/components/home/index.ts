@@ -16,3 +16,4 @@ export * from './LearningJourneyPreview';
 export * from './EcosystemNavigator';
 export * from './LyceumUniverseView';
 export * from './GuestLearningCockpit';
+export * from './TinyWinsGardenWidget';

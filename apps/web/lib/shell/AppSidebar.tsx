@@ -29,14 +29,32 @@ export const DEFAULT_NAV_GROUPS: NavigationGroup[] = [
       {href: '/learning-os', labelKey: 'nav.learningOS', icon: 'sparkles'},
       {href: '/video-lectures', labelKey: 'nav.videoLectures', icon: 'video'},
       {href: '/app-info', labelKey: 'nav.appInfo', icon: 'info'},
-      {href: '/study-timer', labelKey: 'nav.studyTimer', icon: 'clock'},
-      {href: '/exam-generator', labelKey: 'nav.examGenerator', icon: 'award'},
-      {href: '/voice-agent', labelKey: 'nav.voiceAgent', icon: 'mic'},
       {href: '/curriculum', labelKey: 'nav.curriculum', icon: 'book'},
       {href: '/practice', labelKey: 'nav.practice', icon: 'check'},
       {href: '/tutor', labelKey: 'nav.aiTutor', icon: 'sparkles'},
       {href: '/study-rooms', labelKey: 'nav.studyRooms', icon: 'users'},
       {href: '/social', labelKey: 'nav.peopleMessages', icon: 'message'},
+      {href: '/study-timer', labelKey: 'nav.studyTimer', icon: 'clock'},
+      {href: '/exam-generator', labelKey: 'nav.examGenerator', icon: 'award'},
+      {href: '/voice-agent', labelKey: 'nav.voiceAgent', icon: 'mic'},
+    ],
+  },
+  {
+    id: 'classroom',
+    labelKey: 'nav.groupClassroom',
+    items: [
+      {href: '/classroom-suite', labelKey: 'nav.classroomSuite', icon: 'sparkles'},
+      {href: '/lesson-planner', labelKey: 'nav.lessonPlanner', icon: 'book'},
+      {href: '/ai-slides', labelKey: 'nav.aiSlides', icon: 'layers'},
+      {href: '/live-quiz', labelKey: 'nav.liveQuiz', icon: 'award'},
+      {href: '/class-chat', labelKey: 'nav.classChat', icon: 'message'},
+      {href: '/snap-mark', labelKey: 'nav.snapMark', icon: 'eye'},
+      {href: '/family-digest', labelKey: 'nav.familyDigest', icon: 'user'},
+      {href: '/learning-walls', labelKey: 'nav.learningWalls', icon: 'compass'},
+      {href: '/arcade', labelKey: 'nav.arcade', icon: 'rocket'},
+      {href: '/quiet-signal', labelKey: 'nav.quietSignal', icon: 'bell'},
+      {href: '/tiny-wins-garden', labelKey: 'nav.tinyWins', icon: 'heart'},
+      {href: '/project-packs', labelKey: 'nav.projectPacks', icon: 'layers'},
     ],
   },
   {
@@ -179,6 +197,7 @@ export function AppSidebar({groups = DEFAULT_NAV_GROUPS, headerSlot, footerSlot}
         role={sidebarOpen ? 'dialog' : undefined}
         aria-modal={sidebarOpen || undefined}
         aria-labelledby="lyceum-brand"
+        suppressHydrationWarning
       >
         <div className="brand">
           <span className="brand-mark">
@@ -201,7 +220,7 @@ export function AppSidebar({groups = DEFAULT_NAV_GROUPS, headerSlot, footerSlot}
 
         {headerSlot}
 
-        <nav className="sidebar-nav" aria-label={t('accessibility.primaryNavigation')}>
+        <nav className="sidebar-nav" aria-label={t('accessibility.primaryNavigation')} suppressHydrationWarning>
           {groups.map(group => {
             const expanded = expandedGroups.has(group.id);
             return (

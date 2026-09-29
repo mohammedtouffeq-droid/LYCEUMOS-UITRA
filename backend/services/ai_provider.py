@@ -69,5 +69,5 @@ def get_provider() -> AIProvider:
     if provider == "openai" and os.getenv("OPENAI_API_KEY"):
         return OpenAIProvider(os.environ["OPENAI_API_KEY"], os.getenv("AI_MODEL", "gpt-4o-mini"))
     if provider == "gemini" and os.getenv("GEMINI_API_KEY"):
-        return GeminiProvider(os.environ["GEMINI_API_KEY"], os.getenv("AI_MODEL", "gemini-2.5-flash"))
+        return GeminiProvider(os.environ["GEMINI_API_KEY"], os.getenv("AI_MODEL", os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")))
     return UnconfiguredProvider()

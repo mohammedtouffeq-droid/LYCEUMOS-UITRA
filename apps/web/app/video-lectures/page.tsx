@@ -129,7 +129,7 @@ export default function VideoLecturesPage() {
       eyebrow="GLOBAL EDUCATIONAL VIDEO CATALOG"
       statusText="Verified Academic Library"
     >
-      <ContentContainer width="full">
+      <ContentContainer size="full">
         <PageHeader
           eyebrow="Lyceum Multilingual Video Library"
           title="Curated All-India Educational Lectures"
@@ -151,19 +151,35 @@ export default function VideoLecturesPage() {
           </span>
           <button
             type="button"
-            onClick={() => { setSelectedLanguage('English'); setSearchQuery(''); setSelectedBoard(''); }}
+            onClick={() => { setSelectedLanguage('English'); setSelectedSubject('English'); setSearchQuery(''); setSelectedBoard(''); }}
             style={{
               padding: '6px 14px',
               borderRadius: '20px',
-              backgroundColor: selectedLanguage === 'English' ? '#2563eb' : '#1e293b',
-              border: selectedLanguage === 'English' ? '1px solid #60a5fa' : '1px solid rgba(59, 130, 246, 0.4)',
+              backgroundColor: (selectedLanguage === 'English' && selectedSubject === 'English') ? '#0284c7' : '#1e293b',
+              border: (selectedLanguage === 'English' && selectedSubject === 'English') ? '1px solid #38bdf8' : '1px solid rgba(56, 189, 248, 0.4)',
+              color: '#ffffff',
+              fontSize: '0.82rem',
+              cursor: 'pointer',
+              fontWeight: 700,
+            }}
+          >
+            📖 English Grammar & Literature
+          </button>
+          <button
+            type="button"
+            onClick={() => { setSelectedLanguage('English'); setSelectedSubject(''); setSearchQuery(''); setSelectedBoard(''); }}
+            style={{
+              padding: '6px 14px',
+              borderRadius: '20px',
+              backgroundColor: (selectedLanguage === 'English' && selectedSubject === '') ? '#2563eb' : '#1e293b',
+              border: (selectedLanguage === 'English' && selectedSubject === '') ? '1px solid #60a5fa' : '1px solid rgba(59, 130, 246, 0.4)',
               color: '#ffffff',
               fontSize: '0.82rem',
               cursor: 'pointer',
               fontWeight: 600,
             }}
           >
-            🇬🇧 English Medium (1,520+ Videos)
+            🇬🇧 English Medium STEM (1,520+ Videos)
           </button>
           <button
             type="button"

@@ -40,10 +40,11 @@ async def chat_with_voice_agent(req: VoiceAgentChatRequest):
         "Explain step-by-step with practical examples. If speaking in Hindi or Hinglish, speak natural Hindi."
     )
 
-    # 1. Attempt Gemini 2.5 Flash API if key is present
+    # 1. Attempt Google Gemini Flash API if key is present
     if user_key and len(user_key) > 10:
         try:
-            gemini_url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={user_key}"
+            gem_model = os.getenv("GEMINI_MODEL", os.getenv("AI_MODEL", "gemini-3.5-flash-lite"))
+            gemini_url = f"https://generativelanguage.googleapis.com/v1beta/models/{gem_model}:generateContent?key={user_key}"
             payload = {
                 "contents": [
                     {"role": "user", "parts": [{"text": f"{system_prompt}\n\nStudent asks: {q}"}]}

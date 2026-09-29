@@ -357,7 +357,7 @@ def _gemini(prompt: str) -> ProviderResult:
     key = os.getenv("GEMINI_API_KEY")
     if not key:
         raise RuntimeError("GEMINI_API_KEY not configured")
-    model = os.getenv("LYCEUM_MULTILINGUAL_MODEL", os.getenv("GEMINI_MODEL", "gemini-2.5-flash"))
+    model = os.getenv("LYCEUM_MULTILINGUAL_MODEL", os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"))
     started = __import__("time").perf_counter()
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
     data = _request_json(

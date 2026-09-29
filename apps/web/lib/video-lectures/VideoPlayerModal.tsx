@@ -184,7 +184,7 @@ export function VideoPlayerModal({ lecture, onClose, onSelectLecture }: VideoPla
             }}
           >
             <iframe
-              src={`https://www.youtube-nocookie.com/embed/${lecture.youtube_video_id}?autoplay=1&rel=0&modestbranding=1`}
+              src={`https://www.youtube.com/embed/${lecture.youtube_video_id}?autoplay=1&rel=0&modestbranding=1`}
               title={lecture.original_title}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowFullScreen

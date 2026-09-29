@@ -579,7 +579,8 @@ async def ai_tutor_vision(payload: TutorVisionPayload, user=Depends(get_current_
     # Attempt Google Gemini Vision if key is supplied
     if user_key and len(user_key) > 10:
         try:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={user_key}"
+            gem_model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{gem_model}:generateContent?key={user_key}"
             req_body = {
                 "contents": [{
                     "parts": [
