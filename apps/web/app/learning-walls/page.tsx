@@ -26,7 +26,7 @@ export default function LearningWallsPage() {
 
   async function loadPosts() {
     try {
-      const res = await fetch('http://127.0.0.1:8000/api/classroom-powerhouse/learning-walls/posts');
+      const res = await fetch('/api/classroom-powerhouse/learning-walls/posts');
       const data = await res.json();
       setPosts(data);
     } catch (e) {}
@@ -38,7 +38,7 @@ export default function LearningWallsPage() {
 
   async function handleReact(postId: string, reaction: 'likes' | 'claps' | 'sparkles') {
     try {
-      await fetch('http://127.0.0.1:8000/api/classroom-powerhouse/learning-walls/react', {
+      await fetch('/api/classroom-powerhouse/learning-walls/react', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ post_id: postId, reaction })
@@ -50,7 +50,7 @@ export default function LearningWallsPage() {
   async function handleCreatePost() {
     if (!newTitle.trim() || !newContent.trim()) return;
     try {
-      await fetch('http://127.0.0.1:8000/api/classroom-powerhouse/learning-walls/post', {
+      await fetch('/api/classroom-powerhouse/learning-walls/post', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

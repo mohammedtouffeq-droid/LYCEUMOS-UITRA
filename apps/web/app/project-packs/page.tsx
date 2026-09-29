@@ -23,7 +23,7 @@ export default function ProjectPacksPage() {
   useEffect(() => {
     async function loadPacks() {
       try {
-        const res = await fetch('http://127.0.0.1:8000/api/classroom-powerhouse/project-packs');
+        const res = await fetch('/api/classroom-powerhouse/project-packs');
         const data = await res.json();
         setPacks(data);
         if (data.length > 0) setActivePack(data[0]);

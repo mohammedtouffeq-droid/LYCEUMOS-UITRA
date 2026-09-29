@@ -57,7 +57,7 @@ export default function LiveQuizPage() {
   // Host: Create Room
   async function createRoom() {
     try {
-      const res = await fetch('http://127.0.0.1:8000/api/classroom-powerhouse/live-quiz/create-room', {
+      const res = await fetch('/api/classroom-powerhouse/live-quiz/create-room', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ title: 'Live Lyceum Arena', topic: topicInput, host_id: 'teacher_host' })
@@ -74,7 +74,7 @@ export default function LiveQuizPage() {
   async function joinRoom() {
     if (!joinPin || !nickname) return;
     try {
-      const res = await fetch('http://127.0.0.1:8000/api/classroom-powerhouse/live-quiz/join-room', {
+      const res = await fetch('/api/classroom-powerhouse/live-quiz/join-room', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ pin: joinPin, nickname, avatar })
@@ -98,7 +98,7 @@ export default function LiveQuizPage() {
 
     const interval = setInterval(async () => {
       try {
-        const res = await fetch(`http://127.0.0.1:8000/api/classroom-powerhouse/live-quiz/room/${activePin}`);
+        const res = await fetch(`/api/classroom-powerhouse/live-quiz/room/${activePin}`);
         if (res.ok) {
           const data: RoomData = await res.json();
           if (mode === 'host') setHostRoom(data);
@@ -112,7 +112,7 @@ export default function LiveQuizPage() {
 
   // Host Actions
   async function startQuiz() {
-    await fetch('http://127.0.0.1:8000/api/classroom-powerhouse/live-quiz/host/start', {
+    await fetch('/api/classroom-powerhouse/live-quiz/host/start', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ pin: hostPin })
@@ -120,7 +120,7 @@ export default function LiveQuizPage() {
   }
 
   async function nextQuestion() {
-    await fetch('http://127.0.0.1:8000/api/classroom-powerhouse/live-quiz/host/next', {
+    await fetch('/api/classroom-powerhouse/live-quiz/host/next', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ pin: hostPin })
@@ -134,7 +134,7 @@ export default function LiveQuizPage() {
     if (selectedOption !== null || !studentId) return;
     setSelectedOption(optionIndex);
     try {
-      const res = await fetch('http://127.0.0.1:8000/api/classroom-powerhouse/live-quiz/submit-answer', {
+      const res = await fetch('/api/classroom-powerhouse/live-quiz/submit-answer', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

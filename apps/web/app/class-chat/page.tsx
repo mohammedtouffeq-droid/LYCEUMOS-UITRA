@@ -38,7 +38,7 @@ export default function ClassChatPage() {
   useEffect(() => {
     async function init() {
       try {
-        const cRes = await fetch('http://127.0.0.1:8000/api/classroom-powerhouse/safe-chat/channels');
+        const cRes = await fetch('/api/classroom-powerhouse/safe-chat/channels');
         const cData = await cRes.json();
         setChannels(cData);
       } catch (e) {}
@@ -48,7 +48,7 @@ export default function ClassChatPage() {
 
   async function loadMessages(chId: string) {
     try {
-      const res = await fetch(`http://127.0.0.1:8000/api/classroom-powerhouse/safe-chat/messages?channel_id=${chId}`);
+      const res = await fetch(`/api/classroom-powerhouse/safe-chat/messages?channel_id=${chId}`);
       const data = await res.json();
       setMessages(data);
     } catch (e) {}
@@ -56,7 +56,7 @@ export default function ClassChatPage() {
 
   async function loadPending() {
     try {
-      const res = await fetch('http://127.0.0.1:8000/api/classroom-powerhouse/safe-chat/pending');
+      const res = await fetch('/api/classroom-powerhouse/safe-chat/pending');
       const data = await res.json();
       setPendingQueue(data);
     } catch (e) {}
@@ -75,7 +75,7 @@ export default function ClassChatPage() {
   async function handleSend() {
     if (!messageInput.trim()) return;
     try {
-      const res = await fetch('http://127.0.0.1:8000/api/classroom-powerhouse/safe-chat/send', {
+      const res = await fetch('/api/classroom-powerhouse/safe-chat/send', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -99,7 +99,7 @@ export default function ClassChatPage() {
 
   async function handleModerate(msgId: string, action: 'approve' | 'reject') {
     try {
-      await fetch('http://127.0.0.1:8000/api/classroom-powerhouse/safe-chat/moderate', {
+      await fetch('/api/classroom-powerhouse/safe-chat/moderate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ msg_id: msgId, action })

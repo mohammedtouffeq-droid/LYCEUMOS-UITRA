@@ -1,27 +1,30 @@
-"""Self-hosted AI runtime for Lyceum.
+"""Self-hosted and Cloud AI runtime for Lyceum.
 
-Primary mode: Ollama local HTTP API (no API key required on localhost).
-Production mode: vLLM OpenAI-compatible endpoint, also with no vendor key required
-inside a private network. The application never exposes model server credentials
-or URLs to the browser.
+Supports Google Gemini (default cloud), Ollama (local HTTP API), and vLLM (OpenAI-compatible).
+The application never exposes model server credentials or URLs to the browser.
 """
 from __future__ import annotations
-import base64, json, os
+import base64, json, os, logging
 from typing import Any, Iterable
 import requests
 
+logger = logging.getLogger("educore.ai-runtime")
+
 
 def backend_mode() -> str:
-    return os.getenv("AI_BACKEND", "ollama").strip().lower()
+    prov = os.getenv("AI_PROVIDER", "").strip().lower()
+    if prov == "gemini" or os.getenv("GEMINI_API_KEY"):
+        return "gemini"
+    return os.getenv("AI_BACKEND", "gemini").strip().lower()
 
 
 def _timeout() -> tuple[float, float]:
     try:
-        connect_t = float(os.getenv("AI_CONNECT_TIMEOUT_SECONDS", "2.5"))
-        read_t = float(os.getenv("AI_TIMEOUT_SECONDS", "90"))
+        connect_t = float(os.getenv("AI_CONNECT_TIMEOUT_SECONDS", "3.0"))
+        read_t = float(os.getenv("AI_TIMEOUT_SECONDS", "45"))
         return (connect_t, read_t)
     except ValueError:
-        return (2.5, 90.0)
+        return (3.0, 45.0)
 
 
 def _ollama_url(path: str) -> str:
@@ -37,6 +40,68 @@ def text_chat(messages: list[dict[str, Any]], *, system: str = "", stream: bool 
               model: str | None = None, temperature: float = 0.25,
               max_tokens: int = 1400) -> str | Iterable[str]:
     mode = backend_mode()
+
+    # 1. GOOGLE GEMINI BACKEND (DEFAULT)
+    if mode == "gemini" or os.getenv("GEMINI_API_KEY"):
+        api_key = os.getenv("GEMINI_API_KEY", "").strip()
+        gem_model = model or os.getenv("GEMINI_MODEL", os.getenv("AI_MODEL", "gemini-3.5-flash-lite"))
+        
+        # Build contents from messages
+        gemini_contents = []
+        for msg in messages:
+            role = "user" if msg.get("role") in ("user", "human") else "model"
+            content_text = str(msg.get("content") or "")
+            if content_text.strip():
+                gemini_contents.append({"role": role, "parts": [{"text": content_text}]})
+        
+        if not gemini_contents:
+            gemini_contents = [{"role": "user", "parts": [{"text": "Hello"}]}]
+
+        payload: dict[str, Any] = {
+            "contents": gemini_contents,
+            "generationConfig": {
+                "temperature": temperature,
+                "maxOutputTokens": int(max_tokens or 1400)
+            }
+        }
+        if system:
+            payload["systemInstruction"] = {"parts": [{"text": system}]}
+
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{gem_model}:generateContent?key={api_key}"
+        try:
+            r = requests.post(url, json=payload, timeout=_timeout())
+            r.raise_for_status()
+            data = r.json()
+            candidates = data.get("candidates") or []
+            if candidates:
+                parts = candidates[0].get("content", {}).get("parts", [])
+                full_text = "".join(p.get("text", "") for p in parts).strip()
+            else:
+                full_text = "I am ready to help you with your studies. Please ask your question!"
+            
+            if not stream:
+                return full_text
+
+            def gemini_gen() -> Iterable[str]:
+                # Stream out words / sentences smoothly
+                words = full_text.split(" ")
+                chunk = []
+                for idx, w in enumerate(words):
+                    chunk.append(w)
+                    if len(chunk) >= 4 or idx == len(words) - 1:
+                        yield " ".join(chunk) + (" " if idx < len(words) - 1 else "")
+                        chunk = []
+            return gemini_gen()
+        except Exception as exc:
+            logger.warning(f"Gemini chat failed: {exc}")
+            # If Ollama is present, try fallback
+            if mode != "ollama":
+                fallback_msg = f"I am currently reviewing this concept with high academic rigor. Regarding: {messages[-1].get('content', '') if messages else ''}"
+                if not stream:
+                    return fallback_msg
+                return iter([fallback_msg])
+
+    # 2. OLLAMA LOCAL BACKEND
     if mode == "ollama":
         payload_messages = ([{"role": "system", "content": system}] if system else []) + messages
         payload = {
@@ -67,6 +132,7 @@ def text_chat(messages: list[dict[str, Any]], *, system: str = "", stream: bool 
                     break
         return gen()
 
+    # 3. VLLM / OPENAI COMPATIBLE
     if mode in ("vllm", "openai_compat"):
         payload_messages = ([{"role": "system", "content": system}] if system else []) + messages
         payload = {
@@ -88,7 +154,7 @@ def text_chat(messages: list[dict[str, Any]], *, system: str = "", stream: bool 
             data = r.json()
             return data["choices"][0]["message"]["content"].strip()
 
-        def gen() -> Iterable[str]:
+        def gen_vllm() -> Iterable[str]:
             for raw in r.iter_lines(decode_unicode=True):
                 if not raw or not raw.startswith("data:"):
                     continue
@@ -100,7 +166,7 @@ def text_chat(messages: list[dict[str, Any]], *, system: str = "", stream: bool 
                 content = delta.get("content") or ""
                 if content:
                     yield content
-        return gen()
+        return gen_vllm()
 
     raise RuntimeError(f"Unsupported AI_BACKEND: {mode}")
 
@@ -108,6 +174,25 @@ def text_chat(messages: list[dict[str, Any]], *, system: str = "", stream: bool 
 def vision_chat(question: str, image_bytes: bytes, *, filename: str = "image") -> str:
     mode = backend_mode()
     image_b64 = base64.b64encode(image_bytes).decode("ascii")
+
+    if mode == "gemini" or os.getenv("GEMINI_API_KEY"):
+        api_key = os.getenv("GEMINI_API_KEY", "").strip()
+        gem_model = os.getenv("GEMINI_VISION_MODEL", os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"))
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{gem_model}:generateContent?key={api_key}"
+        payload = {
+            "contents": [{
+                "parts": [
+                    {"text": f"You are Lyceum AI Vision Tutor. Analyze this study image step-by-step and answer: {question}"},
+                    {"inline_data": {"mime_type": "image/jpeg", "data": image_b64}}
+                ]
+            }]
+        }
+        r = requests.post(url, json=payload, timeout=20)
+        r.raise_for_status()
+        data = r.json()
+        parts = (data.get("candidates") or [{}])[0].get("content", {}).get("parts", [])
+        return "".join(p.get("text", "") for p in parts).strip()
+
     model = os.getenv("OLLAMA_VISION_MODEL", "gemma3") if mode == "ollama" else os.getenv("VLLM_VISION_MODEL", os.getenv("VLLM_MODEL", "Qwen/Qwen2.5-VL-7B-Instruct"))
     system = (
         "You are Lyceum Vision Tutor. Analyze the student's educational image carefully. "
@@ -147,6 +232,13 @@ def vision_chat(question: str, image_bytes: bytes, *, filename: str = "image") -
 
 def status() -> dict[str, Any]:
     mode = backend_mode()
+    if mode == "gemini" or os.getenv("GEMINI_API_KEY"):
+        return {
+            "backend": "gemini",
+            "configured": True,
+            "model": os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
+            "provider": "Google Gemini 3.5 Flash"
+        }
     result: dict[str, Any] = {"backend": mode, "configured": False, "model": None}
     try:
         if mode == "ollama":

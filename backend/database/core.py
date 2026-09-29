@@ -21,8 +21,13 @@ from sqlalchemy import (
     ForeignKey, insert, update, select, delete, func, UniqueConstraint, Index, inspect
 )
 
-_default_sqlite_path = os.path.join(os.path.dirname(__file__), "..", "..", "data", "educore.db")
-DATABASE_URL = os.environ.get("DATABASE_URL", f"sqlite:///{_default_sqlite_path}")
+_default_sqlite_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data", "educore.db"))
+env_db_url = os.environ.get("DATABASE_URL", "")
+
+if not env_db_url or env_db_url.strip() in {"sqlite:///./data/educore.db", "sqlite:///data/educore.db", "sqlite:///educore.db"}:
+    DATABASE_URL = f"sqlite:///{_default_sqlite_path.replace(os.sep, '/')}"
+else:
+    DATABASE_URL = env_db_url
 
 if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
@@ -34,5 +39,5 @@ if DATABASE_URL in {"sqlite://", "sqlite:///:memory:"}:
     from sqlalchemy.pool import StaticPool
     engine = create_engine(DATABASE_URL, pool_pre_ping=True, connect_args={"check_same_thread": False}, poolclass=StaticPool)
 else:
-    engine = create_engine(DATABASE_URL, pool_pre_ping=True)
+    engine = create_engine(DATABASE_URL, pool_pre_ping=True, connect_args={"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {})
 metadata = MetaData()

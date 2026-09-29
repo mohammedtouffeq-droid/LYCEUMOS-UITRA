@@ -1,7 +1,7 @@
 'use client';
 import {useState} from 'react';
 
-const API=process.env.NEXT_PUBLIC_API_BASE_URL||'http://localhost:8000';
+const API=process.env.NEXT_PUBLIC_API_BASE_URL||'';
 export default function VerificationPlayground(){
   const [mode,setMode]=useState('math'); const [input,setInput]=useState('x + 2 = 5'); const [out,setOut]=useState<any>(null); const [busy,setBusy]=useState(false);
   async function run(){setBusy(true);setOut(null);try{

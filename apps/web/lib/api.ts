@@ -1,15 +1,11 @@
 function getDynamicApiBase(): string {
   if (process.env.NEXT_PUBLIC_API_URL) return process.env.NEXT_PUBLIC_API_URL;
+  // Use relative path in browser so all requests go to http://localhost:3000/api/*
+  // and are proxied by Next.js seamlessly without CORS, port confusion, or separate links.
   if (typeof window !== 'undefined') {
-    const host = window.location.hostname || '127.0.0.1';
-    const isDirectLocal = host === 'localhost' || host === '127.0.0.1' || /^192\.168\./.test(host) || /^10\./.test(host);
-    if (!isDirectLocal || window.location.protocol === 'https:') {
-      // Use relative path so Next.js rewrites proxy to backend with zero CORS/mixed-content issues
-      return '';
-    }
-    return `http://${host}:8000`;
+    return '';
   }
-  return 'http://127.0.0.1:8000';
+  return process.env.LYCEUM_BACKEND_URL || 'http://127.0.0.1:8000';
 }
 
 export function apiBase(): string {

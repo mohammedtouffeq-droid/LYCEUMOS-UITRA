@@ -13,6 +13,15 @@ Docs: http://127.0.0.1:8000/docs
 
 import os
 import logging
+from pathlib import Path
+from dotenv import load_dotenv
+
+# Explicitly load .env from backend directory and project root
+_backend_dir = Path(__file__).resolve().parent
+_root_dir = _backend_dir.parent
+load_dotenv(_backend_dir / ".env")
+load_dotenv(_root_dir / ".env")
+
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware

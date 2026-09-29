@@ -34,11 +34,11 @@ export default function FamilyDigestPage() {
   useEffect(() => {
     async function loadDigest() {
       try {
-        const res = await fetch('http://127.0.0.1:8000/api/classroom-powerhouse/family-digest/report?student_name=Aarav');
+        const res = await fetch('/api/classroom-powerhouse/family-digest/report?student_name=Aarav');
         const data = await res.json();
         setDigest(data);
 
-        const waRes = await fetch('http://127.0.0.1:8000/api/classroom-powerhouse/family-digest/whatsapp-template?student_name=Aarav');
+        const waRes = await fetch('/api/classroom-powerhouse/family-digest/whatsapp-template?student_name=Aarav');
         const waData = await waRes.json();
         setWhatsappTemplate(waData.template);
       } catch (e) {}
@@ -49,7 +49,7 @@ export default function FamilyDigestPage() {
   async function handleSendEmail() {
     setEmailStatus('sending');
     try {
-      const res = await fetch('http://127.0.0.1:8000/api/classroom-powerhouse/family-digest/send-email', {
+      const res = await fetch('/api/classroom-powerhouse/family-digest/send-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ parent_email: parentEmail, student_name: digest?.student_name || 'Aarav' })
