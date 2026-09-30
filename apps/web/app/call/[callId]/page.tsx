@@ -382,7 +382,7 @@ export default function CallPage(){
          <h1>{call?.title||'Global Study Session'}</h1>
          <div style={{display:'flex',gap:10,alignItems:'center',marginTop:4,flexWrap:'wrap'}}>
            <button className={`meeting-code-btn ${copied?'copied':''}`} onClick={copyMeetingLink} title="Click to copy full join link">
-             <span>{copied?'✓ Copied link!':`⧉ ${callId.slice(0,18)}`}</span>
+             <span>{copied ? '✓ Meeting Link Copied!' : '🔗 Copy Meeting Link (Share like Zoom)'}</span>
            </button>
            {currentTime&&<span className="time-pill">🕒 {currentTime}</span>}
            <small>{call?.kind==='class'?'Educator Class (up to 6)':'Direct Study Peer'} · {connected?'Connected':'Connecting…'}</small>

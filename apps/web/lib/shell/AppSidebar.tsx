@@ -26,9 +26,10 @@ export const DEFAULT_NAV_GROUPS: NavigationGroup[] = [
     labelKey: 'nav.groupLearn',
     items: [
       {href: '/', labelKey: 'nav.dashboard', icon: 'home'},
+      {href: '/codex', labelKey: 'nav.codex', icon: 'terminal'},
+      {href: '/app-info', labelKey: 'nav.appInfo', icon: 'info'},
       {href: '/learning-os', labelKey: 'nav.learningOS', icon: 'sparkles'},
       {href: '/video-lectures', labelKey: 'nav.videoLectures', icon: 'video'},
-      {href: '/app-info', labelKey: 'nav.appInfo', icon: 'info'},
       {href: '/curriculum', labelKey: 'nav.curriculum', icon: 'book'},
       {href: '/practice', labelKey: 'nav.practice', icon: 'check'},
       {href: '/tutor', labelKey: 'nav.aiTutor', icon: 'sparkles'},

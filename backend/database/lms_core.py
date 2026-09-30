@@ -24,16 +24,28 @@ def create_user(user_id, name, role, password_hash, salt, email=None):
         return False
 
 
-def get_user_auth(user_id):
+def get_user_auth(identifier):
+    from sqlalchemy import or_
+    clean = str(identifier).strip()
+    if clean.startswith('@'):
+        clean = clean[1:]
     with engine.connect() as conn:
-        row = conn.execute(select(users).where(users.c.user_id == user_id)).mappings().first()
+        row = conn.execute(
+            select(users).where(or_(users.c.user_id == clean, users.c.email == clean))
+        ).mappings().first()
         return dict(row) if row else None
 
 
-def get_user(user_id):
+def get_user(identifier):
+    from sqlalchemy import or_
+    clean = str(identifier).strip()
+    if clean.startswith('@'):
+        clean = clean[1:]
     with engine.connect() as conn:
         row = conn.execute(
-            select(users.c.user_id, users.c.name, users.c.role).where(users.c.user_id == user_id)
+            select(users.c.user_id, users.c.name, users.c.role).where(
+                or_(users.c.user_id == clean, users.c.email == clean)
+            )
         ).mappings().first()
         return dict(row) if row else None
 

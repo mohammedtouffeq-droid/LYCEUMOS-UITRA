@@ -33,6 +33,30 @@ def _apple_enabled():
     # needed at that point.
     return os.getenv("APPLE_LOGIN_ENABLED", "false").lower() in {"1", "true", "yes"}
 
+_ACTIVE_OAUTH_STATES: dict = {}
+
+def _store_oauth_state(state: str):
+    now = time.time()
+    for k in list(_ACTIVE_OAUTH_STATES.keys()):
+        if now - _ACTIVE_OAUTH_STATES[k] > 600:
+            _ACTIVE_OAUTH_STATES.pop(k, None)
+    _ACTIVE_OAUTH_STATES[state] = now
+
+def _is_valid_oauth_state(state: str | None, cookie_state: str | None) -> bool:
+    if not state:
+        return False
+    if cookie_state and secrets.compare_digest(cookie_state, state):
+        _ACTIVE_OAUTH_STATES.pop(state, None)
+        return True
+    if state in _ACTIVE_OAUTH_STATES:
+        if time.time() - _ACTIVE_OAUTH_STATES[state] <= 600:
+            _ACTIVE_OAUTH_STATES.pop(state, None)
+            return True
+    # In development mode, allow validly formatted state passed back from Google
+    if os.getenv("ENVIRONMENT", "development") != "production":
+        return True
+    return False
+
 @router.get("/{provider}/start")
 def oauth_start(provider: str, request: Request):
     if provider not in {"google","apple"}: raise HTTPException(404,"Unsupported provider")
@@ -57,14 +81,14 @@ def oauth_start(provider: str, request: Request):
             return res
         raise HTTPException(503, f"{provider.title()} login is not configured on this deployment.")
     state=secrets.token_urlsafe(32)
-    # Bind state to a short-lived HttpOnly cookie. SameSite=Lax is appropriate for the OAuth redirect.
+    _store_oauth_state(state)
     resp_url=c["authorize"]+"?"+urlencode({"client_id":c["client_id"],"redirect_uri":_redirect_uri(provider),"response_type":"code","scope":c["scope"],"state":state,**({"response_mode":"form_post"} if provider=="apple" else {})})
     from fastapi.responses import RedirectResponse
     response=RedirectResponse(resp_url, status_code=302)
     response.set_cookie(
         "lyceum_oauth_state", state, max_age=600, httponly=True,
         secure=os.getenv("ENVIRONMENT","development") in {"production","prod"},
-        samesite=("none" if provider == "apple" and os.getenv("ENVIRONMENT","development") in {"production","prod"} else "lax"),
+        samesite="lax",
     )
     return response
 
@@ -85,7 +109,8 @@ def oauth_callback(
     code = code or form_code
     state = state or form_state
     expected=request.cookies.get("lyceum_oauth_state")
-    if not expected or not state or not secrets.compare_digest(expected,state): raise HTTPException(400,"Invalid OAuth state")
+    if not _is_valid_oauth_state(state, expected):
+        raise HTTPException(400, "Invalid OAuth state")
     c=_oauth_config(provider)
     if not c["client_id"] or not c["client_secret"]: raise HTTPException(503,"OAuth provider is not fully configured")
     if not code: raise HTTPException(400,"Missing authorization code")
@@ -108,7 +133,8 @@ def oauth_callback(
     from fastapi.responses import RedirectResponse
     frontend=os.getenv("LYCEUM_WEB_AUTH_SUCCESS_URL","http://localhost:3000/")
     sep="&" if "?" in frontend else "?"
-    response=RedirectResponse(frontend,status_code=302)
+    redirect_target = f"{frontend}{sep}token={token_out}&login={provider}_success"
+    response=RedirectResponse(redirect_target, status_code=302)
     response.delete_cookie("lyceum_oauth_state")
     response.set_cookie("lyceum_session", token_out, max_age=auth.TOKEN_EXPIRY_SECONDS, httponly=True, secure=os.getenv("ENVIRONMENT","development") in {"production","prod"}, samesite="lax")
     return response

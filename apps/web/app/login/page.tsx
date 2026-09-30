@@ -104,7 +104,7 @@ export default function Login() {
     const cleanUser = username.trim().replace(/^@/, '');
 
     if (!cleanUser) {
-      setMsg('Please enter a username.');
+      setMsg(mode === 'login' ? 'Please enter your username or email.' : 'Please enter a username.');
       setMsgType('error');
       return;
     }
@@ -329,29 +329,46 @@ export default function Login() {
               </>
             )}
 
-            <label className="label" style={{ marginTop: 10 }}>
-              Unique Username
-              {mode === 'signup' && usernameStatus === 'checking' && (
-                <span style={{ marginLeft: 8, fontSize: 12, color: '#94a3b8' }}>Checking…</span>
-              )}
-              {mode === 'signup' && usernameStatus === 'available' && (
-                <span style={{ marginLeft: 8, fontSize: 12, color: '#34d399' }}>✓ Available</span>
-              )}
-              {mode === 'signup' && usernameStatus === 'taken' && (
-                <span style={{ marginLeft: 8, fontSize: 12, color: '#f87171' }}>✕ Username taken</span>
-              )}
-            </label>
-            <div className="username-input" style={{ display: 'flex', alignItems: 'center' }}>
-              <span style={{ padding: '0 10px', opacity: 0.6 }}>@</span>
-              <input
-                className="input"
-                style={{ flex: 1 }}
-                value={username.replace(/^@/, '')}
-                onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_.-]/g, ''))}
-                placeholder="yourname"
-                autoComplete="username"
-              />
-            </div>
+            {mode === 'signup' ? (
+              <>
+                <label className="label" style={{ marginTop: 10 }}>
+                  Choose Unique Username
+                  {usernameStatus === 'checking' && (
+                    <span style={{ marginLeft: 8, fontSize: 12, color: '#94a3b8' }}>Checking…</span>
+                  )}
+                  {usernameStatus === 'available' && (
+                    <span style={{ marginLeft: 8, fontSize: 12, color: '#34d399' }}>✓ Available</span>
+                  )}
+                  {usernameStatus === 'taken' && (
+                    <span style={{ marginLeft: 8, fontSize: 12, color: '#f87171' }}>✕ Username taken</span>
+                  )}
+                </label>
+                <div className="username-input" style={{ display: 'flex', alignItems: 'center' }}>
+                  <span style={{ padding: '0 10px', opacity: 0.6 }}>@</span>
+                  <input
+                    className="input"
+                    style={{ flex: 1 }}
+                    value={username.replace(/^@/, '')}
+                    onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_.-]/g, ''))}
+                    placeholder="yourname"
+                    autoComplete="username"
+                  />
+                </div>
+              </>
+            ) : (
+              <>
+                <label className="label" style={{ marginTop: 10 }}>
+                  Username or Email
+                </label>
+                <input
+                  className="input"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="e.g. username or user@example.com"
+                  autoComplete="username"
+                />
+              </>
+            )}
 
             <label className="label" style={{ marginTop: 10 }}>Password</label>
             <div className="password-input" style={{ position: 'relative' }}>

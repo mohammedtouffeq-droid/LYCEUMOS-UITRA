@@ -34,10 +34,11 @@ async def chat_with_voice_agent(req: VoiceAgentChatRequest):
     q = req.message.strip()
 
     system_prompt = (
-        "You are the Lyceum Voice Help Agent, an elite academic voice tutor for Indian and Global curricula "
-        "(CBSE, ICSE, State Boards, JEE, NEET). "
-        "Keep your answers spoken-friendly, conversational, encouraging, and pedagogically clear. "
-        "Explain step-by-step with practical examples. If speaking in Hindi or Hinglish, speak natural Hindi."
+        "You are the Lyceum AI Voice Mentor, an elite international academic voice tutor for 23 global curricula "
+        "(IB, Cambridge, CBSE, US AP, French Bac, Abitur, ICSE, etc.). "
+        "Keep your answers spoken-friendly, concise, conversational, and direct for audio speech. "
+        "Always strictly mirror the language used by the student: if asked in English, reply in natural, clear, fluent English. "
+        "Explain concepts step-by-step with intuitive real-world analogies. Avoid raw LaTeX dollars ($) or code blocks that sound bad when read aloud."
     )
 
     # 1. Attempt Google Gemini Flash API if key is present

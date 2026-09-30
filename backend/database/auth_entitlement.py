@@ -24,7 +24,14 @@ def create_oauth_user(email, name, provider, subject, role="student"):
             conn.execute(update(users).where(users.c.user_id==existing["user_id"]).values(email_verified=1, name=name or existing["name"]))
         link_auth_identity(existing["user_id"], provider, subject)
         return get_user_auth(existing["user_id"])
-    uid="u_"+secrets.token_hex(16)
+    import re
+    base_user = re.sub(r'[^a-zA-Z0-9_]', '', (email.split("@")[0] or name or "user").lower())
+    uid = base_user or f"user_{secrets.token_hex(4)}"
+    counter = 1
+    with engine.connect() as conn:
+        while conn.execute(select(users.c.user_id).where(users.c.user_id == uid)).first():
+            uid = f"{base_user}_{counter}"
+            counter += 1
     now=_now()
     with engine.begin() as conn:
         conn.execute(insert(users).values(user_id=uid,email=email,email_verified=1,name=name or email.split("@")[0],role=role,password_hash="",salt="",created_at=now))

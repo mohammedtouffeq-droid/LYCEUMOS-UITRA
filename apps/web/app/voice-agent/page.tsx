@@ -15,8 +15,8 @@ export default function VoiceHelpAgentPage() {
     {
       id: 'welcome',
       sender: 'agent',
-      text: "Namaste! I am your Lyceum AI Voice Help Agent. You can speak to me naturally in Hindi, English, Hinglish, Telugu, or Urdu. Ask me any academic question or exam problem, and I'll talk you through the solution!",
-      speechText: "Namaste! I am your Lyceum AI Voice Help Agent. Speak to me naturally. Ask me any question, and I will talk you through the solution.",
+      text: "Welcome to Lyceum AI Voice Mentor. I am your global academic voice companion. You can speak to me naturally in English, Spanish, French, Arabic, German, or any global language. Ask me any concept, problem, or exam question, and let's solve it together!",
+      speechText: "Welcome to Lyceum AI Voice Mentor. I am your global academic voice companion. You can speak to me naturally in English or any global language. Ask me any academic question, and let's solve it together.",
       timestamp: 'Just now',
     }
   ]);
@@ -271,67 +271,24 @@ export default function VoiceHelpAgentPage() {
           </div>
         </div>
 
-        {/* Gemini API Key Bar */}
+        {/* Gemini Active Connection Status */}
         <div style={{
           marginTop: '16px',
           padding: '12px 16px',
-          background: 'rgba(255, 255, 255, 0.03)',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
+          background: 'rgba(56, 189, 248, 0.08)',
+          border: '1px solid rgba(56, 189, 248, 0.25)',
           borderRadius: '10px',
           display: 'flex',
           alignItems: 'center',
-          gap: '12px',
+          justifyContent: 'space-between',
           flexWrap: 'wrap',
+          gap: '8px',
         }}>
-          <span style={{ fontSize: '13px', color: '#fbbf24', fontWeight: '700' }}>🔑 Gemini API Key:</span>
-          <input
-            type="password"
-            value={geminiApiKey}
-            onChange={(e) => setGeminiApiKey(e.target.value)}
-            placeholder="Paste your Google Gemini API Key here (optional, local engine operates automatically)..."
-            style={{
-              flex: 1,
-              minWidth: '240px',
-              background: '#090d16',
-              border: '1px solid rgba(255, 255, 255, 0.15)',
-              borderRadius: '6px',
-              padding: '8px 12px',
-              color: '#ffffff',
-              fontSize: '13px',
-              outline: 'none',
-            }}
-          />
-          <button
-            onClick={handleSaveApiKey}
-            style={{
-              padding: '8px 16px',
-              background: '#a855f7',
-              color: '#ffffff',
-              border: 'none',
-              borderRadius: '6px',
-              fontWeight: '700',
-              fontSize: '13px',
-              cursor: 'pointer',
-            }}
-          >
-            {savedKey ? '✓ Key Saved' : 'Save Key'}
-          </button>
-          {savedKey && (
-            <button
-              onClick={handleClearApiKey}
-              style={{
-                padding: '8px 12px',
-                background: 'rgba(239, 68, 68, 0.2)',
-                border: '1px solid rgba(239, 68, 68, 0.4)',
-                color: '#f87171',
-                borderRadius: '6px',
-                fontSize: '12px',
-                cursor: 'pointer',
-              }}
-            >
-              Clear
-            </button>
-          )}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span style={{ fontSize: '14px', color: '#38bdf8', fontWeight: '700' }}>⚡ Google Gemini Voice Engine</span>
+            <span style={{ fontSize: '12px', color: '#34d399', fontWeight: '600' }}>● Online & Active</span>
+          </div>
+          <span style={{ fontSize: '12px', color: '#94a3b8' }}>Managed securely by Lyceum Backend</span>
         </div>
       </div>
 

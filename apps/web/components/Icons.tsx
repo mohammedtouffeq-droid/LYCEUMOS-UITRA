@@ -34,6 +34,8 @@ const paths: Record<string, string> = {
   info: 'M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm0-11v6m0-8h.01',
   clock: 'M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm0-16v6l4 2',
   award: 'M12 15a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M8.21 13.89L7 23l5-3 5 3-1.21-9.12',
+  terminal: 'M4 17l6-5-6-5 M12 19h8',
+  code: 'M16 18l6-6-6-6 M8 6l-6 6 6 6',
 };
 
 export type IconName = keyof typeof paths;

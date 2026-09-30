@@ -120,7 +120,7 @@ _allowed = os.environ.get("ALLOWED_ORIGINS", "")
 ALLOWED_ORIGINS = [o.strip() for o in _allowed.split(",") if o.strip()] or ["http://127.0.0.1:5500", "http://localhost:5500", "http://127.0.0.1:8000", "http://localhost:8000", "http://localhost:3000", "http://127.0.0.1:3000", "exp://127.0.0.1:8081"]
 
 app.add_middleware(
-    CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"], allow_headers=["Authorization", "Content-Type", "X-Request-ID", "X-Lyceum-Client", "X-Lyceum-Offline-Sync"], allow_credentials=True
+    CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["*"], allow_headers=["*"], allow_credentials=True
 )
 app.add_middleware(SecurityHeadersMiddleware)
 @app.middleware("http")
@@ -317,6 +317,8 @@ app.include_router(study_timer_oral.router)
 app.include_router(voice_help_agent.router)
 app.include_router(app_info.router)
 app.include_router(classroom_powerhouse.router)
+from routers import codex
+app.include_router(codex.router)
 
 @app.get("/health", tags=["system"])
 def health_check():

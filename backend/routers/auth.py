@@ -40,11 +40,12 @@ def login(request: Request, payload: LoginRequest):
     check_auth_rate(request, "login", payload.user_id, settings.login_limit)
     record = database.get_user_auth(payload.user_id)
     if not record or not auth.verify_password(payload.password, record["password_hash"], record["salt"]):
-        raise HTTPException(status_code=401, detail="Invalid User ID or password.")
-    token = auth.create_token(payload.user_id, record["role"])
-    tp=auth.verify_token(token); database.register_security_session(payload.user_id, tp.get("jti") if tp else None, request.client.host if request.client else "", request.headers.get("user-agent",""), (tp.get("exp") if tp else None))
-    database.log_login_event(payload.user_id, request.client.host if request.client else "", request.headers.get("user-agent",""), True)
-    response=JSONResponse({"message": "Login successful", "token": token, "role": record["role"], "name": record["name"]})
+        raise HTTPException(status_code=401, detail="Invalid Username, Email, or password.")
+    canonical_user_id = record["user_id"]
+    token = auth.create_token(canonical_user_id, record["role"])
+    tp=auth.verify_token(token); database.register_security_session(canonical_user_id, tp.get("jti") if tp else None, request.client.host if request.client else "", request.headers.get("user-agent",""), (tp.get("exp") if tp else None))
+    database.log_login_event(canonical_user_id, request.client.host if request.client else "", request.headers.get("user-agent",""), True)
+    response=JSONResponse({"message": "Login successful", "token": token, "role": record["role"], "name": record["name"], "user_id": canonical_user_id})
     response.set_cookie("lyceum_session", token, max_age=auth.TOKEN_EXPIRY_SECONDS, httponly=True, secure=settings.production, samesite="lax")
     return response
 

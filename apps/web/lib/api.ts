@@ -34,7 +34,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   let data: any = null;
   try { data = text ? JSON.parse(text) : null; } catch { data = text; }
   if (!res.ok) {
-    if (res.status === 401 && typeof window !== 'undefined' && !path.startsWith('/api/auth/')) {
+    if (res.status === 401 && typeof window !== 'undefined' && (path === '/api/home/summary' || path === '/api/identity/me')) {
       localStorage.removeItem('lyceum_token');
     }
     const detail = data?.detail;

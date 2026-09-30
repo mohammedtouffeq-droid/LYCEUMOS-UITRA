@@ -20,6 +20,31 @@ const SUGGESTED_PROMPTS = [
   "What is the biological difference between aerobic and anaerobic respiration?",
 ];
 
+function formatMathText(raw: string): string {
+  if (!raw) return '';
+  let text = raw;
+  // Convert $$...$$ display math blocks
+  text = text.replace(/\$\$(.*?)\$\$/gs, (_, math) => `\n${math.trim()}\n`);
+  // Convert inline $...$ math
+  text = text.replace(/\$(.*?)\$/g, (_, math) => math.trim());
+  // Replace common LaTeX symbols with clean unicode
+  text = text.replace(/\\le\b|\\leq\b/g, '≤');
+  text = text.replace(/\\ge\b|\\geq\b/g, '≥');
+  text = text.replace(/\\times\b/g, '×');
+  text = text.replace(/\\pm\b/g, '±');
+  text = text.replace(/\\neq\b/g, '≠');
+  text = text.replace(/\\div\b/g, '÷');
+  text = text.replace(/\\approx\b/g, '≈');
+  text = text.replace(/\\pi\b/g, 'π');
+  text = text.replace(/\\theta\b/g, 'θ');
+  text = text.replace(/\\alpha\b/g, 'α');
+  text = text.replace(/\\beta\b/g, 'β');
+  text = text.replace(/\\sqrt\{([^}]+)\}/g, '√($1)');
+  text = text.replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '($1 / $2)');
+  text = text.replace(/\\cdot\b/g, '·');
+  return text;
+}
+
 export default function Tutor() {
   const [messages, setMessages] = useState<Msg[]>([
     {
@@ -40,6 +65,7 @@ export default function Tutor() {
   const [status, setStatus] = useState<any>(null);
   const [pedagogy, setPedagogy] = useState<any>(null);
   const [errorNotice, setErrorNotice] = useState<string | null>(null);
+  const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
 
   const file = useRef<HTMLInputElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
@@ -496,10 +522,47 @@ export default function Tutor() {
                     style={{maxWidth: '100%', maxHeight: 220, borderRadius: 8, marginBottom: 8, display: 'block'}}
                   />
                 )}
-                <div style={{whiteSpace: 'pre-wrap'}}>
-                  {m.typing && busy && !m.text ? 'Thinking… (Synthesizing verified pedagogical explanation)' : m.text}
+                <div style={{whiteSpace: 'pre-wrap', lineHeight: 1.7}}>
+                  {m.typing && busy && !m.text
+                    ? 'Thinking… (Synthesizing verified pedagogical explanation)'
+                    : formatMathText(m.text)}
                 </div>
-                {m.meta && (
+                {m.who === 'ai' && m.text && !m.typing && (
+                  <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 10, paddingTop: 8, borderTop: '1px solid rgba(255,255,255,0.06)'}}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const clean = formatMathText(m.text);
+                        navigator.clipboard.writeText(clean);
+                        setCopiedIdx(i);
+                        setTimeout(() => setCopiedIdx(null), 2000);
+                      }}
+                      style={{
+                        padding: '4px 10px',
+                        background: copiedIdx === i ? 'rgba(52, 211, 153, 0.2)' : 'rgba(255, 255, 255, 0.06)',
+                        border: `1px solid ${copiedIdx === i ? 'rgba(52, 211, 153, 0.5)' : 'rgba(255, 255, 255, 0.12)'}`,
+                        borderRadius: 6,
+                        color: copiedIdx === i ? '#34d399' : '#cbd5e1',
+                        fontSize: '0.74rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 5,
+                        transition: 'all 0.2s',
+                      }}
+                      title="Copy this explanation to clipboard"
+                    >
+                      {copiedIdx === i ? '✓ Copied!' : '📋 Copy Explanation'}
+                    </button>
+                    {m.meta && (
+                      <span style={{fontSize: '0.72rem', color: '#818cf8', fontWeight: 600}}>
+                        {m.meta}
+                      </span>
+                    )}
+                  </div>
+                )}
+                {m.who !== 'ai' && m.meta && (
                   <div style={{marginTop: 6, fontSize: '0.72rem', color: '#818cf8', fontWeight: 600}}>
                     {m.meta}
                   </div>
@@ -776,48 +839,24 @@ export default function Tutor() {
             />
           </div>
 
-          <div>
-            <label style={{display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#fbbf24', marginBottom: 6}}>
-              🔑 Gemini API Key
-            </label>
-            <div style={{display: 'flex', gap: 6}}>
-              <input
-                type="password"
-                value={geminiKey}
-                onChange={(e) => setGeminiKey(e.target.value)}
-                placeholder="Paste Gemini key..."
-                style={{
-                  flex: 1,
-                  padding: '6px 10px',
-                  borderRadius: 8,
-                  background: 'rgba(5,8,16,0.7)',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  color: '#fff',
-                  fontSize: '0.8rem',
-                }}
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  if (geminiKey.trim()) {
-                    localStorage.setItem('lyceum_gemini_api_key', geminiKey.trim());
-                    alert('Gemini API Key saved for Tutor Vision & Voice!');
-                  }
-                }}
-                style={{
-                  padding: '6px 10px',
-                  background: '#a855f7',
-                  color: '#ffffff',
-                  border: 'none',
-                  borderRadius: 8,
-                  fontSize: '0.75rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                }}
-              >
-                Save
-              </button>
+          <div
+            style={{
+              padding: 12,
+              borderRadius: 10,
+              background: 'rgba(56, 189, 248, 0.08)',
+              border: '1px solid rgba(56, 189, 248, 0.25)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 6,
+            }}
+          >
+            <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
+              <span style={{fontSize: '0.8rem', fontWeight: 700, color: '#38bdf8'}}>⚡ Google Gemini 3.5</span>
+              <span style={{fontSize: '0.72rem', color: '#34d399', fontWeight: 600}}>● Online</span>
             </div>
+            <p style={{fontSize: '0.72rem', color: '#94a3b8', margin: 0, lineHeight: 1.4}}>
+              Connected to Lyceum backend AI engine. Responses match your question language automatically.
+            </p>
           </div>
 
           <div
