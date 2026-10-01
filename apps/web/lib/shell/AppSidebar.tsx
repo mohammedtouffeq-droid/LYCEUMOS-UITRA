@@ -26,18 +26,20 @@ export const DEFAULT_NAV_GROUPS: NavigationGroup[] = [
     labelKey: 'nav.groupLearn',
     items: [
       {href: '/', labelKey: 'nav.dashboard', icon: 'home'},
-      {href: '/codex', labelKey: 'nav.codex', icon: 'terminal'},
-      {href: '/app-info', labelKey: 'nav.appInfo', icon: 'info'},
-      {href: '/learning-os', labelKey: 'nav.learningOS', icon: 'sparkles'},
-      {href: '/video-lectures', labelKey: 'nav.videoLectures', icon: 'video'},
-      {href: '/curriculum', labelKey: 'nav.curriculum', icon: 'book'},
-      {href: '/practice', labelKey: 'nav.practice', icon: 'check'},
       {href: '/tutor', labelKey: 'nav.aiTutor', icon: 'sparkles'},
-      {href: '/study-rooms', labelKey: 'nav.studyRooms', icon: 'users'},
-      {href: '/social', labelKey: 'nav.peopleMessages', icon: 'message'},
-      {href: '/study-timer', labelKey: 'nav.studyTimer', icon: 'clock'},
+      {href: '/codex', labelKey: 'nav.codex', icon: 'terminal'},
+      {href: '/visual-engine', labelKey: 'nav.visualEngine', icon: 'sparkles'},
+      {href: '/app-info', labelKey: 'nav.appInfo', icon: 'info'},
+      {href: '/video-lectures', labelKey: 'nav.videoLectures', icon: 'video'},
       {href: '/exam-generator', labelKey: 'nav.examGenerator', icon: 'award'},
       {href: '/voice-agent', labelKey: 'nav.voiceAgent', icon: 'mic'},
+      {href: '/tiny-wins-garden', labelKey: 'nav.tinyWins', icon: 'heart'},
+      {href: '/study-timer', labelKey: 'nav.studyTimer', icon: 'clock'},
+      {href: '/learning-os', labelKey: 'nav.learningOS', icon: 'sparkles'},
+      {href: '/curriculum', labelKey: 'nav.curriculum', icon: 'book'},
+      {href: '/practice', labelKey: 'nav.practice', icon: 'check'},
+      {href: '/study-rooms', labelKey: 'nav.studyRooms', icon: 'users'},
+      {href: '/social', labelKey: 'nav.peopleMessages', icon: 'message'},
     ],
   },
   {
@@ -45,10 +47,10 @@ export const DEFAULT_NAV_GROUPS: NavigationGroup[] = [
     labelKey: 'nav.groupClassroom',
     items: [
       {href: '/classroom-suite', labelKey: 'nav.classroomSuite', icon: 'sparkles'},
+      {href: '/class-chat', labelKey: 'nav.classChat', icon: 'message'},
       {href: '/lesson-planner', labelKey: 'nav.lessonPlanner', icon: 'book'},
       {href: '/ai-slides', labelKey: 'nav.aiSlides', icon: 'layers'},
       {href: '/live-quiz', labelKey: 'nav.liveQuiz', icon: 'award'},
-      {href: '/class-chat', labelKey: 'nav.classChat', icon: 'message'},
       {href: '/snap-mark', labelKey: 'nav.snapMark', icon: 'eye'},
       {href: '/family-digest', labelKey: 'nav.familyDigest', icon: 'user'},
       {href: '/learning-walls', labelKey: 'nav.learningWalls', icon: 'compass'},
@@ -81,6 +83,7 @@ export const DEFAULT_NAV_GROUPS: NavigationGroup[] = [
     items: [
       {href: '/settings', labelKey: 'nav.controlCenter', icon: 'sliders'},
       {href: '/app-info', labelKey: 'nav.appInfo', icon: 'info'},
+      {href: '/account', labelKey: 'nav.accountAccess', icon: 'gear'},
       {href: '/support', labelKey: 'nav.support', icon: 'help'},
       {href: '/patron', labelKey: 'nav.patron', icon: 'sparkles'},
     ],
@@ -103,24 +106,18 @@ export function AppSidebar({groups = DEFAULT_NAV_GROUPS, headerSlot, footerSlot}
   const {sidebarOpen, setSidebarOpen, isMinimal} = useShell();
 
   const activeGroup = groups.find(group => group.items.some(item => routeIsActive(path, item.href)));
+  // Always expand all groups by default so that every single option is visible on the left side
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(
-    () => new Set(['learn', activeGroup?.id].filter(Boolean) as string[]),
+    () => new Set(groups.map(group => group.id)),
   );
 
   const drawerRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
-  // Auto-expand group containing active route on route change
+  // Close drawer on navigation on mobile, keeping all categories expanded and visible
   useEffect(() => {
     setSidebarOpen(false);
-    if (!activeGroup) return;
-    setExpandedGroups(current => {
-      if (current.has(activeGroup.id)) return current;
-      const next = new Set(current);
-      next.add(activeGroup.id);
-      return next;
-    });
-  }, [path, activeGroup?.id, setSidebarOpen]);
+  }, [path, setSidebarOpen]);
 
   // Handle focus trapping and keyboard navigation when drawer is open on mobile
   useEffect(() => {
@@ -271,6 +268,15 @@ export function AppSidebar({groups = DEFAULT_NAV_GROUPS, headerSlot, footerSlot}
             onClick={() => setSidebarOpen(false)}
           >
             <Icon name="gear" size={16} /> {t('nav.accountAccess')}
+          </Link>
+          <Link
+            href="/login"
+            className={path === '/login' ? 'active' : ''}
+            aria-current={path === '/login' ? 'page' : undefined}
+            onClick={() => setSidebarOpen(false)}
+            style={{display: 'flex', alignItems: 'center', gap: 6, color: '#38bdf8', fontWeight: 600}}
+          >
+            <Icon name="user" size={16} /> Sign In / Switch Account
           </Link>
           <LanguageSwitcher className="select sidebar-language" showLanguageName />
           <span>{t('shell.offlineFirst')}</span>

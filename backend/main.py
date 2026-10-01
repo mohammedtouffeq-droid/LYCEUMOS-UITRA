@@ -85,6 +85,7 @@ from routers import (
     study_timer_oral,
     exam_engine,
     voice_help_agent,
+    visual_engine,
 )
 from lyceum_ai_engine.routers import tutor_chat as ai_tutor_engine_router
 from lyceum_ai_engine.routers import expert_brain as expert_brain_router
@@ -250,6 +251,7 @@ app.include_router(app_info.router)
 app.include_router(study_timer_oral.router)
 app.include_router(exam_engine.router)
 app.include_router(voice_help_agent.router)
+app.include_router(visual_engine.router)
 app.include_router(courses.router, tags=["courses"])
 app.include_router(quiz.router, tags=["quiz"])
 # [V2-V4] tutor, flashcards, adaptive practice/revision, gamification

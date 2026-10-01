@@ -25,6 +25,7 @@ const enMessages: MessageMap = {
   'nav.memoryEngine': 'Memory Engine',
   'nav.learningOS': 'Global Learning OS',
   'nav.codex': '⚡ Lyceum Codex (AI Studio)',
+  'nav.visualEngine': '🎨 3Blue1Brown Concept Engine',
   'nav.videoLectures': 'Video Lectures',
   'nav.studyTimer': 'Study Timer & Oral Test',
   'nav.examGenerator': '100/100 Exam & MCQ Generator',

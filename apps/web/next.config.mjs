@@ -26,7 +26,9 @@ const nextConfig = {
       },
     ];
   },
-  experimental: {},
+  experimental: {
+    allowedDevOrigins: ['*.trycloudflare.com', 'named-triangle-powell-sales.trycloudflare.com', 'localhost:3000'],
+  },
 };
 export default nextConfig;
 

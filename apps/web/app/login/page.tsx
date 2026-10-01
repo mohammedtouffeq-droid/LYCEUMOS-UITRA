@@ -115,8 +115,8 @@ export default function Login() {
         setMsgType('error');
         return;
       }
-      if (password.length < 6) {
-        setMsg('Password must be at least 6 characters long.');
+      if (password.length < 8) {
+        setMsg('Password must be at least 8 characters long.');
         setMsgType('error');
         return;
       }

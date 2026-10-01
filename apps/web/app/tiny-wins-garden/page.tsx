@@ -396,6 +396,88 @@ export default function TinyWinsGardenPage() {
             </div>
           </div>
 
+          {/* Easy-to-understand Visual Guide Banner in Hindi & English */}
+          <div style={{
+            background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%)',
+            border: '1px solid rgba(56, 189, 248, 0.3)',
+            borderRadius: '16px',
+            padding: '20px 24px',
+            marginBottom: '24px',
+            boxShadow: '0 8px 30px rgba(0,0,0,0.3)',
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '14px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span style={{ fontSize: '20px' }}>💡</span>
+                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: '#f8fafc' }}>
+                  Tiny Wins Garden Kya Hai aur Kaise Kaam Karta Hai? (Guide)
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const target = plants.find(p => p.next_review_in_days === 0) || plants[0];
+                  if (target) {
+                    setSelectedPlant(target);
+                    setShowReviewModal(true);
+                  }
+                }}
+                style={{
+                  padding: '9px 18px',
+                  borderRadius: '10px',
+                  background: 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)',
+                  border: 'none',
+                  color: '#ffffff',
+                  fontWeight: 700,
+                  fontSize: '13px',
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  boxShadow: '0 4px 14px rgba(34, 197, 94, 0.4)',
+                }}
+              >
+                <span>💧 Try 1-Click Demo (Water Plant Now)</span>
+              </button>
+            </div>
+
+            <p style={{ fontSize: '14px', color: '#94a3b8', lineHeight: 1.6, margin: '0 0 16px 0' }}>
+              Scientifically proven <strong style={{ color: '#38bdf8' }}>SuperMemo-2 (SM-2) Spaced Repetition</strong> algorithm: Jab hum koi topic padhte hain, dimagh 24 ghante me 80% bhool jata hai. Yeh garden theek us din aapko revision yaad dilata hai jab aap bhoolne wale hote ho — taaki woh topic aapke permanent subconscious memory me chala jaye!
+            </p>
+
+            {/* 3 Step Visual Cards */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '14px' }}>
+              <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '12px', padding: '14px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                  <span style={{ fontSize: '20px' }}>🌱</span>
+                  <b style={{ color: '#86efac', fontSize: '14px' }}>Step 1: Plant a Seed</b>
+                </div>
+                <div style={{ fontSize: '12px', color: '#cbd5e1', lineHeight: 1.5 }}>
+                  Har naya concept, formula ya question ek nanha beej (Seed) hota hai. Naye formula seekhte hi garden me plant karein.
+                </div>
+              </div>
+
+              <div style={{ background: 'rgba(56, 189, 248, 0.08)', border: '1px solid rgba(56, 189, 248, 0.25)', borderRadius: '12px', padding: '14px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                  <span style={{ fontSize: '20px' }}>💧</span>
+                  <b style={{ color: '#38bdf8', fontSize: '14px' }}>Step 2: Water with Revision</b>
+                </div>
+                <div style={{ fontSize: '12px', color: '#cbd5e1', lineHeight: 1.5 }}>
+                  Paudhe par tap karein, sawal ka answer sochein aur <strong>&quot;Water Plant 💧&quot;</strong> dabayein. Revision se paudha Sprout 🌿 se Bud 🌸 banta hai.
+                </div>
+              </div>
+
+              <div style={{ background: 'rgba(245, 158, 11, 0.08)', border: '1px solid rgba(245, 158, 11, 0.25)', borderRadius: '12px', padding: '14px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                  <span style={{ fontSize: '20px' }}>🌳</span>
+                  <b style={{ color: '#fbbf24', fontSize: '14px' }}>Step 3: Golden Master Tree</b>
+                </div>
+                <div style={{ fontSize: '12px', color: '#cbd5e1', lineHeight: 1.5 }}>
+                  4-5 baar sahi answer dene par paudha ek Mazboot Golden Tree ban jata hai. Iska matlab yeh topic exam tak aap kabhi nahi bhoolenge!
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* Toast Notification */}
           {wateringMessage && (
             <div style={{

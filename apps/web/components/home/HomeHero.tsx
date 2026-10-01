@@ -141,14 +141,17 @@ export function HomeHero({ isGuest, displayName }: HomeHeroProps) {
               multimodal lessons, adaptive practice loops, and structured collaborative study rooms.
             </p>
             <div className="hero-button-row">
-              <Link className="btn-brand-primary" href="/tutor">
-                Start Learning as Guest
+              <Link className="btn-brand-primary" href="/visual-engine" style={{background: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)', boxShadow: '0 4px 14px rgba(59, 130, 246, 0.4)'}}>
+                🎨 3Blue1Brown Visual Engine
               </Link>
-              <Link className="btn-brand-ghost" href="/curriculum">
-                Explore 23 Curricula
+              <Link className="btn-brand-ghost" href="/tutor">
+                AI Tutor
               </Link>
-              <Link className="btn-brand-ghost" href="/practice">
-                Practice Arena
+              <Link className="btn-brand-ghost" href="/video-lectures">
+                Hindi Video Classes
+              </Link>
+              <Link className="btn-brand-ghost" href="/tiny-wins-garden">
+                SM-2 Garden
               </Link>
               <Link className="btn-brand-ghost" href="/login">
                 Sign In

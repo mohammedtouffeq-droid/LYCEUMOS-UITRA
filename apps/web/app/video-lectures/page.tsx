@@ -10,7 +10,7 @@ import { VideoPlayerModal, type VideoLectureItem } from '../../lib/video-lecture
 
 export default function VideoLecturesPage() {
   const [languages, setLanguages] = useState<{ language: string; count: number }[]>([]);
-  const [selectedLanguage, setSelectedLanguage] = useState<string>('');
+  const [selectedLanguage, setSelectedLanguage] = useState<string>('Hindi');
 
   const [boards, setBoards] = useState<{ board: string; count: number }[]>([]);
   const [selectedBoard, setSelectedBoard] = useState<string>('');
