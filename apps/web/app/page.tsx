@@ -21,6 +21,7 @@ import {
   EcosystemNavigator,
   GuestLearningCockpit,
   TinyWinsGardenWidget,
+  HomeVideoLecturesSection,
   type HomeViewMode,
 } from '../components/home';
 import { WorldGamificationEngine } from '../components/gamification/WorldGamificationEngine';
@@ -101,6 +102,9 @@ export default function Home() {
 
         {/* SuperMemo SM-2 Botanical Garden */}
         <TinyWinsGardenWidget />
+
+        {/* 📺 Direct Live Educational Video Lectures Section on Home Page */}
+        <HomeVideoLecturesSection />
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, margin: '14px 0' }}>
           <HomeViewSwitcher currentMode={viewMode} onModeChange={setViewMode} />
@@ -212,6 +216,9 @@ export default function Home() {
 
           {/* SuperMemo SM-2 Botanical Garden */}
           <TinyWinsGardenWidget />
+
+          {/* 📺 Direct Live Educational Video Lectures Section on Home Page */}
+          <HomeVideoLecturesSection />
 
           {/* Primary Dashboard Grid */}
           <div className="home-grid wide-first" style={{ marginTop: 18 }}>

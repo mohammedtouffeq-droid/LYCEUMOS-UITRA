@@ -751,6 +751,9 @@ export default function VideoLecturesPage() {
                     src={lec.thumbnail_url || `https://i.ytimg.com/vi/${lec.youtube_video_id}/hqdefault.jpg`}
                     alt={lec.original_title}
                     loading="lazy"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = 'https://i.ytimg.com/vi/kKKM8Y-u7ds/hqdefault.jpg';
+                    }}
                     style={{
                       position: 'absolute',
                       top: 0,

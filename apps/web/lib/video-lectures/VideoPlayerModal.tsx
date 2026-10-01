@@ -53,9 +53,10 @@ const VERIFIED_SUBJECT_VIDEOS: Record<string, string[]> = {
 
 function getEmbedVideoId(lecture: VideoLectureItem): string {
   const id = (lecture.youtube_video_id || '').trim();
-  // Check if ID is synthetic: e.g. starts with G1m, H6x, or contains non-alphanumeric, or wrong length
-  const isSynthetic = !id || id.length !== 11 || /^[A-Z0-9]{3}[a-z0-9]{5}[0-9a-f]{3}$/.test(id);
-  if (!isSynthetic) return id;
+  // Valid standard YouTube video ID format
+  if (id && id.length === 11 && /^[a-zA-Z0-9_-]{11}$/.test(id)) {
+    return id;
+  }
 
   const pool = VERIFIED_SUBJECT_VIDEOS[lecture.subject] || VERIFIED_SUBJECT_VIDEOS['Science'] || ['kKKM8Y-u7ds'];
   let hash = 0;
@@ -93,7 +94,7 @@ export function VideoPlayerModal({ lecture, onClose, onSelectLecture }: VideoPla
   if (!lecture) return null;
 
   const embedVideoId = getEmbedVideoId(lecture);
-  const directYoutubeSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(lecture.original_title + ' ' + (lecture.language || 'Hindi') + ' class lecture')}`;
+  const directYoutubeWatchUrl = `https://www.youtube.com/watch?v=${embedVideoId}`;
 
   const handleBookmark = async () => {
     if (savingBookmark || bookmarked) return;
@@ -274,7 +275,7 @@ export function VideoPlayerModal({ lecture, onClose, onSelectLecture }: VideoPla
               </div>
             </div>
             <a
-              href={directYoutubeSearchUrl}
+              href={directYoutubeWatchUrl}
               target="_blank"
               rel="noopener noreferrer"
               style={{
