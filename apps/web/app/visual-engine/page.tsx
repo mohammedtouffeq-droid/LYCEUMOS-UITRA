@@ -679,7 +679,55 @@ export default function VisualEnginePage() {
       ctx.fillText('💥 MISCONCEPTION CRASH: Newton III Violation!', cx, cy - 80);
       ctx.font = '15px "Inter", sans-serif';
       ctx.fillStyle = '#cbd5e1';
-      ctx.fillText('If Action > Reaction, momentum violates conservation and the car explodes backwards!', cx, cy - 50);
+      ctx.fillText('If Action > Reaction, momentum is violated and the car explodes backwards!', cx, cy - 50);
+
+    } else if (simState.type === 'motionless_idle') {
+      // Zero Effort / "idk" State: Frozen motionless cart with large red ???
+      const carX = cx - 45;
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(carX, cy + 30, 90, 35);
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(carX + 20, cy + 65, 12, 0, Math.PI * 2);
+      ctx.arc(carX + 70, cy + 65, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Floating question marks ???
+      ctx.font = 'bold 36px "Inter", sans-serif';
+      ctx.fillStyle = '#ef4444';
+      ctx.textAlign = 'center';
+      ctx.fillText('? ? ?', cx, cy);
+
+      ctx.font = 'bold 20px "Inter", sans-serif';
+      ctx.fillStyle = '#f87171';
+      ctx.fillText('❌ NO FORCE DETECTED: Zero Explanation Provided (0 XP)', cx, cy - 80);
+      ctx.font = '14px "Inter", sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('Cart is completely frozen. Please explain the real physics to give it motion!', cx, cy - 50);
+
+    } else if (simState.type === 'equilibrium_confusion') {
+      // Incomplete / Partial Logic: Rapid horizontal wobble in place
+      const wobbleOffset = Math.sin(simState.progress * 16) * 10;
+      const carX = (cx - 45) + wobbleOffset;
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(carX, cy + 30, 90, 35);
+      ctx.fillStyle = '#000000';
+      ctx.beginPath();
+      ctx.arc(carX + 20, cy + 65, 12, 0, Math.PI * 2);
+      ctx.arc(carX + 70, cy + 65, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Opposing balanced vectors canceling each other out
+      drawVector(ctx, carX + 90, cy + 45, carX + 150, cy + 45, '#ef4444', 'Action (50N)');
+      drawVector(ctx, carX, cy + 45, carX - 60, cy + 45, '#ef4444', 'Reaction (-50N)');
+
+      ctx.font = 'bold 20px "Inter", sans-serif';
+      ctx.fillStyle = '#fbbf24';
+      ctx.textAlign = 'center';
+      ctx.fillText('⚠️ CONFUSION LOCK: Forces Appear Balanced (Incomplete Logic)', cx, cy - 80);
+      ctx.font = '14px "Inter", sans-serif';
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText('Explain why they act on DIFFERENT bodies & how GROUND pushes horse forward!', cx, cy - 50);
 
     } else if (simState.type === 'stable_motion') {
       // Correct Logic: Smooth Horse & Cart Motion
@@ -799,13 +847,22 @@ export default function VisualEnginePage() {
         let p = 0;
         const crashTimer = setInterval(() => {
           p += 0.03;
-          if (p >= 1) {
-            clearInterval(crashTimer);
-          }
+          if (p >= 1) clearInterval(crashTimer);
           setCrashSimState({ active: true, type: 'car_crash', progress: Math.min(p, 1) });
         }, 30);
+      } else if (data.status === 'no_effort') {
+        // Trigger Motionless State (0 XP)
+        setCrashSimState({ active: true, type: 'motionless_idle', progress: 0 });
+      } else if (data.status === 'partial_explanation') {
+        // Trigger Wobble Animation
+        let p = 0;
+        const wobbleTimer = setInterval(() => {
+          p += 0.04;
+          if (p >= 2) clearInterval(wobbleTimer);
+          setCrashSimState({ active: true, type: 'equilibrium_confusion', progress: p });
+        }, 30);
       } else {
-        // Trigger Smooth Animation
+        // Trigger Smooth Acceleration Animation
         let p = 0;
         const smoothTimer = setInterval(() => {
           p += 0.02;
@@ -1168,31 +1225,67 @@ export default function VisualEnginePage() {
               </form>
 
               {/* Feedback Card */}
-              {protegeFeedback && (
-                <div style={{
-                  marginTop: 20,
-                  padding: 18,
-                  borderRadius: 12,
-                  background: protegeFeedback.status === 'misconception_detected' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(34, 197, 94, 0.15)',
-                  border: protegeFeedback.status === 'misconception_detected' ? '1px solid rgba(239, 68, 68, 0.4)' : '1px solid rgba(34, 197, 94, 0.4)',
-                }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                    <b style={{ color: protegeFeedback.status === 'misconception_detected' ? '#fca5a5' : '#86efac', fontSize: 15 }}>
-                      {protegeFeedback.status === 'misconception_detected' ? '💥 Misconception Detected!' : '🏆 Mastery Verified!'}
-                    </b>
-                    <span style={{ fontSize: 13, fontWeight: 700, color: '#ffffff' }}>
-                      Score: {protegeFeedback.score_awarded}/100 XP
-                    </span>
+              {protegeFeedback && (() => {
+                const isNoEffort = protegeFeedback.status === 'no_effort';
+                const isMisconception = protegeFeedback.status === 'misconception_detected';
+                const isPartial = protegeFeedback.status === 'partial_explanation';
+                const isMastery = protegeFeedback.status === 'mastery_achieved';
+
+                let badgeText = '🏆 100% Physics Mastery Verified!';
+                let badgeColor = '#86efac';
+                let bgStyle = 'rgba(34, 197, 94, 0.15)';
+                let borderStyle = '1px solid rgba(34, 197, 94, 0.4)';
+
+                if (isNoEffort) {
+                  badgeText = '❌ Zero Attempt / Low Effort Detected';
+                  badgeColor = '#f87171';
+                  bgStyle = 'rgba(239, 68, 68, 0.15)';
+                  borderStyle = '1px solid rgba(239, 68, 68, 0.5)';
+                } else if (isMisconception) {
+                  badgeText = '💥 Physical Fallacy Detected!';
+                  badgeColor = '#fca5a5';
+                  bgStyle = 'rgba(239, 68, 68, 0.18)';
+                  borderStyle = '1px solid rgba(239, 68, 68, 0.5)';
+                } else if (isPartial) {
+                  badgeText = '⚠️ Incomplete Logic (Not Verified)';
+                  badgeColor = '#fcd34d';
+                  bgStyle = 'rgba(245, 158, 11, 0.15)';
+                  borderStyle = '1px solid rgba(245, 158, 11, 0.4)';
+                }
+
+                return (
+                  <div style={{
+                    marginTop: 20,
+                    padding: 18,
+                    borderRadius: 12,
+                    background: bgStyle,
+                    border: borderStyle,
+                  }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                      <b style={{ color: badgeColor, fontSize: 15 }}>
+                        {badgeText}
+                      </b>
+                      <span style={{
+                        fontSize: 13,
+                        fontWeight: 700,
+                        padding: '3px 10px',
+                        borderRadius: 8,
+                        background: isNoEffort ? '#ef4444' : isMisconception ? '#dc2626' : isPartial ? '#d97706' : '#16a34a',
+                        color: '#ffffff'
+                      }}>
+                        Score: {protegeFeedback.score_awarded}/100 XP
+                      </span>
+                    </div>
+                    <p style={{ margin: '0 0 10px 0', fontSize: 14, color: '#e2e8f0', lineHeight: 1.5 }}>
+                      {protegeFeedback.protege_reaction}
+                    </p>
+                    <div style={{ fontSize: 13, color: '#cbd5e1', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: 10 }}>
+                      <strong style={{ color: '#fbbf24' }}>Physical Reality: </strong>
+                      {protegeFeedback.crash_simulation?.correct_intuition}
+                    </div>
                   </div>
-                  <p style={{ margin: '0 0 10px 0', fontSize: 14, color: '#e2e8f0' }}>
-                    {protegeFeedback.protege_reaction}
-                  </p>
-                  <div style={{ fontSize: 13, color: '#cbd5e1', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: 10 }}>
-                    <strong style={{ color: '#fbbf24' }}>Physical Reality: </strong>
-                    {protegeFeedback.crash_simulation?.correct_intuition}
-                  </div>
-                </div>
-              )}
+                );
+              })()}
             </div>
           )}
 

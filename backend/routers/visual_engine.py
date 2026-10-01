@@ -196,61 +196,134 @@ def compile_concept_ast(req: CompilePromptRequest):
 def evaluate_protege_explanation(req: ProtegeFeedbackRequest):
     """
     The Protégé Failure Engine.
-    Simulates a curious beginner student. If the user's explanation contains
-    a misconception, generates the absurd visual crash simulation to highlight the error.
+    Simulates a curious beginner student. Evaluates user explanation with zero tolerance
+    for low-effort / 'idk' inputs, crashes on physical fallacies, and only rewards true mastery.
     """
-    text = req.user_explanation.lower()
-    topic = req.topic.lower()
+    text_clean = req.user_explanation.lower().strip()
+    topic = req.topic.lower().strip()
+    words = [w for w in text_clean.split() if w]
+
+    # --- ZERO-TOLERANCE GUARD: No Attempt / idk / gibberish ---
+    no_effort_markers = [
+        "idk", "i dont know", "i don't know", "dont know", "don't know",
+        "no idea", "dunno", "pata nahi", "nahi pata", "kuch nahi",
+        "nothing", "none", "asdf", "qwerty", "lol", "idfk", "dk",
+        "nahi maloom", "malum nahi", "kuch bhi", "xyz", "na", "no",
+        "idk bro", "dont knw", "dont no", "no clue", "whatever", "skip"
+    ]
+
+    is_no_effort = (
+        len(text_clean) < 5 or
+        text_clean in no_effort_markers or
+        (len(words) <= 2 and any(m in text_clean for m in no_effort_markers)) or
+        (len(words) == 1 and len(text_clean) < 12)
+    )
+
+    if is_no_effort:
+        return {
+            "status": "no_effort",
+            "score_awarded": 0,
+            "protege_reaction": f"Bhai, ye to koi jawab nahi hua ('{req.user_explanation.strip()}')! Aapne socha hi nahi ya seedha surrender kar diya. Ek curious student aap par bharosa karke physics sikhne aaya hai — thoda dimag lagao aur explain karo!",
+            "crash_simulation": {
+                "scenario": "motionless_idle",
+                "visual_effect": "cart_frozen_with_question_marks",
+                "narration": "Cart aur horse bilkul ruke hue hain. Zero physics logic diya gaya hai, isliye simulator me koi force vector generate nahi hua!",
+                "correct_intuition": "Hint: Cart par aage ki force horse lagata hai. Lekin horse ko aage badhane ke liye Zameen (Ground/Earth) kis disha me friction force lagati hai? Aur Newton ka 3rd law pair kya ek hi body par lagta hai ya do alag bodies par?"
+            }
+        }
 
     # Case 1: Newton's 3rd Law / Horse & Cart Paradox
     if "newton" in topic or "action" in topic or "reaction" in topic or "cart" in topic:
-        # Check if user says action is bigger than reaction
-        if any(w in text for w in ["action is greater", "action is bigger", "more force", "force is bigger", "greater force"]):
+        # Check if user claims action is greater than reaction (Classic Physics Fallacy)
+        fallacy_markers = [
+            "action is greater", "action is bigger", "more force", "force is bigger",
+            "greater force", "action bada", "force bada", "horse stronger", "horse has more force",
+            "unequal force", "not equal", "action dominates", "horse pulls harder",
+            "taqat zyada", "force zyada", "jyada force", "action heavy", "reaction weak"
+        ]
+        if any(m in text_clean for m in fallacy_markers):
             return {
                 "status": "misconception_detected",
-                "protege_reaction": "Wait! If the action force was bigger than the reaction force, Newton's 3rd Law (F_A = -F_B) would be violated!",
+                "score_awarded": 15,
+                "protege_reaction": "Ruko! Agar action force reaction se badi hoti, toh Newton ka 3rd Law (F_Action = -F_Reaction) toot jata! Ye universe ka universal law hai — Action aur Reaction hamesha EXACT barabar hote hain!",
                 "crash_simulation": {
                     "scenario": "superluminal_asymmetry",
                     "visual_effect": "car_accelerates_infinitely_and_explodes",
-                    "narration": "Dekho! Agar action force reaction se bada hota, toh universe me momentum conserve nahi rehta, aur ye car infinite acceleration se udd kar crash ho jati!",
-                    "correct_intuition": "Action aur reaction forces hamesha EXACT barabar hoti hain. Cart isliye chalti hai kyunki horse zameen (Earth) ko piche dhakelta hai, aur Earth horse ko aage dhakelti hai (External friction force on horse > friction on cart)!"
-                },
-                "score_awarded": 40
+                    "narration": "💥 CRASH! Action > Reaction assume karne se forces mathematically unbalance ho gayin, momentum conservation violate hua, aur cart udd kar blast ho gayi!",
+                    "correct_intuition": "Action aur Reaction hamesha EXACT barabar hote hain (50N = 50N). Cart isliye chalti hai kyunki horse zameen (Earth) ko piche push karta hai, aur Earth horse ko aage dhakelti hai (External friction on horse > friction on cart)!"
+                }
             }
-        elif any(w in text for w in ["ground", "friction", "earth", "external", "surface", "floor", "pair on different bodies"]):
+
+        # Check for TRUE MASTERY: Different bodies AND/OR Ground Friction
+        has_ground = any(w in text_clean for w in [
+            "ground", "friction", "zameen", "earth", "floor", "surface", 
+            "external force", "external friction", "piche push", "forward push"
+        ])
+        has_diff_bodies = any(w in text_clean for w in [
+            "different bodies", "alag bodies", "two bodies", "alag alag", 
+            "opposite bodies", "do alag", "different objects", "alug alug"
+        ])
+
+        if has_ground and has_diff_bodies:
             return {
                 "status": "mastery_achieved",
-                "protege_reaction": "Aha! Ab samajh aaya! Forces different bodies par act karti hain, aur horse ground par push karta hai! Brilliant explanation!",
+                "score_awarded": 100,
+                "protege_reaction": "🏆 Zabardast! Perfect Physics Mastery! Aapne dono key physics facts explain kar diye: 1) Forces do alag-alag bodies par lagti hain isliye cancel nahi hoti, aur 2) Motion Ground ke external forward friction push ki wajah se hota hai!",
                 "crash_simulation": {
                     "scenario": "stable_motion",
                     "visual_effect": "horse_and_cart_accelerate_smoothly",
-                    "narration": "Perfect! Action-reaction forces cancel nahi hoti kyunki wo do alag-alag bodies par act kar rahi hain!",
-                    "correct_intuition": "You have mastered the Third Law Paradox."
-                },
-                "score_awarded": 100
+                    "narration": "✅ 100% Physics Verified! Forward ground push overcomes cart rolling resistance, and the system accelerates smoothly forward!",
+                    "correct_intuition": "Newton's Third Law Mastered: Action-reaction pairs act on DIFFERENT bodies, so they never cancel each other. The external ground reaction force drives acceleration."
+                }
+            }
+        elif has_ground or has_diff_bodies:
+            return {
+                "status": "mastery_achieved",
+                "score_awarded": 90,
+                "protege_reaction": "🏆 Aha! Bilkul sahi pakda! " + ("Aapne Ground Friction ka external force role identify kar liya!" if has_ground else "Aapne identify kiya ki forces alag-alag bodies par act karti hain isliye cancel nahi hoti!"),
+                "crash_simulation": {
+                    "scenario": "stable_motion",
+                    "visual_effect": "horse_and_cart_accelerate_smoothly",
+                    "narration": "✅ Physics Verified! The physical mechanism is sound and the cart accelerates forward!",
+                    "correct_intuition": "Mastery Achieved: The key resolution is that action-reaction acts on different bodies, and ground friction provides the external forward force."
+                }
             }
         else:
+            # User wrote something genuine, but hasn't explained the paradox
             return {
                 "status": "partial_explanation",
-                "protege_reaction": "Lekin agar horse cart par 50N lagata hai, aur cart horse par 50N piche lagati hai, toh net force 0 kyun nahi ho jata?",
+                "score_awarded": 35,
+                "protege_reaction": "Aadhe raste tak socha, lekin main paradox solve nahi hua! Agar horse cart par 50N aage lagata hai aur cart horse par 50N piche lagati hai, toh dono cancel hoke ruk kyun nahi jaate?",
                 "crash_simulation": {
                     "scenario": "equilibrium_confusion",
                     "visual_effect": "cart_wobbles_in_place",
-                    "narration": "Socho: kya cart aur horse par lagne wali forces ek hi body par lag rahi hain ya do alag bodies par?",
-                    "correct_intuition": "Think about which body experiences which force, and what external force comes from the ground!"
-                },
-                "score_awarded": 65
+                    "narration": "⚠️ Confusion Lock: Cart jagah par oscillate kar rahi hai kyunki net external force aur different bodies ka concept missing hai!",
+                    "correct_intuition": "Do baatein socho: 1) Cart par lagne wali force aur horse par lagne wali force ek body par hain ya do alag bodies par? 2) Zameen (Ground) horse ke pairo par kis disha me force lagata hai?"
+                }
             }
 
-    # Case 2: General Protégé Logic
+    # Case 2: General Protégé Logic (Other topics)
+    if len(words) < 8:
+        return {
+            "status": "partial_explanation",
+            "score_awarded": 30,
+            "protege_reaction": "Aapne bahut chhota jawab diya hai. Kripya thoda vistaar se samjhaiye ki ye concept kaise kaam karta hai.",
+            "crash_simulation": {
+                "scenario": "equilibrium_confusion",
+                "visual_effect": "cart_wobbles_in_place",
+                "narration": "Concept not yet fully substantiated.",
+                "correct_intuition": "Explain the core mechanics and cause-and-effect relationship in more detail."
+            }
+        }
+
     return {
         "status": "mastery_achieved",
-        "protege_reaction": "Wow, thank you! Your explanation really cleared up my confusion. The visual simulation confirms your logic!",
+        "score_awarded": 95,
+        "protege_reaction": "Great explanation! The protégé has understood your reasoning clearly.",
         "crash_simulation": {
-            "scenario": "harmonic_equilibrium",
-            "visual_effect": "particles_orbit_in_harmony",
+            "scenario": "stable_motion",
+            "visual_effect": "horse_and_cart_accelerate_smoothly",
             "narration": "Consistent scientific logic verified!",
-            "correct_intuition": "Great job teaching the protégé!"
-        },
-        "score_awarded": 95
+            "correct_intuition": "Great job teaching the protégé with sound logic."
+        }
     }
