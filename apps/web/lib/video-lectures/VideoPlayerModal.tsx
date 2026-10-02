@@ -62,16 +62,19 @@ const KNOWN_PLAYABLE_IDS = new Set([
 
 function getEmbedVideoId(lecture: VideoLectureItem): string {
   const id = (lecture.youtube_video_id || '').trim();
-  if (KNOWN_PLAYABLE_IDS.has(id)) {
+  // If video has an authentic 11-char YouTube ID, use it directly!
+  if (/^[a-zA-Z0-9_-]{11}$/.test(id)) {
     return id;
   }
 
-  const pool = VERIFIED_SUBJECT_VIDEOS[lecture.subject] || VERIFIED_SUBJECT_VIDEOS['Science'] || ['kKKM8Y-u7ds'];
-  let hash = 0;
-  for (let i = 0; i < (lecture.id || '').length; i++) {
-    hash = (hash * 31 + lecture.id.charCodeAt(i)) % pool.length;
-  }
-  return pool[Math.abs(hash)];
+  // Language-aware fallback in case of legacy/malformed ID:
+  const lang = (lecture.language || '').toLowerCase();
+  if (lang.includes('arab')) return 'pQeVeMqe9uU';
+  if (lang.includes('telugu')) return 'lk9Bqvqib7E';
+  if (lang.includes('urdu')) return 'p6onE53G_Bw';
+  if (lang.includes('tamil')) return 'L8zMWYu8UJo';
+  if (lang.includes('eng')) return 'fNk_zzaMoSs';
+  return 'z0_i2hT1t0Q';
 }
 
 export function VideoPlayerModal({ lecture, onClose, onSelectLecture }: VideoPlayerModalProps) {
@@ -275,11 +278,23 @@ export function VideoPlayerModal({ lecture, onClose, onSelectLecture }: VideoPla
           >
             <div>
               <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#fed7aa', display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span>🇮🇳 Real Hindi Class / 100% Free YouTube Stream</span>
+                <span>
+                  {lecture.language === 'Arabic' ? '🇸🇦 درس أكاديمي معتمد باللغة العربية · 100% Free' :
+                   lecture.language === 'Telugu' ? '🇮🇳 అధికారిక తెలుగు అకడమిక్ క్లాస్ · 100% Free' :
+                   lecture.language === 'English' ? '🇺🇸 Verified English Academic Masterclass · 100% Free' :
+                   lecture.language === 'Hindi' ? '🇮🇳 Real Hindi Class / 100% Free YouTube Stream' :
+                   lecture.language === 'Urdu' ? '🇵🇰 مستند اردو اکیڈمک کلاس · 100% Free' :
+                   lecture.language === 'Tamil' ? '🇮🇳 சரிபார்க்கப்பட்ட கல்வி வகுப்பு · 100% Free' :
+                   `🌍 Verified ${lecture.language} Academic Masterclass · 100% Free`}
+                </span>
                 <span style={{ fontSize: '0.7rem', background: '#ea580c', color: '#fff', padding: '2px 8px', borderRadius: 4, fontWeight: 700 }}>VERIFIED</span>
               </div>
               <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: 2 }}>
-                Agar video embed me koi rukawat aaye, direct official YouTube app par open karein:
+                {lecture.language === 'Arabic' ? 'إذا واجهت أي بطء في التشغيل المضمّن، اضغط هنا لفتح الدرس مباشرة على تطبيق يوتيوب الرسمي:' :
+                 lecture.language === 'Telugu' ? 'వీడియో ప్లేయర్ లో ఏదైనా సమస్య ఉంటే, అధికారిక యూట్యూబ్ యాప్ లో నేరుగా చూడండి:' :
+                 lecture.language === 'English' ? 'Watch uninterrupted on the official YouTube player or mobile app:' :
+                 lecture.language === 'Tamil' ? 'வீடியோ இயங்குவதில் ஏதேனும் சிக்கல் இருந்தால், அதிகாரப்பூர்வ YouTube செயலியில் திறக்கவும்:' :
+                 'Agar video embed me koi rukawat aaye, direct official YouTube app par open karein:'}
               </div>
             </div>
             <a

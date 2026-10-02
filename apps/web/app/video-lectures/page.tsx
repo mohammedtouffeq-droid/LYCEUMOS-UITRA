@@ -44,6 +44,16 @@ export default function VideoLecturesPage() {
         if (Array.isArray(parsed)) setWatchHistory(parsed);
       }
     } catch {}
+
+    if (typeof window !== 'undefined') {
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlLang = urlParams.get('language') || urlParams.get('lang');
+      if (urlLang) setSelectedLanguage(urlLang);
+      const urlSubj = urlParams.get('subject');
+      if (urlSubj) setSelectedSubject(urlSubj);
+      const urlQ = urlParams.get('q');
+      if (urlQ) setSearchQuery(urlQ);
+    }
   }, []);
 
   function handleSelectLecture(lecture: VideoLectureItem) {
@@ -222,12 +232,44 @@ export default function VideoLecturesPage() {
           </span>
           <button
             type="button"
-            onClick={() => { setSelectedLanguage('English'); setSelectedSubject('English'); setSearchQuery(''); setSelectedBoard(''); }}
+            onClick={() => { setShowHistoryOnly(false); setSelectedLanguage('Arabic'); setSelectedSubject(''); setSearchQuery(''); setSelectedBoard(''); }}
             style={{
               padding: '6px 14px',
               borderRadius: '20px',
-              backgroundColor: (selectedLanguage === 'English' && selectedSubject === 'English') ? '#0284c7' : '#1e293b',
-              border: (selectedLanguage === 'English' && selectedSubject === 'English') ? '1px solid #38bdf8' : '1px solid rgba(56, 189, 248, 0.4)',
+              backgroundColor: (!showHistoryOnly && selectedLanguage === 'Arabic') ? '#059669' : '#1e293b',
+              border: (!showHistoryOnly && selectedLanguage === 'Arabic') ? '1px solid #34d399' : '1px solid rgba(52, 211, 153, 0.4)',
+              color: '#ffffff',
+              fontSize: '0.82rem',
+              cursor: 'pointer',
+              fontWeight: 700,
+            }}
+          >
+            🇸🇦 اللغة العربية (Arabic Exam & Grammar)
+          </button>
+          <button
+            type="button"
+            onClick={() => { setShowHistoryOnly(false); setSelectedLanguage('Telugu'); setSelectedSubject(''); setSearchQuery(''); setSelectedBoard(''); }}
+            style={{
+              padding: '6px 14px',
+              borderRadius: '20px',
+              backgroundColor: (!showHistoryOnly && selectedLanguage === 'Telugu') ? '#0d9488' : '#1e293b',
+              border: (!showHistoryOnly && selectedLanguage === 'Telugu') ? '1px solid #2dd4bf' : '1px solid rgba(45, 212, 191, 0.4)',
+              color: '#ffffff',
+              fontSize: '0.82rem',
+              cursor: 'pointer',
+              fontWeight: 700,
+            }}
+          >
+            🇮🇳 తెలుగు మాధ్యమం (Telugu Medium STEM)
+          </button>
+          <button
+            type="button"
+            onClick={() => { setSelectedLanguage('English'); setSelectedSubject('English Grammar'); setSearchQuery(''); setSelectedBoard(''); }}
+            style={{
+              padding: '6px 14px',
+              borderRadius: '20px',
+              backgroundColor: (selectedLanguage === 'English' && selectedSubject === 'English Grammar') ? '#0284c7' : '#1e293b',
+              border: (selectedLanguage === 'English' && selectedSubject === 'English Grammar') ? '1px solid #38bdf8' : '1px solid rgba(56, 189, 248, 0.4)',
               color: '#ffffff',
               fontSize: '0.82rem',
               cursor: 'pointer',

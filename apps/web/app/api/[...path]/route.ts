@@ -241,7 +241,8 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
 
   if (pathStr === 'video-lectures/chapters') {
     const subject = searchParams.get('subject') || '';
-    const catalog = getCatalogVideos({ subject, limit: 100 });
+    const lang = searchParams.get('language') || undefined;
+    const catalog = getCatalogVideos({ language: lang, subject, limit: 100 });
     const chapMap = new Map<string, number>();
     catalog.items.forEach(v => {
       chapMap.set(v.chapter, (chapMap.get(v.chapter) || 0) + 1);
