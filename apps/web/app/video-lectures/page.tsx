@@ -166,11 +166,51 @@ export default function VideoLecturesPage() {
           title="Curated All-India Educational Lectures"
           description="Explore over 7,800 authentic academic lectures across CBSE, ICSE, SSC, State Boards, and competitive exams. Multi-language verified sources with exact chapter and topic taxonomy."
           actions={
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <StatusBadge intent="success">
                 <span style={{ display: 'inline-block', width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#10b981', marginRight: '4px' }} />
                 7,800+ Verified Lectures
               </StatusBadge>
+              <button
+                type="button"
+                onClick={() => {
+                  const text = encodeURIComponent("Bhai, ye check kar! Lyceum par sari NCERT & State Board video classes aur AI Tutor 100% free hai: " + (typeof window !== 'undefined' ? window.location.origin : '') + "/video-lectures");
+                  window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
+                }}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '6px 12px',
+                  borderRadius: '8px',
+                  background: '#25D366',
+                  color: '#ffffff',
+                  fontSize: '0.8rem',
+                  fontWeight: 700,
+                  border: 'none',
+                  cursor: 'pointer',
+                }}
+              >
+                <span>📲</span> Share to WhatsApp
+              </button>
+              <a
+                href="/patron"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '6px 12px',
+                  borderRadius: '8px',
+                  background: 'rgba(234, 179, 8, 0.15)',
+                  color: '#facc15',
+                  border: '1px solid rgba(234, 179, 8, 0.4)',
+                  fontSize: '0.8rem',
+                  fontWeight: 700,
+                  textDecoration: 'none',
+                }}
+              >
+                <span>💛</span> Support Lyceum
+              </a>
             </div>
           }
         />
