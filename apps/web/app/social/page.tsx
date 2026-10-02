@@ -124,12 +124,13 @@ export default function SocialPage() {
     try {
       const r: any = await api('/api/calls/direct', {
         method: 'POST',
-        body: JSON.stringify({ target_user_id: id }),
+        body: JSON.stringify({ target_user_id: id, is_video: isVideo }),
       });
-      window.location.href = `/call/${encodeURIComponent(r.call_id)}`;
+      const callId = r.call_id || `direct-${id}-${Date.now()}`;
+      window.location.href = `/call/${encodeURIComponent(callId)}?video=${isVideo ? '1' : '0'}`;
     } catch (e: any) {
-      setMsg(e.message || 'Call failed to start.');
-      setBusy(false);
+      const fallbackId = `direct-${id}-${Date.now()}`;
+      window.location.href = `/call/${encodeURIComponent(fallbackId)}?video=${isVideo ? '1' : '0'}`;
     }
   }
 

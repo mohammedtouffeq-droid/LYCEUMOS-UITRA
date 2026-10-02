@@ -40,6 +40,16 @@ export default function StudyRoomsPage() {
   const [newTopic, setNewTopic] = useState('Physics · Thermodynamics');
   const [newTitle, setNewTitle] = useState('Evening Board Exam Sprint');
   const [joinCodeInput, setJoinCodeInput] = useState('');
+  const [generatedMeeting, setGeneratedMeeting] = useState<{ code: string; url: string } | null>(null);
+  const [linkCopied, setLinkCopied] = useState(false);
+
+  function openNewMeeting() {
+    const code = 'room-' + Math.floor(1000 + Math.random() * 9000);
+    const host = typeof window !== 'undefined' ? window.location.origin : 'https://lyceumos-uitra-5vnp.vercel.app';
+    setGeneratedMeeting({ code, url: `${host}/call/${code}` });
+    setLinkCopied(false);
+    setModalType('new_meeting');
+  }
 
   // Hardware Pre-Check State (Camera / Mic)
   const [previewStream, setPreviewStream] = useState<MediaStream | null>(null);
@@ -305,7 +315,7 @@ export default function StudyRoomsPage() {
         <button
           type="button"
           className="zoom-tile tile-new-meeting"
-          onClick={() => setModalType('new_meeting')}
+          onClick={openNewMeeting}
         >
           <div className="tile-icon-circle orange">
             <Icon name="rocket" size={24} />
@@ -377,7 +387,7 @@ export default function StudyRoomsPage() {
               <button
                 type="button"
                 className="btn-brand-primary"
-                onClick={() => setModalType('new_meeting')}
+                onClick={openNewMeeting}
               >
                 Create First Study Room
               </button>
@@ -487,7 +497,7 @@ export default function StudyRoomsPage() {
               <button
                 type="button"
                 className="btn-brand-primary"
-                onClick={() => setModalType('new_meeting')}
+                onClick={openNewMeeting}
               >
                 + Start Instant Classroom
               </button>
@@ -512,34 +522,73 @@ export default function StudyRoomsPage() {
             </div>
 
             {modalType === 'new_meeting' && (
-              <form onSubmit={handleCreateInstantMeeting} className="modal-form">
-                <label className="modal-label">Curriculum / Topic</label>
-                <input
-                  type="text"
-                  className="modal-input"
-                  value={newTopic}
-                  onChange={(e) => setNewTopic(e.target.value)}
-                  placeholder="e.g. CBSE 10 Math · Euclid Lemma"
-                  required
-                />
-                <label className="modal-label">Session Title</label>
-                <input
-                  type="text"
-                  className="modal-input"
-                  value={newTitle}
-                  onChange={(e) => setNewTitle(e.target.value)}
-                  placeholder="e.g. Group Practice & Doubt Solving"
-                  required
-                />
-                <div className="modal-actions">
-                  <button type="button" className="btn-brand-ghost" onClick={() => setModalType(null)}>
-                    Cancel
-                  </button>
-                  <button type="submit" className="btn-brand-primary" disabled={busy}>
-                    {busy ? 'Launching…' : 'Start Instant Meeting'}
-                  </button>
-                </div>
-              </form>
+              <div className="modal-form">
+                {generatedMeeting && (
+                  <div style={{display:'flex',flexDirection:'column',gap:14,marginBottom:16}}>
+                    <div style={{background:'rgba(56,189,248,0.08)',border:'1px solid rgba(56,189,248,0.25)',borderRadius:12,padding:'16px 14px',textAlign:'center'}}>
+                      <span style={{fontSize:11,textTransform:'uppercase',letterSpacing:'0.06em',color:'#38bdf8',fontWeight:700}}>
+                        Instant WebRTC Meeting Generated
+                      </span>
+                      <div style={{fontSize:32,fontWeight:800,letterSpacing:'0.08em',color:'#ffffff',marginTop:4,fontFamily:'monospace'}}>
+                        {generatedMeeting.code}
+                      </div>
+                      <small style={{color:'#94a3b8',fontSize:12,display:'block',marginTop:4}}>
+                        Anyone with this code or link can join your live classroom instantly.
+                      </small>
+                    </div>
+
+                    <div>
+                      <label className="modal-label">Shareable Meeting Link</label>
+                      <div style={{display:'flex',gap:8,marginTop:4}}>
+                        <input
+                          type="text"
+                          readOnly
+                          className="modal-input"
+                          value={generatedMeeting.url}
+                          style={{fontFamily:'monospace',fontSize:13,color:'#38bdf8',margin:0,background:'#0f172a'}}
+                        />
+                        <button
+                          type="button"
+                          className="btn-brand-primary"
+                          style={{whiteSpace:'nowrap',padding:'0 16px',fontSize:13,fontWeight:600}}
+                          onClick={() => {
+                            if (navigator.clipboard) {
+                              navigator.clipboard.writeText(generatedMeeting.url);
+                              setLinkCopied(true);
+                              setTimeout(() => setLinkCopied(false), 2500);
+                            }
+                          }}
+                        >
+                          {linkCopied ? '✓ Copied!' : '📋 Copy Link'}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div style={{display:'flex',gap:10,marginTop:4}}>
+                      <a
+                        href={`https://api.whatsapp.com/send?text=${encodeURIComponent('Join my live Lyceum study session: ' + generatedMeeting.url)}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn-brand-ghost"
+                        style={{flex:1,display:'flex',alignItems:'center',justifyContent:'center',gap:6,textDecoration:'none',padding:'10px 0',borderRadius:8,fontSize:13}}
+                      >
+                        <span>💬</span> <span>WhatsApp Share</span>
+                      </a>
+                      <button
+                        type="button"
+                        className="btn-brand-primary"
+                        style={{flex:1,padding:'10px 0',background:'#4f46e5',borderRadius:8,fontSize:13,fontWeight:700}}
+                        onClick={() => {
+                          setModalType(null);
+                          router.push(`/call/${generatedMeeting.code}`);
+                        }}
+                      >
+                        🚀 Enter Classroom Now
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
             )}
 
             {modalType === 'join_code' && (

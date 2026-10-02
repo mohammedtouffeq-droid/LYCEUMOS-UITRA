@@ -69,22 +69,34 @@ export default function CallPage(){
 
  async function startMedia(iceServers:RTCIceServer[]){
    currentIce.current=iceServers;
+   const isVideoDisabled = typeof window !== 'undefined' && (
+     new URLSearchParams(window.location.search).get('video') === '0' ||
+     new URLSearchParams(window.location.search).get('audioOnly') === '1'
+   );
    try{
-     const stream=await navigator.mediaDevices.getUserMedia({
-       audio:true,
-       video:{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}
+     const stream = await navigator.mediaDevices.getUserMedia({
+       audio: true,
+       video: isVideoDisabled ? false : { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } }
      });
      setLocalStream(stream);
-     if(localVideo.current){
+     if(localVideo.current && !isVideoDisabled){
        localVideo.current.srcObject=stream;
        localVideo.current.muted=true;
      }
      setMic(true);
-     setCamera(true);
+     setCamera(!isVideoDisabled);
      return stream;
    }catch(e){
-     setStatus('Microphone/Camera permission is needed for live session.');
-     throw e;
+     try {
+       const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+       setLocalStream(audioStream);
+       setMic(true);
+       setCamera(false);
+       return audioStream;
+     } catch {
+       setStatus('Microphone permission is needed for live session.');
+       throw e;
+     }
    }
  }
 
@@ -411,7 +423,18 @@ export default function CallPage(){
              </div>
              <div className="presentation-strip">
                <div className="video-tile local">
-                 <video ref={el=>{localVideo.current=el;if(el&&localStream)el.srcObject=localStream;}} autoPlay playsInline muted />
+                 <video ref={el=>{localVideo.current=el;if(el&&localStream)el.srcObject=localStream;}} autoPlay playsInline muted style={{display: camera ? 'block' : 'none'}} />
+                {!camera && (
+                  <div style={{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',height:'100%',background:'#0b1120',color:'#94a3b8',gap:12,padding:20}}>
+                    <div style={{width:80,height:80,borderRadius:'50%',background:'linear-gradient(135deg,#38bdf8,#6366f1)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:38,boxShadow:'0 0 25px rgba(56,189,248,0.4)'}}>
+                      🎧
+                    </div>
+                    <span style={{fontSize:15,fontWeight:700,color:'#f8fafc'}}>Audio Classroom Call</span>
+                    <span style={{fontSize:12,color: mic ? '#34d399' : '#f87171',background:'rgba(255,255,255,0.06)',padding:'3px 10px',borderRadius:12}}>
+                      {mic ? '● Microphone Active' : '🔇 Muted'}
+                    </span>
+                  </div>
+                )}
                  <div className="video-overlay"><b>You</b><span>{mic?'🎙':'🔇'}</span></div>
                  <div className="you-badge">YOU</div>
                </div>
@@ -426,7 +449,7 @@ export default function CallPage(){
                <video ref={el=>{localVideo.current=el;if(el&&localStream)el.srcObject=localStream;}} autoPlay playsInline muted />
                <div className="video-overlay">
                  <b>You {hand&&'✋'}</b>
-                 <span>{mic?'Mic on':'Mic off'} · {camera?'Camera on':'Camera off'}</span>
+                 <span>{mic?'Mic on':'Mic off'} · {camera?'Camera on':'Audio Mode (Camera off)'}</span>
                </div>
                <div className="you-badge">YOU</div>
              </div>

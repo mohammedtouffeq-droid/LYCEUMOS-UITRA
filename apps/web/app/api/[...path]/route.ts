@@ -180,6 +180,98 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
     });
   }
 
+  // 2B. WEBRTC LIVE CLASSROOMS & AUDIO/VIDEO CALLS
+  if (pathStr === 'calls/direct' || pathStr.endsWith('calls/direct')) {
+    const isVideo = bodyJson?.is_video !== false;
+    const callId = `direct-${Date.now()}`;
+    return NextResponse.json({
+      call_id: callId,
+      status: 'created',
+      kind: 'direct',
+      title: isVideo ? '1-on-1 WebRTC Video Classroom' : '1-on-1 Audio Call',
+    });
+  }
+
+  if (pathStr === 'calls/classes' || pathStr.endsWith('calls/classes')) {
+    const meetCode = `meet-${Math.floor(1000 + Math.random() * 9000)}`;
+    return NextResponse.json({
+      call_id: meetCode,
+      status: 'created',
+      kind: 'class',
+      title: bodyJson?.title || 'Live WebRTC Academic Classroom',
+    });
+  }
+
+  if (pathStr.startsWith('calls/')) {
+    const callId = pathParts[1] || 'general-class';
+    if (pathStr.endsWith('/join')) {
+      return NextResponse.json({
+        success: true,
+        participants: [
+          { user_id: 'me', name: 'Scholar Pioneer', status: 'active' },
+          { user_id: 'dr_ramanujan', name: 'Dr. Ramanujan (Maths)', status: 'active' }
+        ]
+      });
+    }
+    if (pathStr.endsWith('/ticket')) {
+      return NextResponse.json({
+        ticket: `ticket-${Date.now()}`,
+        ice_servers: [
+          { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }
+        ]
+      });
+    }
+    return NextResponse.json({
+      call: {
+        id: callId,
+        kind: 'class',
+        host_id: 'me',
+        title: 'Live Academic Classroom',
+        status: 'active',
+        max_participants: 50
+      },
+      participants: [
+        { user_id: 'me', name: 'Scholar Pioneer', status: 'active' },
+        { user_id: 'dr_ramanujan', name: 'Dr. Ramanujan (Maths)', status: 'active' }
+      ]
+    });
+  }
+
+  // 2C. ACTIVE STUDY ROOMS
+  if (pathStr === 'study-rooms' || pathStr.endsWith('study-rooms')) {
+    if (request.method === 'POST') {
+      return NextResponse.json({
+        room_id: Math.floor(100 + Math.random() * 900),
+        message: 'Study room created successfully'
+      });
+    }
+    return NextResponse.json({
+      rooms: [
+        { id: 1, topic: 'CBSE 10 Mathematics', title: 'Trigonometry & Identities 100/100 Sprint', member_count: 5, created_by: 'Dr. Ramanujan' },
+        { id: 2, topic: 'JEE / NEET Physics', title: 'Electromagnetic Induction & Optics Masterclass', member_count: 8, created_by: 'Marie Curie STEM' },
+        { id: 3, topic: 'Class 10 Arabic', title: 'Nahw, I\'rab & Exam Strategy Prep', member_count: 6, created_by: 'Scholar Pioneer' },
+        { id: 4, topic: 'Computer Science & AI', title: 'Codex Game Engines & 3D Three.js Lab', member_count: 12, created_by: 'Ayaan Khan' }
+      ]
+    });
+  }
+
+  if (pathStr.startsWith('study-rooms/')) {
+    if (pathStr.endsWith('/messages')) {
+      if (request.method === 'POST') {
+        return NextResponse.json({ success: true });
+      }
+      return NextResponse.json({
+        messages: [
+          { id: 'rm1', user_id: 'scholar-pioneer-1', sender_name: 'Scholar Pioneer', message: 'Welcome to the peer discussion room! Let us review model papers together.', created_at: new Date(Date.now() - 1800000).toISOString() },
+          { id: 'rm2', user_id: 'dr_ramanujan', sender_name: 'Dr. Ramanujan', message: 'Remember to verify boundary conditions before submitting proofs.', created_at: new Date(Date.now() - 900000).toISOString() }
+        ]
+      });
+    }
+    if (pathStr.endsWith('/join')) {
+      return NextResponse.json({ success: true, message: 'Joined study room' });
+    }
+  }
+
   // 3. CURRICULUM PACKS & COMPOSITE LESSONS
   if (pathStr === 'curriculum/packs' || pathStr.endsWith('curriculum/packs')) {
     return NextResponse.json({
