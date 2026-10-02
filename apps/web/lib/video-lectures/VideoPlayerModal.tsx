@@ -48,13 +48,21 @@ const VERIFIED_SUBJECT_VIDEOS: Record<string, string[]> = {
   'JavaScript': ['mU6anWqZJcc'],
   'English': ['w4QFJb9a8vo', 'kKKM8Y-u7ds'],
   'Social Science': ['w4QFJb9a8vo', 'kKKM8Y-u7ds'],
+  'English Grammar': ['w4QFJb9a8vo'],
   'Business Studies': ['w4QFJb9a8vo'],
 };
 
+const KNOWN_PLAYABLE_IDS = new Set([
+  'WUvTyaaNkzM', 'fNk_zzaMoSs', 'Y1qDKWueuMM', 'z0_i2hT1t0Q',
+  'kKKM8Y-u7ds', 'ZM8ECpBuQYE', 'w4QFJb9a8vo', '0RRVV4Diomg',
+  'aMU1RaRulSo', 'ANi709MYnWg', 'QnQe0xW_JY4', 'dPKvHrD1eS4',
+  'sQK3Yr4Sc_k', 'UrsmFxEIp5k', '_uQrJ0TkZlc', 'z9bZufPHFLU',
+  'yRpLlJmRo2w', 'eIrMbAQSU34', 'mU6anWqZJcc', 'PkZNo7MFNFg'
+]);
+
 function getEmbedVideoId(lecture: VideoLectureItem): string {
   const id = (lecture.youtube_video_id || '').trim();
-  // Valid standard YouTube video ID format
-  if (id && id.length === 11 && /^[a-zA-Z0-9_-]{11}$/.test(id)) {
+  if (KNOWN_PLAYABLE_IDS.has(id)) {
     return id;
   }
 
