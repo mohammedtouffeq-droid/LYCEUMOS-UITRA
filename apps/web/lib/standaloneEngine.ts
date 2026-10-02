@@ -737,8 +737,8 @@ export async function generateAcademicAiAnswer(question: string, subject?: strin
   const geminiKey = process.env.GEMINI_API_KEY || 'AQ.Ab8RN6LxXhyILgBt4K1mo-CzQJCK-JliXLa3-HMeeA5-uuZEfg';
   if (geminiKey) {
     const candidateModels = [
-      'models/gemini-3.5-flash-lite',
       'models/gemini-3.8-flash',
+      'models/gemini-3.5-flash-lite',
       'models/gemini-flash-lite-latest',
       'models/gemini-flash-latest'
     ];
@@ -767,7 +767,7 @@ Format your response with clean Markdown:
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/${model}:generateContent?key=${geminiKey}`;
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 3500);
+        const timeout = setTimeout(() => controller.abort(), 4500);
 
         const res = await fetch(url, {
           method: 'POST',
@@ -1365,12 +1365,20 @@ export async function generateCodexProject(body: any) {
   const pLower = prompt.toLowerCase();
   const action = body?.action || 'generate';
 
-  // 1. If Gemini API is available, synthesize files live
+  // 1. If Gemini API is available, synthesize files live with multi-model cascade
   const geminiKey = process.env.GEMINI_API_KEY || 'AQ.Ab8RN6LxXhyILgBt4K1mo-CzQJCK-JliXLa3-HMeeA5-uuZEfg';
   if (geminiKey) {
-    try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${geminiKey}`;
-      const systemInstruction = `You are Lyceum Codex Autonomous Full-Stack AI Engineer. The user wants you to build: "${prompt}".
+    const candidateModels = [
+      'models/gemini-3.8-flash',
+      'models/gemini-3.5-flash-lite',
+      'models/gemini-flash-lite-latest',
+      'models/gemini-flash-latest'
+    ];
+
+    for (const model of candidateModels) {
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/${model}:generateContent?key=${geminiKey}`;
+        const systemInstruction = `You are Lyceum Codex Autonomous Full-Stack AI Engineer. The user wants you to build: "${prompt}".
 Action: ${action}.
 Generate a complete, fully functioning, beautiful single-page interactive application.
 Return ONLY valid JSON in this exact structure:
@@ -1382,32 +1390,39 @@ Return ONLY valid JSON in this exact structure:
   },
   "raw_explanation": "## Architecture & Mathematical Principles\\n...",
   "complexity": "O(N) Animation Loop · 60 FPS",
-  "engine": "Google Gemini 2.5 Flash Neural Engine"
+  "engine": "Google Gemini 3.8 Flash Neural Engine"
 }`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: systemInstruction }] }]
-        })
-      });
-      if (res.ok) {
-        const data = await res.json();
-        const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (candidateText) {
-          const jsonMatch = candidateText.match(/\{[\s\S]*\}/);
-          if (jsonMatch) {
-            const parsed = JSON.parse(jsonMatch[0]);
-            if (parsed.files && Object.keys(parsed.files).length > 0) {
-              return {
-                ...parsed,
-                status: 'success'
-              };
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 7000);
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: systemInstruction }] }]
+          }),
+          signal: controller.signal
+        });
+        clearTimeout(timeout);
+        if (res.ok) {
+          const data = await res.json();
+          const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (candidateText) {
+            const jsonMatch = candidateText.match(/\{[\s\S]*\}/);
+            if (jsonMatch) {
+              const parsed = JSON.parse(jsonMatch[0]);
+              if (parsed.files && Object.keys(parsed.files).length > 0) {
+                const modelName = model.replace('models/', '');
+                return {
+                  ...parsed,
+                  engine: `Google Gemini (${modelName}) Neural Engine`,
+                  status: 'success'
+                };
+              }
             }
           }
         }
-      }
-    } catch {}
+      } catch {}
+    }
   }
 
   // 2. High-Quality Autonomous Presets

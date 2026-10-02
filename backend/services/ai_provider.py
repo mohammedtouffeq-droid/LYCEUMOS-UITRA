@@ -46,21 +46,31 @@ class OpenAIProvider:
 class GeminiProvider:
     name = "gemini"
     def __init__(self, api_key: str, model: str):
-        self.api_key, self.model = api_key, model
+        self.api_key = api_key
+        self.model = model or "gemini-3.8-flash"
     def generate(self, prompt: str, *, system: str = "", **kwargs: Any) -> str:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
-        payload: dict = {"contents": [{"role": "user", "parts": [{"text": prompt}]}]}
-        if system:
-            payload["systemInstruction"] = {"parts": [{"text": system}]}
-        payload["generationConfig"] = {"maxOutputTokens": int(kwargs.get("max_tokens", 2000))}
-        r = requests.post(url, params={"key": self.api_key}, json=payload, timeout=60)
-        r.raise_for_status()
-        data = r.json()
-        candidates = data.get("candidates") or []
-        if not candidates:
-            return ""
-        parts = candidates[0].get("content", {}).get("parts", [])
-        return "".join(p.get("text", "") for p in parts).strip()
+        models_to_try = [self.model, "gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-flash-latest"]
+        seen = set()
+        deduped_models = [m for m in models_to_try if not (m in seen or seen.add(m))]
+        for m in deduped_models:
+            try:
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent"
+                payload: dict = {"contents": [{"role": "user", "parts": [{"text": prompt}]}]}
+                if system:
+                    payload["systemInstruction"] = {"parts": [{"text": system}]}
+                payload["generationConfig"] = {"maxOutputTokens": int(kwargs.get("max_tokens", 2000))}
+                r = requests.post(url, params={"key": self.api_key}, json=payload, timeout=25)
+                if r.status_code == 200:
+                    data = r.json()
+                    candidates = data.get("candidates") or []
+                    if candidates:
+                        parts = candidates[0].get("content", {}).get("parts", [])
+                        text = "".join(p.get("text", "") for p in parts).strip()
+                        if text:
+                            return text
+            except Exception:
+                continue
+        return ""
 
 def get_provider() -> AIProvider:
     provider=os.getenv("AI_PROVIDER", "").lower().strip()
