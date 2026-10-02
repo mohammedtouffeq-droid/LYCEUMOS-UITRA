@@ -150,8 +150,11 @@ export function HomeHero({ isGuest, displayName }: HomeHeroProps) {
               <Link className="btn-brand-ghost" href="/video-lectures">
                 Hindi Video Classes
               </Link>
-              <Link className="btn-brand-ghost" href="/tiny-wins-garden">
-                SM-2 Garden
+              <Link className="btn-brand-ghost" href="/social" style={{borderColor: '#818cf8', color: '#c7d2fe'}}>
+                💬 Friends & Chats
+              </Link>
+              <Link className="btn-brand-ghost" href="/account" style={{borderColor: '#ec4899', color: '#fbcfe8'}}>
+                👤 Profile
               </Link>
               <Link className="btn-brand-ghost" href="/login">
                 Sign In
@@ -171,14 +174,14 @@ export function HomeHero({ isGuest, displayName }: HomeHeroProps) {
               <Link className="btn-brand-primary" href="/learning-os">
                 Continue Learning Journey
               </Link>
-              <Link className="btn-brand-ghost" href="/practice">
-                Start Practice
+              <Link className="btn-brand-ghost" href="/social" style={{borderColor: '#818cf8', color: '#c7d2fe'}}>
+                💬 Friends & Chats
+              </Link>
+              <Link className="btn-brand-ghost" href="/account" style={{borderColor: '#ec4899', color: '#fbcfe8'}}>
+                👤 Profile
               </Link>
               <Link className="btn-brand-ghost" href="/tutor">
                 AI Tutor
-              </Link>
-              <Link className="btn-brand-ghost" href="/curriculum">
-                Curriculum
               </Link>
             </div>
           </>

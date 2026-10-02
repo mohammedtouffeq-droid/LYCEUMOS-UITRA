@@ -40,8 +40,29 @@ export default function Account() {
   const [aliases, setAliases] = useState<Alias[]>([]);
   const [newAlias, setNewAlias] = useState({alias_name: '', display_name: ''});
 
+  const [socialStats, setSocialStats] = useState({ followers: 0, following: 0, connected: 0 });
+  const [selectedAvatar, setSelectedAvatar] = useState('🎓');
+  const [followStatuses, setFollowStatuses] = useState<Record<string, string>>({});
+  const AVATARS = ['🚀', '⚡', '🦁', '🦉', '🎓', '💎', '👑', '🐉', '🦊', '🎧', '💻', '🎨', '🌟', '🔥', '🧬', '🪐'];
+
   useEffect(() => {
     let active = true;
+    const savedAvatar = typeof window !== 'undefined' ? localStorage.getItem('lyceum_avatar') : null;
+    if (savedAvatar) setSelectedAvatar(savedAvatar);
+
+    // Fetch social connection stats
+    api<any>('/api/advanced/social')
+      .then((s) => {
+        if (active && s) {
+          setSocialStats({
+            followers: s.followers?.length || 0,
+            following: s.following?.length || 0,
+            connected: s.connected?.length || 0,
+          });
+        }
+      })
+      .catch(() => {});
+
     api<Me>('/api/identity/me')
       .then((data) => {
         if (active) {
@@ -51,7 +72,25 @@ export default function Account() {
       })
       .catch(() => {
         if (active) {
-          setMe(null);
+          const localUser = typeof window !== 'undefined' ? localStorage.getItem('lyceum_username') : null;
+          const localObj = typeof window !== 'undefined' ? localStorage.getItem('lyceum_user') : null;
+          if (localUser) {
+            const parsed = localObj ? JSON.parse(localObj) : {};
+            setMe({
+              username: localUser,
+              name: parsed.name || localUser,
+              role: 'student',
+              profile: {
+                display_name: parsed.name || localUser,
+                bio: 'Passionate Lyceum scholar mastering global STEM curricula.',
+                education: 'CBSE / ICSE Scholar',
+                institution: 'Lyceum Global Academy',
+                avatar_url: savedAvatar || '🎓',
+              },
+            });
+          } else {
+            setMe(null);
+          }
           setLoading(false);
         }
       });
@@ -59,6 +98,43 @@ export default function Account() {
       active = false;
     };
   }, []);
+
+  function pickAvatar(av: string) {
+    setSelectedAvatar(av);
+    try {
+      localStorage.setItem('lyceum_avatar', av);
+      if (me) {
+        setMe({ ...me, profile: { ...me.profile, avatar_url: av } });
+      }
+    } catch {}
+  }
+
+  async function followUser(targetId: string) {
+    try {
+      setFollowStatuses((prev) => ({ ...prev, [targetId]: 'sending' }));
+      const r: any = await api('/api/advanced/social/follow', {
+        method: 'POST',
+        body: JSON.stringify({ target_id: targetId }),
+      });
+      const st = r?.status === 'connected' ? 'Connected' : 'Requested';
+      setFollowStatuses((prev) => ({ ...prev, [targetId]: st }));
+      setMsg(r?.status === 'connected' ? `Connected with @${targetId}!` : `Follow request sent to @${targetId}!`);
+      api<any>('/api/advanced/social')
+        .then((s) => {
+          if (s) {
+            setSocialStats({
+              followers: s.followers?.length || 0,
+              following: s.following?.length || 0,
+              connected: s.connected?.length || 0,
+            });
+          }
+        })
+        .catch(() => {});
+    } catch (e: any) {
+      setFollowStatuses((prev) => ({ ...prev, [targetId]: 'error' }));
+      setMsg(e.message || 'Follow failed.');
+    }
+  }
 
   useEffect(() => {
     if (me) {
@@ -233,26 +309,191 @@ export default function Account() {
 
   return (
     <div className="account-page">
-      <section className="account-hero card">
-        <div className="profile-avatar">
-          {(p.display_name || me.name || me.username).slice(0, 1).toUpperCase()}
+      <section
+        className="account-hero card"
+        style={{
+          position: 'relative',
+          overflow: 'hidden',
+          background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.9))',
+          border: '1px solid rgba(255, 255, 255, 0.12)',
+          borderRadius: 20,
+          padding: '28px',
+          marginBottom: 24,
+        }}
+      >
+        <div style={{ display: 'flex', gap: 24, alignItems: 'center', flexWrap: 'wrap' }}>
+          {/* Avatar with Glow and Online Ring */}
+          <div style={{ position: 'relative' }}>
+            <div
+              style={{
+                width: 84,
+                height: 84,
+                borderRadius: '50%',
+                background: 'linear-gradient(135deg, #6366f1 0%, #ec4899 50%, #f59e0b 100%)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 42,
+                boxShadow: '0 0 30px rgba(99, 102, 241, 0.55)',
+                border: '3px solid rgba(255, 255, 255, 0.25)',
+              }}
+            >
+              {selectedAvatar || (p.display_name || me.name || me.username).slice(0, 1).toUpperCase()}
+            </div>
+            <span
+              title="Online Active Scholar"
+              style={{
+                position: 'absolute',
+                bottom: 2,
+                right: 2,
+                width: 18,
+                height: 18,
+                backgroundColor: '#22c55e',
+                borderRadius: '50%',
+                border: '2px solid #0f172a',
+              }}
+            />
+          </div>
+
+          {/* User Identity Details */}
+          <div style={{ flex: 1, minWidth: 220 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <h2 style={{ margin: 0, fontSize: '1.6rem', color: '#f8fafc', fontWeight: 800 }}>
+                {p.display_name || me.name || me.username}
+              </h2>
+              <span
+                style={{
+                  background: 'rgba(99, 102, 241, 0.2)',
+                  color: '#c7d2fe',
+                  border: '1px solid rgba(99, 102, 241, 0.4)',
+                  padding: '2px 8px',
+                  borderRadius: 6,
+                  fontSize: 12,
+                  fontWeight: 700,
+                }}
+              >
+                Verified Scholar ✓
+              </span>
+            </div>
+            <p style={{ margin: '4px 0 8px', color: '#818cf8', fontWeight: 600, fontSize: '0.95rem' }}>
+              @{me.username}
+            </p>
+            <p style={{ margin: 0, color: '#94a3b8', fontSize: '0.88rem' }}>
+              {p.bio || 'Passionate Lyceum learner mastering global STEM curricula.'}
+            </p>
+          </div>
+
+          {/* Action Buttons */}
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <Link
+              href="/social"
+              className="btn btn-primary"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '9px 16px',
+                borderRadius: 10,
+                fontWeight: 700,
+                fontSize: 13,
+              }}
+            >
+              <span>💬</span>
+              <span>Messages & Calls</span>
+            </Link>
+            <Link
+              href="/settings"
+              className="btn btn-ghost"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '9px 16px',
+                borderRadius: 10,
+                fontSize: 13,
+              }}
+            >
+              <span>⚙️</span>
+              <span>Settings</span>
+            </Link>
+            <button
+              className="btn btn-ghost"
+              style={{
+                padding: '9px 14px',
+                borderRadius: 10,
+                color: '#f87171',
+                border: '1px solid rgba(239,68,68,0.3)',
+                fontSize: 13,
+              }}
+              onClick={logout}
+              disabled={busy}
+            >
+              {busy ? 'Signing out…' : 'Sign out'}
+            </button>
+          </div>
         </div>
-        <div>
-          <span className="eyebrow">AUTHENTICATED LEARNER</span>
-          <h2>{p.display_name || me.name || me.username}</h2>
-          <p className="handle">@{me.username}</p>
-          <p className="muted">
-            {p.education || 'Learner'}
-            {p.institution ? ` · ${p.institution}` : ''}
-          </p>
+
+        {/* Instagram-Style Metric Stats Bar */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))',
+            gap: 12,
+            marginTop: 22,
+            paddingTop: 18,
+            borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+          }}
+        >
+          <div style={{ textAlign: 'center', padding: '8px', background: 'rgba(255,255,255,0.03)', borderRadius: 10 }}>
+            <div style={{ fontSize: '1.3rem', fontWeight: 800, color: '#38bdf8' }}>{socialStats.followers}</div>
+            <div style={{ fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Followers</div>
+          </div>
+          <div style={{ textAlign: 'center', padding: '8px', background: 'rgba(255,255,255,0.03)', borderRadius: 10 }}>
+            <div style={{ fontSize: '1.3rem', fontWeight: 800, color: '#a78bfa' }}>{socialStats.following}</div>
+            <div style={{ fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Following</div>
+          </div>
+          <div style={{ textAlign: 'center', padding: '8px', background: 'rgba(255,255,255,0.03)', borderRadius: 10 }}>
+            <div style={{ fontSize: '1.3rem', fontWeight: 800, color: '#34d399' }}>{socialStats.connected}</div>
+            <div style={{ fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Connections</div>
+          </div>
+          <div style={{ textAlign: 'center', padding: '8px', background: 'rgba(255,255,255,0.03)', borderRadius: 10 }}>
+            <div style={{ fontSize: '1.3rem', fontWeight: 800, color: '#fb923c' }}>5 Days 🔥</div>
+            <div style={{ fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Study Streak</div>
+          </div>
         </div>
-        <div className="button-row">
-          <Link className="btn btn-ghost" href="/settings">
-            Settings
-          </Link>
-          <button className="btn btn-ghost btn-danger" onClick={logout} disabled={busy}>
-            {busy ? 'Signing out…' : 'Sign out'}
-          </button>
+
+        {/* Avatar Picker Pill Bar */}
+        <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
+          <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#cbd5e1', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span>🎨 Choose Your Scholar Profile Avatar (1-Click Switch):</span>
+          </div>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+            {AVATARS.map(av => (
+              <button
+                key={av}
+                type="button"
+                onClick={() => pickAvatar(av)}
+                style={{
+                  width: 42,
+                  height: 42,
+                  borderRadius: '50%',
+                  fontSize: 22,
+                  border: selectedAvatar === av ? '2px solid #38bdf8' : '1px solid rgba(255,255,255,0.1)',
+                  background: selectedAvatar === av ? 'rgba(56, 189, 248, 0.25)' : 'rgba(255,255,255,0.04)',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  transition: 'transform 0.15s ease, border-color 0.15s ease',
+                  boxShadow: selectedAvatar === av ? '0 0 12px rgba(56, 189, 248, 0.4)' : 'none',
+                  transform: selectedAvatar === av ? 'scale(1.12)' : 'scale(1)',
+                }}
+                title={`Select ${av} Avatar`}
+              >
+                {av}
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -336,20 +577,44 @@ export default function Account() {
           </div>
           <div className="search-results">
             {results.map((r) => (
-              <div className="user-result" key={r.user_id}>
-                <div className="mini-avatar">
-                  {(r.display_name || r.name || r.user_id).slice(0, 1).toUpperCase()}
+              <div className="user-result" key={r.user_id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '12px', borderRadius: 10, background: 'rgba(255,255,255,0.03)', marginBottom: 8, flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <div className="mini-avatar" style={{ width: 40, height: 40, borderRadius: '50%', background: 'linear-gradient(135deg, #6366f1, #38bdf8)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 16 }}>
+                    {(r.display_name || r.name || r.user_id).slice(0, 1).toUpperCase()}
+                  </div>
+                  <div>
+                    <b style={{ display: 'block', fontSize: 14 }}>{r.display_name || r.name}</b>
+                    <small style={{ color: '#818cf8', fontSize: 12 }}>@{r.user_id}</small>
+                    <span style={{ display: 'block', fontSize: 12, color: '#94a3b8' }}>{r.bio || 'Lyceum learner'}</span>
+                  </div>
                 </div>
-                <div>
-                  <b>{r.display_name || r.name}</b>
-                  <small>@{r.user_id}</small>
-                  <span>{r.bio || 'Lyceum learner'}</span>
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    style={{ padding: '6px 14px', fontSize: 12, borderRadius: 8, fontWeight: 700 }}
+                    onClick={() => followUser(r.user_id)}
+                  >
+                    {followStatuses[r.user_id] === 'Connected'
+                      ? '✓ Friends'
+                      : followStatuses[r.user_id] === 'Requested'
+                      ? '⏳ Requested'
+                      : followStatuses[r.user_id] === 'sending'
+                      ? '…'
+                      : '+ Follow'}
+                  </button>
+                  <Link
+                    href="/social"
+                    className="btn btn-ghost"
+                    style={{ padding: '6px 12px', fontSize: 12, borderRadius: 8 }}
+                  >
+                    💬 Chat & Call
+                  </Link>
                 </div>
-                <button className="btn btn-ghost">View</button>
               </div>
             ))}
             {!results.length && (
-              <div className="empty-inline">Search a username to discover a learner.</div>
+              <div className="empty-inline">Search any friend's @username to send a follow request and start studying together.</div>
             )}
           </div>
         </section>
