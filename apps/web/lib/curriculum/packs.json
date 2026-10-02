@@ -1,0 +1,4065 @@
+{
+  "version": "2026.08.1",
+  "packs": [
+    {
+      "id": "in-cbse-10",
+      "name": "CBSE Class 10",
+      "country": "IN",
+      "region": "IN",
+      "level": "secondary",
+      "source": "https://cbseacademic.nic.in/",
+      "subjects": [
+        {
+          "id": "math",
+          "name": "Mathematics",
+          "units": [
+            {
+              "name": "Real Numbers",
+              "topics": [
+                "Euclid's division lemma",
+                "Fundamental theorem of arithmetic",
+                "Irrationality"
+              ],
+              "video_chapter": "Real Numbers"
+            },
+            {
+              "name": "Polynomials",
+              "topics": [
+                "Zeros of a polynomial",
+                "Relationship between zeros and coefficients"
+              ],
+              "video_chapter": "Polynomials"
+            },
+            {
+              "name": "Pair of Linear Equations",
+              "topics": [
+                "Graphical solution",
+                "Substitution",
+                "Elimination",
+                "Cross-multiplication"
+              ],
+              "video_chapter": "Pair of Linear Equations"
+            },
+            {
+              "name": "Quadratic Equations",
+              "topics": [
+                "Factorisation",
+                "Completing the square",
+                "Quadratic formula"
+              ],
+              "video_chapter": "Quadratic Equations"
+            },
+            {
+              "name": "Arithmetic Progressions",
+              "topics": [
+                "nth term",
+                "Sum of n terms"
+              ],
+              "video_chapter": "Arithmetic Progressions"
+            },
+            {
+              "name": "Triangles",
+              "topics": [
+                "Similarity",
+                "Basic proportionality theorem",
+                "Pythagoras theorem"
+              ],
+              "video_chapter": "Triangles"
+            },
+            {
+              "name": "Coordinate Geometry",
+              "topics": [
+                "Distance formula",
+                "Section formula",
+                "Area of triangle"
+              ],
+              "video_chapter": "Coordinate Geometry"
+            },
+            {
+              "name": "Introduction to Trigonometry",
+              "topics": [
+                "Trigonometric ratios",
+                "Identities",
+                "Heights and distances"
+              ],
+              "video_chapter": "Introduction to Trigonometry"
+            },
+            {
+              "name": "Circles",
+              "topics": [
+                "Tangents",
+                "Tangent properties"
+              ],
+              "video_chapter": "Circles"
+            },
+            {
+              "name": "Areas Related to Circles",
+              "topics": [
+                "Circumference",
+                "Sector",
+                "Segment"
+              ],
+              "video_chapter": "Areas Related to Circles"
+            },
+            {
+              "name": "Surface Areas and Volumes",
+              "topics": [
+                "Combination of solids",
+                "Conversion of solids"
+              ],
+              "video_chapter": "Surface Areas and Volumes"
+            },
+            {
+              "name": "Statistics",
+              "topics": [
+                "Mean",
+                "Median",
+                "Mode",
+                "Cumulative frequency"
+              ],
+              "video_chapter": "Statistics"
+            },
+            {
+              "name": "Probability",
+              "topics": [
+                "Classical probability",
+                "Simple events"
+              ],
+              "video_chapter": "Probability"
+            }
+          ]
+        },
+        {
+          "id": "science",
+          "name": "Science",
+          "units": [
+            {
+              "name": "Chemical Reactions and Equations",
+              "topics": [
+                "Balancing equations",
+                "Types of reactions",
+                "Oxidation and reduction"
+              ],
+              "video_chapter": "Chemical Reactions and Equations"
+            },
+            {
+              "name": "Acids Bases and Salts",
+              "topics": [
+                "pH",
+                "Indicators",
+                "Common salts"
+              ],
+              "video_chapter": "Acids Bases and Salts"
+            },
+            {
+              "name": "Metals and Non-metals",
+              "topics": [
+                "Reactivity series",
+                "Ionic compounds",
+                "Corrosion"
+              ],
+              "video_chapter": "Metals and Non-metals"
+            },
+            {
+              "name": "Carbon and Its Compounds",
+              "topics": [
+                "Covalent bonding",
+                "Homologous series",
+                "Functional groups"
+              ],
+              "video_chapter": "Carbon and Its Compounds"
+            },
+            {
+              "name": "Life Processes",
+              "topics": [
+                "Nutrition",
+                "Respiration",
+                "Transportation",
+                "Excretion"
+              ],
+              "video_chapter": "Life Processes"
+            },
+            {
+              "name": "Control and Coordination",
+              "topics": [
+                "Nervous system",
+                "Hormones",
+                "Plant coordination"
+              ],
+              "video_chapter": "Control and Coordination"
+            },
+            {
+              "name": "How Do Organisms Reproduce",
+              "topics": [
+                "Asexual reproduction",
+                "Sexual reproduction",
+                "Human reproduction"
+              ],
+              "video_chapter": "How Do Organisms Reproduce"
+            },
+            {
+              "name": "Heredity and Evolution",
+              "topics": [
+                "Mendel",
+                "Inheritance",
+                "Evolution"
+              ],
+              "video_chapter": "Heredity and Evolution"
+            },
+            {
+              "name": "Light",
+              "topics": [
+                "Reflection",
+                "Refraction",
+                "Lenses"
+              ],
+              "video_chapter": "Light"
+            },
+            {
+              "name": "Human Eye",
+              "topics": [
+                "Defects of vision",
+                "Correction",
+                "Dispersion"
+              ],
+              "video_chapter": "Human Eye"
+            },
+            {
+              "name": "Electricity",
+              "topics": [
+                "Current",
+                "Potential difference",
+                "Resistance",
+                "Power"
+              ],
+              "video_chapter": "Electricity"
+            },
+            {
+              "name": "Magnetic Effects of Electric Current",
+              "topics": [
+                "Magnetic field",
+                "Electromagnet",
+                "Motor"
+              ],
+              "video_chapter": "Magnetic Effects of Electric Current"
+            },
+            {
+              "name": "Our Environment",
+              "topics": [
+                "Food chains",
+                "Biodegradable waste",
+                "Ozone"
+              ],
+              "video_chapter": "Our Environment"
+            }
+          ]
+        },
+        {
+          "id": "social-science",
+          "name": "Social Science",
+          "units": [
+            {
+              "name": "Nationalism in Europe",
+              "topics": [
+                "French Revolution",
+                "Nation-states",
+                "Balkan region"
+              ],
+              "video_chapter": "Nationalism in Europe"
+            },
+            {
+              "name": "Nationalism in India",
+              "topics": [
+                "Satyagraha",
+                "Non-cooperation",
+                "Civil disobedience"
+              ],
+              "video_chapter": "Nationalism in India"
+            },
+            {
+              "name": "Power Sharing",
+              "topics": [
+                "Belgium",
+                "Sri Lanka",
+                "Forms of power sharing"
+              ],
+              "video_chapter": "Power Sharing"
+            },
+            {
+              "name": "Federalism",
+              "topics": [
+                "Features",
+                "India",
+                "Decentralisation"
+              ],
+              "video_chapter": "Federalism"
+            },
+            {
+              "name": "Development",
+              "topics": [
+                "Income",
+                "Public facilities",
+                "Sustainable development"
+              ],
+              "video_chapter": "Development"
+            },
+            {
+              "name": "Sectors of the Indian Economy",
+              "topics": [
+                "Primary",
+                "Secondary",
+                "Tertiary",
+                "Organised and unorganised"
+              ],
+              "video_chapter": "Sectors of the Indian Economy"
+            },
+            {
+              "name": "Money and Credit",
+              "topics": [
+                "Formal credit",
+                "Self-help groups",
+                "Banks"
+              ],
+              "video_chapter": "Money and Credit"
+            }
+          ]
+        }
+      ],
+      "past_papers": {
+        "label": "CBSE official sample/question-paper resources",
+        "source": "https://cbseacademic.nic.in/"
+      }
+    },
+    {
+      "id": "in-icse-10",
+      "name": "ICSE Class 10",
+      "country": "IN",
+      "region": "IN",
+      "level": "secondary",
+      "source": "https://cisce.org/",
+      "subjects": [
+        {
+          "id": "english",
+          "name": "English Language",
+          "units": [
+            {
+              "name": "Composition",
+              "topics": [
+                "Argumentative writing",
+                "Descriptive writing",
+                "Narrative writing"
+              ]
+            },
+            {
+              "name": "Comprehension",
+              "topics": [
+                "Inference",
+                "Vocabulary",
+                "Summary"
+              ]
+            },
+            {
+              "name": "Grammar",
+              "topics": [
+                "Transformation",
+                "Prepositions",
+                "Conjunctions"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "math",
+          "name": "Mathematics",
+          "units": [
+            {
+              "name": "Commercial Mathematics",
+              "topics": [
+                "GST",
+                "Banking",
+                "Shares and dividends"
+              ]
+            },
+            {
+              "name": "Algebra",
+              "topics": [
+                "Quadratic equations",
+                "Matrices",
+                "Arithmetic progression",
+                "Coordinate geometry"
+              ]
+            },
+            {
+              "name": "Geometry",
+              "topics": [
+                "Similarity",
+                "Circles",
+                "Mensuration"
+              ]
+            },
+            {
+              "name": "Statistics",
+              "topics": [
+                "Mean",
+                "Median",
+                "Mode",
+                "Probability"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "science",
+          "name": "Science",
+          "units": [
+            {
+              "name": "Physics",
+              "topics": [
+                "Force",
+                "Work energy power",
+                "Light",
+                "Electricity",
+                "Magnetism"
+              ]
+            },
+            {
+              "name": "Chemistry",
+              "topics": [
+                "Periodic table",
+                "Chemical bonding",
+                "Acids bases salts",
+                "Organic chemistry"
+              ]
+            },
+            {
+              "name": "Biology",
+              "topics": [
+                "Cell",
+                "Plant physiology",
+                "Human anatomy",
+                "Genetics",
+                "Ecology"
+              ]
+            }
+          ]
+        }
+      ],
+      "past_papers": {
+        "label": "CISCE examination resources",
+        "source": "https://cisce.org/"
+      }
+    },
+    {
+      "id": "in-maharashtra-ssc-10",
+      "name": "Maharashtra SSC Class 10",
+      "country": "IN",
+      "region": "MH",
+      "level": "secondary",
+      "source": "https://mahahsscboard.in/",
+      "subjects": [
+        {
+          "id": "math",
+          "name": "Mathematics",
+          "units": [
+            {
+              "name": "Algebra",
+              "topics": [
+                "Linear equations",
+                "Quadratic equations",
+                "Arithmetic progression",
+                "Probability"
+              ]
+            },
+            {
+              "name": "Geometry",
+              "topics": [
+                "Similarity",
+                "Circle",
+                "Coordinate geometry",
+                "Trigonometry"
+              ]
+            },
+            {
+              "name": "Mensuration",
+              "topics": [
+                "Surface area",
+                "Volume"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "science",
+          "name": "Science & Technology",
+          "units": [
+            {
+              "name": "Physics",
+              "topics": [
+                "Gravitation",
+                "Refraction",
+                "Lenses",
+                "Electricity"
+              ]
+            },
+            {
+              "name": "Chemistry",
+              "topics": [
+                "Periodic classification",
+                "Chemical reactions",
+                "Carbon compounds"
+              ]
+            },
+            {
+              "name": "Biology",
+              "topics": [
+                "Heredity",
+                "Life processes",
+                "Environment"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "social-science",
+          "name": "Social Sciences",
+          "units": [
+            {
+              "name": "History",
+              "topics": [
+                "Historiography",
+                "Applied history",
+                "Indian heritage"
+              ]
+            },
+            {
+              "name": "Political Science",
+              "topics": [
+                "Constitution",
+                "Political parties",
+                "Social movements"
+              ]
+            },
+            {
+              "name": "Geography",
+              "topics": [
+                "Resources",
+                "Climate",
+                "Population",
+                "Economy"
+              ]
+            }
+          ]
+        }
+      ],
+      "past_papers": {
+        "label": "Maharashtra Board official portal",
+        "source": "https://mahahsscboard.in/"
+      }
+    },
+    {
+      "id": "pk-fbise-ssc-10",
+      "name": "Pakistan FBISE SSC-II",
+      "country": "PK",
+      "region": "PK",
+      "level": "secondary",
+      "source": "https://www.fbise.edu.pk/",
+      "subjects": [
+        {
+          "id": "math",
+          "name": "Mathematics",
+          "units": [
+            {
+              "name": "Quadratic Equations",
+              "topics": [
+                "Roots",
+                "Discriminant",
+                "Equations"
+              ]
+            },
+            {
+              "name": "Matrices and Determinants",
+              "topics": [
+                "Matrix operations",
+                "Determinants",
+                "Inverse"
+              ]
+            },
+            {
+              "name": "Trigonometry",
+              "topics": [
+                "Ratios",
+                "Identities",
+                "Applications"
+              ]
+            },
+            {
+              "name": "Statistics",
+              "topics": [
+                "Data representation",
+                "Measures of central tendency",
+                "Probability"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "physics",
+          "name": "Physics",
+          "units": [
+            {
+              "name": "Electrostatics",
+              "topics": [
+                "Charge",
+                "Electric field",
+                "Potential"
+              ]
+            },
+            {
+              "name": "Current Electricity",
+              "topics": [
+                "Current",
+                "Resistance",
+                "Circuits"
+              ]
+            },
+            {
+              "name": "Electromagnetism",
+              "topics": [
+                "Magnetic field",
+                "Induction",
+                "Transformers"
+              ]
+            },
+            {
+              "name": "Basic Electronics",
+              "topics": [
+                "Diodes",
+                "Digital logic",
+                "Semiconductors"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "chemistry",
+          "name": "Chemistry",
+          "units": [
+            {
+              "name": "Chemical Equilibrium",
+              "topics": [
+                "Reversible reactions",
+                "Equilibrium constant"
+              ]
+            },
+            {
+              "name": "Acids Bases and Salts",
+              "topics": [
+                "pH",
+                "Neutralisation"
+              ]
+            },
+            {
+              "name": "Organic Chemistry",
+              "topics": [
+                "Hydrocarbons",
+                "Functional groups",
+                "Polymers"
+              ]
+            }
+          ]
+        }
+      ],
+      "past_papers": {
+        "label": "FBISE official examinations",
+        "source": "https://www.fbise.edu.pk/"
+      }
+    },
+    {
+      "id": "cambridge-igcse",
+      "name": "Cambridge IGCSE",
+      "country": "GB",
+      "region": "INT",
+      "level": "secondary",
+      "source": "https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-igcse/",
+      "subjects": [
+        {
+          "id": "0478",
+          "name": "Computer Science",
+          "units": [
+            {
+              "name": "Data Representation",
+              "topics": [
+                "Binary",
+                "Hexadecimal",
+                "Character encoding",
+                "Images and sound"
+              ]
+            },
+            {
+              "name": "Data Transmission",
+              "topics": [
+                "Packets",
+                "Encryption",
+                "Error detection"
+              ]
+            },
+            {
+              "name": "Hardware",
+              "topics": [
+                "CPU",
+                "Input output",
+                "Storage"
+              ]
+            },
+            {
+              "name": "Algorithms",
+              "topics": [
+                "Pseudocode",
+                "Searching",
+                "Sorting",
+                "Testing"
+              ]
+            },
+            {
+              "name": "Programming",
+              "topics": [
+                "Variables",
+                "Selection",
+                "Iteration",
+                "Arrays",
+                "Subroutines"
+              ]
+            },
+            {
+              "name": "Databases",
+              "topics": [
+                "Tables",
+                "Queries",
+                "Primary keys",
+                "SQL"
+              ]
+            },
+            {
+              "name": "Boolean Logic",
+              "topics": [
+                "Logic gates",
+                "Truth tables"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "0610",
+          "name": "Biology",
+          "units": [
+            {
+              "name": "Cell Biology",
+              "topics": [
+                "Cell structure",
+                "Specialised cells",
+                "Movement into and out of cells"
+              ]
+            },
+            {
+              "name": "Organisation",
+              "topics": [
+                "Levels of organisation",
+                "Enzymes",
+                "Plant nutrition"
+              ]
+            },
+            {
+              "name": "Coordination and Response",
+              "topics": [
+                "Nervous system",
+                "Hormones",
+                "Homeostasis"
+              ]
+            },
+            {
+              "name": "Inheritance",
+              "topics": [
+                "Genes",
+                "Chromosomes",
+                "Variation"
+              ]
+            },
+            {
+              "name": "Ecology",
+              "topics": [
+                "Energy flow",
+                "Cycles",
+                "Human impacts"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "0625",
+          "name": "Physics",
+          "units": [
+            {
+              "name": "Motion",
+              "topics": [
+                "Speed",
+                "Acceleration",
+                "Graphs"
+              ]
+            },
+            {
+              "name": "Forces",
+              "topics": [
+                "Mass",
+                "Weight",
+                "Momentum"
+              ]
+            },
+            {
+              "name": "Energy",
+              "topics": [
+                "Work",
+                "Power",
+                "Efficiency"
+              ]
+            },
+            {
+              "name": "Electricity",
+              "topics": [
+                "Circuits",
+                "Resistance",
+                "Electrical power"
+              ]
+            },
+            {
+              "name": "Waves",
+              "topics": [
+                "Properties",
+                "Light",
+                "Sound"
+              ]
+            },
+            {
+              "name": "Magnetism",
+              "topics": [
+                "Fields",
+                "Electromagnetism",
+                "Induction"
+              ]
+            }
+          ]
+        }
+      ],
+      "past_papers": {
+        "label": "Cambridge official syllabus and past-paper hub",
+        "source": "https://www.cambridgeinternational.org/programmes-and-qualifications/"
+      }
+    },
+    {
+      "id": "ib-myp",
+      "name": "IB Middle Years Programme",
+      "country": "INT",
+      "region": "GLOBAL",
+      "level": "middle-years",
+      "source": "https://ibo.org/programmes/middle-years-programme/",
+      "subjects": [
+        {
+          "id": "math",
+          "name": "Mathematics",
+          "units": [
+            {
+              "name": "Number",
+              "topics": [
+                "Number systems",
+                "Operations",
+                "Approximation"
+              ]
+            },
+            {
+              "name": "Algebra",
+              "topics": [
+                "Patterns",
+                "Expressions",
+                "Equations"
+              ]
+            },
+            {
+              "name": "Geometry",
+              "topics": [
+                "Shape",
+                "Measurement",
+                "Transformation"
+              ]
+            },
+            {
+              "name": "Statistics and Probability",
+              "topics": [
+                "Data",
+                "Chance",
+                "Interpretation"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "science",
+          "name": "Sciences",
+          "units": [
+            {
+              "name": "Systems",
+              "topics": [
+                "Cells",
+                "Matter",
+                "Energy"
+              ]
+            },
+            {
+              "name": "Scientific Inquiry",
+              "topics": [
+                "Questioning",
+                "Data collection",
+                "Evaluation"
+              ]
+            },
+            {
+              "name": "Human impacts",
+              "topics": [
+                "Resources",
+                "Climate",
+                "Sustainability"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "individuals-societies",
+          "name": "Individuals and Societies",
+          "units": [
+            {
+              "name": "Time and Place",
+              "topics": [
+                "Historical context",
+                "Geography",
+                "Culture"
+              ]
+            },
+            {
+              "name": "Global Interactions",
+              "topics": [
+                "Migration",
+                "Trade",
+                "Power"
+              ]
+            }
+          ]
+        }
+      ],
+      "past_papers": {
+        "label": "IB official programme framework/resources",
+        "source": "https://ibo.org/programmes/middle-years-programme/"
+      }
+    },
+    {
+      "id": "us-common-core",
+      "name": "US Common Core (ELA + Mathematics)",
+      "country": "US",
+      "region": "US",
+      "level": "k12",
+      "source": "https://www.thecorestandards.org/",
+      "subjects": [
+        {
+          "id": "math",
+          "name": "Mathematics",
+          "units": [
+            {
+              "name": "Ratios and Proportional Relationships",
+              "topics": [
+                "Rates",
+                "Percentages",
+                "Scale"
+              ]
+            },
+            {
+              "name": "Expressions and Equations",
+              "topics": [
+                "Expressions",
+                "Linear equations",
+                "Systems"
+              ]
+            },
+            {
+              "name": "Functions",
+              "topics": [
+                "Function notation",
+                "Linear and nonlinear functions"
+              ]
+            },
+            {
+              "name": "Geometry",
+              "topics": [
+                "Congruence",
+                "Similarity",
+                "Circles",
+                "Volume"
+              ]
+            },
+            {
+              "name": "Statistics and Probability",
+              "topics": [
+                "Distributions",
+                "Inference",
+                "Probability"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ela",
+          "name": "English Language Arts",
+          "units": [
+            {
+              "name": "Reading",
+              "topics": [
+                "Evidence",
+                "Central ideas",
+                "Structure",
+                "Integration of knowledge"
+              ]
+            },
+            {
+              "name": "Writing",
+              "topics": [
+                "Arguments",
+                "Informative writing",
+                "Narrative writing"
+              ]
+            },
+            {
+              "name": "Speaking and Listening",
+              "topics": [
+                "Collaborative discussion",
+                "Presentation"
+              ]
+            },
+            {
+              "name": "Language",
+              "topics": [
+                "Conventions",
+                "Vocabulary",
+                "Academic language"
+              ]
+            }
+          ]
+        }
+      ],
+      "past_papers": {
+        "label": "Common Core official standards site",
+        "source": "https://www.thecorestandards.org/"
+      }
+    },
+    {
+      "id": "uk-gcse",
+      "name": "UK GCSE Core Subjects",
+      "country": "GB",
+      "region": "UK",
+      "level": "secondary",
+      "source": "https://www.gov.uk/education/secondary-curriculum",
+      "subjects": [
+        {
+          "id": "math",
+          "name": "GCSE Mathematics",
+          "units": [
+            {
+              "name": "Number",
+              "topics": [
+                "Integers",
+                "Fractions",
+                "Percentages",
+                "Ratio"
+              ]
+            },
+            {
+              "name": "Algebra",
+              "topics": [
+                "Expressions",
+                "Equations",
+                "Sequences",
+                "Functions"
+              ]
+            },
+            {
+              "name": "Geometry and Measures",
+              "topics": [
+                "Angles",
+                "Circles",
+                "Vectors",
+                "Trigonometry"
+              ]
+            },
+            {
+              "name": "Probability and Statistics",
+              "topics": [
+                "Probability",
+                "Sampling",
+                "Averages",
+                "Graphs"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "science",
+          "name": "GCSE Combined Science",
+          "units": [
+            {
+              "name": "Biology",
+              "topics": [
+                "Cell biology",
+                "Organisation",
+                "Bioenergetics",
+                "Ecology"
+              ]
+            },
+            {
+              "name": "Chemistry",
+              "topics": [
+                "Atomic structure",
+                "Bonding",
+                "Quantitative chemistry",
+                "Organic chemistry"
+              ]
+            },
+            {
+              "name": "Physics",
+              "topics": [
+                "Energy",
+                "Electricity",
+                "Particle model",
+                "Forces",
+                "Waves"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "english",
+          "name": "GCSE English Language",
+          "units": [
+            {
+              "name": "Reading",
+              "topics": [
+                "Comprehension",
+                "Language analysis",
+                "Comparison"
+              ]
+            },
+            {
+              "name": "Writing",
+              "topics": [
+                "Creative writing",
+                "Transactional writing",
+                "Accuracy"
+              ]
+            }
+          ]
+        }
+      ],
+      "past_papers": {
+        "label": "UK government curriculum and awarding-body resources",
+        "source": "https://www.gov.uk/education/secondary-curriculum"
+      }
+    },
+    {
+      "id": "in-telangana-ssc-10",
+      "name": "Telangana SSC Class 10",
+      "country": "IN",
+      "region": "TS",
+      "level": "secondary",
+      "source": "https://bse.telangana.gov.in/",
+      "subjects": [
+        {
+          "id": "math",
+          "name": "Mathematics",
+          "units": [
+            {
+              "name": "Real Numbers",
+              "topics": [
+                "Euclid algorithm",
+                "Irrational numbers"
+              ]
+            },
+            {
+              "name": "Polynomials",
+              "topics": [
+                "Zeros",
+                "Coefficients"
+              ]
+            },
+            {
+              "name": "Pair of Linear Equations",
+              "topics": [
+                "Graphical",
+                "Algebraic methods"
+              ]
+            },
+            {
+              "name": "Quadratic Equations",
+              "topics": [
+                "Roots",
+                "Formula"
+              ]
+            },
+            {
+              "name": "Trigonometry",
+              "topics": [
+                "Ratios",
+                "Identities",
+                "Applications"
+              ]
+            },
+            {
+              "name": "Statistics",
+              "topics": [
+                "Mean",
+                "Median",
+                "Probability"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "physical-science",
+          "name": "Physical Science",
+          "units": [
+            {
+              "name": "Chemical Reactions",
+              "topics": [
+                "Equations",
+                "Reaction types"
+              ]
+            },
+            {
+              "name": "Acids Bases",
+              "topics": [
+                "pH",
+                "Indicators"
+              ]
+            },
+            {
+              "name": "Electricity",
+              "topics": [
+                "Current",
+                "Resistance",
+                "Power"
+              ]
+            },
+            {
+              "name": "Magnetism",
+              "topics": [
+                "Fields",
+                "Electromagnetism"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "biology",
+          "name": "Biological Science",
+          "units": [
+            {
+              "name": "Life Processes",
+              "topics": [
+                "Nutrition",
+                "Respiration",
+                "Transport",
+                "Excretion"
+              ]
+            },
+            {
+              "name": "Control and Coordination",
+              "topics": [
+                "Nervous system",
+                "Hormones"
+              ]
+            },
+            {
+              "name": "Reproduction",
+              "topics": [
+                "Asexual",
+                "Sexual",
+                "Human reproduction"
+              ]
+            },
+            {
+              "name": "Heredity",
+              "topics": [
+                "Genes",
+                "Inheritance",
+                "Variation"
+              ]
+            }
+          ]
+        }
+      ],
+      "past_papers": {
+        "label": "Telangana Board official portal",
+        "source": "https://bse.telangana.gov.in/"
+      }
+    },
+    {
+      "id": "in-up-board-10",
+      "name": "UP Board Class 10",
+      "country": "IN",
+      "region": "UP",
+      "level": "secondary",
+      "source": "https://upmsp.edu.in/",
+      "subjects": [
+        {
+          "id": "math",
+          "name": "Mathematics",
+          "units": [
+            {
+              "name": "Number and Algebra",
+              "topics": [
+                "Number and Algebra: concepts",
+                "Number and Algebra: examples",
+                "Number and Algebra: applications",
+                "Number and Algebra: exam practice"
+              ]
+            },
+            {
+              "name": "Geometry and Measurement",
+              "topics": [
+                "Geometry and Measurement: concepts",
+                "Geometry and Measurement: examples",
+                "Geometry and Measurement: applications",
+                "Geometry and Measurement: exam practice"
+              ]
+            },
+            {
+              "name": "Statistics and Probability",
+              "topics": [
+                "Statistics and Probability: concepts",
+                "Statistics and Probability: examples",
+                "Statistics and Probability: applications",
+                "Statistics and Probability: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "science",
+          "name": "Science",
+          "units": [
+            {
+              "name": "Matter and Energy",
+              "topics": [
+                "Matter and Energy: concepts",
+                "Matter and Energy: examples",
+                "Matter and Energy: applications",
+                "Matter and Energy: exam practice"
+              ]
+            },
+            {
+              "name": "Living Systems",
+              "topics": [
+                "Living Systems: concepts",
+                "Living Systems: examples",
+                "Living Systems: applications",
+                "Living Systems: exam practice"
+              ]
+            },
+            {
+              "name": "Earth and Environment",
+              "topics": [
+                "Earth and Environment: concepts",
+                "Earth and Environment: examples",
+                "Earth and Environment: applications",
+                "Earth and Environment: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "english",
+          "name": "English",
+          "units": [
+            {
+              "name": "Reading",
+              "topics": [
+                "Reading: concepts",
+                "Reading: examples",
+                "Reading: applications",
+                "Reading: exam practice"
+              ]
+            },
+            {
+              "name": "Writing",
+              "topics": [
+                "Writing: concepts",
+                "Writing: examples",
+                "Writing: applications",
+                "Writing: exam practice"
+              ]
+            },
+            {
+              "name": "Grammar and Language",
+              "topics": [
+                "Grammar and Language: concepts",
+                "Grammar and Language: examples",
+                "Grammar and Language: applications",
+                "Grammar and Language: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "social-science",
+          "name": "Social Science",
+          "units": [
+            {
+              "name": "History and Society",
+              "topics": [
+                "History and Society: concepts",
+                "History and Society: examples",
+                "History and Society: applications",
+                "History and Society: exam practice"
+              ]
+            },
+            {
+              "name": "Civics and Governance",
+              "topics": [
+                "Civics and Governance: concepts",
+                "Civics and Governance: examples",
+                "Civics and Governance: applications",
+                "Civics and Governance: exam practice"
+              ]
+            },
+            {
+              "name": "Geography and Resources",
+              "topics": [
+                "Geography and Resources: concepts",
+                "Geography and Resources: examples",
+                "Geography and Resources: applications",
+                "Geography and Resources: exam practice"
+              ]
+            }
+          ]
+        }
+      ],
+      "past_papers": {
+        "label": "Official board/curriculum resource portal",
+        "source": "https://upmsp.edu.in/"
+      }
+    },
+    {
+      "id": "in-bihar-board-10",
+      "name": "Bihar Board Class 10",
+      "country": "IN",
+      "region": "BR",
+      "level": "secondary",
+      "source": "https://secondary.biharboardonline.com/",
+      "subjects": [
+        {
+          "id": "math",
+          "name": "Mathematics",
+          "units": [
+            {
+              "name": "Number and Algebra",
+              "topics": [
+                "Number and Algebra: concepts",
+                "Number and Algebra: examples",
+                "Number and Algebra: applications",
+                "Number and Algebra: exam practice"
+              ]
+            },
+            {
+              "name": "Geometry and Measurement",
+              "topics": [
+                "Geometry and Measurement: concepts",
+                "Geometry and Measurement: examples",
+                "Geometry and Measurement: applications",
+                "Geometry and Measurement: exam practice"
+              ]
+            },
+            {
+              "name": "Statistics and Probability",
+              "topics": [
+                "Statistics and Probability: concepts",
+                "Statistics and Probability: examples",
+                "Statistics and Probability: applications",
+                "Statistics and Probability: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "science",
+          "name": "Science",
+          "units": [
+            {
+              "name": "Matter and Energy",
+              "topics": [
+                "Matter and Energy: concepts",
+                "Matter and Energy: examples",
+                "Matter and Energy: applications",
+                "Matter and Energy: exam practice"
+              ]
+            },
+            {
+              "name": "Living Systems",
+              "topics": [
+                "Living Systems: concepts",
+                "Living Systems: examples",
+                "Living Systems: applications",
+                "Living Systems: exam practice"
+              ]
+            },
+            {
+              "name": "Earth and Environment",
+              "topics": [
+                "Earth and Environment: concepts",
+                "Earth and Environment: examples",
+                "Earth and Environment: applications",
+                "Earth and Environment: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "english",
+          "name": "English",
+          "units": [
+            {
+              "name": "Reading",
+              "topics": [
+                "Reading: concepts",
+                "Reading: examples",
+                "Reading: applications",
+                "Reading: exam practice"
+              ]
+            },
+            {
+              "name": "Writing",
+              "topics": [
+                "Writing: concepts",
+                "Writing: examples",
+                "Writing: applications",
+                "Writing: exam practice"
+              ]
+            },
+            {
+              "name": "Grammar and Language",
+              "topics": [
+                "Grammar and Language: concepts",
+                "Grammar and Language: examples",
+                "Grammar and Language: applications",
+                "Grammar and Language: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "social-science",
+          "name": "Social Science",
+          "units": [
+            {
+              "name": "History and Society",
+              "topics": [
+                "History and Society: concepts",
+                "History and Society: examples",
+                "History and Society: applications",
+                "History and Society: exam practice"
+              ]
+            },
+            {
+              "name": "Civics and Governance",
+              "topics": [
+                "Civics and Governance: concepts",
+                "Civics and Governance: examples",
+                "Civics and Governance: applications",
+                "Civics and Governance: exam practice"
+              ]
+            },
+            {
+              "name": "Geography and Resources",
+              "topics": [
+                "Geography and Resources: concepts",
+                "Geography and Resources: examples",
+                "Geography and Resources: applications",
+                "Geography and Resources: exam practice"
+              ]
+            }
+          ]
+        }
+      ],
+      "past_papers": {
+        "label": "Official board/curriculum resource portal",
+        "source": "https://secondary.biharboardonline.com/"
+      }
+    },
+    {
+      "id": "in-tamilnadu-sslc-10",
+      "name": "Tamil Nadu SSLC Class 10",
+      "country": "IN",
+      "region": "TN",
+      "level": "secondary",
+      "source": "https://www.dge.tn.gov.in/",
+      "subjects": [
+        {
+          "id": "math",
+          "name": "Mathematics",
+          "units": [
+            {
+              "name": "Number and Algebra",
+              "topics": [
+                "Number and Algebra: concepts",
+                "Number and Algebra: examples",
+                "Number and Algebra: applications",
+                "Number and Algebra: exam practice"
+              ]
+            },
+            {
+              "name": "Geometry and Measurement",
+              "topics": [
+                "Geometry and Measurement: concepts",
+                "Geometry and Measurement: examples",
+                "Geometry and Measurement: applications",
+                "Geometry and Measurement: exam practice"
+              ]
+            },
+            {
+              "name": "Statistics and Probability",
+              "topics": [
+                "Statistics and Probability: concepts",
+                "Statistics and Probability: examples",
+                "Statistics and Probability: applications",
+                "Statistics and Probability: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "science",
+          "name": "Science",
+          "units": [
+            {
+              "name": "Matter and Energy",
+              "topics": [
+                "Matter and Energy: concepts",
+                "Matter and Energy: examples",
+                "Matter and Energy: applications",
+                "Matter and Energy: exam practice"
+              ]
+            },
+            {
+              "name": "Living Systems",
+              "topics": [
+                "Living Systems: concepts",
+                "Living Systems: examples",
+                "Living Systems: applications",
+                "Living Systems: exam practice"
+              ]
+            },
+            {
+              "name": "Earth and Environment",
+              "topics": [
+                "Earth and Environment: concepts",
+                "Earth and Environment: examples",
+                "Earth and Environment: applications",
+                "Earth and Environment: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "english",
+          "name": "English",
+          "units": [
+            {
+              "name": "Reading",
+              "topics": [
+                "Reading: concepts",
+                "Reading: examples",
+                "Reading: applications",
+                "Reading: exam practice"
+              ]
+            },
+            {
+              "name": "Writing",
+              "topics": [
+                "Writing: concepts",
+                "Writing: examples",
+                "Writing: applications",
+                "Writing: exam practice"
+              ]
+            },
+            {
+              "name": "Grammar and Language",
+              "topics": [
+                "Grammar and Language: concepts",
+                "Grammar and Language: examples",
+                "Grammar and Language: applications",
+                "Grammar and Language: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "social-science",
+          "name": "Social Science",
+          "units": [
+            {
+              "name": "History and Society",
+              "topics": [
+                "History and Society: concepts",
+                "History and Society: examples",
+                "History and Society: applications",
+                "History and Society: exam practice"
+              ]
+            },
+            {
+              "name": "Civics and Governance",
+              "topics": [
+                "Civics and Governance: concepts",
+                "Civics and Governance: examples",
+                "Civics and Governance: applications",
+                "Civics and Governance: exam practice"
+              ]
+            },
+            {
+              "name": "Geography and Resources",
+              "topics": [
+                "Geography and Resources: concepts",
+                "Geography and Resources: examples",
+                "Geography and Resources: applications",
+                "Geography and Resources: exam practice"
+              ]
+            }
+          ]
+        }
+      ],
+      "past_papers": {
+        "label": "Official board/curriculum resource portal",
+        "source": "https://www.dge.tn.gov.in/"
+      }
+    },
+    {
+      "id": "in-punjab-10",
+      "name": "Punjab Board Class 10",
+      "country": "IN",
+      "region": "PB",
+      "level": "secondary",
+      "source": "https://pseb.ac.in/",
+      "subjects": [
+        {
+          "id": "math",
+          "name": "Mathematics",
+          "units": [
+            {
+              "name": "Number and Algebra",
+              "topics": [
+                "Number and Algebra: concepts",
+                "Number and Algebra: examples",
+                "Number and Algebra: applications",
+                "Number and Algebra: exam practice"
+              ]
+            },
+            {
+              "name": "Geometry and Measurement",
+              "topics": [
+                "Geometry and Measurement: concepts",
+                "Geometry and Measurement: examples",
+                "Geometry and Measurement: applications",
+                "Geometry and Measurement: exam practice"
+              ]
+            },
+            {
+              "name": "Statistics and Probability",
+              "topics": [
+                "Statistics and Probability: concepts",
+                "Statistics and Probability: examples",
+                "Statistics and Probability: applications",
+                "Statistics and Probability: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "science",
+          "name": "Science",
+          "units": [
+            {
+              "name": "Matter and Energy",
+              "topics": [
+                "Matter and Energy: concepts",
+                "Matter and Energy: examples",
+                "Matter and Energy: applications",
+                "Matter and Energy: exam practice"
+              ]
+            },
+            {
+              "name": "Living Systems",
+              "topics": [
+                "Living Systems: concepts",
+                "Living Systems: examples",
+                "Living Systems: applications",
+                "Living Systems: exam practice"
+              ]
+            },
+            {
+              "name": "Earth and Environment",
+              "topics": [
+                "Earth and Environment: concepts",
+                "Earth and Environment: examples",
+                "Earth and Environment: applications",
+                "Earth and Environment: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "english",
+          "name": "English",
+          "units": [
+            {
+              "name": "Reading",
+              "topics": [
+                "Reading: concepts",
+                "Reading: examples",
+                "Reading: applications",
+                "Reading: exam practice"
+              ]
+            },
+            {
+              "name": "Writing",
+              "topics": [
+                "Writing: concepts",
+                "Writing: examples",
+                "Writing: applications",
+                "Writing: exam practice"
+              ]
+            },
+            {
+              "name": "Grammar and Language",
+              "topics": [
+                "Grammar and Language: concepts",
+                "Grammar and Language: examples",
+                "Grammar and Language: applications",
+                "Grammar and Language: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "social-science",
+          "name": "Social Science",
+          "units": [
+            {
+              "name": "History and Society",
+              "topics": [
+                "History and Society: concepts",
+                "History and Society: examples",
+                "History and Society: applications",
+                "History and Society: exam practice"
+              ]
+            },
+            {
+              "name": "Civics and Governance",
+              "topics": [
+                "Civics and Governance: concepts",
+                "Civics and Governance: examples",
+                "Civics and Governance: applications",
+                "Civics and Governance: exam practice"
+              ]
+            },
+            {
+              "name": "Geography and Resources",
+              "topics": [
+                "Geography and Resources: concepts",
+                "Geography and Resources: examples",
+                "Geography and Resources: applications",
+                "Geography and Resources: exam practice"
+              ]
+            }
+          ]
+        }
+      ],
+      "past_papers": {
+        "label": "Official board/curriculum resource portal",
+        "source": "https://pseb.ac.in/"
+      }
+    },
+    {
+      "id": "pk-punjab-matric-10",
+      "name": "Punjab Pakistan Matric",
+      "country": "PK",
+      "region": "PB",
+      "level": "secondary",
+      "source": "https://biselahore.com/",
+      "subjects": [
+        {
+          "id": "math",
+          "name": "Mathematics",
+          "units": [
+            {
+              "name": "Number and Algebra",
+              "topics": [
+                "Number and Algebra: concepts",
+                "Number and Algebra: examples",
+                "Number and Algebra: applications",
+                "Number and Algebra: exam practice"
+              ]
+            },
+            {
+              "name": "Geometry and Measurement",
+              "topics": [
+                "Geometry and Measurement: concepts",
+                "Geometry and Measurement: examples",
+                "Geometry and Measurement: applications",
+                "Geometry and Measurement: exam practice"
+              ]
+            },
+            {
+              "name": "Statistics and Probability",
+              "topics": [
+                "Statistics and Probability: concepts",
+                "Statistics and Probability: examples",
+                "Statistics and Probability: applications",
+                "Statistics and Probability: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "science",
+          "name": "Science",
+          "units": [
+            {
+              "name": "Matter and Energy",
+              "topics": [
+                "Matter and Energy: concepts",
+                "Matter and Energy: examples",
+                "Matter and Energy: applications",
+                "Matter and Energy: exam practice"
+              ]
+            },
+            {
+              "name": "Living Systems",
+              "topics": [
+                "Living Systems: concepts",
+                "Living Systems: examples",
+                "Living Systems: applications",
+                "Living Systems: exam practice"
+              ]
+            },
+            {
+              "name": "Earth and Environment",
+              "topics": [
+                "Earth and Environment: concepts",
+                "Earth and Environment: examples",
+                "Earth and Environment: applications",
+                "Earth and Environment: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "english",
+          "name": "English",
+          "units": [
+            {
+              "name": "Reading",
+              "topics": [
+                "Reading: concepts",
+                "Reading: examples",
+                "Reading: applications",
+                "Reading: exam practice"
+              ]
+            },
+            {
+              "name": "Writing",
+              "topics": [
+                "Writing: concepts",
+                "Writing: examples",
+                "Writing: applications",
+                "Writing: exam practice"
+              ]
+            },
+            {
+              "name": "Grammar and Language",
+              "topics": [
+                "Grammar and Language: concepts",
+                "Grammar and Language: examples",
+                "Grammar and Language: applications",
+                "Grammar and Language: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "social-science",
+          "name": "Social Science",
+          "units": [
+            {
+              "name": "History and Society",
+              "topics": [
+                "History and Society: concepts",
+                "History and Society: examples",
+                "History and Society: applications",
+                "History and Society: exam practice"
+              ]
+            },
+            {
+              "name": "Civics and Governance",
+              "topics": [
+                "Civics and Governance: concepts",
+                "Civics and Governance: examples",
+                "Civics and Governance: applications",
+                "Civics and Governance: exam practice"
+              ]
+            },
+            {
+              "name": "Geography and Resources",
+              "topics": [
+                "Geography and Resources: concepts",
+                "Geography and Resources: examples",
+                "Geography and Resources: applications",
+                "Geography and Resources: exam practice"
+              ]
+            }
+          ]
+        }
+      ],
+      "past_papers": {
+        "label": "Official board/curriculum resource portal",
+        "source": "https://biselahore.com/"
+      }
+    },
+    {
+      "id": "bd-secondary-10",
+      "name": "Bangladesh Secondary / SSC",
+      "country": "BD",
+      "region": "BD",
+      "level": "secondary",
+      "source": "https://nctb.gov.bd/",
+      "subjects": [
+        {
+          "id": "math",
+          "name": "Mathematics",
+          "units": [
+            {
+              "name": "Number and Algebra",
+              "topics": [
+                "Number and Algebra: concepts",
+                "Number and Algebra: examples",
+                "Number and Algebra: applications",
+                "Number and Algebra: exam practice"
+              ]
+            },
+            {
+              "name": "Geometry and Measurement",
+              "topics": [
+                "Geometry and Measurement: concepts",
+                "Geometry and Measurement: examples",
+                "Geometry and Measurement: applications",
+                "Geometry and Measurement: exam practice"
+              ]
+            },
+            {
+              "name": "Statistics and Probability",
+              "topics": [
+                "Statistics and Probability: concepts",
+                "Statistics and Probability: examples",
+                "Statistics and Probability: applications",
+                "Statistics and Probability: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "science",
+          "name": "Science",
+          "units": [
+            {
+              "name": "Matter and Energy",
+              "topics": [
+                "Matter and Energy: concepts",
+                "Matter and Energy: examples",
+                "Matter and Energy: applications",
+                "Matter and Energy: exam practice"
+              ]
+            },
+            {
+              "name": "Living Systems",
+              "topics": [
+                "Living Systems: concepts",
+                "Living Systems: examples",
+                "Living Systems: applications",
+                "Living Systems: exam practice"
+              ]
+            },
+            {
+              "name": "Earth and Environment",
+              "topics": [
+                "Earth and Environment: concepts",
+                "Earth and Environment: examples",
+                "Earth and Environment: applications",
+                "Earth and Environment: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "english",
+          "name": "English",
+          "units": [
+            {
+              "name": "Reading",
+              "topics": [
+                "Reading: concepts",
+                "Reading: examples",
+                "Reading: applications",
+                "Reading: exam practice"
+              ]
+            },
+            {
+              "name": "Writing",
+              "topics": [
+                "Writing: concepts",
+                "Writing: examples",
+                "Writing: applications",
+                "Writing: exam practice"
+              ]
+            },
+            {
+              "name": "Grammar and Language",
+              "topics": [
+                "Grammar and Language: concepts",
+                "Grammar and Language: examples",
+                "Grammar and Language: applications",
+                "Grammar and Language: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "social-science",
+          "name": "Social Science",
+          "units": [
+            {
+              "name": "History and Society",
+              "topics": [
+                "History and Society: concepts",
+                "History and Society: examples",
+                "History and Society: applications",
+                "History and Society: exam practice"
+              ]
+            },
+            {
+              "name": "Civics and Governance",
+              "topics": [
+                "Civics and Governance: concepts",
+                "Civics and Governance: examples",
+                "Civics and Governance: applications",
+                "Civics and Governance: exam practice"
+              ]
+            },
+            {
+              "name": "Geography and Resources",
+              "topics": [
+                "Geography and Resources: concepts",
+                "Geography and Resources: examples",
+                "Geography and Resources: applications",
+                "Geography and Resources: exam practice"
+              ]
+            }
+          ]
+        }
+      ],
+      "past_papers": {
+        "label": "Official board/curriculum resource portal",
+        "source": "https://nctb.gov.bd/"
+      }
+    },
+    {
+      "id": "np-see-10",
+      "name": "Nepal SEE",
+      "country": "NP",
+      "region": "NP",
+      "level": "secondary",
+      "source": "https://moecdc.gov.np/",
+      "subjects": [
+        {
+          "id": "math",
+          "name": "Mathematics",
+          "units": [
+            {
+              "name": "Number and Algebra",
+              "topics": [
+                "Number and Algebra: concepts",
+                "Number and Algebra: examples",
+                "Number and Algebra: applications",
+                "Number and Algebra: exam practice"
+              ]
+            },
+            {
+              "name": "Geometry and Measurement",
+              "topics": [
+                "Geometry and Measurement: concepts",
+                "Geometry and Measurement: examples",
+                "Geometry and Measurement: applications",
+                "Geometry and Measurement: exam practice"
+              ]
+            },
+            {
+              "name": "Statistics and Probability",
+              "topics": [
+                "Statistics and Probability: concepts",
+                "Statistics and Probability: examples",
+                "Statistics and Probability: applications",
+                "Statistics and Probability: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "science",
+          "name": "Science",
+          "units": [
+            {
+              "name": "Matter and Energy",
+              "topics": [
+                "Matter and Energy: concepts",
+                "Matter and Energy: examples",
+                "Matter and Energy: applications",
+                "Matter and Energy: exam practice"
+              ]
+            },
+            {
+              "name": "Living Systems",
+              "topics": [
+                "Living Systems: concepts",
+                "Living Systems: examples",
+                "Living Systems: applications",
+                "Living Systems: exam practice"
+              ]
+            },
+            {
+              "name": "Earth and Environment",
+              "topics": [
+                "Earth and Environment: concepts",
+                "Earth and Environment: examples",
+                "Earth and Environment: applications",
+                "Earth and Environment: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "english",
+          "name": "English",
+          "units": [
+            {
+              "name": "Reading",
+              "topics": [
+                "Reading: concepts",
+                "Reading: examples",
+                "Reading: applications",
+                "Reading: exam practice"
+              ]
+            },
+            {
+              "name": "Writing",
+              "topics": [
+                "Writing: concepts",
+                "Writing: examples",
+                "Writing: applications",
+                "Writing: exam practice"
+              ]
+            },
+            {
+              "name": "Grammar and Language",
+              "topics": [
+                "Grammar and Language: concepts",
+                "Grammar and Language: examples",
+                "Grammar and Language: applications",
+                "Grammar and Language: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "social-science",
+          "name": "Social Science",
+          "units": [
+            {
+              "name": "History and Society",
+              "topics": [
+                "History and Society: concepts",
+                "History and Society: examples",
+                "History and Society: applications",
+                "History and Society: exam practice"
+              ]
+            },
+            {
+              "name": "Civics and Governance",
+              "topics": [
+                "Civics and Governance: concepts",
+                "Civics and Governance: examples",
+                "Civics and Governance: applications",
+                "Civics and Governance: exam practice"
+              ]
+            },
+            {
+              "name": "Geography and Resources",
+              "topics": [
+                "Geography and Resources: concepts",
+                "Geography and Resources: examples",
+                "Geography and Resources: applications",
+                "Geography and Resources: exam practice"
+              ]
+            }
+          ]
+        }
+      ],
+      "past_papers": {
+        "label": "Official board/curriculum resource portal",
+        "source": "https://moecdc.gov.np/"
+      }
+    },
+    {
+      "id": "au-curriculum-10",
+      "name": "Australian Curriculum Secondary",
+      "country": "AU",
+      "region": "AU",
+      "level": "secondary",
+      "source": "https://v9.australiancurriculum.edu.au/",
+      "subjects": [
+        {
+          "id": "math",
+          "name": "Mathematics",
+          "units": [
+            {
+              "name": "Number and Algebra",
+              "topics": [
+                "Number and Algebra: concepts",
+                "Number and Algebra: examples",
+                "Number and Algebra: applications",
+                "Number and Algebra: exam practice"
+              ]
+            },
+            {
+              "name": "Geometry and Measurement",
+              "topics": [
+                "Geometry and Measurement: concepts",
+                "Geometry and Measurement: examples",
+                "Geometry and Measurement: applications",
+                "Geometry and Measurement: exam practice"
+              ]
+            },
+            {
+              "name": "Statistics and Probability",
+              "topics": [
+                "Statistics and Probability: concepts",
+                "Statistics and Probability: examples",
+                "Statistics and Probability: applications",
+                "Statistics and Probability: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "science",
+          "name": "Science",
+          "units": [
+            {
+              "name": "Matter and Energy",
+              "topics": [
+                "Matter and Energy: concepts",
+                "Matter and Energy: examples",
+                "Matter and Energy: applications",
+                "Matter and Energy: exam practice"
+              ]
+            },
+            {
+              "name": "Living Systems",
+              "topics": [
+                "Living Systems: concepts",
+                "Living Systems: examples",
+                "Living Systems: applications",
+                "Living Systems: exam practice"
+              ]
+            },
+            {
+              "name": "Earth and Environment",
+              "topics": [
+                "Earth and Environment: concepts",
+                "Earth and Environment: examples",
+                "Earth and Environment: applications",
+                "Earth and Environment: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "english",
+          "name": "English",
+          "units": [
+            {
+              "name": "Reading",
+              "topics": [
+                "Reading: concepts",
+                "Reading: examples",
+                "Reading: applications",
+                "Reading: exam practice"
+              ]
+            },
+            {
+              "name": "Writing",
+              "topics": [
+                "Writing: concepts",
+                "Writing: examples",
+                "Writing: applications",
+                "Writing: exam practice"
+              ]
+            },
+            {
+              "name": "Grammar and Language",
+              "topics": [
+                "Grammar and Language: concepts",
+                "Grammar and Language: examples",
+                "Grammar and Language: applications",
+                "Grammar and Language: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "social-science",
+          "name": "Social Science",
+          "units": [
+            {
+              "name": "History and Society",
+              "topics": [
+                "History and Society: concepts",
+                "History and Society: examples",
+                "History and Society: applications",
+                "History and Society: exam practice"
+              ]
+            },
+            {
+              "name": "Civics and Governance",
+              "topics": [
+                "Civics and Governance: concepts",
+                "Civics and Governance: examples",
+                "Civics and Governance: applications",
+                "Civics and Governance: exam practice"
+              ]
+            },
+            {
+              "name": "Geography and Resources",
+              "topics": [
+                "Geography and Resources: concepts",
+                "Geography and Resources: examples",
+                "Geography and Resources: applications",
+                "Geography and Resources: exam practice"
+              ]
+            }
+          ]
+        }
+      ],
+      "past_papers": {
+        "label": "Official board/curriculum resource portal",
+        "source": "https://v9.australiancurriculum.edu.au/"
+      }
+    },
+    {
+      "id": "in-isc-12",
+      "name": "ISC Class 12",
+      "country": "IN",
+      "region": "IN",
+      "level": "senior-secondary",
+      "source": "https://cisce.org/",
+      "subjects": [
+        {
+          "id": "math",
+          "name": "Mathematics",
+          "units": [
+            {
+              "name": "Number and Algebra",
+              "topics": [
+                "Number and Algebra: concepts",
+                "Number and Algebra: examples",
+                "Number and Algebra: applications",
+                "Number and Algebra: exam practice"
+              ]
+            },
+            {
+              "name": "Geometry and Measurement",
+              "topics": [
+                "Geometry and Measurement: concepts",
+                "Geometry and Measurement: examples",
+                "Geometry and Measurement: applications",
+                "Geometry and Measurement: exam practice"
+              ]
+            },
+            {
+              "name": "Statistics and Probability",
+              "topics": [
+                "Statistics and Probability: concepts",
+                "Statistics and Probability: examples",
+                "Statistics and Probability: applications",
+                "Statistics and Probability: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "physics",
+          "name": "Physics",
+          "units": [
+            {
+              "name": "Mechanics",
+              "topics": [
+                "Mechanics: concepts",
+                "Mechanics: examples",
+                "Mechanics: applications",
+                "Mechanics: exam practice"
+              ]
+            },
+            {
+              "name": "Electricity and Magnetism",
+              "topics": [
+                "Electricity and Magnetism: concepts",
+                "Electricity and Magnetism: examples",
+                "Electricity and Magnetism: applications",
+                "Electricity and Magnetism: exam practice"
+              ]
+            },
+            {
+              "name": "Waves and Energy",
+              "topics": [
+                "Waves and Energy: concepts",
+                "Waves and Energy: examples",
+                "Waves and Energy: applications",
+                "Waves and Energy: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "chemistry",
+          "name": "Chemistry",
+          "units": [
+            {
+              "name": "Matter and Chemical Change",
+              "topics": [
+                "Matter and Chemical Change: concepts",
+                "Matter and Chemical Change: examples",
+                "Matter and Chemical Change: applications",
+                "Matter and Chemical Change: exam practice"
+              ]
+            },
+            {
+              "name": "Chemical Bonding",
+              "topics": [
+                "Chemical Bonding: concepts",
+                "Chemical Bonding: examples",
+                "Chemical Bonding: applications",
+                "Chemical Bonding: exam practice"
+              ]
+            },
+            {
+              "name": "Organic Chemistry",
+              "topics": [
+                "Organic Chemistry: concepts",
+                "Organic Chemistry: examples",
+                "Organic Chemistry: applications",
+                "Organic Chemistry: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "biology",
+          "name": "Biology",
+          "units": [
+            {
+              "name": "Cells and Organisation",
+              "topics": [
+                "Cells and Organisation: concepts",
+                "Cells and Organisation: examples",
+                "Cells and Organisation: applications",
+                "Cells and Organisation: exam practice"
+              ]
+            },
+            {
+              "name": "Genetics and Evolution",
+              "topics": [
+                "Genetics and Evolution: concepts",
+                "Genetics and Evolution: examples",
+                "Genetics and Evolution: applications",
+                "Genetics and Evolution: exam practice"
+              ]
+            },
+            {
+              "name": "Ecology and Health",
+              "topics": [
+                "Ecology and Health: concepts",
+                "Ecology and Health: examples",
+                "Ecology and Health: applications",
+                "Ecology and Health: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "english",
+          "name": "English",
+          "units": [
+            {
+              "name": "Reading",
+              "topics": [
+                "Reading: concepts",
+                "Reading: examples",
+                "Reading: applications",
+                "Reading: exam practice"
+              ]
+            },
+            {
+              "name": "Writing",
+              "topics": [
+                "Writing: concepts",
+                "Writing: examples",
+                "Writing: applications",
+                "Writing: exam practice"
+              ]
+            },
+            {
+              "name": "Grammar and Language",
+              "topics": [
+                "Grammar and Language: concepts",
+                "Grammar and Language: examples",
+                "Grammar and Language: applications",
+                "Grammar and Language: exam practice"
+              ]
+            }
+          ]
+        }
+      ],
+      "past_papers": {
+        "label": "Official board/curriculum resource portal",
+        "source": "https://cisce.org/"
+      }
+    },
+    {
+      "id": "in-cbse-12",
+      "name": "CBSE Class 12",
+      "country": "IN",
+      "region": "IN",
+      "level": "senior-secondary",
+      "source": "https://cbseacademic.nic.in/",
+      "subjects": [
+        {
+          "id": "math",
+          "name": "Mathematics",
+          "units": [
+            {
+              "name": "Number and Algebra",
+              "topics": [
+                "Number and Algebra: concepts",
+                "Number and Algebra: examples",
+                "Number and Algebra: applications",
+                "Number and Algebra: exam practice"
+              ],
+              "video_chapter": "Number and Algebra"
+            },
+            {
+              "name": "Geometry and Measurement",
+              "topics": [
+                "Geometry and Measurement: concepts",
+                "Geometry and Measurement: examples",
+                "Geometry and Measurement: applications",
+                "Geometry and Measurement: exam practice"
+              ],
+              "video_chapter": "Geometry and Measurement"
+            },
+            {
+              "name": "Statistics and Probability",
+              "topics": [
+                "Statistics and Probability: concepts",
+                "Statistics and Probability: examples",
+                "Statistics and Probability: applications",
+                "Statistics and Probability: exam practice"
+              ],
+              "video_chapter": "Statistics and Probability"
+            }
+          ]
+        },
+        {
+          "id": "physics",
+          "name": "Physics",
+          "units": [
+            {
+              "name": "Mechanics",
+              "topics": [
+                "Mechanics: concepts",
+                "Mechanics: examples",
+                "Mechanics: applications",
+                "Mechanics: exam practice"
+              ],
+              "video_chapter": "Mechanics"
+            },
+            {
+              "name": "Electricity and Magnetism",
+              "topics": [
+                "Electricity and Magnetism: concepts",
+                "Electricity and Magnetism: examples",
+                "Electricity and Magnetism: applications",
+                "Electricity and Magnetism: exam practice"
+              ],
+              "video_chapter": "Electricity and Magnetism"
+            },
+            {
+              "name": "Waves and Energy",
+              "topics": [
+                "Waves and Energy: concepts",
+                "Waves and Energy: examples",
+                "Waves and Energy: applications",
+                "Waves and Energy: exam practice"
+              ],
+              "video_chapter": "Waves and Energy"
+            }
+          ]
+        },
+        {
+          "id": "chemistry",
+          "name": "Chemistry",
+          "units": [
+            {
+              "name": "Matter and Chemical Change",
+              "topics": [
+                "Matter and Chemical Change: concepts",
+                "Matter and Chemical Change: examples",
+                "Matter and Chemical Change: applications",
+                "Matter and Chemical Change: exam practice"
+              ],
+              "video_chapter": "Matter and Chemical Change"
+            },
+            {
+              "name": "Chemical Bonding",
+              "topics": [
+                "Chemical Bonding: concepts",
+                "Chemical Bonding: examples",
+                "Chemical Bonding: applications",
+                "Chemical Bonding: exam practice"
+              ],
+              "video_chapter": "Chemical Bonding"
+            },
+            {
+              "name": "Organic Chemistry",
+              "topics": [
+                "Organic Chemistry: concepts",
+                "Organic Chemistry: examples",
+                "Organic Chemistry: applications",
+                "Organic Chemistry: exam practice"
+              ],
+              "video_chapter": "Organic Chemistry"
+            }
+          ]
+        },
+        {
+          "id": "biology",
+          "name": "Biology",
+          "units": [
+            {
+              "name": "Cells and Organisation",
+              "topics": [
+                "Cells and Organisation: concepts",
+                "Cells and Organisation: examples",
+                "Cells and Organisation: applications",
+                "Cells and Organisation: exam practice"
+              ],
+              "video_chapter": "Cells and Organisation"
+            },
+            {
+              "name": "Genetics and Evolution",
+              "topics": [
+                "Genetics and Evolution: concepts",
+                "Genetics and Evolution: examples",
+                "Genetics and Evolution: applications",
+                "Genetics and Evolution: exam practice"
+              ],
+              "video_chapter": "Genetics and Evolution"
+            },
+            {
+              "name": "Ecology and Health",
+              "topics": [
+                "Ecology and Health: concepts",
+                "Ecology and Health: examples",
+                "Ecology and Health: applications",
+                "Ecology and Health: exam practice"
+              ],
+              "video_chapter": "Ecology and Health"
+            }
+          ]
+        },
+        {
+          "id": "english",
+          "name": "English",
+          "units": [
+            {
+              "name": "Reading",
+              "topics": [
+                "Reading: concepts",
+                "Reading: examples",
+                "Reading: applications",
+                "Reading: exam practice"
+              ],
+              "video_chapter": "Reading"
+            },
+            {
+              "name": "Writing",
+              "topics": [
+                "Writing: concepts",
+                "Writing: examples",
+                "Writing: applications",
+                "Writing: exam practice"
+              ],
+              "video_chapter": "Writing"
+            },
+            {
+              "name": "Grammar and Language",
+              "topics": [
+                "Grammar and Language: concepts",
+                "Grammar and Language: examples",
+                "Grammar and Language: applications",
+                "Grammar and Language: exam practice"
+              ],
+              "video_chapter": "Grammar and Language"
+            }
+          ]
+        }
+      ],
+      "past_papers": {
+        "label": "Official board/curriculum resource portal",
+        "source": "https://cbseacademic.nic.in/"
+      }
+    },
+    {
+      "id": "in-bsc-foundation",
+      "name": "BSc Foundation Track",
+      "country": "IN",
+      "region": "UNI",
+      "level": "undergraduate",
+      "source": "https://www.ugc.gov.in/",
+      "subjects": [
+        {
+          "id": "biology",
+          "name": "Biology",
+          "units": [
+            {
+              "name": "Cells and Organisation",
+              "topics": [
+                "Cells and Organisation: concepts",
+                "Cells and Organisation: examples",
+                "Cells and Organisation: applications",
+                "Cells and Organisation: exam practice"
+              ]
+            },
+            {
+              "name": "Genetics and Evolution",
+              "topics": [
+                "Genetics and Evolution: concepts",
+                "Genetics and Evolution: examples",
+                "Genetics and Evolution: applications",
+                "Genetics and Evolution: exam practice"
+              ]
+            },
+            {
+              "name": "Ecology and Health",
+              "topics": [
+                "Ecology and Health: concepts",
+                "Ecology and Health: examples",
+                "Ecology and Health: applications",
+                "Ecology and Health: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "chemistry",
+          "name": "Chemistry",
+          "units": [
+            {
+              "name": "Matter and Chemical Change",
+              "topics": [
+                "Matter and Chemical Change: concepts",
+                "Matter and Chemical Change: examples",
+                "Matter and Chemical Change: applications",
+                "Matter and Chemical Change: exam practice"
+              ]
+            },
+            {
+              "name": "Chemical Bonding",
+              "topics": [
+                "Chemical Bonding: concepts",
+                "Chemical Bonding: examples",
+                "Chemical Bonding: applications",
+                "Chemical Bonding: exam practice"
+              ]
+            },
+            {
+              "name": "Organic Chemistry",
+              "topics": [
+                "Organic Chemistry: concepts",
+                "Organic Chemistry: examples",
+                "Organic Chemistry: applications",
+                "Organic Chemistry: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "physics",
+          "name": "Physics",
+          "units": [
+            {
+              "name": "Mechanics",
+              "topics": [
+                "Mechanics: concepts",
+                "Mechanics: examples",
+                "Mechanics: applications",
+                "Mechanics: exam practice"
+              ]
+            },
+            {
+              "name": "Electricity and Magnetism",
+              "topics": [
+                "Electricity and Magnetism: concepts",
+                "Electricity and Magnetism: examples",
+                "Electricity and Magnetism: applications",
+                "Electricity and Magnetism: exam practice"
+              ]
+            },
+            {
+              "name": "Waves and Energy",
+              "topics": [
+                "Waves and Energy: concepts",
+                "Waves and Energy: examples",
+                "Waves and Energy: applications",
+                "Waves and Energy: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "math",
+          "name": "Mathematics",
+          "units": [
+            {
+              "name": "Number and Algebra",
+              "topics": [
+                "Number and Algebra: concepts",
+                "Number and Algebra: examples",
+                "Number and Algebra: applications",
+                "Number and Algebra: exam practice"
+              ]
+            },
+            {
+              "name": "Geometry and Measurement",
+              "topics": [
+                "Geometry and Measurement: concepts",
+                "Geometry and Measurement: examples",
+                "Geometry and Measurement: applications",
+                "Geometry and Measurement: exam practice"
+              ]
+            },
+            {
+              "name": "Statistics and Probability",
+              "topics": [
+                "Statistics and Probability: concepts",
+                "Statistics and Probability: examples",
+                "Statistics and Probability: applications",
+                "Statistics and Probability: exam practice"
+              ]
+            }
+          ]
+        }
+      ],
+      "past_papers": {
+        "label": "Official board/curriculum resource portal",
+        "source": "https://www.ugc.gov.in/"
+      }
+    },
+    {
+      "id": "in-bcom-foundation",
+      "name": "BCom Foundation Track",
+      "country": "IN",
+      "region": "UNI",
+      "level": "undergraduate",
+      "source": "https://www.ugc.gov.in/",
+      "subjects": [
+        {
+          "id": "commerce",
+          "name": "Commerce",
+          "units": [
+            {
+              "name": "Accounting",
+              "topics": [
+                "Accounting: concepts",
+                "Accounting: examples",
+                "Accounting: applications",
+                "Accounting: exam practice"
+              ]
+            },
+            {
+              "name": "Business Studies",
+              "topics": [
+                "Business Studies: concepts",
+                "Business Studies: examples",
+                "Business Studies: applications",
+                "Business Studies: exam practice"
+              ]
+            },
+            {
+              "name": "Economics",
+              "topics": [
+                "Economics: concepts",
+                "Economics: examples",
+                "Economics: applications",
+                "Economics: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "math",
+          "name": "Mathematics",
+          "units": [
+            {
+              "name": "Number and Algebra",
+              "topics": [
+                "Number and Algebra: concepts",
+                "Number and Algebra: examples",
+                "Number and Algebra: applications",
+                "Number and Algebra: exam practice"
+              ]
+            },
+            {
+              "name": "Geometry and Measurement",
+              "topics": [
+                "Geometry and Measurement: concepts",
+                "Geometry and Measurement: examples",
+                "Geometry and Measurement: applications",
+                "Geometry and Measurement: exam practice"
+              ]
+            },
+            {
+              "name": "Statistics and Probability",
+              "topics": [
+                "Statistics and Probability: concepts",
+                "Statistics and Probability: examples",
+                "Statistics and Probability: applications",
+                "Statistics and Probability: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "english",
+          "name": "English",
+          "units": [
+            {
+              "name": "Reading",
+              "topics": [
+                "Reading: concepts",
+                "Reading: examples",
+                "Reading: applications",
+                "Reading: exam practice"
+              ]
+            },
+            {
+              "name": "Writing",
+              "topics": [
+                "Writing: concepts",
+                "Writing: examples",
+                "Writing: applications",
+                "Writing: exam practice"
+              ]
+            },
+            {
+              "name": "Grammar and Language",
+              "topics": [
+                "Grammar and Language: concepts",
+                "Grammar and Language: examples",
+                "Grammar and Language: applications",
+                "Grammar and Language: exam practice"
+              ]
+            }
+          ]
+        }
+      ],
+      "past_papers": {
+        "label": "Official board/curriculum resource portal",
+        "source": "https://www.ugc.gov.in/"
+      }
+    },
+    {
+      "id": "in-engineering-foundation",
+      "name": "Engineering Foundation Track",
+      "country": "IN",
+      "region": "UNI",
+      "level": "undergraduate",
+      "source": "https://www.aicte-india.org/",
+      "subjects": [
+        {
+          "id": "engineering",
+          "name": "Engineering Foundation",
+          "units": [
+            {
+              "name": "Calculus and Linear Algebra",
+              "topics": [
+                "Calculus and Linear Algebra: concepts",
+                "Calculus and Linear Algebra: examples",
+                "Calculus and Linear Algebra: applications",
+                "Calculus and Linear Algebra: exam practice"
+              ]
+            },
+            {
+              "name": "Programming Fundamentals",
+              "topics": [
+                "Programming Fundamentals: concepts",
+                "Programming Fundamentals: examples",
+                "Programming Fundamentals: applications",
+                "Programming Fundamentals: exam practice"
+              ]
+            },
+            {
+              "name": "Engineering Mechanics",
+              "topics": [
+                "Engineering Mechanics: concepts",
+                "Engineering Mechanics: examples",
+                "Engineering Mechanics: applications",
+                "Engineering Mechanics: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "math",
+          "name": "Mathematics",
+          "units": [
+            {
+              "name": "Number and Algebra",
+              "topics": [
+                "Number and Algebra: concepts",
+                "Number and Algebra: examples",
+                "Number and Algebra: applications",
+                "Number and Algebra: exam practice"
+              ]
+            },
+            {
+              "name": "Geometry and Measurement",
+              "topics": [
+                "Geometry and Measurement: concepts",
+                "Geometry and Measurement: examples",
+                "Geometry and Measurement: applications",
+                "Geometry and Measurement: exam practice"
+              ]
+            },
+            {
+              "name": "Statistics and Probability",
+              "topics": [
+                "Statistics and Probability: concepts",
+                "Statistics and Probability: examples",
+                "Statistics and Probability: applications",
+                "Statistics and Probability: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "physics",
+          "name": "Physics",
+          "units": [
+            {
+              "name": "Mechanics",
+              "topics": [
+                "Mechanics: concepts",
+                "Mechanics: examples",
+                "Mechanics: applications",
+                "Mechanics: exam practice"
+              ]
+            },
+            {
+              "name": "Electricity and Magnetism",
+              "topics": [
+                "Electricity and Magnetism: concepts",
+                "Electricity and Magnetism: examples",
+                "Electricity and Magnetism: applications",
+                "Electricity and Magnetism: exam practice"
+              ]
+            },
+            {
+              "name": "Waves and Energy",
+              "topics": [
+                "Waves and Energy: concepts",
+                "Waves and Energy: examples",
+                "Waves and Energy: applications",
+                "Waves and Energy: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "computer-science",
+          "name": "Computer Science",
+          "units": [
+            {
+              "name": "Data Representation",
+              "topics": [
+                "Data Representation: concepts",
+                "Data Representation: examples",
+                "Data Representation: applications",
+                "Data Representation: exam practice"
+              ]
+            },
+            {
+              "name": "Algorithms and Programming",
+              "topics": [
+                "Algorithms and Programming: concepts",
+                "Algorithms and Programming: examples",
+                "Algorithms and Programming: applications",
+                "Algorithms and Programming: exam practice"
+              ]
+            },
+            {
+              "name": "Data and Networks",
+              "topics": [
+                "Data and Networks: concepts",
+                "Data and Networks: examples",
+                "Data and Networks: applications",
+                "Data and Networks: exam practice"
+              ]
+            }
+          ]
+        }
+      ],
+      "past_papers": {
+        "label": "Official board/curriculum resource portal",
+        "source": "https://www.aicte-india.org/"
+      }
+    },
+    {
+      "id": "in-medical-foundation",
+      "name": "Medical Foundation Track",
+      "country": "IN",
+      "region": "UNI",
+      "level": "undergraduate",
+      "source": "https://www.nmc.org.in/",
+      "subjects": [
+        {
+          "id": "medical",
+          "name": "Medical Foundation",
+          "units": [
+            {
+              "name": "Biology and Human Systems",
+              "topics": [
+                "Biology and Human Systems: concepts",
+                "Biology and Human Systems: examples",
+                "Biology and Human Systems: applications",
+                "Biology and Human Systems: exam practice"
+              ]
+            },
+            {
+              "name": "Chemistry for Life Sciences",
+              "topics": [
+                "Chemistry for Life Sciences: concepts",
+                "Chemistry for Life Sciences: examples",
+                "Chemistry for Life Sciences: applications",
+                "Chemistry for Life Sciences: exam practice"
+              ]
+            },
+            {
+              "name": "Physics for Medicine",
+              "topics": [
+                "Physics for Medicine: concepts",
+                "Physics for Medicine: examples",
+                "Physics for Medicine: applications",
+                "Physics for Medicine: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "biology",
+          "name": "Biology",
+          "units": [
+            {
+              "name": "Cells and Organisation",
+              "topics": [
+                "Cells and Organisation: concepts",
+                "Cells and Organisation: examples",
+                "Cells and Organisation: applications",
+                "Cells and Organisation: exam practice"
+              ]
+            },
+            {
+              "name": "Genetics and Evolution",
+              "topics": [
+                "Genetics and Evolution: concepts",
+                "Genetics and Evolution: examples",
+                "Genetics and Evolution: applications",
+                "Genetics and Evolution: exam practice"
+              ]
+            },
+            {
+              "name": "Ecology and Health",
+              "topics": [
+                "Ecology and Health: concepts",
+                "Ecology and Health: examples",
+                "Ecology and Health: applications",
+                "Ecology and Health: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "chemistry",
+          "name": "Chemistry",
+          "units": [
+            {
+              "name": "Matter and Chemical Change",
+              "topics": [
+                "Matter and Chemical Change: concepts",
+                "Matter and Chemical Change: examples",
+                "Matter and Chemical Change: applications",
+                "Matter and Chemical Change: exam practice"
+              ]
+            },
+            {
+              "name": "Chemical Bonding",
+              "topics": [
+                "Chemical Bonding: concepts",
+                "Chemical Bonding: examples",
+                "Chemical Bonding: applications",
+                "Chemical Bonding: exam practice"
+              ]
+            },
+            {
+              "name": "Organic Chemistry",
+              "topics": [
+                "Organic Chemistry: concepts",
+                "Organic Chemistry: examples",
+                "Organic Chemistry: applications",
+                "Organic Chemistry: exam practice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "physics",
+          "name": "Physics",
+          "units": [
+            {
+              "name": "Mechanics",
+              "topics": [
+                "Mechanics: concepts",
+                "Mechanics: examples",
+                "Mechanics: applications",
+                "Mechanics: exam practice"
+              ]
+            },
+            {
+              "name": "Electricity and Magnetism",
+              "topics": [
+                "Electricity and Magnetism: concepts",
+                "Electricity and Magnetism: examples",
+                "Electricity and Magnetism: applications",
+                "Electricity and Magnetism: exam practice"
+              ]
+            },
+            {
+              "name": "Waves and Energy",
+              "topics": [
+                "Waves and Energy: concepts",
+                "Waves and Energy: examples",
+                "Waves and Energy: applications",
+                "Waves and Energy: exam practice"
+              ]
+            }
+          ]
+        }
+      ],
+      "past_papers": {
+        "label": "Official board/curriculum resource portal",
+        "source": "https://www.nmc.org.in/"
+      }
+    },
+    {
+      "id": "in-cbse-6",
+      "name": "CBSE Class 6",
+      "country": "IN",
+      "region": "IN",
+      "level": "middle",
+      "grade": "6",
+      "source": "https://ncert.nic.in/",
+      "subjects": [
+        {
+          "id": "math",
+          "name": "Mathematics",
+          "units": [
+            {
+              "name": "Knowing Our Numbers",
+              "video_chapter": "Knowing Our Numbers",
+              "topics": [
+                "Comparing Numbers",
+                "Large Numbers in Practice",
+                "Estimation",
+                "Using Brackets",
+                "Roman Numerals"
+              ]
+            },
+            {
+              "name": "Whole Numbers",
+              "video_chapter": "Whole Numbers",
+              "topics": [
+                "Predecessor and Successor",
+                "Number Line",
+                "Properties of Whole Numbers",
+                "Patterns in Whole Numbers"
+              ]
+            },
+            {
+              "name": "Playing with Numbers",
+              "video_chapter": "Playing with Numbers",
+              "topics": [
+                "Factors and Multiples",
+                "Prime and Composite Numbers",
+                "Tests for Divisibility",
+                "HCF and LCM"
+              ]
+            },
+            {
+              "name": "Basic Geometrical Ideas",
+              "video_chapter": "Geometry",
+              "topics": [
+                "Points and Lines",
+                "Curves and Polygons",
+                "Angles and Triangles",
+                "Quadrilaterals and Circles"
+              ]
+            },
+            {
+              "name": "Integers",
+              "video_chapter": "Integers",
+              "topics": [
+                "Introduction to Negative Numbers",
+                "Representation on Number Line",
+                "Addition and Subtraction of Integers"
+              ]
+            },
+            {
+              "name": "Fractions and Decimals",
+              "video_chapter": "Fractions",
+              "topics": [
+                "Proper and Improper Fractions",
+                "Equivalent Fractions",
+                "Decimal Representation",
+                "Addition of Decimals"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "science",
+          "name": "Science",
+          "units": [
+            {
+              "name": "Components of Food",
+              "video_chapter": "Components of Food",
+              "topics": [
+                "Nutrients in Food",
+                "Balanced Diet",
+                "Deficiency Diseases"
+              ]
+            },
+            {
+              "name": "Sorting Materials into Groups",
+              "video_chapter": "Materials and Properties",
+              "topics": [
+                "Properties of Materials",
+                "Appearance",
+                "Hardness",
+                "Solubility",
+                "Transparency"
+              ]
+            },
+            {
+              "name": "Separation of Substances",
+              "video_chapter": "Separation of Substances",
+              "topics": [
+                "Handpicking and Threshing",
+                "Winnowing and Sieving",
+                "Sedimentation and Decantation",
+                "Evaporation"
+              ]
+            },
+            {
+              "name": "Light, Shadows and Reflections",
+              "video_chapter": "Light",
+              "topics": [
+                "Transparent, Opaque and Translucent Objects",
+                "Shadow Formation",
+                "Pinhole Camera",
+                "Mirrors and Reflections"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "in-cbse-7",
+      "name": "CBSE Class 7",
+      "country": "IN",
+      "region": "IN",
+      "level": "middle",
+      "grade": "7",
+      "source": "https://ncert.nic.in/",
+      "subjects": [
+        {
+          "id": "math",
+          "name": "Mathematics",
+          "units": [
+            {
+              "name": "Integers",
+              "video_chapter": "Integers",
+              "topics": [
+                "Properties of Addition and Subtraction",
+                "Multiplication of Integers",
+                "Division of Integers"
+              ]
+            },
+            {
+              "name": "Fractions and Decimals",
+              "video_chapter": "Fractions",
+              "topics": [
+                "Multiplication of Fractions",
+                "Division of Fractions",
+                "Multiplication and Division of Decimal Numbers"
+              ]
+            },
+            {
+              "name": "Data Handling",
+              "video_chapter": "Statistics",
+              "topics": [
+                "Arithmetic Mean",
+                "Mode",
+                "Median",
+                "Bar Graphs and Double Bar Graphs"
+              ]
+            },
+            {
+              "name": "Simple Equations",
+              "video_chapter": "Linear Equations in Two Variables",
+              "topics": [
+                "Setting up an Equation",
+                "Solving an Equation",
+                "Applications to Practical Situations"
+              ]
+            },
+            {
+              "name": "Lines and Angles",
+              "video_chapter": "Geometry",
+              "topics": [
+                "Related Angles",
+                "Pairs of Lines",
+                "Checking for Parallel Lines"
+              ]
+            },
+            {
+              "name": "The Triangle and its Properties",
+              "video_chapter": "Triangles",
+              "topics": [
+                "Medians and Altitudes",
+                "Exterior Angle Property",
+                "Angle Sum Property",
+                "Pythagoras Theorem"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "science",
+          "name": "Science",
+          "units": [
+            {
+              "name": "Nutrition in Plants",
+              "video_chapter": "Life Processes",
+              "topics": [
+                "Mode of Nutrition",
+                "Photosynthesis",
+                "Heterotrophic Plants",
+                "Nutrient Replenishment in Soil"
+              ]
+            },
+            {
+              "name": "Nutrition in Animals",
+              "video_chapter": "Life Processes",
+              "topics": [
+                "Digestion in Humans",
+                "Alimentary Canal",
+                "Digestion in Grass-Eating Animals",
+                "Amoeba Feeding"
+              ]
+            },
+            {
+              "name": "Heat",
+              "video_chapter": "Thermodynamics",
+              "topics": [
+                "Hot and Cold",
+                "Measuring Temperature",
+                "Conduction, Convection and Radiation"
+              ]
+            },
+            {
+              "name": "Acids, Bases and Salts",
+              "video_chapter": "Acids Bases and Salts",
+              "topics": [
+                "Natural Indicators",
+                "Neutralisation",
+                "Neutralisation in Everyday Life"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "in-cbse-8",
+      "name": "CBSE Class 8",
+      "country": "IN",
+      "region": "IN",
+      "level": "middle",
+      "grade": "8",
+      "source": "https://ncert.nic.in/",
+      "subjects": [
+        {
+          "id": "math",
+          "name": "Mathematics",
+          "units": [
+            {
+              "name": "Rational Numbers",
+              "video_chapter": "Real Numbers",
+              "topics": [
+                "Properties of Rational Numbers",
+                "Representation on the Number Line",
+                "Rational Numbers between Two Numbers"
+              ]
+            },
+            {
+              "name": "Linear Equations in One Variable",
+              "video_chapter": "Linear Equations in Two Variables",
+              "topics": [
+                "Solving Equations with Linear Expressions",
+                "Applications of Linear Equations",
+                "Cross-Multiplication"
+              ]
+            },
+            {
+              "name": "Understanding Quadrilaterals",
+              "video_chapter": "Geometry",
+              "topics": [
+                "Polygons and Convexity",
+                "Angle Sum Property",
+                "Kinds of Quadrilaterals",
+                "Parallelogram Properties"
+              ]
+            },
+            {
+              "name": "Squares and Square Roots",
+              "video_chapter": "Real Numbers",
+              "topics": [
+                "Properties of Square Numbers",
+                "Finding Square Roots",
+                "Square Roots by Division Method"
+              ]
+            },
+            {
+              "name": "Cubes and Cube Roots",
+              "video_chapter": "Real Numbers",
+              "topics": [
+                "Properties of Cube Numbers",
+                "Prime Factorisation Method",
+                "Cube Root of Large Numbers"
+              ]
+            },
+            {
+              "name": "Algebraic Expressions and Identities",
+              "video_chapter": "Polynomials",
+              "topics": [
+                "Terms, Factors and Coefficients",
+                "Monomials, Binomials, Polynomials",
+                "Multiplication of Expressions",
+                "Standard Identities"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "science",
+          "name": "Science",
+          "units": [
+            {
+              "name": "Microorganisms: Friend and Foe",
+              "video_chapter": "Biology",
+              "topics": [
+                "Types of Microorganisms",
+                "Commercial and Medicinal Use",
+                "Vaccines",
+                "Food Preservation"
+              ]
+            },
+            {
+              "name": "Combustion and Flame",
+              "video_chapter": "Chemical Reactions and Equations",
+              "topics": [
+                "Conditions for Combustion",
+                "Types of Combustion",
+                "Flame Structure",
+                "Fuel Efficiency"
+              ]
+            },
+            {
+              "name": "Force and Pressure",
+              "video_chapter": "Motion",
+              "topics": [
+                "Forces Due to Interaction",
+                "Contact and Non-contact Forces",
+                "Pressure and Atmospheric Pressure"
+              ]
+            },
+            {
+              "name": "Sound",
+              "video_chapter": "Physics",
+              "topics": [
+                "Sound Produced by Vibrating Body",
+                "Propagation of Sound",
+                "Amplitude, Time Period and Frequency"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "in-cbse-9",
+      "name": "CBSE Class 9",
+      "country": "IN",
+      "region": "IN",
+      "level": "secondary",
+      "grade": "9",
+      "source": "https://cbseacademic.nic.in/",
+      "subjects": [
+        {
+          "id": "math",
+          "name": "Mathematics",
+          "units": [
+            {
+              "name": "Number Systems",
+              "video_chapter": "Real Numbers",
+              "topics": [
+                "Irrational Numbers",
+                "Real Numbers and Decimal Expansions",
+                "Operations on Real Numbers",
+                "Laws of Exponents"
+              ]
+            },
+            {
+              "name": "Polynomials",
+              "video_chapter": "Polynomials",
+              "topics": [
+                "Polynomials in One Variable",
+                "Zeroes of a Polynomial",
+                "Remainder Theorem",
+                "Factorisation of Polynomials",
+                "Algebraic Identities"
+              ]
+            },
+            {
+              "name": "Coordinate Geometry",
+              "video_chapter": "Geometry",
+              "topics": [
+                "Cartesian System",
+                "Plotting a Point in the Plane"
+              ]
+            },
+            {
+              "name": "Linear Equations in Two Variables",
+              "video_chapter": "Linear Equations in Two Variables",
+              "topics": [
+                "Linear Equations",
+                "Solution of a Linear Equation",
+                "Graph of a Linear Equation"
+              ]
+            },
+            {
+              "name": "Lines and Angles",
+              "video_chapter": "Geometry",
+              "topics": [
+                "Basic Terms and Definitions",
+                "Intersecting Lines",
+                "Parallel Lines and Transversal",
+                "Angle Sum Property"
+              ]
+            },
+            {
+              "name": "Triangles",
+              "video_chapter": "Triangles",
+              "topics": [
+                "Congruence of Triangles",
+                "Criteria for Congruence",
+                "Some Properties of a Triangle",
+                "Inequalities in a Triangle"
+              ]
+            },
+            {
+              "name": "Circles",
+              "video_chapter": "Circles",
+              "topics": [
+                "Angle Subtended by a Chord",
+                "Perpendicular from Centre to Chord",
+                "Circle through Three Points",
+                "Cyclic Quadrilaterals"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "science",
+          "name": "Science",
+          "units": [
+            {
+              "name": "Matter in Our Surroundings",
+              "video_chapter": "Chemistry",
+              "topics": [
+                "Physical Nature of Matter",
+                "Characteristics of Particles",
+                "States of Matter",
+                "Evaporation"
+              ]
+            },
+            {
+              "name": "Is Matter Around Us Pure",
+              "video_chapter": "Chemistry",
+              "topics": [
+                "Solutions, Suspensions and Colloids",
+                "Separating Components of a Mixture",
+                "Physical and Chemical Changes"
+              ]
+            },
+            {
+              "name": "Atoms and Molecules",
+              "video_chapter": "Chemistry",
+              "topics": [
+                "Laws of Chemical Combination",
+                "Dalton's Atomic Theory",
+                "Atomic Mass",
+                "Writing Chemical Formulae"
+              ]
+            },
+            {
+              "name": "Motion",
+              "video_chapter": "Motion",
+              "topics": [
+                "Describing Motion",
+                "Rate of Motion",
+                "Rate of Change of Velocity",
+                "Graphical Representation",
+                "Equations of Motion"
+              ]
+            },
+            {
+              "name": "Force and Laws of Motion",
+              "video_chapter": "Physics",
+              "topics": [
+                "Balanced and Unbalanced Forces",
+                "First Law of Motion",
+                "Inertia and Mass",
+                "Second Law of Motion",
+                "Third Law of Motion"
+              ]
+            },
+            {
+              "name": "Gravitation",
+              "video_chapter": "Physics",
+              "topics": [
+                "Universal Law of Gravitation",
+                "Free Fall",
+                "Mass and Weight",
+                "Thrust and Pressure",
+                "Archimedes' Principle"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "in-cbse-11",
+      "name": "CBSE Class 11",
+      "country": "IN",
+      "region": "IN",
+      "level": "higher_secondary",
+      "grade": "11",
+      "source": "https://cbseacademic.nic.in/",
+      "subjects": [
+        {
+          "id": "math",
+          "name": "Mathematics",
+          "units": [
+            {
+              "name": "Sets and Functions",
+              "video_chapter": "Linear Algebra",
+              "topics": [
+                "Sets and Representations",
+                "Subsets and Power Sets",
+                "Venn Diagrams",
+                "Relations and Functions",
+                "Domain and Range"
+              ]
+            },
+            {
+              "name": "Trigonometric Functions",
+              "video_chapter": "Trigonometry",
+              "topics": [
+                "Angles and Radian Measure",
+                "Trigonometric Functions of Sum and Difference",
+                "Multiple and Sub-multiple Angles",
+                "Trigonometric Equations"
+              ]
+            },
+            {
+              "name": "Complex Numbers and Quadratic Equations",
+              "video_chapter": "Quadratic Equations",
+              "topics": [
+                "Complex Numbers",
+                "Argand Plane and Polar Representation",
+                "Fundamental Theorem of Algebra",
+                "Quadratic Equations with Complex Roots"
+              ]
+            },
+            {
+              "name": "Linear Inequalities",
+              "video_chapter": "Linear Equations in Two Variables",
+              "topics": [
+                "Algebraic Solutions of Linear Inequalities",
+                "Graphical Solution of Linear Inequalities in Two Variables"
+              ]
+            },
+            {
+              "name": "Permutations and Combinations",
+              "video_chapter": "Mathematics",
+              "topics": [
+                "Fundamental Principle of Counting",
+                "Permutations as Arrangements",
+                "Combinations as Selections"
+              ]
+            },
+            {
+              "name": "Limits and Derivatives",
+              "video_chapter": "Calculus",
+              "topics": [
+                "Intuitive Idea of Limits",
+                "Standard Limits",
+                "Derivative as Rate of Change",
+                "Derivative of Polynomial and Trigonometric Functions"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "physics",
+          "name": "Physics",
+          "units": [
+            {
+              "name": "Units and Measurements",
+              "video_chapter": "Physics",
+              "topics": [
+                "SI Units",
+                "Dimensional Analysis and its Applications",
+                "Errors in Measurement"
+              ]
+            },
+            {
+              "name": "Motion in a Straight Line",
+              "video_chapter": "Motion",
+              "topics": [
+                "Frame of Reference",
+                "Position-Time Graphs",
+                "Speed and Velocity",
+                "Uniformly Accelerated Motion"
+              ]
+            },
+            {
+              "name": "Motion in a Plane",
+              "video_chapter": "Linear Algebra",
+              "topics": [
+                "Scalars and Vectors",
+                "Vector Addition and Resolution",
+                "Projectile Motion",
+                "Uniform Circular Motion"
+              ]
+            },
+            {
+              "name": "Laws of Motion",
+              "video_chapter": "Physics",
+              "topics": [
+                "Newton's Laws of Motion",
+                "Momentum and Impulse",
+                "Law of Conservation of Momentum",
+                "Friction"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cs",
+          "name": "Computer Science",
+          "units": [
+            {
+              "name": "Computer System Overview",
+              "video_chapter": "Computer Science",
+              "topics": [
+                "Basic Computer Organization",
+                "CPU, Memory, Input/Output Devices",
+                "System Software and Application Software"
+              ]
+            },
+            {
+              "name": "Introduction to Problem Solving & Python",
+              "video_chapter": "Python Basics",
+              "topics": [
+                "Algorithms and Flowcharts",
+                "Python Interpreter and Interactive Shell",
+                "Variables, Data Types and Operators",
+                "Conditionals and Loops"
+              ]
+            },
+            {
+              "name": "Functions and Strings",
+              "video_chapter": "Python Basics",
+              "topics": [
+                "Built-in Functions",
+                "User Defined Functions",
+                "String Traversal and Methods"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

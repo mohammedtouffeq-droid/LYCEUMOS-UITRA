@@ -46,9 +46,9 @@ export default function SocialPage() {
   const [activeTab, setActiveTab] = useState<'chats' | 'discover' | 'requests'>('chats');
   const chatScrollRef = useRef<HTMLDivElement>(null);
 
-  const incomingIds = useMemo(() => new Set(social.follow_requests_incoming.map((x) => x.sender_id)), [social]);
-  const outgoingIds = useMemo(() => new Set(social.follow_requests_outgoing.map((x) => x.receiver_id)), [social]);
-  const connected = useMemo(() => new Set(social.connected || []), [social]);
+  const incomingIds = useMemo(() => new Set((social?.follow_requests_incoming || []).map((x) => x.sender_id)), [social]);
+  const outgoingIds = useMemo(() => new Set((social?.follow_requests_outgoing || []).map((x) => x.receiver_id)), [social]);
+  const connected = useMemo(() => new Set(social?.connected || []), [social]);
 
   async function refresh() {
     try {
