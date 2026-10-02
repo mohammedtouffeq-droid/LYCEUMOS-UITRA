@@ -684,6 +684,11 @@ export default function LyceumCodexPage() {
           setProjectFiles(data.files);
           const firstKey = Object.keys(data.files)[0];
           setActiveFile(firstKey);
+          if (data.files['index.html']) {
+            setRightTab('preview');
+          } else {
+            setRightTab('terminal');
+          }
         } else if (data.code) {
           setProjectFiles(prev => ({ ...prev, [activeFile]: data.code }));
         }
@@ -694,7 +699,7 @@ export default function LyceumCodexPage() {
           `✓ [Lyceum Pipeline] Completed in 3 phases. ${data.engine}`,
           `✓ Code verification passed: 0 syntax errors detected.`
         ]);
-        if (projectFiles['index.html']) setRightTab('preview');
+        if (data.files && data.files['index.html']) setRightTab('preview');
         else if (action === 'explain') setRightTab('explain');
       }
     } catch (err: any) {

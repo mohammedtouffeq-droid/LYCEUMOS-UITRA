@@ -280,10 +280,17 @@ export default function Tutor() {
       }
 
       if (!answer.trim()) {
-        update(
-          'I received your question. Could you clarify which specific step or subtopic you would like me to unpack?',
-          false
-        );
+        try {
+          const chatRes = await api<any>('/api/ai-tutor/chat', {
+            method: 'POST',
+            body: JSON.stringify({question: q, level, subject: subject || undefined, persona}),
+          });
+          if (chatRes?.answer) {
+            answer = chatRes.answer;
+            update(answer, false);
+            if (chatRes.sources) setSources(chatRes.sources);
+          }
+        } catch {}
       }
     } catch (e: any) {
       if (e?.name !== 'AbortError') {
