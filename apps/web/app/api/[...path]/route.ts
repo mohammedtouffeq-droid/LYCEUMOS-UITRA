@@ -6,6 +6,7 @@ import {
   generateExamPaper,
   generateMCQSet,
   evaluateSubmission,
+  generateCodexProject,
   VERIFIED_VIDEO_CATALOG,
   VERIFIED_CHANNELS,
 } from '../../../lib/standaloneEngine';
@@ -343,12 +344,8 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
   }
 
   if (pathStr.includes('codex/generate')) {
-    const prompt = bodyJson?.prompt || 'Code assistance';
-    return NextResponse.json({
-      generated_code: `// Generated for: ${prompt}\nconsole.log("Lyceum Codex AI: Code optimized and ready.");`,
-      explanation: `Lyceum Codex analyzed the request: "${prompt}". Generated clean, modular, and reactive code structure.`,
-      status: 'success'
-    });
+    const project = await generateCodexProject(bodyJson || {});
+    return NextResponse.json(project);
   }
 
   if (pathStr.includes('codex/export-zip')) {
