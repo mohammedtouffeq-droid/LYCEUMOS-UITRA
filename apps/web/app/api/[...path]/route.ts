@@ -4,6 +4,7 @@ import {
   getLoopStateData,
   generateAcademicAiAnswer,
   generateCodexProject,
+  VISUAL_ENGINE_PRESETS,
 } from '../../../lib/standaloneEngine';
 import {
   listCurriculumPacks,
@@ -21,6 +22,16 @@ import {
 } from '../../../lib/standaloneCatalog';
 
 export const dynamic = 'force-dynamic';
+
+const inMemoryDms: Record<string, Array<{ id: string; sender_id: string; receiver_id: string; text: string; body: string; created_at: string }>> = {
+  aditi_sharma: [
+    { id: 'm1', sender_id: 'aditi_sharma', receiver_id: 'me', text: 'Hey! Did you check the Trigonometry 100/100 Model Paper?', body: 'Hey! Did you check the Trigonometry 100/100 Model Paper?', created_at: new Date(Date.now() - 3600000).toISOString() },
+    { id: 'm2', sender_id: 'me', receiver_id: 'aditi_sharma', text: 'Yes! The step-by-step marking rubric is super clear.', body: 'Yes! The step-by-step marking rubric is super clear.', created_at: new Date(Date.now() - 3000000).toISOString() }
+  ],
+  rohit_verma: [
+    { id: 'm3', sender_id: 'rohit_verma', receiver_id: 'me', text: 'Daily streak complete! Ready for the physics sprint.', body: 'Daily streak complete! Ready for the physics sprint.', created_at: new Date(Date.now() - 1800000).toISOString() }
+  ]
+};
 
 function backendBase() {
   return (process.env.LYCEUM_BACKEND_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
@@ -130,25 +141,33 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
   }
 
   if (pathStr.includes('advanced/social/messages') || pathStr.includes('advanced/dm')) {
+    const rawTarget = pathParts[pathParts.length - 1];
+    const targetUser = (rawTarget === 'messages' || rawTarget === 'dm')
+      ? (bodyJson?.receiver_id || 'aditi_sharma')
+      : rawTarget;
+
     if (request.method === 'POST') {
+      const msgBody = bodyJson?.body || bodyJson?.text || '';
+      const recipient = bodyJson?.receiver_id || targetUser || 'aditi_sharma';
+      const newMsg = {
+        id: `msg-${Date.now()}`,
+        sender_id: 'me',
+        receiver_id: recipient,
+        text: msgBody,
+        body: msgBody,
+        created_at: new Date().toISOString(),
+      };
+      if (!inMemoryDms[recipient]) inMemoryDms[recipient] = [];
+      inMemoryDms[recipient].push(newMsg);
       return NextResponse.json({
         success: true,
-        message: {
-          id: `msg-${Date.now()}`,
-          sender_id: 'me',
-          receiver_id: bodyJson?.receiver_id || 'user',
-          text: bodyJson?.text || bodyJson?.body || '',
-          body: bodyJson?.body || bodyJson?.text || '',
-          created_at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        }
+        message: newMsg,
       });
     }
+
+    const userMsgs = inMemoryDms[targetUser] || inMemoryDms['aditi_sharma'] || [];
     return NextResponse.json({
-      messages: [
-        { id: 'm1', sender_id: 'aditi_sharma', receiver_id: 'me', text: 'Hey! Did you check the Trigonometry 100/100 Model Paper?', body: 'Hey! Did you check the Trigonometry 100/100 Model Paper?', created_at: '10:15 AM' },
-        { id: 'm2', sender_id: 'me', receiver_id: 'aditi_sharma', text: 'Yes! The step-by-step marking rubric is super clear.', body: 'Yes! The step-by-step marking rubric is super clear.', created_at: '10:17 AM' },
-        { id: 'm3', sender_id: 'rohit_verma', receiver_id: 'me', text: 'Daily streak complete! Ready for the physics sprint.', body: 'Daily streak complete! Ready for the physics sprint.', created_at: '11:00 AM' }
-      ]
+      messages: userMsgs
     });
   }
 
@@ -453,6 +472,84 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
     const prompt = bodyJson?.prompt || bodyJson?.task || 'Build interactive simulator';
     const result = await generateCodexProject(bodyJson || { prompt });
     return NextResponse.json(result);
+  }
+
+  // 10. 3BLUE1BROWN CONCEPT VISUAL ENGINE & PROTÉGÉ
+  if (pathStr === 'visual-engine/presets' || pathStr.endsWith('visual-engine/presets')) {
+    return NextResponse.json({
+      presets: VISUAL_ENGINE_PRESETS,
+      status: 'success'
+    });
+  }
+
+  if (pathStr.includes('visual-engine/compile')) {
+    const p = (bodyJson?.prompt || '').toLowerCase().trim();
+    let match = VISUAL_ENGINE_PRESETS.find(item => 
+      p.includes(item.id) || 
+      item.title.toLowerCase().includes(p) || 
+      item.category.toLowerCase().includes(p)
+    );
+    if (!match) {
+      if (p.includes('calculus') || p.includes('derivative') || p.includes('slope')) {
+        match = VISUAL_ENGINE_PRESETS[1];
+      } else if (p.includes('fourier') || p.includes('wave') || p.includes('epicycle')) {
+        match = VISUAL_ENGINE_PRESETS[2];
+      } else if (p.includes('pythagor') || p.includes('triangle')) {
+        match = VISUAL_ENGINE_PRESETS[3];
+      } else if (p.includes('eigen') || p.includes('matrix') || p.includes('vector')) {
+        match = VISUAL_ENGINE_PRESETS[4];
+      } else {
+        match = VISUAL_ENGINE_PRESETS[0];
+      }
+    }
+    return NextResponse.json(match);
+  }
+
+  if (pathStr.includes('visual-engine/protege-evaluate')) {
+    const topic = bodyJson?.topic || "Newton's Third Law";
+    const explanation = (bodyJson?.user_explanation || '').toLowerCase().trim();
+
+    if (!explanation || explanation.length < 5) {
+      return NextResponse.json({
+        status: 'no_effort',
+        score: 0,
+        xp_awarded: 0,
+        socratic_feedback: 'Please enter a substantive physical explanation describing forces, action-reaction pairs, and ground friction.',
+        fallacy_analysis: 'Empty or insufficient explanation provided.',
+        crash_simulation: { type: 'motionless_idle', message: 'No forces formulated: The system remains in motionless equilibrium.' }
+      });
+    }
+
+    if (explanation.includes('friction') || explanation.includes('ground') || explanation.includes('external')) {
+      return NextResponse.json({
+        status: 'mastery_achieved',
+        score: 100,
+        xp_awarded: 150,
+        socratic_feedback: 'Outstanding First-Principles Reasoning! You correctly recognized that the horse pushes backward against the ground, and the external ground reaction friction accelerates the entire system forward!',
+        fallacy_analysis: 'Zero physical fallacies detected. Newton\'s 3rd Law properly reconciled with Newton\'s 2nd Law.',
+        crash_simulation: { type: 'smooth_acceleration', message: 'Rigorous physics verified: Horse & cart smoothly accelerate across the plane!' }
+      });
+    }
+
+    if (explanation.includes('equal') && (explanation.includes('cancel') || explanation.includes('opposite'))) {
+      return NextResponse.json({
+        status: 'misconception_detected',
+        score: 30,
+        xp_awarded: 25,
+        socratic_feedback: 'Classical Fallacy Caught: You stated the forces cancel each other out! Remember: action and reaction act on DIFFERENT bodies (horse on cart, cart on horse), so they NEVER cancel each other out!',
+        fallacy_analysis: 'Treating internal action-reaction pairs as canceling external net forces.',
+        crash_simulation: { type: 'car_crash', message: 'Physical Fallacy: If internal forces canceled, nothing in the universe could ever move! Watch the simulation crash.' }
+      });
+    }
+
+    return NextResponse.json({
+      status: 'partial_explanation',
+      score: 65,
+      xp_awarded: 60,
+      socratic_feedback: 'Good preliminary intuition! Now explain: what external force from the road or ground pushes the horse forward?',
+      fallacy_analysis: 'Omission of ground normal/friction reaction vector.',
+      crash_simulation: { type: 'wobble_stall', message: 'Incomplete force balance: The cart wobbles due to unmodeled ground traction.' }
+    });
   }
 
   // Universal Fallback

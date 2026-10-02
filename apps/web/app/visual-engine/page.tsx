@@ -25,13 +25,106 @@ interface ConceptModel {
   steps: ConceptStep[];
 }
 
+const DEFAULT_PRESETS: ConceptModel[] = [
+  {
+    id: 'algebra_expansion',
+    title: '(a + b)² Geometric Algebraic Dissection',
+    category: 'Algebra & Geometry',
+    summary: 'Visual proof of (a+b)² = a² + 2ab + b² by dissecting a square into 4 sub-areas.',
+    duration_seconds: 12,
+    default_controls: { a: 150, b: 90 },
+    narration: [
+      'We start with a square of total side length a plus b.',
+      'Dissecting into sub-regions reveals a square of area a squared, another of b squared, and two rectangles of area a times b.',
+      'Summing the four sub-areas gives a squared plus two a b plus b squared.'
+    ],
+    steps: [
+      { t: 0, action: 'init', label: 'Total Square (a+b)²', highlight: 'outer' },
+      { t: 4, action: 'slice', label: 'Dissecting Sub-areas', highlight: 'inner' },
+      { t: 8, action: 'label', label: 'Summing: a² + 2ab + b²', highlight: 'sum' }
+    ]
+  },
+  {
+    id: 'calculus_derivative',
+    title: 'Calculus: Secant to Tangent Derivative Limit',
+    category: 'Calculus',
+    summary: 'Watch the secant line between (x, f(x)) and (x+Δx, f(x+Δx)) converge into the exact instantaneous tangent line as Δx → 0.',
+    duration_seconds: 12,
+    default_controls: { deltaX: 80 },
+    narration: [
+      'Consider the curve f of x equals x squared.',
+      'The secant line measures the average rate of change between two points separated by delta x.',
+      'As delta x shrinks towards zero, the secant line rotates into the exact instantaneous tangent line.'
+    ],
+    steps: [
+      { t: 0, action: 'curve', label: 'Function f(x) = x²', highlight: 'curve' },
+      { t: 4, action: 'secant', label: 'Secant Line (Average Rate)', highlight: 'secant' },
+      { t: 8, action: 'limit', label: 'Limit Δx → 0 (Derivative f\'(x))', highlight: 'tangent' }
+    ]
+  },
+  {
+    id: 'fourier_epicycles',
+    title: 'Fourier Series: Epicycles & Harmonic Waves',
+    category: 'Analysis & Signals',
+    summary: 'Approximating a square wave by summing rotating circular epicycles at odd harmonics (1, 3, 5, 7, ...).',
+    duration_seconds: 15,
+    default_controls: { harmonics: 5 },
+    narration: [
+      'Any periodic waveform can be decomposed into an infinite sum of simple sine waves.',
+      'Rotating circular vectors called epicycles trace out harmonic components at odd frequencies.',
+      'Adding more harmonics sharpens the edges, synthesizing a crisp square wave.'
+    ],
+    steps: [
+      { t: 0, action: 'first_circle', label: 'Fundamental Frequency (n=1)', highlight: 'circle1' },
+      { t: 5, action: 'harmonics', label: 'Adding Odd Harmonics (n=3, 5)', highlight: 'circles' },
+      { t: 10, action: 'wave', label: 'Synthesized Square Wave', highlight: 'wave' }
+    ]
+  },
+  {
+    id: 'pythagoras_proof',
+    title: 'Pythagorean Theorem: Geometric Square Dissection',
+    category: 'Geometry',
+    summary: 'Visual dynamic proof that the square on the hypotenuse equals the sum of the squares on the two adjacent sides: a² + b² = c².',
+    duration_seconds: 12,
+    default_controls: { a: 120, b: 160 },
+    narration: [
+      'Take a right-angled triangle with legs a and b, and hypotenuse c.',
+      'Construct squares on all three sides with areas a squared, b squared, and c squared.',
+      'The sum of the blue square area and the green square area exactly equals the golden hypotenuse square.'
+    ],
+    steps: [
+      { t: 0, action: 'triangle', label: 'Right Triangle ABC', highlight: 'triangle' },
+      { t: 4, action: 'squares', label: 'Constructing Squares a² and b²', highlight: 'legs' },
+      { t: 8, action: 'proof', label: 'a² + b² = c²', highlight: 'hypotenuse' }
+    ]
+  },
+  {
+    id: 'eigenvectors',
+    title: 'Linear Algebra: Eigenvectors & Matrix Transformation',
+    category: 'Linear Algebra',
+    summary: 'Visualizing how matrices transform the 2D plane and discovering the special directions that do not rotate: A·v = λ·v.',
+    duration_seconds: 12,
+    default_controls: { theta: 45 },
+    narration: [
+      'A matrix transformation stretches and rotates the two-dimensional coordinate grid.',
+      'Most vectors change their direction during the transformation.',
+      'Eigenvectors are the invariant axes that only stretch or shrink by a factor of lambda without rotating.'
+    ],
+    steps: [
+      { t: 0, action: 'grid', label: 'Standard Coordinate Grid', highlight: 'grid' },
+      { t: 4, action: 'transform', label: 'Matrix Linear Shear & Stretch', highlight: 'shear' },
+      { t: 8, action: 'eigen', label: 'Eigenvectors Invariant Directions (Av = λv)', highlight: 'eigen' }
+    ]
+  }
+];
+
 export default function VisualEnginePage() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [activeTab, setActiveTab] = useState<'animator' | 'protege'>('animator');
   
-  // Model state
-  const [presets, setPresets] = useState<ConceptModel[]>([]);
-  const [selectedConcept, setSelectedConcept] = useState<ConceptModel | null>(null);
+  // Model state initialized with rich presets
+  const [presets, setPresets] = useState<ConceptModel[]>(DEFAULT_PRESETS);
+  const [selectedConcept, setSelectedConcept] = useState<ConceptModel | null>(DEFAULT_PRESETS[0]);
   const [prompt, setPrompt] = useState('');
   const [compiling, setCompiling] = useState(false);
 
@@ -40,7 +133,7 @@ export default function VisualEnginePage() {
   const [playbackTime, setPlaybackTime] = useState(0); // in seconds
   const [playbackSpeed, setPlaybackSpeed] = useState(1.0);
   const [voiceEnabled, setVoiceEnabled] = useState(false);
-  const [controls, setControls] = useState<Record<string, number>>({ a: 150, b: 90 });
+  const [controls, setControls] = useState<Record<string, number>>(DEFAULT_PRESETS[0].default_controls || { a: 150, b: 90 });
   const lastSpokenIndexRef = useRef<number>(-1);
 
   // Protégé Engine State
@@ -54,7 +147,7 @@ export default function VisualEnginePage() {
     progress: 0
   });
 
-  // 1. Fetch presets on mount
+  // 1. Fetch presets on mount (with fallback to DEFAULT_PRESETS)
   useEffect(() => {
     fetch('/api/visual-engine/presets')
       .then(r => r.json())

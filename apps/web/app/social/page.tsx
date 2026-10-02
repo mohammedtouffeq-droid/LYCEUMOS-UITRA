@@ -133,6 +133,17 @@ export default function SocialPage() {
     }
   }
 
+function formatMessageTime(val?: any): string {
+  if (!val) return 'Just now';
+  if (typeof val === 'string') {
+    if (val.includes('AM') || val.includes('PM')) return val;
+    const d = new Date(val);
+    if (!isNaN(d.getTime())) return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return val;
+  }
+  return 'Just now';
+}
+
   async function openChat(id: string) {
     setSelectedUser(id);
     setMsg('');
@@ -149,12 +160,21 @@ export default function SocialPage() {
     if (!selectedUser || !text.trim()) return;
     const bodyText = text.trim();
     setText('');
+    const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const optimisticMsg = {
+      id: `msg-${Date.now()}`,
+      sender_id: 'me',
+      receiver_id: selectedUser,
+      body: bodyText,
+      text: bodyText,
+      created_at: nowTime,
+    };
+    setMessages(prev => [...prev, optimisticMsg]);
     try {
       await api('/api/advanced/dm', {
         method: 'POST',
         body: JSON.stringify({ receiver_id: selectedUser, body: bodyText, kind: 'text' }),
       });
-      await openChat(selectedUser);
     } catch (e: any) {
       setMsg(e.message);
     }
@@ -551,7 +571,7 @@ export default function SocialPage() {
                             gap: 4,
                           }}
                         >
-                          <span>{new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                          <span>{formatMessageTime(m.created_at)}</span>
                           {isMe && <span style={{ color: '#38bdf8' }}>✓✓</span>}
                         </div>
                       </div>

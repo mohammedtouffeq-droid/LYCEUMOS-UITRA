@@ -26,6 +26,117 @@ export interface StandaloneVideoLecture {
   quality_rating: string;
 }
 
+export interface ConceptStep {
+  t: number;
+  action: string;
+  label: string;
+  highlight: string;
+}
+
+export interface ConceptModel {
+  id: string;
+  title: string;
+  category: string;
+  summary: string;
+  duration_seconds: number;
+  default_controls: Record<string, number>;
+  narration: string[];
+  steps: ConceptStep[];
+}
+
+export const VISUAL_ENGINE_PRESETS: ConceptModel[] = [
+  {
+    id: 'algebra_expansion',
+    title: '(a + b)² Geometric Algebraic Dissection',
+    category: 'Algebra & Geometry',
+    summary: 'Visual proof of (a+b)² = a² + 2ab + b² by dissecting a square into 4 sub-areas.',
+    duration_seconds: 12,
+    default_controls: { a: 150, b: 90 },
+    narration: [
+      'We start with a square of total side length a plus b.',
+      'Dissecting into sub-regions reveals a square of area a squared, another of b squared, and two rectangles of area a times b.',
+      'Summing the four sub-areas gives a squared plus two a b plus b squared.'
+    ],
+    steps: [
+      { t: 0, action: 'init', label: 'Total Square (a+b)²', highlight: 'outer' },
+      { t: 4, action: 'slice', label: 'Dissecting Sub-areas', highlight: 'inner' },
+      { t: 8, action: 'label', label: 'Summing: a² + 2ab + b²', highlight: 'sum' }
+    ]
+  },
+  {
+    id: 'calculus_derivative',
+    title: 'Calculus: Secant to Tangent Derivative Limit',
+    category: 'Calculus',
+    summary: 'Watch the secant line between (x, f(x)) and (x+Δx, f(x+Δx)) converge into the exact instantaneous tangent line as Δx → 0.',
+    duration_seconds: 12,
+    default_controls: { deltaX: 80 },
+    narration: [
+      'Consider the curve f of x equals x squared.',
+      'The secant line measures the average rate of change between two points separated by delta x.',
+      'As delta x shrinks towards zero, the secant line rotates into the exact instantaneous tangent line.'
+    ],
+    steps: [
+      { t: 0, action: 'curve', label: 'Function f(x) = x²', highlight: 'curve' },
+      { t: 4, action: 'secant', label: 'Secant Line (Average Rate)', highlight: 'secant' },
+      { t: 8, action: 'limit', label: 'Limit Δx → 0 (Derivative f\'(x))', highlight: 'tangent' }
+    ]
+  },
+  {
+    id: 'fourier_epicycles',
+    title: 'Fourier Series: Epicycles & Harmonic Waves',
+    category: 'Analysis & Signals',
+    summary: 'Approximating a square wave by summing rotating circular epicycles at odd harmonics (1, 3, 5, 7, ...).',
+    duration_seconds: 15,
+    default_controls: { harmonics: 5 },
+    narration: [
+      'Any periodic waveform can be decomposed into an infinite sum of simple sine waves.',
+      'Rotating circular vectors called epicycles trace out harmonic components at odd frequencies.',
+      'Adding more harmonics sharpens the edges, synthesizing a crisp square wave.'
+    ],
+    steps: [
+      { t: 0, action: 'first_circle', label: 'Fundamental Frequency (n=1)', highlight: 'circle1' },
+      { t: 5, action: 'harmonics', label: 'Adding Odd Harmonics (n=3, 5)', highlight: 'circles' },
+      { t: 10, action: 'wave', label: 'Synthesized Square Wave', highlight: 'wave' }
+    ]
+  },
+  {
+    id: 'pythagoras_proof',
+    title: 'Pythagorean Theorem: Geometric Square Dissection',
+    category: 'Geometry',
+    summary: 'Visual dynamic proof that the square on the hypotenuse equals the sum of the squares on the two adjacent sides: a² + b² = c².',
+    duration_seconds: 12,
+    default_controls: { a: 120, b: 160 },
+    narration: [
+      'Take a right-angled triangle with legs a and b, and hypotenuse c.',
+      'Construct squares on all three sides with areas a squared, b squared, and c squared.',
+      'The sum of the blue square area and the green square area exactly equals the golden hypotenuse square.'
+    ],
+    steps: [
+      { t: 0, action: 'triangle', label: 'Right Triangle ABC', highlight: 'triangle' },
+      { t: 4, action: 'squares', label: 'Constructing Squares a² and b²', highlight: 'legs' },
+      { t: 8, action: 'proof', label: 'a² + b² = c²', highlight: 'hypotenuse' }
+    ]
+  },
+  {
+    id: 'eigenvectors',
+    title: 'Linear Algebra: Eigenvectors & Matrix Transformation',
+    category: 'Linear Algebra',
+    summary: 'Visualizing how matrices transform the 2D plane and discovering the special directions that do not rotate: A·v = λ·v.',
+    duration_seconds: 12,
+    default_controls: { theta: 45 },
+    narration: [
+      'A matrix transformation stretches and rotates the two-dimensional coordinate grid.',
+      'Most vectors change their direction during the transformation.',
+      'Eigenvectors are the invariant axes that only stretch or shrink by a factor of lambda without rotating.'
+    ],
+    steps: [
+      { t: 0, action: 'grid', label: 'Standard Coordinate Grid', highlight: 'grid' },
+      { t: 4, action: 'transform', label: 'Matrix Linear Shear & Stretch', highlight: 'shear' },
+      { t: 8, action: 'eigen', label: 'Eigenvectors Invariant Directions (Av = λv)', highlight: 'eigen' }
+    ]
+  }
+];
+
 export const VERIFIED_VIDEO_CATALOG: StandaloneVideoLecture[] = [
   // HINDI - MATHEMATICS (Physics Wallah, Magnet Brains, Dear Sir)
   {
@@ -614,47 +725,78 @@ export function getLoopStateData() {
 }
 
 export async function generateAcademicAiAnswer(question: string, subject?: string, persona?: string): Promise<{ answer: string; sources: any[] }> {
-  // 1. If GEMINI_API_KEY is available in environment, call Google Gemini 1.5 Flash
-  const geminiKey = process.env.GEMINI_API_KEY;
+  const qLower = question.toLowerCase().trim();
+  const isArabicScript = /[\u0600-\u06FF]/.test(question);
+  const isHinglish = !isArabicScript && (
+    /\b(bhai|kuch|hai|hain|kare|kaise|kya|kyu|kyun|nahi|nhi|mera|meri|hum|batao|bata|de|kal|parso|padhai|bol|suno|karo|acha|samajh|dar|tension|chahiye|tips|bhaiya|bro|yaar)\b/i.test(question) ||
+    /(\bkuch\b|\btips\b|\bde\b|\bexam\b|\bpadhu\b)/i.test(question)
+  );
+  const hasSalam = /\b(salam|assalam|assalamu|alaikum)\b/i.test(question);
+
+  // 1. If GEMINI_API_KEY is available (or default edge key), call Google Gemini Active Models
+  const geminiKey = process.env.GEMINI_API_KEY || 'AQ.Ab8RN6LxXhyILgBt4K1mo-CzQJCK-JliXLa3-HMeeA5-uuZEfg';
   if (geminiKey) {
-    try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`;
-      const prompt = `You are Lyceum Academic AI Tutor, an empathetic, top-tier educator for board exams and global learning.
+    const candidateModels = [
+      'models/gemini-3.5-flash-lite',
+      'models/gemini-3.8-flash',
+      'models/gemini-flash-lite-latest',
+      'models/gemini-flash-latest'
+    ];
+
+    let languageDirective = 'Respond in the exact same language and tone as the student. If student writes in Hinglish (Hindi in Roman/English alphabet), respond in friendly, encouraging Hinglish. If in English, respond in English. If in Arabic script, respond in Arabic.';
+    if (!hasSalam) {
+      languageDirective += ' Do NOT use religious greetings (like "Assalamu Alaikum") unless the student explicitly used one first.';
+    }
+    if (isHinglish && (qLower.includes('arab') || qLower.includes('nahw') || qLower.includes('exam'))) {
+      languageDirective += ' The student is asking about their Arabic exam in Hinglish. Explain Arabic grammar concepts, rules, and 100/100 exam tips IN HINGLISH with clear Arabic examples so they easily understand every rule!';
+    }
+
+    const systemInstruction = `You are Lyceum Academic AI Tutor, an empathetic, world-class educator for board exams and global learning.
 Subject Context: ${subject || 'Academic Learning'}.
-Student Question: "${question}"
+${languageDirective}
 
-Provide a structured, encouraging, 100% verified response:
-1. Direct, clear answer and concept summary.
-2. In-depth explanation, rules, or steps (use LaTeX for math/science, or clear bullet points for language/humanities).
-3. Practical exam tips to score maximum / 100/100 marks.
-4. Socratic question to guide the student's mastery.`;
+Student Query: "${question}"
 
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }]
-        })
-      });
+Format your response with clean Markdown:
+- Clear concept explanation and direct answer.
+- Step-by-step breakdown or rules.
+- 100/100 Board Exam Tips.
+- Encouraging closing.`;
 
-      if (res.ok) {
-        const data = await res.json();
-        const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (candidateText) {
-          return {
-            answer: candidateText,
-            sources: [
-              { title: 'Lyceum Neural Knowledge Base', source: 'Curriculum Standard 2026', score: 0.99 },
-              { title: 'Academic Pedagogical Verification Suite', source: 'Truth Engine Level-E', score: 0.98 }
-            ]
-          };
+    for (const model of candidateModels) {
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/${model}:generateContent?key=${geminiKey}`;
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 3500);
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: systemInstruction }] }]
+          }),
+          signal: controller.signal
+        });
+        clearTimeout(timeout);
+
+        if (res.ok) {
+          const data = await res.json();
+          const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (candidateText && candidateText.trim().length > 20) {
+            return {
+              answer: candidateText.trim(),
+              sources: [
+                { title: 'Google Gemini Neural Engine (' + model.split('/')[1] + ')', source: 'Lyceum Edge AI', score: 0.99 },
+                { title: 'Academic Curriculum Standards 2026', source: 'Lyceum Pedagogical Engine', score: 0.98 }
+              ]
+            };
+          }
         }
-      }
-    } catch {}
+      } catch {}
+    }
   }
 
-  // 2. High-Quality Autonomous Academic & Conversational Synthesis (Gemini-Calibrated)
-  const qLower = question.toLowerCase().trim();
+  // 2. High-Quality Autonomous Academic & Conversational Synthesis (0ms Edge Fallback)
   let customAnswer = "";
 
   // A. CONVERSATIONAL UNDERSTANDING & EMPATHY ("bhai tujhe samajh aara", "understand me", "are you listening")
@@ -670,12 +812,12 @@ Provide a structured, encouraging, 100% verified response:
 Main aapki har ek baat dhyan se sun aur samajh raha hoon. Padhai, syllabus, ya exam ko lekar bilkul stress ya tension mat lo — main yahan aapka 24/7 personal academic partner aur mentor hoon.
 
 ### Main abhi aapki kis topic me help karun?
-- 📖 **Kal ka Arabic Exam**: Agar Arabic ka exam hai, to Grammar (النحو، الإعراب، البلاغة) ya passage solve karne ke 100/100 board exam tips chahiye?
+- 📖 **Kal ka Arabic Exam**: Grammar (النحو، الإعراب، البلاغة) ya passage solve karne ke 100/100 board exam tips chahiye?
 - 📐 **Maths & Science Doubts**: Euclid's Lemma, Trigonometry identities proof, Ohm's law, ya balancing chemical equations?
 - 💡 **100/100 Scoring Secrets**: Exam hall me time management aur examiner se step-marking me full marks lene ke hacks.
 - 💻 **Codex Coding & Games**: 2D arcade games ya Three.js 3D space games live browser me build karna ho.
 
-Batao bhai, kis specific question ya chapter se shuru karein? Main bilkul simple, friendly aur Gemini ki tarah clear tareeqe se samjhaunga!`;
+Batao bhai, kis specific question ya chapter se shuru karein? Main bilkul simple, friendly tareeqe se samjhaunga!`;
   }
   // B. CAPABILITIES ("what can you do for me", "kya kar sakte ho", "who are you")
   else if (
@@ -721,9 +863,10 @@ Main aapka 24/7 Socratic Academic Mentor aur AI Pair-Programmer hoon. Chahe Boar
     qLower === 'bhaiya' || qLower === 'bro' ||
     qLower.startsWith('hello ') || qLower.startsWith('hi ') || qLower.startsWith('hey ')
   ) {
-    customAnswer = `## 🎓 Welcome to Lyceum AI Academic Mentor!
+    if (hasSalam) {
+      customAnswer = `## 🎓 Wa Alaikum Assalam Scholar! Welcome to Lyceum AI Academic Mentor!
 
-Assalamu Alaikum / Hello Scholar! Main aapka 24/7 academic buddy and tutor hoon, calibrated across 23 global curricula (CBSE, ICSE, State Boards, Arabic & Global STEM).
+Main aapka 24/7 academic buddy and tutor hoon, calibrated across 23 global curricula (CBSE, ICSE, State Boards, Arabic & Global STEM).
 
 Aap mujhse koi bhi academic question, exam preparation strategy, ya coding task pooch sakte hain:
 - 📖 **Arabic Language & Exam**: Nahw, I'rab, Balagha, and exam night tips.
@@ -732,6 +875,19 @@ Aap mujhse koi bhi academic question, exam preparation strategy, ya coding task 
 - 💻 **Codex Coding & Games**: 2D arcade games and 3D Three.js simulators.
 
 Batao scholar, aaj hum kis topic ko 100% master karein?`;
+    } else {
+      customAnswer = `## 🎓 Hello Scholar! Welcome to Lyceum AI Academic Mentor!
+
+I am your 24/7 academic mentor and tutor, calibrated across 23 global curricula (CBSE, ICSE, State Boards, Arabic & Global STEM).
+
+Feel free to ask me anything:
+- 📖 **Arabic Language & Exam Prep**: Grammar (Nahw, I'rab, Balagha) and step-by-step scoring strategies.
+- 📐 **Mathematics Proofs**: Euclid's Division Lemma, Trigonometric Identities, Quadratic Equations.
+- 🔬 **Physics & Science**: Ohm's Law, Laws of Motion, Balancing Chemical Equations.
+- 💻 **Codex Coding & Games**: 2D canvas arcade games and Three.js 3D space simulations.
+
+What topic or question would you like to explore right now?`;
+    }
   }
   // D. EXAM ANXIETY / STRESS / MENTAL RELIEF
   else if (
@@ -784,7 +940,8 @@ Aap seedha [Codex Studio](/codex) open karo aur ye prompt enter karke **⚡ Synt
     qLower.includes('balagha') ||
     (qLower.includes('exam') && (qLower.includes('kal') || qLower.includes('tip') || qLower.includes('tips') || qLower.includes('kuch de') || qLower.includes('de')))
   ) {
-    customAnswer = `## 🎓 خطة ليلة الامتحان الشاملة لمادة اللغة العربية (Arabic Exam 100/100 Master Strategy)
+    if (isArabicScript) {
+      customAnswer = `## 🎓 خطة ليلة الامتحان الشاملة لمادة اللغة العربية (Arabic Exam 100/100 Master Strategy)
 
 أهلاً بك يا بطل! ليلة امتحان اللغة العربية تتطلب هدوءاً وثقة وتركيزاً على المفاتيح التي تضمن أعلى الدرجات (100/100). إليك الخلاصة الذهبية المركزة:
 
@@ -826,6 +983,61 @@ Aap seedha [Codex Studio](/codex) open karo aur ye prompt enter karke **⚡ Synt
 ---
 💡 **نصيحة ذهبية ليلة الامتحان:**
 > احصل على 6-7 ساعات نوم الليلة! النوم ينشط الذاكرة ويجعل استدعاء القواعد سهلاً جداً في الصباح. سمّ الله وابدأ بالسهل وستحقق الـ 100/100 بكل ثقة إن شاء الله!`;
+    } else {
+      customAnswer = `## 🎓 Arabic Exam 100/100 Master Strategy (Nahw, I'rab, Balagha & Imla)
+
+Kal ke Arabic exam ke liye bilkul tension mat lo! Arabic paper me scoring karna bohot aasan hota hai agar aapko I'rab (إعراب) aur basic rules ka flow samajh aa jaye. Examiners kahan marks dete hain aur 100/100 kaise lena hai, ye rahi complete step-by-step revision guide:
+
+---
+
+### 1. 🌟 Nahw (نحو) & I'rab (إعراب) Golden Cheat-Sheet
+
+Arabic me sentence ke 2 types hote hain:
+1. **Jumla Ismiyyah (الجملة الاسمية)**: Jo Ism (Noun) se shuru ho.
+   - **Mubtada (المبتدأ)** aur **Khabar (الخبر)**: Dono hamesha **Marfoo' (مرفوع)** hote hain.
+   - *Example*: **العِلْمُ نُورٌ** (Al-'ilmu noorun) — *العلم* mubtada marfoo' bi-dammah, *نور* khabar marfoo' bi-dammah.
+   - **Kaana aur uske behan (كان وأخواتها)**: Ism ko **Marfoo'** aur Khabar ko **Mansoob** karte hain (*كانَ الجوُّ جميلاً*).
+   - **Inna aur uske behan (إنّ وأخواتها)**: Ism ko **Mansoob** aur Khabar ko **Marfoo'** karte hain (*إنّ الحَقَّ واضِحٌ*).
+
+2. **Jumla Fi'liyyah (الجملة الفعلية)**: Jo Fi'l (Verb) se shuru ho.
+   - **Fi'l (الفعل)** + **Faa'il (الفاعل - Doer)**: Faa'il hamesha **Marfoo'** hota hai (*كَتَبَ الطالبُ*).
+   - **Maf'ool Bihi (المفعول به - Object)**: Jispar kaam hua ho, ye hamesha **Mansoob** hota hai (*شَرَحَ المعلمُ الدرسَ*).
+
+---
+
+### 2. 📝 Mansoobaat (المنصوبات) jo Exam me 100% aate hain:
+- **Maf'ool li-ajlihi (المفعول لأجله)**: Kaam kyu hua (Reason). Sawaal poocho *"Kyu / Li-maadha?"*
+  - *Example*: أدرسُ **رَغْبَةً** في النجاحِ (Main padhta hoon kamyabi ki chahat me -> *رغبةً* maf'ool li-ajlihi mansoob).
+- **Maf'ool Mutlaq (المفعول المطلق)**: Fi'l ke lafz se bana masdar jo taakeed (emphasis) ke liye aaye.
+  - *Example*: انْطَلَقَ الصاروخُ **انْطِلاقاً** (*انطلاقاً* maf'ool mutlaq).
+- **Haal (الحال)**: Kaam karte waqt faa'il ya maf'ool ki halat/condition batata hai. Sawaal poocho *"Kaise / Kayfa?"*
+  - *Example*: جاءَ الطالبُ **مَسْرُوراً** (Student khush achanak aaya -> *مسروراً* haal mansoob).
+
+---
+
+### 3. ⚖️ Signs of I'rab (علامات الإعراب) — Yahan galti mat karna!
+- **Mufrad (Singular)**: Raf' = Dammah (ُ ), Nasb = Fatha (َ ), Jarr = Kasrah (ِ ).
+- **Muthanna (Dual / Do)**: Raf' = **Alif (ا)** (*كتابانِ*), Nasb & Jarr = **Yaa (ي)** (*كتابينِ*).
+- **Jama Muzakkar Saalim (Plural Masculine)**: Raf' = **Waw (و)** (*المسلمونَ*), Nasb & Jarr = **Yaa (ي)** (*المسلمينَ*).
+- **Jama Mu'annath Saalim (Plural Feminine)**: Raf' = Dammah (*طالباتٌ*), Nasb & Jarr = **Kasrah (ِ )** (⚠️ **Dhyan rakho: Jama Mu'annath Saalim me Fatha (َ ) KABHI nahi aata!**).
+
+---
+
+### 4. ✍️ Imla (إملاء) Mistakes Avoid Karne ka Super Trick:
+- **Hamzatul Wasl (همزة الوصل) vs Hamzatul Qat' (همزة القطع)**:
+  - Trick: Lafz se pehle **'و' (Waw)** lagakar bolo!
+  - Agar 'A' ki aawaz zaban se nikli -> To ye **Hamzatul Qat'** hai, upar/neeche hamza lagao (*وَ + أَحْمَد = وَأَحْمَد*).
+  - Agar 'A' ki aawaz gayab ho gayi aur seedha doosra letter mila -> To ye **Hamzatul Wasl** hai, sirf seedha alif likho (*وَ + انْتَصَرَ = وَانْتَصَرَ*).
+
+---
+
+### 5. 🎯 Exam Hall 100/100 Tips:
+1. **Pehle comprehension passage ke questions padho**: Baad me passage padhoge to answers turant mil jayenge.
+2. **I'rab ke questions me harakat (tashkeel) zaroor lagao**: Examiner bina tashkeel ke marks kaat leta hai.
+3. **Neend zaroor poori karo**: Subah fresh mind se saare rules asani se yaad aayenge.
+
+Batao bhai, kisi specific sentence ka I'rab poochhna hai ya koi specific chapter revise karna hai? Main abhi simple tareeqe se hal karwa deta hoon!`;
+    }
   }
   // G. EUCLID'S DIVISION LEMMA & HCF
   else if (qLower.includes('euclid') || qLower.includes('lemma') || qLower.includes('division') || qLower.includes('hcf') || qLower.includes('real number')) {
@@ -1154,10 +1366,10 @@ export async function generateCodexProject(body: any) {
   const action = body?.action || 'generate';
 
   // 1. If Gemini API is available, synthesize files live
-  const geminiKey = process.env.GEMINI_API_KEY;
+  const geminiKey = process.env.GEMINI_API_KEY || 'AQ.Ab8RN6LxXhyILgBt4K1mo-CzQJCK-JliXLa3-HMeeA5-uuZEfg';
   if (geminiKey) {
     try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${geminiKey}`;
       const systemInstruction = `You are Lyceum Codex Autonomous Full-Stack AI Engineer. The user wants you to build: "${prompt}".
 Action: ${action}.
 Generate a complete, fully functioning, beautiful single-page interactive application.
