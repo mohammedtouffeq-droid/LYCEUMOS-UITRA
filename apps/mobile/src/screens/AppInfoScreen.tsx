@@ -101,11 +101,10 @@ export default function AppInfoScreen({ go }: { go?: (x: string) => void }) {
       {/* Developer Profile Card */}
       <View style={s.devCard}>
         <View style={s.photoBorder}>
-          <Image
-            source={require('../../assets/md_ahmed.jpg')}
-            style={s.photo}
-            resizeMode="cover"
-          />
+          <View style={[s.photo, { backgroundColor: '#0f172a', alignItems: 'center', justifyContent: 'center' }]}>
+            <Text style={{ fontSize: 48 }}>⚡</Text>
+            <Text style={{ color: '#38bdf8', fontSize: 11, fontWeight: '800', letterSpacing: 1, marginTop: 4 }}>ARCHITECT</Text>
+          </View>
         </View>
 
         <View style={s.badge}>

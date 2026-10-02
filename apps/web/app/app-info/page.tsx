@@ -254,17 +254,48 @@ export default function AppInfoPage() {
                     justifyContent: 'center'
                   }}
                 >
-                  <img
-                    src="/md_ahmed.jpg"
-                    alt="Md Ahmed - Founder & Chief Executive Officer (CEO) of Lyceum"
+                  {/* Executive Tech Founder Avatar - MD AHMED */}
+                  <div
                     style={{
                       width: '100%',
                       height: '100%',
-                      objectFit: 'cover',
                       borderRadius: '50%',
-                      display: 'block'
+                      background: 'radial-gradient(circle at 30% 25%, #0284c7 0%, #1e1b4b 60%, #030712 100%)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      border: '2px solid rgba(56, 189, 248, 0.6)',
+                      boxShadow: 'inset 0 0 30px rgba(56, 189, 248, 0.4), 0 0 25px rgba(56, 189, 248, 0.3)',
                     }}
-                  />
+                  >
+                    <span
+                      style={{
+                        fontSize: '40px',
+                        fontWeight: 900,
+                        background: 'linear-gradient(135deg, #ffffff 0%, #38bdf8 55%, #818cf8 100%)',
+                        WebkitBackgroundClip: 'text',
+                        WebkitTextFillColor: 'transparent',
+                        letterSpacing: '2px',
+                        textShadow: '0 0 20px rgba(56, 189, 248, 0.6)',
+                        lineHeight: 1,
+                      }}
+                    >
+                      MA
+                    </span>
+                    <span
+                      style={{
+                        fontSize: '9px',
+                        fontWeight: 800,
+                        color: '#38bdf8',
+                        letterSpacing: '0.16em',
+                        textTransform: 'uppercase',
+                        marginTop: '4px',
+                      }}
+                    >
+                      ARCHITECT
+                    </span>
+                  </div>
                   <div
                     style={{
                       position: 'absolute',
