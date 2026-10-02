@@ -4,23 +4,46 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useHomeDashboard } from '../lib/home/useHomeDashboard';
 import {
-  KnowledgeConstellation,
-  LearningJourneyPreview,
+  HomeHero,
+  MetricDeck,
+  NextActionCard,
+  GoalProgressCard,
+  AdaptiveWeaknessCard,
+  UpcomingAssessmentsCard,
+  RecentActivityCard,
+  StudyRoomsPreview,
+  QuickActionsBar,
+  NotificationsDrawer,
+  TodayPlanCard,
+  HomeViewSwitcher,
+  AttentionBanner,
+  LyceumUniverseView,
   EcosystemNavigator,
+  GuestLearningCockpit,
   TinyWinsGardenWidget,
   HomeVideoLecturesSection,
+  type HomeViewMode,
 } from '../components/home';
 import { WorldGamificationEngine } from '../components/gamification/WorldGamificationEngine';
+
 
 export default function Home() {
   const {
     summary,
     nextAction,
+    todayPlan,
+    activeLessonSession,
     loading,
+    guest,
+    error,
     refresh,
+    markNotificationRead,
+    completeGoal,
+    updateTaskStatus,
   } = useHomeDashboard();
 
   const [isOffline, setIsOffline] = useState(false);
+  const [viewMode, setViewMode] = useState<HomeViewMode>('cockpit');
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -57,207 +80,182 @@ export default function Home() {
     );
   }
 
-  // Unified data fallback for seamless universe rendering
+  // Guest view or unauthenticated state
+  if (guest || !summary) {
+    return (
+      <main className="home-page home-container" role="main" aria-label="Lyceum Learning Universe">
+        {isOffline && (
+          <aside
+            className="usage-banner"
+            role="alert"
+            style={{ background: 'rgba(255, 183, 88, 0.15)', borderColor: 'rgba(255, 183, 88, 0.4)' }}
+          >
+            <span>⚠️</span>
+            <span>Offline — cached dashboard unavailable. Connect to the internet to sign in.</span>
+          </aside>
+        )}
+
+        <HomeHero isGuest={true} />
+
+        {/* Super Gamification Engine: Knowledge Flame, Streak Shields, Squad & Quests */}
+        <WorldGamificationEngine />
+
+        {/* SuperMemo SM-2 Botanical Garden */}
+        <TinyWinsGardenWidget />
+
+        {/* 📺 Direct Live Educational Video Lectures Section on Home Page */}
+        <HomeVideoLecturesSection />
+
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, margin: '14px 0' }}>
+          <HomeViewSwitcher currentMode={viewMode} onModeChange={setViewMode} />
+          <QuickActionsBar />
+        </div>
+
+        {viewMode === 'universe' ? (
+          <EcosystemNavigator />
+        ) : (
+          <GuestLearningCockpit />
+        )}
+      </main>
+    );
+  }
+
   const displayName =
-    summary?.profile?.display_name || summary?.user?.name || summary?.user?.username || 'Scholar Pioneer';
-  const activeTopic =
-    nextAction?.topic || summary?.continue_learning?.[0]?.title || 'NCERT Class 10 & 12 Advanced Foundations';
-  const streak = summary?.stats?.streak ?? 7;
-  const xp = summary?.stats?.xp ?? 1420;
-  const mastery = summary?.stats?.mastery ?? 88;
-  const primaryGoal = summary?.goals?.[0]?.title || 'Master Core Academic Curriculum (100% Free)';
+    summary.profile?.display_name || summary.user?.name || summary.user?.username || 'Learner';
 
   return (
     <main
       className="home-page home-container"
       role="main"
-      aria-label="Lyceum Unified Learning Universe"
-      style={{ maxWidth: 1200, margin: '0 auto', padding: '16px 16px 80px' }}
+      aria-label={`Academic Cockpit for ${displayName}`}
     >
       {isOffline && (
         <aside
           className="usage-banner"
           role="alert"
-          style={{ background: 'rgba(255, 183, 88, 0.15)', borderColor: 'rgba(255, 183, 88, 0.4)', marginBottom: 16 }}
+          style={{ background: 'rgba(255, 183, 88, 0.15)', borderColor: 'rgba(255, 183, 88, 0.4)' }}
         >
           <span>⚠️</span>
-          <span>Offline — Autonomous Edge Engine active. Your study data is safely cached.</span>
+          <span>Offline — showing last available data. Reconnect for real-time synchronization.</span>
         </aside>
       )}
 
-      {/* 1. Cinematic Universe Master Hero Banner */}
-      <section
-        className="card universe-hero-banner"
+      {error && (
+        <aside
+          className="usage-banner"
+          role="alert"
+          style={{ background: 'rgba(255, 80, 80, 0.15)', borderColor: 'rgba(255, 80, 80, 0.4)' }}
+        >
+          <span>Notice: {error}</span>
+          <button
+            type="button"
+            onClick={() => refresh()}
+            className="btn btn-ghost"
+            style={{ marginLeft: 'auto', padding: '4px 8px', fontSize: 12 }}
+          >
+            Retry
+          </button>
+        </aside>
+      )}
+
+      {/* Priority Attention Banner */}
+      <AttentionBanner
+        revisionDue={summary.stats.revision_due}
+        weakSubjects={summary.weak_subjects}
+        upcomingExams={summary.upcoming_exams}
+      />
+
+      {/* Hero Section */}
+      <HomeHero isGuest={false} displayName={displayName} />
+
+      {/* Presentation Switcher & Direct Verified Shortcuts */}
+      <div
+        className="home-controls-bar"
         style={{
-          position: 'relative',
-          overflow: 'hidden',
-          padding: '40px 32px',
-          borderRadius: 24,
-          background: 'linear-gradient(135deg, rgba(12, 18, 38, 0.96) 0%, rgba(7, 10, 22, 0.98) 100%)',
-          border: '1px solid rgba(138, 160, 255, 0.25)',
-          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.5), 0 0 35px rgba(99, 102, 241, 0.15)',
-          marginBottom: 24,
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: 12,
+          margin: '16px 0',
         }}
       >
-        <div style={{ position: 'relative', zIndex: 2, maxWidth: 680 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>
-            <span
-              className="badge"
-              style={{
-                background: 'rgba(125, 147, 255, 0.16)',
-                color: '#b9c7ff',
-                borderColor: 'rgba(125, 147, 255, 0.35)',
-                padding: '4px 12px',
-                fontSize: 11,
-                fontWeight: 800,
-                letterSpacing: '0.1em',
-                borderRadius: 999,
-              }}
-            >
-              ✦ THE LYCEUM UNIVERSE
-            </span>
-            <span style={{ color: '#94a3b8', fontSize: 13, fontWeight: 600 }}>
-              🔥 {streak} Day Streak · ⚡ {xp} XP
-            </span>
-          </div>
+        <HomeViewSwitcher currentMode={viewMode} onModeChange={setViewMode} />
+        <QuickActionsBar />
+      </div>
 
-          <h1 style={{ fontSize: 'clamp(28px, 4.5vw, 42px)', margin: '0 0 12px', color: '#ffffff', lineHeight: 1.18, fontWeight: 800 }}>
-            Welcome to the Universe, <span style={{ background: 'linear-gradient(135deg, #38bdf8, #818cf8)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>{displayName}</span>.
-          </h1>
+      {/* Notifications Drawer (Dismissible with kind and unread indicators) */}
+      {summary.notifications && summary.notifications.length > 0 && (
+        <NotificationsDrawer
+          notifications={summary.notifications}
+          onDismiss={markNotificationRead}
+        />
+      )}
 
-          <p style={{ color: '#cbd5e1', fontSize: 15, lineHeight: 1.7, margin: '0 0 22px' }}>
-            Current Focus: <strong style={{ color: '#ffffff' }}>{activeTopic}</strong>
-            <br />
-            Target Mission: <span style={{ color: '#93c5fd' }}>{primaryGoal}</span>
-          </p>
+      {/* Active Layer View */}
+      {viewMode === 'universe' ? (
+        <div id="panel-universe" role="tabpanel" aria-labelledby="tab-universe">
+          <LyceumUniverseView
+            summary={summary}
+            nextAction={nextAction}
+            displayName={displayName}
+          />
+        </div>
+      ) : (
+        <div id="panel-cockpit" role="tabpanel" aria-labelledby="tab-cockpit">
+          {/* World-Class Super Gamification Engine */}
+          <WorldGamificationEngine />
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'center' }}>
-            <Link
-              href={nextAction?.slug ? `/learning-os?topic=${nextAction.slug}` : '/learning-os'}
-              className="btn btn-primary"
-              style={{
-                fontSize: 14,
-                padding: '12px 24px',
-                borderRadius: 12,
-                fontWeight: 700,
-                textDecoration: 'none',
-                background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
-                boxShadow: '0 4px 16px rgba(99, 102, 241, 0.45)',
-              }}
-            >
-              Resume Active Learning →
-            </Link>
-            <Link
-              href="/learning-graph"
-              className="btn btn-ghost"
-              style={{
-                fontSize: 14,
-                padding: '12px 20px',
-                borderRadius: 12,
-                fontWeight: 600,
-                textDecoration: 'none',
-                border: '1px solid rgba(255, 255, 255, 0.15)',
-                color: '#e2e8f0',
-              }}
-            >
-              Inspect Knowledge Graph 🌐
-            </Link>
-            <Link
-              href="/patron"
-              style={{
-                fontSize: 13,
-                padding: '12px 18px',
-                borderRadius: 12,
-                fontWeight: 700,
-                textDecoration: 'none',
-                background: 'rgba(56, 189, 248, 0.12)',
-                border: '1px solid rgba(56, 189, 248, 0.35)',
-                color: '#38bdf8',
-              }}
-            >
-              Support the Mission (PhonePe) 💜
-            </Link>
+          {/* Verified Server Metrics */}
+          <MetricDeck
+            streak={summary.stats.streak}
+            xp={summary.stats.xp}
+            mastery={summary.stats.mastery}
+            revisionDue={summary.stats.revision_due}
+          />
+
+          {/* SuperMemo SM-2 Botanical Garden */}
+          <TinyWinsGardenWidget />
+
+          {/* 📺 Direct Live Educational Video Lectures Section on Home Page */}
+          <HomeVideoLecturesSection />
+
+          {/* Primary Dashboard Grid */}
+          <div className="home-grid wide-first" style={{ marginTop: 18 }}>
+            {/* Authoritative Next Action Card from Deterministic Loop State with Resume Support */}
+            <NextActionCard
+              nextAction={nextAction}
+              activeLessonSession={activeLessonSession}
+              continueLearning={summary.continue_learning}
+            />
+
+            {/* Real Persistent Today's Learning Plan with Lifecycle State Management */}
+            <TodayPlanCard
+              todayPlan={todayPlan}
+              onUpdateTaskStatus={updateTaskStatus}
+            />
+
+            {/* Academic Targets & Onboarding Goal Prompt */}
+            <GoalProgressCard
+              goals={summary.goals}
+              masteryPercentage={summary.stats.mastery}
+              onCompleteGoal={completeGoal}
+            />
+
+            {/* Adaptive Weakness Topics */}
+            <AdaptiveWeaknessCard weakSubjects={summary.weak_subjects} />
+
+            {/* Upcoming Assessments Sprints */}
+            <UpcomingAssessmentsCard exams={summary.upcoming_exams} />
+
+            {/* Study Rooms Preview */}
+            <StudyRoomsPreview rooms={summary.study_groups} />
+
+            {/* Audited Learning Events Activity */}
+            <RecentActivityCard events={summary.recent_events} />
           </div>
         </div>
-
-        {/* Ambient Orbital Rings Graphic */}
-        <div
-          className="hero-orbit-graphic"
-          aria-hidden="true"
-          style={{
-            position: 'absolute',
-            right: '4%',
-            top: '50%',
-            transform: 'translateY(-50%)',
-            width: 280,
-            height: 280,
-            borderRadius: '50%',
-            border: '1px dashed rgba(138, 160, 255, 0.25)',
-            display: 'grid',
-            placeItems: 'center',
-            pointerEvents: 'none',
-          }}
-        >
-          <div
-            style={{
-              width: 190,
-              height: 190,
-              borderRadius: '50%',
-              border: '1px solid rgba(138, 160, 255, 0.35)',
-              display: 'grid',
-              placeItems: 'center',
-              background: 'radial-gradient(circle, rgba(110, 140, 255, 0.14), transparent 70%)',
-            }}
-          >
-            <div
-              style={{
-                width: 80,
-                height: 80,
-                borderRadius: '50%',
-                background: 'radial-gradient(circle at 35% 30%, #ffffff 0%, #818cf8 55%, #1e1b4b 100%)',
-                boxShadow: '0 0 40px rgba(129, 140, 248, 0.6)',
-                display: 'grid',
-                placeItems: 'center',
-                color: '#081022',
-                fontWeight: 900,
-                fontSize: 20,
-              }}
-            >
-              {mastery}%
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. Knowledge Constellation (Interactive Stellar Nodes) */}
-      <section style={{ marginBottom: 24 }}>
-        <KnowledgeConstellation />
-      </section>
-
-      {/* 3. Learning Journey & Milestones */}
-      <section style={{ marginBottom: 24 }}>
-        <LearningJourneyPreview initialMastery={mastery} />
-      </section>
-
-      {/* 4. Super Gamification Engine (Flame, Streak Shield, Quests) */}
-      <section style={{ marginBottom: 24 }}>
-        <WorldGamificationEngine />
-      </section>
-
-      {/* 5. SuperMemo SM-2 Botanical Garden (Daily Focus & Spaced Repetition) */}
-      <section style={{ marginBottom: 24 }}>
-        <TinyWinsGardenWidget />
-      </section>
-
-      {/* 6. Direct Educational Video Lectures Section (7,800+ NCERT Lectures) */}
-      <section style={{ marginBottom: 24 }}>
-        <HomeVideoLecturesSection />
-      </section>
-
-      {/* 7. The Everything Lyceum Ecosystem Navigator (Direct Ports to all 64 tools) */}
-      <section style={{ marginBottom: 32 }}>
-        <EcosystemNavigator />
-      </section>
+      )}
     </main>
   );
 }
