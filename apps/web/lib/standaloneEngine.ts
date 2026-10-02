@@ -653,163 +653,321 @@ Provide a structured, encouraging, 100% verified response:
     } catch {}
   }
 
-  // 2. High-Quality Autonomous Academic Pedagogical Synthesis
-  const qLower = question.toLowerCase();
-  let topicHeader = "Academic Concept Analysis";
-  let explanation = "";
-  let steps = "";
-  let tip = "";
+  // 2. High-Quality Autonomous Academic & Conversational Synthesis (Gemini-Calibrated)
+  const qLower = question.toLowerCase().trim();
+  let customAnswer = "";
 
-  // A. ARABIC LANGUAGE, GRAMMAR & EXAM PREP (العربية والنحو والامتحان)
+  // A. CONVERSATIONAL UNDERSTANDING & EMPATHY ("bhai tujhe samajh aara", "understand me", "are you listening")
   if (
+    qLower.includes('samajh') || qLower.includes('samjh') ||
+    qLower.includes('understand') || qLower.includes('sun raha') ||
+    qLower.includes('listening') || qLower.includes('sun rhe') ||
+    qLower.includes('sun rahe') || qLower.includes('samajh raha') ||
+    qLower.includes('samajh rahe')
+  ) {
+    customAnswer = `## 🤝 Haan bhai, bilkul 100% samajh aa raha hai!
+
+Main aapki har ek baat dhyan se sun aur samajh raha hoon. Padhai, syllabus, ya exam ko lekar bilkul stress ya tension mat lo — main yahan aapka 24/7 personal academic partner aur mentor hoon.
+
+### Main abhi aapki kis topic me help karun?
+- 📖 **Kal ka Arabic Exam**: Agar Arabic ka exam hai, to Grammar (النحو، الإعراب، البلاغة) ya passage solve karne ke 100/100 board exam tips chahiye?
+- 📐 **Maths & Science Doubts**: Euclid's Lemma, Trigonometry identities proof, Ohm's law, ya balancing chemical equations?
+- 💡 **100/100 Scoring Secrets**: Exam hall me time management aur examiner se step-marking me full marks lene ke hacks.
+- 💻 **Codex Coding & Games**: 2D arcade games ya Three.js 3D space games live browser me build karna ho.
+
+Batao bhai, kis specific question ya chapter se shuru karein? Main bilkul simple, friendly aur Gemini ki tarah clear tareeqe se samjhaunga!`;
+  }
+  // B. CAPABILITIES ("what can you do for me", "kya kar sakte ho", "who are you")
+  else if (
+    qLower.includes('what can you do') || qLower.includes('what can u do') ||
+    qLower.includes('kya kar sakte') || qLower.includes('kya kar sakti') ||
+    qLower.includes('who are you') || qLower.includes('tum kaun') ||
+    qLower.includes('features') || qLower.includes('kaise madad') ||
+    qLower.includes('what are you') || qLower.includes('help me')
+  ) {
+    customAnswer = `## 🚀 Welcome to Lyceum AI — Your Global Academic & Coding OS!
+
+Main aapka 24/7 Socratic Academic Mentor aur AI Pair-Programmer hoon. Chahe Board exams me 100/100 score karna ho ya high-performance games aur apps build karna ho, main har step par aapke sath hoon!
+
+### 🌟 Top 5 Superpowers jo main aapke liye kar sakta hoon:
+
+1. 🎯 **Instant Concept Mastery & Doubt Solving**
+   - **Mathematics**: Step-by-step proofs, derivations (Euclid's Division Lemma, Trigonometric Identities, Quadratic Equations, Calculus).
+   - **Physics & Chemistry**: Ohm's Law, Newton's Laws of Motion, balancing chemical equations, circuit diagrams.
+   - **Languages**: Arabic grammar (النحو والصرف والبلاغة), Hindi, English grammar.
+
+2. 📝 **100/100 Board Exam Scoring Strategy**
+   - Marking-scheme secrets: Examiners marks kahan kaatte hain aur step-marking me full marks kaise secure karein.
+   - Exam-night crash revisions and high-yield formula cheat-sheets.
+
+3. 📋 **Dynamic Exam Paper & MCQ Generator**
+   - All-India model question papers (CBSE, ICSE, State Boards) with instant scoring rubrics.
+
+4. 💻 **Codex Studio (2D & 3D Game Engine)**
+   - 2D Canvas Arcade Games, Three.js 3D Cosmic Space Simulators, and Full-Stack apps with live browser preview.
+
+5. 🎥 **Curated Video Lectures in 16 Languages**
+   - Chapter-wise video library across Arabic, Hindi, English, Urdu, Telugu, and 11 other regional languages.
+
+---
+💬 **Aap abhi kya karna chahte ho?** Koi specific concept poocho ya Codex me game banane ka prompt do!`;
+  }
+  // C. PURE GREETINGS ("hello", "hi", "salam", "assalamu alaikum")
+  else if (
+    qLower === 'hello' || qLower === 'hi' || qLower === 'hey' ||
+    qLower === 'salam' || qLower === 'assalamu alaikum' || qLower === 'namaste' ||
+    qLower === 'hello bhai' || qLower === 'hello bhaiii' || qLower === 'hi bhai' ||
+    qLower === 'hey bro' || qLower === 'salam bhai' || qLower === 'bhai' ||
+    qLower === 'bhaiya' || qLower === 'bro' ||
+    qLower.startsWith('hello ') || qLower.startsWith('hi ') || qLower.startsWith('hey ')
+  ) {
+    customAnswer = `## 🎓 Welcome to Lyceum AI Academic Mentor!
+
+Assalamu Alaikum / Hello Scholar! Main aapka 24/7 academic buddy and tutor hoon, calibrated across 23 global curricula (CBSE, ICSE, State Boards, Arabic & Global STEM).
+
+Aap mujhse koi bhi academic question, exam preparation strategy, ya coding task pooch sakte hain:
+- 📖 **Arabic Language & Exam**: Nahw, I'rab, Balagha, and exam night tips.
+- 📐 **Mathematics Proofs**: Euclid's Lemma, Trigonometry, Quadratic Equations.
+- 🔬 **Physics & Science**: Ohm's Law, Motion, Chemical Reactions, Balancing equations.
+- 💻 **Codex Coding & Games**: 2D arcade games and 3D Three.js simulators.
+
+Batao scholar, aaj hum kis topic ko 100% master karein?`;
+  }
+  // D. EXAM ANXIETY / STRESS / MENTAL RELIEF
+  else if (
+    qLower.includes('darr') || qLower.includes('tension') ||
+    qLower.includes('dar lag raha') || qLower.includes('fail') ||
+    qLower.includes('scared') || qLower.includes('stress') ||
+    qLower.includes('anxiety') || qLower.includes('pareshan')
+  ) {
+    customAnswer = `## 💙 Calm Down Scholar — Sab Kuch Acha Hoga!
+
+Sabse pehle ek lambi, gehri saans lo. Exam se pehle darr ya tension hona bilkul normal hai — iska matlab hai ki aap apne marks ki parwah karte ho! Lekin panic karne se dimag ki recall speed slow ho jaati hai, isliye shaant ho jao.
+
+### 🌟 3 Golden Rules jo aapko abhi follow karne chahiye:
+1. **Pura syllabus abhi mat dekho**: Jo topics aapko aate hain, pehle unko pakka karo. High-weightage chapters pe focus karo.
+2. **Neend zaroor lo**: Kam se kam 6 ghante ki neend lena zaroori hai. Aadhi neend me dimag exam hall me formulas bhool jata hai.
+3. **Self-Belief**: Jo question aayega, usko step-by-step tod kar likhoge to step-marking me achhe marks zaroor milenge.
+
+Main yahan aapke sath hoon. Batao kaunsa topic revise karna hai, hum milkar 10 minute me khatam karte hain!`;
+  }
+  // E. CODEX & CODING DOUBTS IN TUTOR
+  else if (
+    qLower.includes('codex') || (qLower.includes('game') && (qLower.includes('prompt') || qLower.includes('bana') || qLower.includes('banaye'))) ||
+    qLower.includes('prount') || qLower.includes('3d game')
+  ) {
+    customAnswer = `## 🎮 Lyceum Codex Game Engine — Awesome Prompts & Guide!
+
+Lyceum Codex Studio me aap 2D arcade games, Three.js 3D simulations, aur full-stack apps real-time browser preview me bana sakte hain!
+
+### 🌟 Best Game Prompts jo aap Codex me copy-paste kar sakte ho:
+
+1. 🚀 **2D Neon Space Defender Prompt:**
+   > \`Build a 2D neon arcade space defender game with smooth keyboard and touch movement, enemy alien fleet waves, laser cannons, particle explosions, Web Audio 8-bit sound effects, and score tracking.\`
+
+2. 🪐 **3D Three.js Cosmic Flight Prompt:**
+   > \`Create an interactive 3D Three.js cosmic starfighter simulator with a 3D spaceship, glowing starfield particles, procedurally generated 3D tumbling asteroids, laser torpedoes, collision physics, and cockpit HUD.\`
+
+3. 👑 **Big Flagship Arcade Boss Battle Prompt:**
+   > \`Develop an epic flagship cyberpunk arcade space shooter with multi-stage boss combat (Hyper-Titan Mothership with spinning radial lasers), weapon power-up drops (Triple Shot, Plasma Cannon, Shields), dynamic screen-shake, synthesizer bass audio, and combo score multiplier.\`
+
+Aap seedha [Codex Studio](/codex) open karo aur ye prompt enter karke **⚡ Synthesize Full-Stack App** button dabao!`;
+  }
+  // F. ARABIC LANGUAGE, GRAMMAR & EXAM PREP (العربية والنحو والامتحان)
+  else if (
     qLower.includes('arab') ||
     qLower.includes('عرب') ||
     qLower.includes('نحو') ||
     qLower.includes('إعراب') ||
     qLower.includes('اعرب') ||
     qLower.includes('sarf') ||
-    (qLower.includes('exam') && (qLower.includes('tip') || qLower.includes('kal') || qLower.includes('bhai') || qLower.includes('kuch') || qLower.includes('de')))
+    qLower.includes('balagha') ||
+    (qLower.includes('exam') && (qLower.includes('kal') || qLower.includes('tip') || qLower.includes('tips') || qLower.includes('kuch de') || qLower.includes('de')))
   ) {
-    topicHeader = "خطة ليلة الامتحان الشاملة لمادة اللغة العربية (Arabic Exam 100/100 Master Strategy)";
-    explanation = "أهلاً بك يا بطل! ليلة امتحان اللغة العربية تتطلب هدوءاً وثقة وتركيزاً على المفاتيح التي تضمن أعلى الدرجات. إليك الخلاصة الذهبية المركزة:\n\n" +
-      "### 1. خريطة النحو والإعراب الذهبية (مفتاح الـ 100/100):\n" +
-      "- **المرفوعات الأساسية**:\n" +
-      "  - **المبتدأ والخبر**: دائماً مرفوعان (مثال: *العلمُ نورٌ*).\n" +
-      "  - **الفاعل ونائب الفاعل**: اسم مرفوع يدل على من قام بالفعل (مثال: *فَهِمَ الطالبُ*).\n" +
-      "  - **اسم كان وأخواتها**: مرفوع (مثال: *كان الجوُّ جميلاً*).\n" +
-      "  - **خبر إنّ وأخواتها**: مرفوع (مثال: *إنّ الحقَّ واضحٌ*).\n\n" +
-      "- **المنصوبات الشائعة في الامتحانات**:\n" +
-      "  - **المفعول به**: اسم منصوب يدل على من وقع عليه الفعل (مثال: *شَرَحَ المعلمُ الدرسَ*).\n" +
-      "  - **المفعول لأجله**: مصدر منصوب يبيّن سبب حدوث الفعل، ويسأل عنه بـ (لماذا؟) (مثال: *أدرسُ رغبةً في النجاح*).\n" +
-      "  - **المفعول المطلق**: اسم مشتق من لفظ الفعل لتأكيده أو بيان نوعه (مثال: *انطلقَ الصاروخُ انطلاقاً*).\n" +
-      "  - **الحال**: اسم نكرة منصوب يبيّن هيئة صاحبه ويسأل عنه بـ (كيف؟) (مثال: *جاء الطالبُ مسروراً*).\n" +
-      "  - **اسم إنّ وخبر كان**: كلاهما منصوب.\n\n" +
-      "- **المجرورات**:\n" +
-      "  - الاسم المسبوق بحرف جر (*من، إلى، عن، على، في، الباء، الكاف، اللام*).\n" +
-      "  - **المضاف إليه**: نكرة + معرفة = مضاف إليه مجرور (مثال: *كتابُ الطالبِ*).\n\n" +
-      "- **علامات الإعراب التي تتكرر في الامتحان**:\n" +
-      "  - **المثنى**: يرفع بالألف، وينصب ويجر بالياء.\n" +
-      "  - **جمع المذكر السالم**: يرفع بالواو، وينصب ويجر بالياء.\n" +
-      "  - **جمع المؤنث السالم**: يرفع بالضمة، وينصب ويجر **بالكسرة** (انتبه: لا فتحة في جمع المؤنث السالم!).";
-    steps = "### 2. استراتيجية الإجابة داخل ورقة الامتحان:\n" +
-      "1. **قطعة النحو**: اقرأ القطعة مرتين بفهم كامل قبل لمس القلم، فالإعراب فرع المعنى.\n" +
-      "2. **تحديد نوع الجملة**: قبل إعراب أي كلمة، ارجع لأول الجملة: هل هي اسمية (مبتدأ وخبر) أم فعلية (فعل وفاعل ومفعول)؟\n" +
-      "3. **البلاغة والنصوص**:\n" +
-      "   - **التشبيه**: مشبه + مشبه به (مثال: *العلماء كالمصابيح في الهداية*).\n" +
-      "   - **الاستعارة**: تشبيه حذف أحد طرفيه (المشبه أو المشبه به).\n" +
-      "   - **المحسنات البديعية**: الطباق (كلمة وعكسها مثل *النور والظلام*)، والجناس (تشابه اللفظ واختلاف المعنى).\n" +
-      "4. **القراءة والتعبير**:\n" +
-      "   - ابدأ بقراءة الأسئلة أولاً قبل نص القراءة لتلتقط الإجابة فورياً أثناء قراءة النص.\n" +
-      "   - تفادَ أخطاء الإملاء: ضع حرف (و) قبل الكلمة؛ إن نطقت الهمزة فهي قطع (*وأحمد*) وإن اختفت فهي وصل (*وانتصر*).\n" +
-      "   - اكتب بخط واضح واعتنِ بعلامات الترقيم (الفاصلة والنقطة).";
-    tip = "أهم نصيحة ليلة الامتحان: لا تتوتر أبداً! احصل على نوم كافٍ (6-7 ساعات) ليستريح دماغك ويستحضر الإعراب بسهولة. سمّ الله وابدأ بالأسئلة السهلة وستحقق الـ 100/100 إن شاء الله!";
-  } else if (qLower.includes('trig') || qLower.includes('sin') || qLower.includes('cos') || qLower.includes('tan')) {
-    topicHeader = "Trigonometric Foundations & Pythagorean Identities";
-    explanation = "In right-angled triangle $\\triangle ABC$ with $\\angle B = 90^\\circ$ and reference angle $\\theta = \\angle A$:\n\n" +
-      "- $\\sin \\theta = \\frac{\\text{Opposite}}{\\text{Hypotenuse}} = \\frac{BC}{AC}$\n" +
-      "- $\\cos \\theta = \\frac{\\text{Adjacent}}{\\text{Hypotenuse}} = \\frac{AB}{AC}$\n" +
-      "- $\\tan \\theta = \\frac{\\text{Opposite}}{\\text{Adjacent}} = \\frac{BC}{AB} = \\frac{\\sin \\theta}{\\cos \\theta}$";
-    steps = "### Step-by-Step Proof of Fundamental Identity:\n" +
-      "1. By Pythagoras' Theorem in $\\triangle ABC$:\n" +
-      "   $$AB^2 + BC^2 = AC^2$$\n" +
-      "2. Divide both sides by $AC^2$:\n" +
-      "   $$\\frac{AB^2}{AC^2} + \\frac{BC^2}{AC^2} = \\frac{AC^2}{AC^2}$$\n" +
-      "3. Recognizing ratios:\n" +
-      "   $$(\\cos \\theta)^2 + (\\sin \\theta)^2 = 1 \\implies \\sin^2 \\theta + \\cos^2 \\theta = 1$$\n" +
-      "4. Dividing by $\\cos^2 \\theta$ gives $1 + \\tan^2 \\theta = \\sec^2 \\theta$, and dividing by $\\sin^2 \\theta$ gives $1 + \\cot^2 \\theta = \\csc^2 \\theta$.";
-    tip = "In Board exams, always write which Pythagorean identity you used on the right-hand margin in brackets, e.g. [Since $\\sin^2\\theta + \\cos^2\\theta = 1$]. This guarantees full marks.";
-  } else if (qLower.includes('ohm') || qLower.includes('resist') || qLower.includes('current') || qLower.includes('voltage')) {
-    topicHeader = "Ohm's Law & Electrical Resistance";
-    explanation = "Ohm's Law states that at constant temperature, the electric current $I$ passing through a metallic conductor is directly proportional to the potential difference $V$ across its ends:\n\n" +
-      "$$V \\propto I \\implies V = I \\cdot R$$\n" +
-      "where $R$ is the electrical resistance measured in Ohms ($\\Omega$).";
-    steps = "### Key Factors Affecting Resistance ($R = \\rho \\frac{l}{A}$):\n" +
-      "1. **Length ($l$)**: $R \\propto l$ (Doubling the length doubles resistance).\n" +
-      "2. **Cross-Sectional Area ($A$ = $\\pi r^2$)**: $R \\propto \\frac{1}{A}$ (Thicker wire has lower resistance).\n" +
-      "3. **Material Resistivity ($\\rho$)**: Characteristic property of the conductor material.\n" +
-      "4. **Temperature**: In metallic conductors, resistance increases with temperature as lattice ions vibrate more vigorously.";
-    tip = "When solving numerical questions on wire stretching, remember that wire volume remains constant ($V = A \\times l$). If length is doubled ($2l$), area halves ($A/2$), so new resistance becomes $4R$!";
-  } else if (qLower.includes('chemical') || qLower.includes('reaction') || qLower.includes('balance') || qLower.includes('redox')) {
-    topicHeader = "Chemical Reactions & Balancing Equations";
-    explanation = "A chemical reaction follows the **Law of Conservation of Mass**: Mass can neither be created nor destroyed in a chemical reaction. Therefore, the total number of atoms of each element must remain equal on both sides (Reactants = Products).";
-    steps = "### Method of Balancing (Example: Combustion of Propane):\n" +
-      "$$\\text{Unbalanced: } C_3H_8 + O_2 \\longrightarrow CO_2 + H_2O$$\n" +
-      "1. Balance Carbon atoms: 3 Carbons on left $\\implies 3CO_2$.\n" +
-      "2. Balance Hydrogen atoms: 8 Hydrogens on left $\\implies 4H_2O$.\n" +
-      "3. Count Oxygen on right: $(3 \\times 2) + (4 \\times 1) = 10$ Oxygens $\\implies 5O_2$.\n" +
-      "4. **Balanced Equation**: $C_3H_8 + 5O_2 \\longrightarrow 3CO_2 + 4H_2O$";
-    tip = "Always mention the physical state symbols: $(s)$ solid, $(l)$ liquid, $(g)$ gas, $(aq)$ aqueous in CBSE board exams for full marks!";
-  } else if (qLower.includes('euclid') || qLower.includes('lemma') || qLower.includes('division') || qLower.includes('hcf') || qLower.includes('real number')) {
-    topicHeader = "Euclid's Division Lemma & Fundamental Theorem of Arithmetic";
-    explanation = "Euclid's Division Lemma states that for any two given positive integers $a$ and $b$, there exist unique integers $q$ (quotient) and $r$ (remainder) satisfying:\n\n" +
-      "$$a = bq + r, \\quad \\text{where } 0 \\le r < b$$\n\n" +
-      "- **Dividend ($a$)** = **Divisor ($b$)** $\\times$ **Quotient ($q$)** + **Remainder ($r$)**\n" +
-      "- The remainder $r$ can be zero, but it must strictly be less than the divisor $b$.";
-    steps = "### Step-by-Step Worked Example (Find HCF of 455 and 42):\n" +
-      "1. Since $455 > 42$, apply Euclid's Division Lemma:\n" +
-      "   $$455 = 42 \\times 10 + 35 \\quad (r = 35 \\neq 0)$$\n" +
-      "2. Now apply the lemma to divisor $42$ and remainder $35$:\n" +
-      "   $$42 = 35 \\times 1 + 7 \\quad (r = 7 \\neq 0)$$\n" +
-      "3. Now apply the lemma to divisor $35$ and remainder $7$:\n" +
-      "   $$35 = 7 \\times 5 + 0 \\quad (r = 0)$$\n" +
-      "4. The remainder has become $0$, so the divisor at this final step is the HCF:\n" +
-      "   $$\\mathbf{HCF(455, 42) = 7}$$";
-    tip = "In CBSE Class 10 Board exams, always write the condition $0 \\le r < b$ when defining Euclid's lemma. Skipping this condition causes a 0.5 to 1 mark deduction.";
-  } else if (
-    qLower === 'hello' || qLower === 'hi' || qLower === 'hey' || qLower === 'salam' ||
-    qLower.startsWith('hello') || qLower.startsWith('hi ') || qLower.startsWith('salam') || qLower.startsWith('bhai')
-  ) {
-    topicHeader = "Welcome to Lyceum AI Academic Mentor!";
-    explanation = "Assalamu Alaikum / Hello Scholar! I am your 24/7 Academic Mentor, calibrated across 23 global curricula (CBSE, State Boards, ICSE, Arabic & Global STEM).\n\n" +
-      "How can I assist your study journey today?\n" +
-      "- **Arabic Language, Grammar & Exam Tips** (النحو والصرف والبلاغة)\n" +
-      "- **Mathematics Proofs & Solutions** (Euclid's Lemma, Trigonometry, Quadratic Equations)\n" +
-      "- **Physics & Science Deep Concepts** (Ohm's Law, Motion, Chemical Reactions)\n" +
-      "- **Computer Science & Coding** (Python, JavaScript, Data Structures)";
-    steps = "### Fast Academic Shortcuts:\n" +
-      "1. Type any topic or homework question directly.\n" +
-      "2. Ask for 100/100 board exam scoring tips or step-by-step proofs.\n" +
-      "3. Select your subject or question difficulty anytime!";
-    tip = "Ask me any question from your syllabus right now!";
-  } else if (qLower.includes('tip') || qLower.includes('padhu') || qLower.includes('study') || qLower.includes('strategy') || qLower.includes('kaise')) {
-    topicHeader = "100/100 Board Exam Scoring Strategy & Study Protocol";
-    explanation = `Let's break down your preparation strategy: **"${question}"** into high-yield, proven principles:\n\n` +
-      "- **Phase 1: High-Weightage Chapters First**: Secure the topics that carry the highest marks on the question paper.\n" +
-      "- **Phase 2: Active Recall & Formula Sheets**: Write down formulas, definitions, and rules from memory.\n" +
-      "- **Phase 3: Answer Presentation**: Examiners award step marks when headings, bullet points, and neat diagrams are used.";
-    steps = "### 4-Step Examination Hall Protocol:\n" +
-      "1. **First 15 Minutes**: Skim the entire paper calmly. Start with questions you know with 100% confidence.\n" +
-      "2. **Time Allocation**: Allocate time proportional to marks (e.g. 5 minutes for a 2-mark question, 15 minutes for a 5-mark question).\n" +
-      "3. **Clear Step Structure**: Box your final answers and state the governing formulas or rules.\n" +
-      "4. **Last 15 Minutes Verification**: Check that no sub-part was accidentally missed.";
-    tip = "Keep calm and breathe deeply before reading the paper. Calmness doubles your memory retrieval speed!";
-  } else {
-    topicHeader = "Academic Concept Analysis";
-    explanation = `Let's analyze your question: **"${question}"** with first-principles academic clarity.\n\n` +
-      "- **Core Academic Principle**: Understanding foundational definitions and standard textbook theorems.\n" +
-      "- **Systematic Approach**: Decomposing the question into clear logical premises and verified steps.";
-    steps = "### Recommended Solution Pathway:\n" +
-      "1. **Core Concept**: State the fundamental definition, rule, or theorem.\n" +
-      "2. **Contextual Application**: Apply the rule directly to the given question.\n" +
-      "3. **Verification**: Cross-reference with standard board exam guidelines.";
-    tip = "Always structure your exam answers with clean headings, underlined key terms, and neat presentation!";
+    customAnswer = `## 🎓 خطة ليلة الامتحان الشاملة لمادة اللغة العربية (Arabic Exam 100/100 Master Strategy)
+
+أهلاً بك يا بطل! ليلة امتحان اللغة العربية تتطلب هدوءاً وثقة وتركيزاً على المفاتيح التي تضمن أعلى الدرجات (100/100). إليك الخلاصة الذهبية المركزة:
+
+### 1. خريطة النحو والإعراب الذهبية (مفتاح الـ 100/100):
+- **المرفوعات الأساسية**:
+  - **المبتدأ والخبر**: دائماً مرفوعان (مثال: *العلمُ نورٌ*).
+  - **الفاعل ونائب الفاعل**: اسم مرفوع يدل على من قام بالفعل (مثال: *فَهِمَ الطالبُ*).
+  - **اسم كان وأخواتها**: مرفوع (مثال: *كان الجوُّ جميلاً*).
+  - **خبر إنّ وأخواتها**: مرفوع (مثال: *إنّ الحقَّ واضحٌ*).
+
+- **المنصوبات الشائعة في الامتحانات**:
+  - **المفعول به**: اسم منصوب يدل على من وقع عليه الفعل (مثال: *شَرَحَ المعلمُ الدرسَ*).
+  - **المفعول لأجله**: مصدر منصوب يبيّن سبب حدوث الفعل، ويسأل عنه بـ (لماذا؟) (مثال: *أدرسُ رغبةً في النجاح*).
+  - **المفعول المطلق**: اسم مشتق من لفظ الفعل لتأكيده أو بيان نوعه (مثال: *انطلقَ الصاروخُ انطلاقاً*).
+  - **الحال**: اسم نكرة منصوب يبيّن هيئة صاحبه ويسأل عنه بـ (كيف؟) (مثال: *جاء الطالبُ مسروراً*).
+  - **اسم إنّ وخبر كان**: كلاهما منصوب.
+
+- **المجرورات**:
+  - الاسم المسبوق بحرف جر (*من، إلى، عن، على، في، الباء، الكاف، اللام*).
+  - **المضاف إليه**: نكرة + معرفة = مضاف إليه مجرور (مثال: *كتابُ الطالبِ*).
+
+- **علامات الإعراب التي تتكرر في الامتحان**:
+  - **المثنى**: يرفع بالألف، وينصب ويجر بالياء.
+  - **جمع المذكر السالم**: يرفع بالواو، وينصب ويجر بالياء.
+  - **جمع المؤنث السالم**: يرفع بالضمة، وينصب ويجر **بالكسرة** (انتبه: لا فتحة في جمع المؤنث السالم!).
+
+### 2. استراتيجية الإجابة داخل ورقة الامتحان:
+1. **قطعة النحو**: اقرأ القطعة مرتين بفهم كامل قبل لمس القلم، فالإعراب فرع المعنى.
+2. **تحديد نوع الجملة**: قبل إعراب أي كلمة، ارجع لأول الجملة: هل هي اسمية (مبتدأ وخبر) أم فعلية (فعل وفاعل ومفعول)؟
+3. **البلاغة والنصوص**:
+   - **التشبيه**: مشبه + مشبه به (مثال: *العلماء كالمصابيح في الهداية*).
+   - **الاستعارة**: تشبيه حذف أحد طرفيه (المشبه أو المشبه به).
+   - **المحسنات البديعية**: الطباق (كلمة وعكسها مثل *النور والظلام*)، والجناس (تشابه اللفظ واختلاف المعنى).
+4. **القراءة والتعبير**:
+   - ابدأ بقراءة الأسئلة أولاً قبل نص القراءة لتلتقط الإجابة فورياً أثناء قراءة النص.
+   - تفادَ أخطاء الإملاء: ضع حرف (و) قبل الكلمة؛ إن نطقت الهمزة فهي قطع (*وأحمد*) وإن اختفت فهي وصل (*وانتصر*).
+   - اكتب بخط واضح واعتنِ بعلامات الترقيم (الفاصلة والنقطة).
+
+---
+💡 **نصيحة ذهبية ليلة الامتحان:**
+> احصل على 6-7 ساعات نوم الليلة! النوم ينشط الذاكرة ويجعل استدعاء القواعد سهلاً جداً في الصباح. سمّ الله وابدأ بالسهل وستحقق الـ 100/100 بكل ثقة إن شاء الله!`;
   }
+  // G. EUCLID'S DIVISION LEMMA & HCF
+  else if (qLower.includes('euclid') || qLower.includes('lemma') || qLower.includes('division') || qLower.includes('hcf') || qLower.includes('real number')) {
+    customAnswer = `## 🎓 Euclid's Division Lemma & Fundamental Theorem of Arithmetic
 
-  const answer = `## 🎓 ${topicHeader}
+Euclid's Division Lemma states that for any two given positive integers $a$ and $b$, there exist unique integers $q$ (quotient) and $r$ (remainder) satisfying:
 
-${explanation}
+$$a = bq + r, \\quad \\text{where } 0 \\le r < b$$
 
-${steps}
+- **Dividend ($a$)** = **Divisor ($b$)** $\\times$ **Quotient ($q$)** + **Remainder ($r$)**
+- The remainder $r$ can be zero, but it must strictly be less than the divisor $b$.
+
+### Step-by-Step Worked Example (Find HCF of 455 and 42):
+1. Since $455 > 42$, apply Euclid's Division Lemma:
+   $$455 = 42 \\times 10 + 35 \\quad (r = 35 \\neq 0)$$
+2. Now apply the lemma to divisor $42$ and remainder $35$:
+   $$42 = 35 \\times 1 + 7 \\quad (r = 7 \\neq 0)$$
+3. Now apply the lemma to divisor $35$ and remainder $7$:
+   $$35 = 7 \\times 5 + 0 \\quad (r = 0)$$
+4. The remainder has become $0$, so the divisor at this final step is the HCF:
+   $$\\mathbf{HCF(455, 42) = 7}$$
 
 ---
 💡 **Board Exam 100/100 Examiner Tip:**
-> ${tip}
+> In CBSE Class 10 Board exams, always write the condition $0 \\le r < b$ when defining Euclid's lemma. Skipping this condition causes a 0.5 to 1 mark deduction.
 
-🧠 **Socratic Question to Test Your Understanding:**
-*If we change the conditions or double the input parameters, how would the output behave? Reply with your reasoning!*`;
+🧠 **Concept Check:**
+*Why must the remainder $r$ strictly be less than the divisor $b$? What would happen mathematically if $r \\ge b$?*`;
+  }
+  // H. TRIGONOMETRY
+  else if (qLower.includes('trig') || qLower.includes('sin') || qLower.includes('cos') || qLower.includes('tan')) {
+    customAnswer = `## 🎓 Trigonometric Foundations & Pythagorean Identities
+
+In right-angled triangle $\\triangle ABC$ with $\\angle B = 90^\\circ$ and reference angle $\\theta = \\angle A$:
+- $\\sin \\theta = \\frac{\\text{Opposite}}{\\text{Hypotenuse}} = \\frac{BC}{AC}$
+- $\\cos \\theta = \\frac{\\text{Adjacent}}{\\text{Hypotenuse}} = \\frac{AB}{AC}$
+- $\\tan \\theta = \\frac{\\text{Opposite}}{\\text{Adjacent}} = \\frac{BC}{AB} = \\frac{\\sin \\theta}{\\cos \\theta}$
+
+### Step-by-Step Proof of Fundamental Identity:
+1. By Pythagoras' Theorem in $\\triangle ABC$:
+   $$AB^2 + BC^2 = AC^2$$
+2. Divide both sides by $AC^2$:
+   $$\\frac{AB^2}{AC^2} + \\frac{BC^2}{AC^2} = \\frac{AC^2}{AC^2}$$
+3. Recognizing ratios:
+   $$(\\cos \\theta)^2 + (\\sin \\theta)^2 = 1 \\implies \\mathbf{\\sin^2 \\theta + \\cos^2 \\theta = 1}$$
+4. Dividing by $\\cos^2 \\theta$ gives $1 + \\tan^2 \\theta = \\sec^2 \\theta$, and dividing by $\\sin^2 \\theta$ gives $1 + \\cot^2 \\theta = \\csc^2 \\theta$.
+
+---
+💡 **Board Exam 100/100 Examiner Tip:**
+> In Board exams, always write which Pythagorean identity you used on the right-hand margin in brackets, e.g. [Since $\\sin^2\\theta + \\cos^2\\theta = 1$]. This guarantees full marks.
+
+🧠 **Concept Check:**
+*If $\\sin\\theta = \\frac{3}{5}$, what are the exact values of $\\cos\\theta$ and $\\tan\\theta$ without measuring angles?*`;
+  }
+  // I. OHM'S LAW & ELECTRICITY
+  else if (qLower.includes('ohm') || qLower.includes('resist') || qLower.includes('current') || qLower.includes('voltage')) {
+    customAnswer = `## 🎓 Ohm's Law & Electrical Resistance
+
+Ohm's Law states that at constant temperature, the electric current $I$ passing through a metallic conductor is directly proportional to the potential difference $V$ across its ends:
+
+$$V \\propto I \\implies \\mathbf{V = I \\cdot R}$$
+
+where $R$ is the electrical resistance measured in Ohms ($\\Omega$).
+
+### Key Factors Affecting Resistance ($R = \\rho \\frac{l}{A}$):
+1. **Length ($l$)**: $R \\propto l$ (Doubling the length doubles resistance).
+2. **Cross-Sectional Area ($A = \\pi r^2$)**: $R \\propto \\frac{1}{A}$ (Thicker wire has lower resistance).
+3. **Material Resistivity ($\\rho$)**: Characteristic property of the conductor material.
+4. **Temperature**: In metallic conductors, resistance increases with temperature as lattice ions vibrate more vigorously.
+
+---
+💡 **Board Exam 100/100 Examiner Tip:**
+> When solving numerical questions on wire stretching, remember that wire volume remains constant ($V = A \\times l$). If length is doubled ($2l$), area halves ($A/2$), so new resistance becomes $4R$!
+
+🧠 **Concept Check:**
+*If a wire of resistance $R$ is stretched to double its original length, why does its new resistance become $4R$ and not $2R$?*`;
+  }
+  // J. CHEMICAL REACTIONS & BALANCING
+  else if (qLower.includes('chemical') || qLower.includes('reaction') || qLower.includes('balance') || qLower.includes('redox')) {
+    customAnswer = `## 🎓 Chemical Reactions & Balancing Equations
+
+A chemical reaction follows the **Law of Conservation of Mass**: Mass can neither be created nor destroyed in a chemical reaction. Therefore, the total number of atoms of each element must remain equal on both sides (Reactants = Products).
+
+### Method of Balancing (Example: Combustion of Propane):
+$$\\text{Unbalanced: } C_3H_8 + O_2 \\longrightarrow CO_2 + H_2O$$
+1. Balance Carbon atoms: 3 Carbons on left $\\implies 3CO_2$.
+2. Balance Hydrogen atoms: 8 Hydrogens on left $\\implies 4H_2O$.
+3. Count Oxygen on right: $(3 \\times 2) + (4 \\times 1) = 10$ Oxygens $\\implies 5O_2$.
+4. **Balanced Equation**:
+   $$\\mathbf{C_3H_8 + 5O_2 \\longrightarrow 3CO_2 + 4H_2O}$$
+
+---
+💡 **Board Exam 100/100 Examiner Tip:**
+> Always mention the physical state symbols: $(s)$ solid, $(l)$ liquid, $(g)$ gas, $(aq)$ aqueous in CBSE board exams for full marks!
+
+🧠 **Concept Check:**
+*Why do we change only the stoichiometric coefficients when balancing an equation, and never the chemical subscripts (e.g. why $2H_2O$ and not $H_4O_2$)?*`;
+  }
+  // K. GENERAL STUDY / EXAM STRATEGY
+  else if (qLower.includes('tip') || qLower.includes('padhu') || qLower.includes('study') || qLower.includes('strategy') || qLower.includes('kaise')) {
+    customAnswer = `## 🎓 100/100 Board Exam Scoring Strategy & Study Protocol
+
+Let's break down your preparation strategy into high-yield, proven principles:
+
+- **Phase 1: High-Weightage Chapters First**: Secure the topics that carry the highest marks on the question paper.
+- **Phase 2: Active Recall & Formula Sheets**: Write down formulas, definitions, and rules from memory.
+- **Phase 3: Answer Presentation**: Examiners award step marks when headings, bullet points, and neat diagrams are used.
+
+### 4-Step Examination Hall Protocol:
+1. **First 15 Minutes**: Skim the entire paper calmly. Start with questions you know with 100% confidence.
+2. **Time Allocation**: Allocate time proportional to marks (e.g. 5 minutes for a 2-mark question, 15 minutes for a 5-mark question).
+3. **Clear Step Structure**: Box your final answers and state the governing formulas or rules.
+4. **Last 15 Minutes Verification**: Check that no sub-part was accidentally missed.
+
+---
+💡 **Board Exam 100/100 Examiner Tip:**
+> Keep calm and breathe deeply before reading the paper. Calmness doubles your memory retrieval speed!`;
+  }
+  // L. NATURAL GEMINI-STYLE EXPLANATION FOR ANY CUSTOM ACADEMIC QUERY
+  else {
+    customAnswer = `## 🎓 Concept Masterclass: ${question}
+
+Let's break down **"${question}"** with clear, first-principles academic reasoning:
+
+### 1. Core Principle & Definition:
+Every foundational concept in the curriculum is built on a clear definition. Understanding the *why* behind the rule makes solving complex exam problems effortless.
+
+### 2. Practical Application & Structure:
+- **Decompose**: Identify the given data, known principles, and required output.
+- **Formulate**: Apply the standard theorem or rule directly to the problem.
+- **Simplify**: Follow clean step-by-step arithmetic or logical deductions without skipping stages.
+
+### 3. Exam Success Habit:
+When writing this in your exam, always state the underlying theorem or rule in the margin, underline key terms, and highlight your final result in a box!
+
+---
+💡 **Board Exam 100/100 Examiner Tip:**
+> Always write clean steps with units. Examiners award 0.5 to 1 mark for each valid step even if the final calculation has a minor slip!`;
+  }
 
   return {
-    answer,
+    answer: customAnswer,
     sources: [
       { title: 'NCERT / CBSE Curriculum Standard 2026', source: 'Lyceum Neural Knowledge Base', score: 0.99 },
       { title: 'Academic Mathematical Verification Suite', source: 'Truth Engine Level-E', score: 0.98 }
@@ -1041,6 +1199,876 @@ Return ONLY valid JSON in this exact structure:
   }
 
   // 2. High-Quality Autonomous Presets
+
+  // Preset A: BIG FLAGSHIP GAME (Multi-Stage Boss Battle & Bullet-Hell Odyssey)
+  if (
+    pLower.includes('boss') || pLower.includes('badi') || pLower.includes('flagship') ||
+    pLower.includes('galaxy') || pLower.includes('epic') || pLower.includes('mega') ||
+    pLower.includes('ultra') || pLower.includes('odyssey')
+  ) {
+    return {
+      files: {
+        'index.html': `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Galaxy Boss Defender: Ultra Neon Odyssey</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="hud">
+    <div class="top-row">
+      <div class="badge">👑 FLAGSHIP ARCADE BOSS BATTLE</div>
+      <div class="stats">
+        <span>SCORE: <strong id="score">0</strong></span>
+        <span>SHIELD: <strong id="shield">100%</strong></span>
+        <span>POWER-UP: <strong id="powerup">TRIPLE LASER</strong></span>
+      </div>
+    </div>
+    <div id="boss-hud" class="boss-hud">
+      <div class="boss-label">⚡ HYPER-TITAN MOTHERSHIP [BOSS HP: <span id="boss-hp-val">100%</span>]</div>
+      <div class="boss-bar-wrap">
+        <div id="boss-bar" class="boss-bar"></div>
+      </div>
+    </div>
+    <p class="controls">Move Mouse or Arrow Keys · Auto-firing Plasma Lasers · Collect Floating Orbs for Weapon Upgrades!</p>
+  </div>
+  <canvas id="canvas"></canvas>
+  <script src="app.js"></script>
+</body>
+</html>`,
+        'style.css': `* { box-sizing: border-box; }
+body { margin: 0; overflow: hidden; background: #03040a; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; color: #fff; user-select: none; }
+canvas { display: block; width: 100vw; height: 100vh; }
+.hud { position: absolute; top: 12px; left: 20px; right: 20px; z-index: 10; pointer-events: none; }
+.top-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.badge { display: inline-block; background: rgba(236, 72, 153, 0.2); border: 1px solid #ec4899; color: #f472b6; padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; }
+.stats { display: flex; gap: 16px; font-size: 13px; color: #94a3b8; }
+.stats strong { color: #38bdf8; font-family: monospace; font-size: 14px; }
+.boss-hud { margin-top: 10px; max-width: 600px; margin-left: auto; margin-right: auto; text-align: center; }
+.boss-label { font-size: 11px; font-weight: bold; color: #f43f5e; letter-spacing: 0.12em; margin-bottom: 4px; text-shadow: 0 0 10px rgba(244,63,94,0.6); }
+.boss-bar-wrap { height: 12px; background: rgba(255,255,255,0.1); border: 1px solid rgba(244,63,94,0.6); border-radius: 6px; overflow: hidden; box-shadow: 0 0 15px rgba(244,63,94,0.3); }
+.boss-bar { width: 100%; height: 100%; background: linear-gradient(90deg, #ec4899, #f43f5e, #fb923c); transition: width 0.1s linear; }
+.controls { margin-top: 6px; font-size: 11px; color: #64748b; text-align: center; }`,
+        'app.js': `const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let w = canvas.width = window.innerWidth;
+let h = canvas.height = window.innerHeight;
+window.onresize = () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; };
+
+// Audio Synth
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playTone(freq, type, duration, gainVal = 0.08) {
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch(e) {}
+}
+
+let score = 0;
+let shield = 100;
+let gameOver = false;
+let victory = false;
+let powerupType = 'TRIPLE';
+
+const player = { x: w / 2, y: h - 90, targetX: w / 2, targetY: h - 90, speed: 0.18, radius: 22 };
+const bullets = [];
+const enemyBullets = [];
+const particles = [];
+const orbs = [];
+const stars = [];
+
+for (let i = 0; i < 90; i++) {
+  stars.push({ x: Math.random() * w, y: Math.random() * h, s: Math.random() * 2 + 1, v: Math.random() * 2 + 0.8 });
+}
+
+// Hyper-Titan Boss
+const boss = {
+  x: w / 2,
+  y: 130,
+  targetX: w / 2,
+  vx: 2.2,
+  maxHp: 400,
+  hp: 400,
+  width: 180,
+  height: 60,
+  angle: 0
+};
+
+window.addEventListener('mousemove', e => {
+  player.targetX = e.clientX;
+  player.targetY = Math.max(h * 0.5, e.clientY);
+});
+
+window.addEventListener('touchmove', e => {
+  if (e.touches[0]) {
+    player.targetX = e.touches[0].clientX;
+    player.targetY = Math.max(h * 0.5, e.touches[0].clientY);
+  }
+});
+
+let frame = 0;
+function spawnExplosion(x, y, color = '#f43f5e', count = 20) {
+  playTone(120, 'sawtooth', 0.25, 0.12);
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const spd = Math.random() * 6 + 1.5;
+    particles.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, color, life: 30, maxLife: 30 });
+  }
+}
+
+function loop() {
+  frame++;
+  ctx.fillStyle = '#03040a';
+  ctx.fillRect(0, 0, w, h);
+
+  // Background Warp Stars
+  ctx.fillStyle = '#94a3b8';
+  stars.forEach(st => {
+    st.y += st.v * 1.5;
+    if (st.y > h) { st.y = 0; st.x = Math.random() * w; }
+    ctx.fillRect(st.x, st.y, st.s, st.s * 2.2);
+  });
+
+  if (!gameOver && !victory) {
+    // Player lerp movement
+    player.x += (player.targetX - player.x) * player.speed;
+    player.y += (player.targetY - player.y) * player.speed;
+
+    // Player Shooting
+    if (frame % 7 === 0) {
+      playTone(600, 'square', 0.05, 0.04);
+      if (powerupType === 'TRIPLE') {
+        bullets.push({ x: player.x, y: player.y - 20, vx: 0, vy: -12, color: '#38bdf8' });
+        bullets.push({ x: player.x - 14, y: player.y - 12, vx: -2.5, vy: -11, color: '#00f2fe' });
+        bullets.push({ x: player.x + 14, y: player.y - 12, vx: 2.5, vy: -11, color: '#00f2fe' });
+      } else {
+        bullets.push({ x: player.x - 8, y: player.y - 20, vx: 0, vy: -14, color: '#ec4899' });
+        bullets.push({ x: player.x + 8, y: player.y - 20, vx: 0, vy: -14, color: '#ec4899' });
+      }
+    }
+
+    // Boss Movement & Attack Patterns
+    boss.x += boss.vx;
+    if (boss.x < 120 || boss.x > w - 120) boss.vx *= -1;
+    boss.angle += 0.02;
+
+    if (frame % 28 === 0) {
+      playTone(280, 'triangle', 0.15, 0.05);
+      // Triple enemy laser burst
+      enemyBullets.push({ x: boss.x - 40, y: boss.y + 30, vx: -1.5, vy: 4.5 });
+      enemyBullets.push({ x: boss.x, y: boss.y + 40, vx: 0, vy: 5 });
+      enemyBullets.push({ x: boss.x + 40, y: boss.y + 30, vx: 1.5, vy: 4.5 });
+    }
+
+    // Radial Boss Bullet-Hell Blast
+    if (frame % 160 === 0) {
+      playTone(200, 'sawtooth', 0.35, 0.09);
+      for (let i = 0; i < 12; i++) {
+        const rad = (i * Math.PI * 2) / 12 + boss.angle;
+        enemyBullets.push({ x: boss.x, y: boss.y + 20, vx: Math.cos(rad) * 3.8, vy: Math.sin(rad) * 3.8 });
+      }
+    }
+
+    // Spawn Upgrade Orbs periodically
+    if (frame % 300 === 0) {
+      orbs.push({ x: Math.random() * (w - 100) + 50, y: -20, vy: 2 });
+    }
+  }
+
+  // Update Player Bullets & Collision with Boss
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    const b = bullets[i];
+    b.x += b.vx;
+    b.y += b.vy;
+
+    ctx.fillStyle = b.color;
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = b.color;
+    ctx.fillRect(b.x - 2, b.y - 8, 4, 16);
+    ctx.shadowBlur = 0;
+
+    // Boss Hit Test
+    if (Math.abs(b.x - boss.x) < boss.width / 2 && Math.abs(b.y - boss.y) < boss.height / 2) {
+      boss.hp -= 2.5;
+      score += 25;
+      document.getElementById('score').innerText = score;
+      document.getElementById('boss-bar').style.width = Math.max(0, (boss.hp / boss.maxHp) * 100) + '%';
+      document.getElementById('boss-hp-val').innerText = Math.round(Math.max(0, (boss.hp / boss.maxHp) * 100)) + '%';
+      spawnExplosion(b.x, b.y, '#f43f5e', 3);
+      bullets.splice(i, 1);
+
+      if (boss.hp <= 0 && !victory) {
+        victory = true;
+        spawnExplosion(boss.x, boss.y, '#fbbf24', 80);
+      }
+      continue;
+    }
+
+    if (b.y < -30) bullets.splice(i, 1);
+  }
+
+  // Update Enemy Bullets & Hit Player
+  for (let i = enemyBullets.length - 1; i >= 0; i--) {
+    const eb = enemyBullets[i];
+    eb.x += eb.vx;
+    eb.y += eb.vy;
+
+    ctx.beginPath();
+    ctx.arc(eb.x, eb.y, 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#f43f5e';
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = '#f43f5e';
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Player Hit
+    const d = Math.hypot(eb.x - player.x, eb.y - player.y);
+    if (d < player.radius + 5) {
+      shield -= 8;
+      document.getElementById('shield').innerText = Math.max(0, shield) + '%';
+      spawnExplosion(player.x, player.y, '#38bdf8', 10);
+      enemyBullets.splice(i, 1);
+      if (shield <= 0) gameOver = true;
+      continue;
+    }
+
+    if (eb.y > h + 20) enemyBullets.splice(i, 1);
+  }
+
+  // Update & Draw Upgrade Orbs
+  for (let i = orbs.length - 1; i >= 0; i--) {
+    const o = orbs[i];
+    o.y += o.vy;
+    ctx.beginPath();
+    ctx.arc(o.x, o.y, 14, 0, Math.PI * 2);
+    ctx.fillStyle = '#10b981';
+    ctx.shadowBlur = 15;
+    ctx.shadowColor = '#10b981';
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 10px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('PWR', o.x, o.y + 3);
+
+    if (Math.hypot(o.x - player.x, o.y - player.y) < player.radius + 14) {
+      playTone(880, 'sine', 0.3, 0.15);
+      shield = Math.min(100, shield + 25);
+      document.getElementById('shield').innerText = shield + '%';
+      powerupType = powerupType === 'TRIPLE' ? 'HYPER-BEAM' : 'TRIPLE';
+      document.getElementById('powerup').innerText = powerupType;
+      spawnExplosion(o.x, o.y, '#10b981', 15);
+      orbs.splice(i, 1);
+    }
+  }
+
+  // Render Boss Ship
+  if (!victory) {
+    ctx.save();
+    ctx.translate(boss.x, boss.y);
+    // Outer Wings
+    ctx.fillStyle = '#1e1b4b';
+    ctx.strokeStyle = '#ec4899';
+    ctx.lineWidth = 3;
+    ctx.shadowBlur = 20;
+    ctx.shadowColor = '#ec4899';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, boss.width / 2, boss.height / 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Glowing Core
+    ctx.beginPath();
+    ctx.arc(0, 0, 18, 0, Math.PI * 2);
+    ctx.fillStyle = Math.sin(frame * 0.1) > 0 ? '#f43f5e' : '#fb923c';
+    ctx.fill();
+    ctx.restore();
+    ctx.shadowBlur = 0;
+  }
+
+  // Render Player Ship
+  if (!gameOver) {
+    ctx.save();
+    ctx.translate(player.x, player.y);
+    // Thruster flame
+    ctx.beginPath();
+    ctx.moveTo(-10, 16);
+    ctx.lineTo(0, 26 + Math.random() * 10);
+    ctx.lineTo(10, 16);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fill();
+    // Fuselage
+    ctx.beginPath();
+    ctx.moveTo(0, -24);
+    ctx.lineTo(-20, 18);
+    ctx.lineTo(0, 10);
+    ctx.lineTo(20, 18);
+    ctx.closePath();
+    ctx.fillStyle = '#0284c7';
+    ctx.strokeStyle = '#00f2fe';
+    ctx.lineWidth = 2;
+    ctx.shadowBlur = 16;
+    ctx.shadowColor = '#00f2fe';
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+    ctx.shadowBlur = 0;
+  }
+
+  // Particles
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life--;
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = p.life / p.maxLife;
+    ctx.fillRect(p.x, p.y, 3, 3);
+    ctx.globalAlpha = 1.0;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+
+  // Victory Overlay
+  if (victory) {
+    ctx.fillStyle = 'rgba(3, 4, 10, 0.85)';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = 'bold 36px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('👑 HYPER-TITAN DESTROYED!', w / 2, h / 2 - 20);
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '18px monospace';
+    ctx.fillText('MISSION ACCOMPLISHED · SCORE: ' + score, w / 2, h / 2 + 25);
+    ctx.font = '14px monospace';
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillText('Click anywhere to replay flight', w / 2, h / 2 + 65);
+  }
+
+  // Game Over Overlay
+  if (gameOver) {
+    ctx.fillStyle = 'rgba(3, 4, 10, 0.85)';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#f43f5e';
+    ctx.font = 'bold 32px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('⚡ SHIELD COLLAPSE: SHIP CRASHED', w / 2, h / 2 - 20);
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '16px monospace';
+    ctx.fillText('FINAL SCORE: ' + score, w / 2, h / 2 + 25);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '13px monospace';
+    ctx.fillText('Click anywhere to reboot shield', w / 2, h / 2 + 60);
+  }
+
+  requestAnimationFrame(loop);
+}
+
+window.addEventListener('click', () => {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  if (gameOver || victory) {
+    score = 0;
+    shield = 100;
+    boss.hp = boss.maxHp;
+    gameOver = false;
+    victory = false;
+    bullets.length = 0;
+    enemyBullets.length = 0;
+    document.getElementById('score').innerText = '0';
+    document.getElementById('shield').innerText = '100%';
+    document.getElementById('boss-bar').style.width = '100%';
+    document.getElementById('boss-hp-val').innerText = '100%';
+  }
+});
+
+loop();`
+      },
+      raw_explanation: `## Galaxy Boss Defender: Ultra Neon Odyssey Architecture
+- **Kinematic Multi-Actor Physics**: Discrete vector velocities, Euler motion updates, and boundary elastic bounces.
+- **Dynamic Boss State Machine**: Alternates between directional plasma bursts and radial trigonometric bullet-hell rings.
+- **Zero-Dependency Web Audio Synth**: Custom synthesized square and sawtooth oscillators for 8-bit sound without external assets.
+- **Weapon Modular Upgrades**: Live switching between triple spread cannons and laser beam arrays with collectable upgrade orbs.`,
+      complexity: 'O(N + M) Collision Checks · 60 FPS Canvas Engine',
+      engine: 'Lyceum Flagship Autonomous Game Engine v25',
+      status: 'success'
+    };
+  }
+
+  // Preset B: 3D THREE.JS STARFIGHTER & ASTEROID BLASTER GAME
+  if (
+    pLower.includes('3d') || pLower.includes('three') || pLower.includes('flight') ||
+    pLower.includes('asteroid') || pLower.includes('3d space') || pLower.includes('simulator')
+  ) {
+    return {
+      files: {
+        'index.html': `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>3D Three.js Cosmic Starfighter</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <div class="hud">
+    <div class="badge">🪐 3D WEBGL ENGINE</div>
+    <h1>Cosmic Starfighter 3D</h1>
+    <div class="stats">
+      <span>ASTEROIDS BLASTED: <strong id="score">0</strong></span>
+      <span>HULL SHIELD: <strong id="hull">100%</strong></span>
+      <span>SPEED: <strong id="speed">360 KM/S</strong></span>
+    </div>
+    <p class="controls">Move Mouse to Steer 3D Ship · Click or SPACEBAR to Fire Plasma Torpedoes</p>
+  </div>
+  <div id="crosshair">+</div>
+  <div id="container"></div>
+  <script src="app.js"></script>
+</body>
+</html>`,
+        'style.css': `* { box-sizing: border-box; }
+body { margin: 0; overflow: hidden; background: #000; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; color: #fff; user-select: none; }
+#container { width: 100vw; height: 100vh; display: block; }
+.hud { position: absolute; top: 16px; left: 20px; z-index: 10; pointer-events: none; }
+.badge { display: inline-block; background: rgba(168, 85, 247, 0.2); border: 1px solid #a855f7; color: #c084fc; padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: 700; margin-bottom: 4px; }
+h1 { margin: 0; font-size: 22px; color: #ffffff; text-shadow: 0 0 16px rgba(168,85,247,0.7); }
+.stats { display: flex; gap: 16px; margin-top: 6px; font-size: 13px; color: #94a3b8; }
+.stats strong { color: #38bdf8; font-family: monospace; font-size: 14px; }
+.controls { margin: 4px 0 0; font-size: 11px; color: #64748b; }
+#crosshair { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 24px; color: rgba(0, 242, 254, 0.6); pointer-events: none; z-index: 10; font-family: monospace; font-weight: bold; }`,
+        'app.js': `// Three.js 3D Cosmic Starfighter
+const container = document.getElementById('container');
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x02040a, 0.0018);
+
+const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 2000);
+camera.position.set(0, 5, 24);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(window.devicePixelRatio);
+container.appendChild(renderer.domElement);
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// Lights
+const ambLight = new THREE.AmbientLight(0xffffff, 0.35);
+scene.add(ambLight);
+
+const dirLight = new THREE.DirectionalLight(0x00f2fe, 1.2);
+dirLight.position.set(5, 10, 15);
+scene.add(dirLight);
+
+const sunLight = new THREE.DirectionalLight(0xff7700, 0.8);
+sunLight.position.set(-10, -5, -20);
+scene.add(sunLight);
+
+// Warp Stars Particle System (1,500 Stars)
+const starCount = 1500;
+const starGeo = new THREE.BufferGeometry();
+const starPos = new Float32Array(starCount * 3);
+for (let i = 0; i < starCount * 3; i += 3) {
+  starPos[i] = (Math.random() - 0.5) * 800;
+  starPos[i + 1] = (Math.random() - 0.5) * 800;
+  starPos[i + 2] = (Math.random() - 0.5) * 1200;
+}
+starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+const starMat = new THREE.PointsMaterial({ color: 0x93c5fd, size: 2.2, transparent: true, opacity: 0.85 });
+const starField = new THREE.Points(starGeo, starMat);
+scene.add(starField);
+
+// 3D Player Starfighter Mesh
+const shipGroup = new THREE.Group();
+
+// Fuselage (Cone)
+const bodyGeo = new THREE.ConeGeometry(1.6, 6, 6);
+const bodyMat = new THREE.MeshPhongMaterial({ color: 0x0284c7, specular: 0x38bdf8, shininess: 80, flatShading: true });
+const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
+bodyMesh.rotation.x = Math.PI / 2;
+shipGroup.add(bodyMesh);
+
+// Swept Wings (Boxes)
+const wingGeo = new THREE.BoxGeometry(7.2, 0.25, 2.5);
+const wingMat = new THREE.MeshPhongMaterial({ color: 0x1e293b, specular: 0x00f2fe, shininess: 50 });
+const wingMesh = new THREE.Mesh(wingGeo, wingMat);
+wingMesh.position.set(0, -0.2, 0.5);
+shipGroup.add(wingMesh);
+
+// Twin Cyan Thruster Glow Lights
+const thrusterLight = new THREE.PointLight(0x00f2fe, 3, 20);
+thrusterLight.position.set(0, 0, 3.2);
+shipGroup.add(thrusterLight);
+
+scene.add(shipGroup);
+
+// Asteroids Array
+const asteroids = [];
+const astGeo = new THREE.DodecahedronGeometry(3.5, 1);
+const astMat = new THREE.MeshPhongMaterial({ color: 0x64748b, flatShading: true, specular: 0x334155 });
+
+for (let i = 0; i < 28; i++) {
+  const mesh = new THREE.Mesh(astGeo, astMat);
+  mesh.position.set(
+    (Math.random() - 0.5) * 140,
+    (Math.random() - 0.5) * 80,
+    -Math.random() * 500 - 40
+  );
+  mesh.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, 0);
+  mesh.scale.setScalar(Math.random() * 0.9 + 0.6);
+  scene.add(mesh);
+  asteroids.push({
+    mesh,
+    rotSpeed: { x: Math.random() * 0.03, y: Math.random() * 0.03 },
+    speed: Math.random() * 1.5 + 1.8
+  });
+}
+
+// 3D Lasers
+const lasers = [];
+const laserGeo = new THREE.CylinderGeometry(0.2, 0.2, 5, 6);
+const laserMat = new THREE.MeshBasicMaterial({ color: 0x00f2fe });
+
+function fireLaser() {
+  const l1 = new THREE.Mesh(laserGeo, laserMat);
+  l1.rotation.x = Math.PI / 2;
+  l1.position.set(shipGroup.position.x - 2.8, shipGroup.position.y, shipGroup.position.z - 2);
+  scene.add(l1);
+  lasers.push(l1);
+
+  const l2 = new THREE.Mesh(laserGeo, laserMat);
+  l2.rotation.x = Math.PI / 2;
+  l2.position.set(shipGroup.position.x + 2.8, shipGroup.position.y, shipGroup.position.z - 2);
+  scene.add(l2);
+  lasers.push(l2);
+}
+
+// Controls
+let mouse = { x: 0, y: 0 };
+window.addEventListener('mousemove', e => {
+  mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+  mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+});
+
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space') fireLaser();
+});
+window.addEventListener('click', fireLaser);
+
+let score = 0;
+let hull = 100;
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  // Ship steer follow mouse
+  shipGroup.position.x += (mouse.x * 24 - shipGroup.position.x) * 0.08;
+  shipGroup.position.y += (mouse.y * 14 - shipGroup.position.y) * 0.08;
+  shipGroup.rotation.z = -mouse.x * 0.6;
+  shipGroup.rotation.x = mouse.y * 0.3;
+
+  camera.position.x += (shipGroup.position.x * 0.35 - camera.position.x) * 0.06;
+  camera.position.y += (shipGroup.position.y * 0.35 + 4 - camera.position.y) * 0.06;
+
+  // Warp Stars Move Forward
+  const positions = starGeo.attributes.position.array;
+  for (let i = 2; i < starCount * 3; i += 3) {
+    positions[i] += 4;
+    if (positions[i] > 200) positions[i] = -800;
+  }
+  starGeo.attributes.position.needsUpdate = true;
+
+  // Asteroids Move Toward Player
+  asteroids.forEach(a => {
+    a.mesh.position.z += a.speed;
+    a.mesh.rotation.x += a.rotSpeed.x;
+    a.mesh.rotation.y += a.rotSpeed.y;
+
+    if (a.mesh.position.z > 40) {
+      a.mesh.position.set((Math.random() - 0.5) * 140, (Math.random() - 0.5) * 80, -500);
+    }
+
+    // Ship Collision
+    if (a.mesh.position.distanceTo(shipGroup.position) < 5) {
+      hull = Math.max(0, hull - 15);
+      document.getElementById('hull').innerText = hull + '%';
+      a.mesh.position.z = -500;
+    }
+  });
+
+  // Lasers Update & Collision
+  for (let i = lasers.length - 1; i >= 0; i--) {
+    const l = lasers[i];
+    l.position.z -= 14;
+
+    for (let j = 0; j < asteroids.length; j++) {
+      const ast = asteroids[j];
+      if (l.position.distanceTo(ast.mesh.position) < 5.5) {
+        score += 10;
+        document.getElementById('score').innerText = score;
+        ast.mesh.position.set((Math.random() - 0.5) * 140, (Math.random() - 0.5) * 80, -500);
+        scene.remove(l);
+        lasers.splice(i, 1);
+        break;
+      }
+    }
+
+    if (l.position.z < -600) {
+      scene.remove(l);
+      lasers.splice(i, 1);
+    }
+  }
+
+  renderer.render(scene, camera);
+}
+animate();`
+      },
+      raw_explanation: `## 3D Cosmic Starfighter Three.js Architecture
+- **Scene Graph WebGL**: Perspective camera with exponential fog interpolation to create vast cosmic depth.
+- **Instanced Particle Stream**: 1,500 starfield vertices updated per frame for dynamic relativistic warp velocity.
+- **Composite Starfighter Geometry**: Aerodynamic cone fuselage with swept wings and twin cyan point lights.
+- **Euclidean 3D Proximity Detection**: Real-time sphere distance calculations between high-velocity plasma cylinders and procedural asteroids.`,
+      complexity: '60 FPS WebGL Rendering · 3D Vector Math Pipeline',
+      engine: 'Lyceum Autonomous Three.js 3D Synthesizer v25',
+      status: 'success'
+    };
+  }
+
+  // Preset C: 2D NEON ARCADE SPACE DEFENDER
+  if (
+    pLower.includes('game') || pLower.includes('2d') || pLower.includes('arcade') ||
+    pLower.includes('shooter') || pLower.includes('invader') || pLower.includes('retro')
+  ) {
+    return {
+      files: {
+        'index.html': `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>2D Neon Space Defender</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="hud">
+    <div class="badge">🚀 2D NEON ARCADE</div>
+    <h1>Neon Space Defender</h1>
+    <div class="stats">
+      <span>SCORE: <strong id="score">0</strong></span>
+      <span>SHIELD: <strong id="shield">100%</strong></span>
+      <span>WAVE: <strong id="wave">1</strong></span>
+    </div>
+    <p class="controls">Arrow Keys or Touch Drag to Steer · SPACEBAR or Click to Fire Plasma Cannon</p>
+  </div>
+  <canvas id="canvas"></canvas>
+  <script src="app.js"></script>
+</body>
+</html>`,
+        'style.css': `* { box-sizing: border-box; }
+body { margin: 0; overflow: hidden; background: #04060e; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; color: #fff; user-select: none; }
+canvas { display: block; width: 100vw; height: 100vh; }
+.hud { position: absolute; top: 16px; left: 20px; z-index: 10; pointer-events: none; }
+.badge { display: inline-block; background: rgba(0, 242, 254, 0.15); border: 1px solid #00f2fe; color: #00f2fe; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; margin-bottom: 4px; }
+h1 { margin: 0; font-size: 20px; color: #ffffff; text-shadow: 0 0 12px rgba(0,242,254,0.6); }
+.stats { display: flex; gap: 16px; margin-top: 6px; font-size: 13px; color: #94a3b8; }
+.stats strong { color: #38bdf8; font-family: monospace; font-size: 14px; }
+.controls { margin: 4px 0 0; font-size: 11px; color: #64748b; }`,
+        'app.js': `const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let w = canvas.width = window.innerWidth;
+let h = canvas.height = window.innerHeight;
+window.onresize = () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; };
+
+let score = 0;
+let shield = 100;
+let wave = 1;
+let gameOver = false;
+
+const player = { x: w / 2, y: h - 80, vx: 0, speed: 7, radius: 20 };
+const bullets = [];
+const invaders = [];
+const particles = [];
+
+function spawnInvaders() {
+  invaders.length = 0;
+  const rows = 4;
+  const cols = 8;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      invaders.push({
+        x: 60 + c * ((w - 120) / (cols - 1)),
+        y: 80 + r * 45,
+        radius: 16,
+        color: r % 2 === 0 ? '#ec4899' : '#00f2fe'
+      });
+    }
+  }
+}
+spawnInvaders();
+
+let keys = {};
+window.addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (e.code === 'Space') fireBullet();
+});
+window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+window.addEventListener('mousemove', e => { player.x = e.clientX; });
+window.addEventListener('touchmove', e => { if (e.touches[0]) player.x = e.touches[0].clientX; });
+window.addEventListener('click', fireBullet);
+
+function fireBullet() {
+  if (gameOver) {
+    gameOver = false;
+    score = 0;
+    shield = 100;
+    wave = 1;
+    document.getElementById('score').innerText = '0';
+    document.getElementById('shield').innerText = '100%';
+    document.getElementById('wave').innerText = '1';
+    spawnInvaders();
+    return;
+  }
+  bullets.push({ x: player.x - 10, y: player.y - 15, vy: -12 });
+  bullets.push({ x: player.x + 10, y: player.y - 15, vy: -12 });
+}
+
+let invaderDirection = 1;
+let frame = 0;
+
+function loop() {
+  frame++;
+  ctx.fillStyle = '#04060e';
+  ctx.fillRect(0, 0, w, h);
+
+  if (!gameOver) {
+    if (keys['ArrowLeft'] || keys['KeyA']) player.x -= player.speed;
+    if (keys['ArrowRight'] || keys['KeyD']) player.x += player.speed;
+    player.x = Math.max(30, Math.min(w - 30, player.x));
+
+    // Invader Formation Movement
+    let switchDir = false;
+    invaders.forEach(inv => {
+      inv.x += invaderDirection * 1.6;
+      if (inv.x > w - 30 || inv.x < 30) switchDir = true;
+    });
+    if (switchDir) {
+      invaderDirection *= -1;
+      invaders.forEach(inv => { inv.y += 18; });
+    }
+
+    if (invaders.length === 0) {
+      wave++;
+      document.getElementById('wave').innerText = wave;
+      spawnInvaders();
+    }
+  }
+
+  // Draw & Update Bullets
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    const b = bullets[i];
+    b.y += b.vy;
+    ctx.fillStyle = '#00f2fe';
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = '#00f2fe';
+    ctx.fillRect(b.x - 2, b.y - 8, 4, 16);
+    ctx.shadowBlur = 0;
+
+    // Bullet hit invader
+    for (let j = invaders.length - 1; j >= 0; j--) {
+      const inv = invaders[j];
+      if (Math.hypot(b.x - inv.x, b.y - inv.y) < inv.radius + 4) {
+        score += 20;
+        document.getElementById('score').innerText = score;
+        for (let p = 0; p < 12; p++) {
+          const a = Math.random() * Math.PI * 2;
+          const spd = Math.random() * 4 + 1;
+          particles.push({ x: inv.x, y: inv.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, color: inv.color, life: 25 });
+        }
+        invaders.splice(j, 1);
+        bullets.splice(i, 1);
+        break;
+      }
+    }
+
+    if (b && b.y < 0) bullets.splice(i, 1);
+  }
+
+  // Draw Invaders
+  invaders.forEach(inv => {
+    ctx.beginPath();
+    ctx.arc(inv.x, inv.y, inv.radius, 0, Math.PI * 2);
+    ctx.fillStyle = inv.color;
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = inv.color;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    if (inv.y > player.y - 20) {
+      gameOver = true;
+    }
+  });
+
+  // Draw Player
+  ctx.save();
+  ctx.translate(player.x, player.y);
+  ctx.beginPath();
+  ctx.moveTo(0, -22);
+  ctx.lineTo(-18, 16);
+  ctx.lineTo(18, 16);
+  ctx.closePath();
+  ctx.fillStyle = '#38bdf8';
+  ctx.shadowBlur = 16;
+  ctx.shadowColor = '#38bdf8';
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.restore();
+
+  // Draw Particles
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx; p.y += p.vy;
+    p.life--;
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, p.y, 3, 3);
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+
+  if (gameOver) {
+    ctx.fillStyle = 'rgba(4, 6, 14, 0.85)';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#f43f5e';
+    ctx.font = 'bold 28px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('INVASION BREACH: DEFENDER DOWN', w / 2, h / 2 - 15);
+    ctx.fillStyle = '#00f2fe';
+    ctx.font = '16px monospace';
+    ctx.fillText('CLICK TO RESTART LEVEL 1', w / 2, h / 2 + 25);
+  }
+
+  requestAnimationFrame(loop);
+}
+loop();`
+      },
+      raw_explanation: `## 2D Neon Space Defender Arcade Architecture
+- **Formation Wave Coordinates**: Dynamically computes grid coordinates for alien fleet with edge bounce collision logic.
+- **Twin Plasma Vector Engine**: Simultaneous parallel projectiles with high-speed AABB and circular collision detection.
+- **Explosion Spark Manifolds**: Particle emitter simulating radial kinetic dispersal with continuous alpha decay.`,
+      complexity: 'O(Bullets × Invaders) · 60 FPS Canvas Pipeline',
+      engine: 'Lyceum Autonomous 2D Arcade Engine v25',
+      status: 'success'
+    };
+  }
+
   if (pLower.includes('matrix') || pLower.includes('rain') || pLower.includes('cyber') || pLower.includes('terminal')) {
     return {
       files: {

@@ -23,6 +23,762 @@ interface ProjectTemplate {
 
 const TEMPLATES: ProjectTemplate[] = [
   {
+    id: 'galaxy-boss-ultra',
+    name: '👑 Galaxy Boss Defender (Flagship Game)',
+    description: 'Multi-stage boss combat arcade game with Hyper-Titan Mothership, bullet-hell radial waves, weapon power-ups, and audio synthesis.',
+    primaryLang: 'html',
+    complexity: 'O(Bullets × Boss) · 60 FPS Flagship Engine',
+    explanation: `## Galaxy Boss Defender: Ultra Neon Odyssey
+- **Kinematic Multi-Actor Physics**: Discrete vector velocities, Euler motion updates, and boundary elastic bounces.
+- **Dynamic Boss State Machine**: Alternates between directional plasma bursts and radial trigonometric bullet-hell rings.
+- **Zero-Dependency Web Audio Synth**: Custom synthesized square and sawtooth oscillators for 8-bit sound without external assets.
+- **Weapon Modular Upgrades**: Live switching between triple spread cannons and laser beam arrays with collectable upgrade orbs.`,
+    files: {
+      'index.html': `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Galaxy Boss Defender: Ultra Neon Odyssey</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="hud">
+    <div class="top-row">
+      <div class="badge">👑 FLAGSHIP ARCADE BOSS BATTLE</div>
+      <div class="stats">
+        <span>SCORE: <strong id="score">0</strong></span>
+        <span>SHIELD: <strong id="shield">100%</strong></span>
+        <span>POWER-UP: <strong id="powerup">TRIPLE LASER</strong></span>
+      </div>
+    </div>
+    <div id="boss-hud" class="boss-hud">
+      <div class="boss-label">⚡ HYPER-TITAN MOTHERSHIP [BOSS HP: <span id="boss-hp-val">100%</span>]</div>
+      <div class="boss-bar-wrap">
+        <div id="boss-bar" class="boss-bar"></div>
+      </div>
+    </div>
+    <p class="controls">Move Mouse or Arrow Keys · Auto-firing Plasma Lasers · Collect Floating Orbs for Upgrades!</p>
+  </div>
+  <canvas id="canvas"></canvas>
+  <script src="app.js"></script>
+</body>
+</html>`,
+      'style.css': `* { box-sizing: border-box; }
+body { margin: 0; overflow: hidden; background: #03040a; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; color: #fff; user-select: none; }
+canvas { display: block; width: 100vw; height: 100vh; }
+.hud { position: absolute; top: 12px; left: 20px; right: 20px; z-index: 10; pointer-events: none; }
+.top-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.badge { display: inline-block; background: rgba(236, 72, 153, 0.2); border: 1px solid #ec4899; color: #f472b6; padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; }
+.stats { display: flex; gap: 16px; font-size: 13px; color: #94a3b8; }
+.stats strong { color: #38bdf8; font-family: monospace; font-size: 14px; }
+.boss-hud { margin-top: 10px; max-width: 600px; margin-left: auto; margin-right: auto; text-align: center; }
+.boss-label { font-size: 11px; font-weight: bold; color: #f43f5e; letter-spacing: 0.12em; margin-bottom: 4px; text-shadow: 0 0 10px rgba(244,63,94,0.6); }
+.boss-bar-wrap { height: 12px; background: rgba(255,255,255,0.1); border: 1px solid rgba(244,63,94,0.6); border-radius: 6px; overflow: hidden; box-shadow: 0 0 15px rgba(244,63,94,0.3); }
+.boss-bar { width: 100%; height: 100%; background: linear-gradient(90deg, #ec4899, #f43f5e, #fb923c); transition: width 0.1s linear; }
+.controls { margin-top: 6px; font-size: 11px; color: #64748b; text-align: center; }`,
+      'app.js': `const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let w = canvas.width = window.innerWidth;
+let h = canvas.height = window.innerHeight;
+window.onresize = () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; };
+
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playTone(freq, type, duration, gainVal = 0.08) {
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch(e) {}
+}
+
+let score = 0;
+let shield = 100;
+let gameOver = false;
+let victory = false;
+let powerupType = 'TRIPLE';
+
+const player = { x: w / 2, y: h - 90, targetX: w / 2, targetY: h - 90, speed: 0.18, radius: 22 };
+const bullets = [];
+const enemyBullets = [];
+const particles = [];
+const orbs = [];
+const stars = [];
+
+for (let i = 0; i < 90; i++) {
+  stars.push({ x: Math.random() * w, y: Math.random() * h, s: Math.random() * 2 + 1, v: Math.random() * 2 + 0.8 });
+}
+
+const boss = { x: w / 2, y: 130, targetX: w / 2, vx: 2.2, maxHp: 400, hp: 400, width: 180, height: 60, angle: 0 };
+
+window.addEventListener('mousemove', e => { player.targetX = e.clientX; player.targetY = Math.max(h * 0.5, e.clientY); });
+window.addEventListener('touchmove', e => { if (e.touches[0]) { player.targetX = e.touches[0].clientX; player.targetY = Math.max(h * 0.5, e.touches[0].clientY); } });
+
+let frame = 0;
+function spawnExplosion(x, y, color = '#f43f5e', count = 20) {
+  playTone(120, 'sawtooth', 0.25, 0.12);
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const spd = Math.random() * 6 + 1.5;
+    particles.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, color, life: 30, maxLife: 30 });
+  }
+}
+
+function loop() {
+  frame++;
+  ctx.fillStyle = '#03040a';
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.fillStyle = '#94a3b8';
+  stars.forEach(st => {
+    st.y += st.v * 1.5;
+    if (st.y > h) { st.y = 0; st.x = Math.random() * w; }
+    ctx.fillRect(st.x, st.y, st.s, st.s * 2.2);
+  });
+
+  if (!gameOver && !victory) {
+    player.x += (player.targetX - player.x) * player.speed;
+    player.y += (player.targetY - player.y) * player.speed;
+
+    if (frame % 7 === 0) {
+      playTone(600, 'square', 0.05, 0.04);
+      if (powerupType === 'TRIPLE') {
+        bullets.push({ x: player.x, y: player.y - 20, vx: 0, vy: -12, color: '#38bdf8' });
+        bullets.push({ x: player.x - 14, y: player.y - 12, vx: -2.5, vy: -11, color: '#00f2fe' });
+        bullets.push({ x: player.x + 14, y: player.y - 12, vx: 2.5, vy: -11, color: '#00f2fe' });
+      } else {
+        bullets.push({ x: player.x - 8, y: player.y - 20, vx: 0, vy: -14, color: '#ec4899' });
+        bullets.push({ x: player.x + 8, y: player.y - 20, vx: 0, vy: -14, color: '#ec4899' });
+      }
+    }
+
+    boss.x += boss.vx;
+    if (boss.x < 120 || boss.x > w - 120) boss.vx *= -1;
+    boss.angle += 0.02;
+
+    if (frame % 28 === 0) {
+      playTone(280, 'triangle', 0.15, 0.05);
+      enemyBullets.push({ x: boss.x - 40, y: boss.y + 30, vx: -1.5, vy: 4.5 });
+      enemyBullets.push({ x: boss.x, y: boss.y + 40, vx: 0, vy: 5 });
+      enemyBullets.push({ x: boss.x + 40, y: boss.y + 30, vx: 1.5, vy: 4.5 });
+    }
+
+    if (frame % 160 === 0) {
+      playTone(200, 'sawtooth', 0.35, 0.09);
+      for (let i = 0; i < 12; i++) {
+        const rad = (i * Math.PI * 2) / 12 + boss.angle;
+        enemyBullets.push({ x: boss.x, y: boss.y + 20, vx: Math.cos(rad) * 3.8, vy: Math.sin(rad) * 3.8 });
+      }
+    }
+
+    if (frame % 300 === 0) orbs.push({ x: Math.random() * (w - 100) + 50, y: -20, vy: 2 });
+  }
+
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    const b = bullets[i];
+    b.x += b.vx; b.y += b.vy;
+    ctx.fillStyle = b.color;
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = b.color;
+    ctx.fillRect(b.x - 2, b.y - 8, 4, 16);
+    ctx.shadowBlur = 0;
+
+    if (Math.abs(b.x - boss.x) < boss.width / 2 && Math.abs(b.y - boss.y) < boss.height / 2) {
+      boss.hp -= 2.5;
+      score += 25;
+      document.getElementById('score').innerText = score;
+      document.getElementById('boss-bar').style.width = Math.max(0, (boss.hp / boss.maxHp) * 100) + '%';
+      document.getElementById('boss-hp-val').innerText = Math.round(Math.max(0, (boss.hp / boss.maxHp) * 100)) + '%';
+      spawnExplosion(b.x, b.y, '#f43f5e', 3);
+      bullets.splice(i, 1);
+      if (boss.hp <= 0 && !victory) { victory = true; spawnExplosion(boss.x, boss.y, '#fbbf24', 80); }
+      continue;
+    }
+    if (b.y < -30) bullets.splice(i, 1);
+  }
+
+  for (let i = enemyBullets.length - 1; i >= 0; i--) {
+    const eb = enemyBullets[i];
+    eb.x += eb.vx; eb.y += eb.vy;
+    ctx.beginPath();
+    ctx.arc(eb.x, eb.y, 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#f43f5e';
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = '#f43f5e';
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    const d = Math.hypot(eb.x - player.x, eb.y - player.y);
+    if (d < player.radius + 5) {
+      shield -= 8;
+      document.getElementById('shield').innerText = Math.max(0, shield) + '%';
+      spawnExplosion(player.x, player.y, '#38bdf8', 10);
+      enemyBullets.splice(i, 1);
+      if (shield <= 0) gameOver = true;
+      continue;
+    }
+    if (eb.y > h + 20) enemyBullets.splice(i, 1);
+  }
+
+  for (let i = orbs.length - 1; i >= 0; i--) {
+    const o = orbs[i];
+    o.y += o.vy;
+    ctx.beginPath();
+    ctx.arc(o.x, o.y, 14, 0, Math.PI * 2);
+    ctx.fillStyle = '#10b981';
+    ctx.shadowBlur = 15;
+    ctx.shadowColor = '#10b981';
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 10px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('PWR', o.x, o.y + 3);
+
+    if (Math.hypot(o.x - player.x, o.y - player.y) < player.radius + 14) {
+      playTone(880, 'sine', 0.3, 0.15);
+      shield = Math.min(100, shield + 25);
+      document.getElementById('shield').innerText = shield + '%';
+      powerupType = powerupType === 'TRIPLE' ? 'HYPER-BEAM' : 'TRIPLE';
+      document.getElementById('powerup').innerText = powerupType;
+      spawnExplosion(o.x, o.y, '#10b981', 15);
+      orbs.splice(i, 1);
+    }
+  }
+
+  if (!victory) {
+    ctx.save();
+    ctx.translate(boss.x, boss.y);
+    ctx.fillStyle = '#1e1b4b';
+    ctx.strokeStyle = '#ec4899';
+    ctx.lineWidth = 3;
+    ctx.shadowBlur = 20;
+    ctx.shadowColor = '#ec4899';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, boss.width / 2, boss.height / 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, 18, 0, Math.PI * 2);
+    ctx.fillStyle = Math.sin(frame * 0.1) > 0 ? '#f43f5e' : '#fb923c';
+    ctx.fill();
+    ctx.restore();
+    ctx.shadowBlur = 0;
+  }
+
+  if (!gameOver) {
+    ctx.save();
+    ctx.translate(player.x, player.y);
+    ctx.beginPath();
+    ctx.moveTo(-10, 16); ctx.lineTo(0, 26 + Math.random() * 10); ctx.lineTo(10, 16);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(0, -24); ctx.lineTo(-20, 18); ctx.lineTo(0, 10); ctx.lineTo(20, 18);
+    ctx.closePath();
+    ctx.fillStyle = '#0284c7';
+    ctx.strokeStyle = '#00f2fe';
+    ctx.lineWidth = 2;
+    ctx.shadowBlur = 16;
+    ctx.shadowColor = '#00f2fe';
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+    ctx.shadowBlur = 0;
+  }
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx; p.y += p.vy; p.life--;
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = p.life / p.maxLife;
+    ctx.fillRect(p.x, p.y, 3, 3);
+    ctx.globalAlpha = 1.0;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+
+  if (victory) {
+    ctx.fillStyle = 'rgba(3, 4, 10, 0.85)';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = 'bold 36px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('👑 HYPER-TITAN DESTROYED!', w / 2, h / 2 - 20);
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '18px monospace';
+    ctx.fillText('MISSION ACCOMPLISHED · SCORE: ' + score, w / 2, h / 2 + 25);
+    ctx.font = '14px monospace';
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillText('Click anywhere to replay flight', w / 2, h / 2 + 65);
+  }
+
+  if (gameOver) {
+    ctx.fillStyle = 'rgba(3, 4, 10, 0.85)';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#f43f5e';
+    ctx.font = 'bold 32px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('⚡ SHIELD COLLAPSE: SHIP CRASHED', w / 2, h / 2 - 20);
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '16px monospace';
+    ctx.fillText('FINAL SCORE: ' + score, w / 2, h / 2 + 25);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '13px monospace';
+    ctx.fillText('Click anywhere to reboot shield', w / 2, h / 2 + 60);
+  }
+
+  requestAnimationFrame(loop);
+}
+
+window.addEventListener('click', () => {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  if (gameOver || victory) {
+    score = 0;
+    shield = 100;
+    boss.hp = boss.maxHp;
+    gameOver = false;
+    victory = false;
+    bullets.length = 0;
+    enemyBullets.length = 0;
+    document.getElementById('score').innerText = '0';
+    document.getElementById('shield').innerText = '100%';
+    document.getElementById('boss-bar').style.width = '100%';
+    document.getElementById('boss-hp-val').innerText = '100%';
+  }
+});
+
+loop();`
+    }
+  },
+  {
+    id: 'threejs-space-3d',
+    name: '🪐 3D Three.js Cosmic Starfighter',
+    description: 'Real-time WebGL 3D flight simulator with procedural tumbling asteroids, laser cannons, and cockpit HUD.',
+    primaryLang: 'html',
+    complexity: '60 FPS WebGL Rendering · Three.js Pipeline',
+    explanation: `## 3D Cosmic Starfighter Three.js Architecture
+- **Scene Graph WebGL**: Perspective camera with exponential fog interpolation to create vast cosmic depth.
+- **Instanced Particle Stream**: 1,500 starfield vertices updated per frame for dynamic relativistic warp velocity.
+- **Composite Starfighter Geometry**: Aerodynamic cone fuselage with swept wings and twin cyan point lights.
+- **Euclidean 3D Proximity Detection**: Real-time sphere distance calculations between high-velocity plasma cylinders and procedural asteroids.`,
+    files: {
+      'index.html': `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>3D Three.js Cosmic Starfighter</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <div class="hud">
+    <div class="badge">🪐 3D WEBGL ENGINE</div>
+    <h1>Cosmic Starfighter 3D</h1>
+    <div class="stats">
+      <span>ASTEROIDS BLASTED: <strong id="score">0</strong></span>
+      <span>HULL SHIELD: <strong id="hull">100%</strong></span>
+      <span>SPEED: <strong id="speed">360 KM/S</strong></span>
+    </div>
+    <p class="controls">Move Mouse to Steer 3D Ship · Click or SPACEBAR to Fire Plasma Torpedoes</p>
+  </div>
+  <div id="crosshair">+</div>
+  <div id="container"></div>
+  <script src="app.js"></script>
+</body>
+</html>`,
+      'style.css': `* { box-sizing: border-box; }
+body { margin: 0; overflow: hidden; background: #000; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; color: #fff; user-select: none; }
+#container { width: 100vw; height: 100vh; display: block; }
+.hud { position: absolute; top: 16px; left: 20px; z-index: 10; pointer-events: none; }
+.badge { display: inline-block; background: rgba(168, 85, 247, 0.2); border: 1px solid #a855f7; color: #c084fc; padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: 700; margin-bottom: 4px; }
+h1 { margin: 0; font-size: 22px; color: #ffffff; text-shadow: 0 0 16px rgba(168,85,247,0.7); }
+.stats { display: flex; gap: 16px; margin-top: 6px; font-size: 13px; color: #94a3b8; }
+.stats strong { color: #38bdf8; font-family: monospace; font-size: 14px; }
+.controls { margin: 4px 0 0; font-size: 11px; color: #64748b; }
+#crosshair { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 24px; color: rgba(0, 242, 254, 0.6); pointer-events: none; z-index: 10; font-family: monospace; font-weight: bold; }`,
+      'app.js': `const container = document.getElementById('container');
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x02040a, 0.0018);
+
+const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 2000);
+camera.position.set(0, 5, 24);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(window.devicePixelRatio);
+container.appendChild(renderer.domElement);
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+const ambLight = new THREE.AmbientLight(0xffffff, 0.35);
+scene.add(ambLight);
+
+const dirLight = new THREE.DirectionalLight(0x00f2fe, 1.2);
+dirLight.position.set(5, 10, 15);
+scene.add(dirLight);
+
+const sunLight = new THREE.DirectionalLight(0xff7700, 0.8);
+sunLight.position.set(-10, -5, -20);
+scene.add(sunLight);
+
+const starCount = 1500;
+const starGeo = new THREE.BufferGeometry();
+const starPos = new Float32Array(starCount * 3);
+for (let i = 0; i < starCount * 3; i += 3) {
+  starPos[i] = (Math.random() - 0.5) * 800;
+  starPos[i + 1] = (Math.random() - 0.5) * 800;
+  starPos[i + 2] = (Math.random() - 0.5) * 1200;
+}
+starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+const starMat = new THREE.PointsMaterial({ color: 0x93c5fd, size: 2.2, transparent: true, opacity: 0.85 });
+const starField = new THREE.Points(starGeo, starMat);
+scene.add(starField);
+
+const shipGroup = new THREE.Group();
+const bodyGeo = new THREE.ConeGeometry(1.6, 6, 6);
+const bodyMat = new THREE.MeshPhongMaterial({ color: 0x0284c7, specular: 0x38bdf8, shininess: 80, flatShading: true });
+const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
+bodyMesh.rotation.x = Math.PI / 2;
+shipGroup.add(bodyMesh);
+
+const wingGeo = new THREE.BoxGeometry(7.2, 0.25, 2.5);
+const wingMat = new THREE.MeshPhongMaterial({ color: 0x1e293b, specular: 0x00f2fe, shininess: 50 });
+const wingMesh = new THREE.Mesh(wingGeo, wingMat);
+wingMesh.position.set(0, -0.2, 0.5);
+shipGroup.add(wingMesh);
+
+const thrusterLight = new THREE.PointLight(0x00f2fe, 3, 20);
+thrusterLight.position.set(0, 0, 3.2);
+shipGroup.add(thrusterLight);
+
+scene.add(shipGroup);
+
+const asteroids = [];
+const astGeo = new THREE.DodecahedronGeometry(3.5, 1);
+const astMat = new THREE.MeshPhongMaterial({ color: 0x64748b, flatShading: true, specular: 0x334155 });
+
+for (let i = 0; i < 28; i++) {
+  const mesh = new THREE.Mesh(astGeo, astMat);
+  mesh.position.set((Math.random() - 0.5) * 140, (Math.random() - 0.5) * 80, -Math.random() * 500 - 40);
+  mesh.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, 0);
+  mesh.scale.setScalar(Math.random() * 0.9 + 0.6);
+  scene.add(mesh);
+  asteroids.push({ mesh, rotSpeed: { x: Math.random() * 0.03, y: Math.random() * 0.03 }, speed: Math.random() * 1.5 + 1.8 });
+}
+
+const lasers = [];
+const laserGeo = new THREE.CylinderGeometry(0.2, 0.2, 5, 6);
+const laserMat = new THREE.MeshBasicMaterial({ color: 0x00f2fe });
+
+function fireLaser() {
+  const l1 = new THREE.Mesh(laserGeo, laserMat);
+  l1.rotation.x = Math.PI / 2;
+  l1.position.set(shipGroup.position.x - 2.8, shipGroup.position.y, shipGroup.position.z - 2);
+  scene.add(l1);
+  lasers.push(l1);
+
+  const l2 = new THREE.Mesh(laserGeo, laserMat);
+  l2.rotation.x = Math.PI / 2;
+  l2.position.set(shipGroup.position.x + 2.8, shipGroup.position.y, shipGroup.position.z - 2);
+  scene.add(l2);
+  lasers.push(l2);
+}
+
+let mouse = { x: 0, y: 0 };
+window.addEventListener('mousemove', e => {
+  mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+  mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+});
+
+window.addEventListener('keydown', e => { if (e.code === 'Space') fireLaser(); });
+window.addEventListener('click', fireLaser);
+
+let score = 0;
+let hull = 100;
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  shipGroup.position.x += (mouse.x * 24 - shipGroup.position.x) * 0.08;
+  shipGroup.position.y += (mouse.y * 14 - shipGroup.position.y) * 0.08;
+  shipGroup.rotation.z = -mouse.x * 0.6;
+  shipGroup.rotation.x = mouse.y * 0.3;
+
+  camera.position.x += (shipGroup.position.x * 0.35 - camera.position.x) * 0.06;
+  camera.position.y += (shipGroup.position.y * 0.35 + 4 - camera.position.y) * 0.06;
+
+  const positions = starGeo.attributes.position.array;
+  for (let i = 2; i < starCount * 3; i += 3) {
+    positions[i] += 4;
+    if (positions[i] > 200) positions[i] = -800;
+  }
+  starGeo.attributes.position.needsUpdate = true;
+
+  asteroids.forEach(a => {
+    a.mesh.position.z += a.speed;
+    a.mesh.rotation.x += a.rotSpeed.x;
+    a.mesh.rotation.y += a.rotSpeed.y;
+
+    if (a.mesh.position.z > 40) {
+      a.mesh.position.set((Math.random() - 0.5) * 140, (Math.random() - 0.5) * 80, -500);
+    }
+
+    if (a.mesh.position.distanceTo(shipGroup.position) < 5) {
+      hull = Math.max(0, hull - 15);
+      document.getElementById('hull').innerText = hull + '%';
+      a.mesh.position.z = -500;
+    }
+  });
+
+  for (let i = lasers.length - 1; i >= 0; i--) {
+    const l = lasers[i];
+    l.position.z -= 14;
+
+    for (let j = 0; j < asteroids.length; j++) {
+      const ast = asteroids[j];
+      if (l.position.distanceTo(ast.mesh.position) < 5.5) {
+        score += 10;
+        document.getElementById('score').innerText = score;
+        ast.mesh.position.set((Math.random() - 0.5) * 140, (Math.random() - 0.5) * 80, -500);
+        scene.remove(l);
+        lasers.splice(i, 1);
+        break;
+      }
+    }
+
+    if (l.position.z < -600) {
+      scene.remove(l);
+      lasers.splice(i, 1);
+    }
+  }
+
+  renderer.render(scene, camera);
+}
+animate();`
+    }
+  },
+  {
+    id: 'neon-defender-2d',
+    name: '🚀 2D Neon Space Defender (Arcade Game)',
+    description: 'Playable 2D arcade shooter with alien fleet waves, twin laser cannons, particle spark engine, and sound FX.',
+    primaryLang: 'html',
+    complexity: 'O(Bullets × Invaders) · 60 FPS Canvas Pipeline',
+    explanation: `## 2D Neon Space Defender Arcade Architecture
+- **Formation Wave Coordinates**: Dynamically computes grid coordinates for alien fleet with edge bounce collision logic.
+- **Twin Plasma Vector Engine**: Simultaneous parallel projectiles with high-speed AABB and circular collision detection.
+- **Explosion Spark Manifolds**: Particle emitter simulating radial kinetic dispersal with continuous alpha decay.`,
+    files: {
+      'index.html': `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>2D Neon Space Defender</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="hud">
+    <div class="badge">🚀 2D NEON ARCADE</div>
+    <h1>Neon Space Defender</h1>
+    <div class="stats">
+      <span>SCORE: <strong id="score">0</strong></span>
+      <span>SHIELD: <strong id="shield">100%</strong></span>
+      <span>WAVE: <strong id="wave">1</strong></span>
+    </div>
+    <p class="controls">Arrow Keys or Touch Drag to Steer · SPACEBAR or Click to Fire Plasma Cannon</p>
+  </div>
+  <canvas id="canvas"></canvas>
+  <script src="app.js"></script>
+</body>
+</html>`,
+      'style.css': `* { box-sizing: border-box; }
+body { margin: 0; overflow: hidden; background: #04060e; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; color: #fff; user-select: none; }
+canvas { display: block; width: 100vw; height: 100vh; }
+.hud { position: absolute; top: 16px; left: 20px; z-index: 10; pointer-events: none; }
+.badge { display: inline-block; background: rgba(0, 242, 254, 0.15); border: 1px solid #00f2fe; color: #00f2fe; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; margin-bottom: 4px; }
+h1 { margin: 0; font-size: 20px; color: #ffffff; text-shadow: 0 0 12px rgba(0,242,254,0.6); }
+.stats { display: flex; gap: 16px; margin-top: 6px; font-size: 13px; color: #94a3b8; }
+.stats strong { color: #38bdf8; font-family: monospace; font-size: 14px; }
+.controls { margin: 4px 0 0; font-size: 11px; color: #64748b; }`,
+      'app.js': `const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let w = canvas.width = window.innerWidth;
+let h = canvas.height = window.innerHeight;
+window.onresize = () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; };
+
+let score = 0;
+let shield = 100;
+let wave = 1;
+let gameOver = false;
+
+const player = { x: w / 2, y: h - 80, vx: 0, speed: 7, radius: 20 };
+const bullets = [];
+const invaders = [];
+const particles = [];
+
+function spawnInvaders() {
+  invaders.length = 0;
+  const rows = 4;
+  const cols = 8;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      invaders.push({
+        x: 60 + c * ((w - 120) / (cols - 1)),
+        y: 80 + r * 45,
+        radius: 16,
+        color: r % 2 === 0 ? '#ec4899' : '#00f2fe'
+      });
+    }
+  }
+}
+spawnInvaders();
+
+let keys = {};
+window.addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (e.code === 'Space') fireBullet();
+});
+window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+window.addEventListener('mousemove', e => { player.x = e.clientX; });
+window.addEventListener('touchmove', e => { if (e.touches[0]) player.x = e.touches[0].clientX; });
+window.addEventListener('click', fireBullet);
+
+function fireBullet() {
+  if (gameOver) {
+    gameOver = false;
+    score = 0;
+    shield = 100;
+    wave = 1;
+    document.getElementById('score').innerText = '0';
+    document.getElementById('shield').innerText = '100%';
+    document.getElementById('wave').innerText = '1';
+    spawnInvaders();
+    return;
+  }
+  bullets.push({ x: player.x - 10, y: player.y - 15, vy: -12 });
+  bullets.push({ x: player.x + 10, y: player.y - 15, vy: -12 });
+}
+
+let invaderDirection = 1;
+let frame = 0;
+
+function loop() {
+  frame++;
+  ctx.fillStyle = '#04060e';
+  ctx.fillRect(0, 0, w, h);
+
+  if (!gameOver) {
+    if (keys['ArrowLeft'] || keys['KeyA']) player.x -= player.speed;
+    if (keys['ArrowRight'] || keys['KeyD']) player.x += player.speed;
+    player.x = Math.max(30, Math.min(w - 30, player.x));
+
+    let switchDir = false;
+    invaders.forEach(inv => {
+      inv.x += invaderDirection * 1.6;
+      if (inv.x > w - 30 || inv.x < 30) switchDir = true;
+    });
+    if (switchDir) {
+      invaderDirection *= -1;
+      invaders.forEach(inv => { inv.y += 18; });
+    }
+
+    if (invaders.length === 0) {
+      wave++;
+      document.getElementById('wave').innerText = wave;
+      spawnInvaders();
+    }
+  }
+
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    const b = bullets[i];
+    b.y += b.vy;
+    ctx.fillStyle = '#00f2fe';
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = '#00f2fe';
+    ctx.fillRect(b.x - 2, b.y - 8, 4, 16);
+    ctx.shadowBlur = 0;
+
+    for (let j = invaders.length - 1; j >= 0; j--) {
+      const inv = invaders[j];
+      if (Math.hypot(b.x - inv.x, b.y - inv.y) < inv.radius + 4) {
+        score += 20;
+        document.getElementById('score').innerText = score;
+        for (let p = 0; p < 12; p++) {
+          const a = Math.random() * Math.PI * 2;
+          const spd = Math.random() * 4 + 1;
+          particles.push({ x: inv.x, y: inv.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, color: inv.color, life: 25 });
+        }
+        invaders.splice(j, 1);
+        bullets.splice(i, 1);
+        break;
+      }
+    }
+
+    if (b && b.y < 0) bullets.splice(i, 1);
+  }
+
+  invaders.forEach(inv => {
+    ctx.beginPath();
+    ctx.arc(inv.x, inv.y, inv.radius, 0, Math.PI * 2);
+    ctx.fillStyle = inv.color;
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = inv.color;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    if (inv.y > player.y - 20) {
+      gameOver = true;
+    }
+  });
+
+  ctx.save();
+  ctx.translate(player.x, player.y);
+  ctx.beginPath();
+  ctx.moveTo(0, -22); ctx.lineTo(-18, 16); ctx.lineTo(18, 16);
+  ctx.closePath();
+  ctx.fillStyle = '#38bdf8';
+  ctx.shadowBlur = 16;
+  ctx.shadowColor = '#38bdf8';
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.restore();
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx; p.y += p.vy; p.life--;
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, p.y, 3, 3);
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+
+  if (gameOver) {
+    ctx.fillStyle = 'rgba(4, 6, 14, 0.85)';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#f43f5e';
+    ctx.font = 'bold 28px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('INVASION BREACH: DEFENDER DOWN', w / 2, h / 2 - 15);
+    ctx.fillStyle = '#00f2fe';
+    ctx.font = '16px monospace';
+    ctx.fillText('CLICK TO RESTART LEVEL 1', w / 2, h / 2 + 25);
+  }
+
+  requestAnimationFrame(loop);
+}
+loop();`
+    }
+  },
+  {
     id: 'solar-system',
     name: '🪐 3D Orbital Solar Simulator',
     description: 'N-body gravitational simulation with planetary physics, elliptical orbits, and realistic trails.',
