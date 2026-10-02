@@ -37,6 +37,16 @@ export function HomeVideoLecturesSection() {
       });
   }, [selectedSubject]);
 
+  function handleOpenLecture(lec: VideoLectureItem) {
+    setActiveLecture(lec);
+    try {
+      const existing = localStorage.getItem('lyceum_video_watch_history');
+      let hist: VideoLectureItem[] = existing ? JSON.parse(existing) : [];
+      hist = [lec, ...hist.filter(h => h.id !== lec.id)].slice(0, 40);
+      localStorage.setItem('lyceum_video_watch_history', JSON.stringify(hist));
+    } catch {}
+  }
+
   return (
     <section
       style={{
@@ -146,7 +156,7 @@ export function HomeVideoLecturesSection() {
           {lectures.map(lec => (
             <article
               key={lec.id}
-              onClick={() => setActiveLecture(lec)}
+              onClick={() => handleOpenLecture(lec)}
               style={{
                 backgroundColor: '#0a0f1d',
                 borderRadius: '12px',

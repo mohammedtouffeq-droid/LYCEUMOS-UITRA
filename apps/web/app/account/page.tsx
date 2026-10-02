@@ -153,6 +153,8 @@ export default function Account() {
     } catch {}
     if (typeof window !== 'undefined') {
       localStorage.removeItem('lyceum_token');
+      localStorage.removeItem('lyceum_username');
+      localStorage.removeItem('lyceum_user');
     }
     window.location.assign('/login');
   }

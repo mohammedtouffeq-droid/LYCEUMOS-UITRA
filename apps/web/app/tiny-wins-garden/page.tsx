@@ -417,8 +417,8 @@ export default function TinyWinsGardenPage() {
                 onClick={() => {
                   const target = plants.find(p => p.next_review_in_days === 0) || plants[0];
                   if (target) {
-                    setSelectedPlant(target);
-                    setShowReviewModal(true);
+                    setActiveReviewPlant(target);
+                    setIsFlipped(false);
                   }
                 }}
                 style={{

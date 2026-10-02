@@ -79,12 +79,44 @@ export default function Tutor() {
     api('/api/ai-tutor/health')
       .then(setStatus)
       .catch(() => setStatus({configured: false}));
+
+    // Load persisted chat history
+    try {
+      const saved = localStorage.getItem('lyceum_tutor_chat_history');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setMessages(parsed);
+        }
+      }
+    } catch {}
+
     return () => abortRef.current?.abort();
   }, []);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({behavior: 'smooth'});
+    // Persist messages to localStorage whenever they update (excluding active typing states)
+    try {
+      if (messages.length > 0 && !messages.some(m => m.typing)) {
+        localStorage.setItem('lyceum_tutor_chat_history', JSON.stringify(messages.slice(-40)));
+      }
+    } catch {}
   }, [messages]);
+
+  function clearHistory() {
+    try {
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('lyceum_tutor_chat_history');
+      }
+    } catch {}
+    setMessages([
+      {
+        who: 'ai',
+        text: "History cleared! What concept or question would you like to explore now? Feel free to ask anything.",
+      },
+    ]);
+  }
 
   async function send(customPrompt?: string) {
     const rawQ = (customPrompt || text).trim();
@@ -479,6 +511,28 @@ export default function Tutor() {
                 <option value="Bengali">বাংলা 🇧🇩</option>
                 <option value="Indonesian">Bahasa Indonesia 🇮🇩</option>
               </select>
+
+              <button
+                type="button"
+                onClick={clearHistory}
+                title="Clear chat conversation and start fresh"
+                style={{
+                  background: 'rgba(239, 68, 68, 0.15)',
+                  border: '1px solid rgba(239, 68, 68, 0.35)',
+                  color: '#fca5a5',
+                  borderRadius: 8,
+                  padding: '4px 10px',
+                  fontSize: '0.75rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                }}
+              >
+                <span>🗑️</span>
+                <span>Clear Chat</span>
+              </button>
             </div>
           </div>
 

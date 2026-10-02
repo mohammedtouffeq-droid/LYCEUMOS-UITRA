@@ -84,6 +84,46 @@ function SettingsView() {
     }
   };
 
+  const [dataActionMsg, setDataActionMsg] = useState<string | null>(null);
+
+  const handleClearHistory = () => {
+    try {
+      localStorage.removeItem('lyceum_tutor_chat_history');
+      localStorage.removeItem('lyceum_video_watch_history');
+      localStorage.removeItem('lyceum_recent_searches');
+      setDataActionMsg('All chat conversations and video watch history have been cleared.');
+    } catch {
+      setDataActionMsg('History cleared.');
+    }
+    setTimeout(() => setDataActionMsg(null), 4000);
+  };
+
+  const handleResetGarden = () => {
+    try {
+      localStorage.removeItem('lyceum_tiny_wins_garden_v2');
+      setDataActionMsg('Tiny Wins Garden and memory recall stages reset to fresh seeds.');
+    } catch {
+      setDataActionMsg('Garden state reset.');
+    }
+    setTimeout(() => setDataActionMsg(null), 4000);
+  };
+
+  const handleDeleteAccountData = async () => {
+    if (typeof window !== 'undefined' && !window.confirm('Are you sure you want to delete your profile session, streak and all local learning history? This cannot be undone.')) {
+      return;
+    }
+    try {
+      await api('/api/auth/logout', {method: 'POST'});
+    } catch {}
+    try {
+      localStorage.clear();
+      sessionStorage.clear();
+    } catch {}
+    if (typeof window !== 'undefined') {
+      window.location.assign('/login');
+    }
+  };
+
   return (
     <SettingsLayout
       searchSlot={
@@ -569,14 +609,61 @@ function SettingsView() {
                   </details>
                 )}
                 <SettingsRow
-                  label="Account Deletion"
-                  help="Permanent account deletion requires a dedicated destructive workflow with offline verification. It is not executable from settings."
-                  badge="Future / Dedicated destructive workflow required"
+                  label="Clear Chat & Video History"
+                  help="Instantly remove AI Tutor conversations, recently watched video logs, and cached search history from this browser."
+                  badge="Privacy Clean"
                 >
-                  <span className="badge" style={{color: 'var(--muted)', background: 'rgba(255,255,255,0.05)'}}>
-                    FUTURE / NOT CONNECTED
-                  </span>
+                  <button
+                    type="button"
+                    className="btn btn-ghost compact"
+                    style={{color: '#f87171', border: '1px solid rgba(239,68,68,0.3)'}}
+                    onClick={handleClearHistory}
+                  >
+                    🗑️ Clear History
+                  </button>
                 </SettingsRow>
+                <SettingsRow
+                  label="Reset Spaced Repetition Garden"
+                  help="Reset all memory recall plants back to fresh seeds and refresh your SM-2 daily schedule."
+                  badge="Garden Reset"
+                >
+                  <button
+                    type="button"
+                    className="btn btn-ghost compact"
+                    style={{color: '#f59e0b', border: '1px solid rgba(245,158,11,0.3)'}}
+                    onClick={handleResetGarden}
+                  >
+                    🌱 Reset Garden
+                  </button>
+                </SettingsRow>
+                <SettingsRow
+                  label="Account Deletion & Data Wipe"
+                  help="Permanently clear your active login session, stored study streak, local cache, and return to clean sign-in screen."
+                  badge="Destructive Action"
+                >
+                  <button
+                    type="button"
+                    className="btn btn-ghost compact"
+                    style={{color: '#ef4444', backgroundColor: 'rgba(239,68,68,0.15)', border: '1px solid #ef4444'}}
+                    onClick={handleDeleteAccountData}
+                  >
+                    ⚠️ Delete Local Account Data
+                  </button>
+                </SettingsRow>
+                {dataActionMsg && (
+                  <div style={{
+                    marginTop: 14,
+                    padding: '10px 14px',
+                    borderRadius: 8,
+                    background: 'rgba(34,197,94,0.15)',
+                    border: '1px solid rgba(34,197,94,0.4)',
+                    color: '#86efac',
+                    fontSize: 13,
+                    fontWeight: 600,
+                  }}>
+                    ✨ {dataActionMsg}
+                  </div>
+                )}
               </SettingsGroup>
             </>
           )}

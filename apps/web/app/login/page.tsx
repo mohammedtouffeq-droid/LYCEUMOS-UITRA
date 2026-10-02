@@ -60,6 +60,8 @@ export default function Login() {
         });
         if (res?.token) {
           localStorage.setItem('lyceum_token', res.token);
+          localStorage.setItem('lyceum_username', demoUser);
+          localStorage.setItem('lyceum_user', JSON.stringify({ user_id: demoUser, name: 'Demo Scholar' }));
           window.location.assign('/');
           return;
         }
@@ -77,6 +79,8 @@ export default function Login() {
         });
         if (signupRes?.token) {
           localStorage.setItem('lyceum_token', signupRes.token);
+          localStorage.setItem('lyceum_username', demoUser);
+          localStorage.setItem('lyceum_user', JSON.stringify({ user_id: demoUser, name: 'Demo Scholar' }));
           window.location.assign('/');
           return;
         }
@@ -87,6 +91,8 @@ export default function Login() {
         });
         if (loginRes?.token) {
           localStorage.setItem('lyceum_token', loginRes.token);
+          localStorage.setItem('lyceum_username', demoUser);
+          localStorage.setItem('lyceum_user', JSON.stringify({ user_id: demoUser, name: 'Demo Scholar' }));
           window.location.assign('/');
           return;
         }
@@ -139,7 +145,11 @@ export default function Login() {
           method: 'POST',
           body: JSON.stringify({ user_id: cleanUser, password }),
         });
-        if (res?.token) localStorage.setItem('lyceum_token', res.token);
+        if (res?.token) {
+          localStorage.setItem('lyceum_token', res.token);
+          localStorage.setItem('lyceum_username', cleanUser);
+          localStorage.setItem('lyceum_user', JSON.stringify({ user_id: cleanUser, name: res?.name || cleanUser }));
+        }
         setMsg('Signed in successfully! Redirecting…');
         setMsgType('success');
       } else if (mode === 'signup') {
@@ -153,7 +163,11 @@ export default function Login() {
             role: 'student',
           }),
         });
-        if (res?.token) localStorage.setItem('lyceum_token', res.token);
+        if (res?.token) {
+          localStorage.setItem('lyceum_token', res.token);
+          localStorage.setItem('lyceum_username', cleanUser);
+          localStorage.setItem('lyceum_user', JSON.stringify({ user_id: cleanUser, name: name.trim() || cleanUser }));
+        }
         setMsg('Account created successfully! Welcome to Lyceum.');
         setMsgType('success');
       } else {

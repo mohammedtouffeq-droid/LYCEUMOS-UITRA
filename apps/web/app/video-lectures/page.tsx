@@ -33,6 +33,37 @@ export default function VideoLecturesPage() {
   const [loading, setLoading] = useState<boolean>(true);
 
   const [activeLecture, setActiveLecture] = useState<VideoLectureItem | null>(null);
+  const [watchHistory, setWatchHistory] = useState<VideoLectureItem[]>([]);
+  const [showHistoryOnly, setShowHistoryOnly] = useState<boolean>(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('lyceum_video_watch_history');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) setWatchHistory(parsed);
+      }
+    } catch {}
+  }, []);
+
+  function handleSelectLecture(lecture: VideoLectureItem) {
+    setActiveLecture(lecture);
+    try {
+      const existing = localStorage.getItem('lyceum_video_watch_history');
+      let hist: VideoLectureItem[] = existing ? JSON.parse(existing) : [];
+      hist = [lecture, ...hist.filter(h => h.id !== lecture.id)].slice(0, 40);
+      localStorage.setItem('lyceum_video_watch_history', JSON.stringify(hist));
+      setWatchHistory(hist);
+    } catch {}
+  }
+
+  function clearWatchHistory() {
+    try {
+      localStorage.removeItem('lyceum_video_watch_history');
+      setWatchHistory([]);
+      setShowHistoryOnly(false);
+    } catch {}
+  }
 
   // 1. Fetch available languages and boards
   useEffect(() => {
@@ -183,12 +214,43 @@ export default function VideoLecturesPage() {
           </button>
           <button
             type="button"
-            onClick={() => { setSelectedLanguage('Hindi'); setSearchQuery(''); setSelectedBoard(''); }}
+            onClick={() => setShowHistoryOnly(!showHistoryOnly)}
             style={{
               padding: '6px 14px',
               borderRadius: '20px',
-              backgroundColor: selectedLanguage === 'Hindi' ? '#ea580c' : '#1e293b',
-              border: selectedLanguage === 'Hindi' ? '1px solid #fb923c' : '1px solid rgba(255, 255, 255, 0.1)',
+              backgroundColor: showHistoryOnly ? '#8b5cf6' : 'rgba(139, 92, 246, 0.18)',
+              border: showHistoryOnly ? '1px solid #c084fc' : '1px solid rgba(139, 92, 246, 0.45)',
+              color: '#ffffff',
+              fontSize: '0.82rem',
+              cursor: 'pointer',
+              fontWeight: 600,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+            }}
+          >
+            <span>🕒 Recently Watched</span>
+            <span
+              style={{
+                background: showHistoryOnly ? '#5b21b6' : 'rgba(255,255,255,0.2)',
+                padding: '1px 7px',
+                borderRadius: '10px',
+                fontSize: '0.72rem',
+                fontWeight: 700,
+              }}
+            >
+              {watchHistory.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => { setShowHistoryOnly(false); setSelectedLanguage('Hindi'); setSearchQuery(''); setSelectedBoard(''); }}
+            style={{
+              padding: '6px 14px',
+              borderRadius: '20px',
+              backgroundColor: !showHistoryOnly && selectedLanguage === 'Hindi' ? '#ea580c' : '#1e293b',
+              border: !showHistoryOnly && selectedLanguage === 'Hindi' ? '1px solid #fb923c' : '1px solid rgba(255, 255, 255, 0.1)',
               color: '#ffffff',
               fontSize: '0.82rem',
               cursor: 'pointer',
@@ -638,14 +700,57 @@ export default function VideoLecturesPage() {
         )}
 
         {/* Header Results Summary */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '14px 0' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '14px 0', flexWrap: 'wrap', gap: '10px' }}>
           <div style={{ fontSize: '0.88rem', color: '#94a3b8' }}>
-            Showing <strong>{lectures.length}</strong> of <strong>{totalCount}</strong> verified lectures
-            {selectedBoard && <span> for <strong>{selectedBoard}</strong></span>}
-            {selectedSubject && <span> in <strong>{selectedSubject}</strong></span>}
-            {selectedChapter && <span> • <strong>{selectedChapter}</strong></span>}
+            {showHistoryOnly ? (
+              <span>
+                🕒 <strong>Recently Watched Lectures</strong> ({watchHistory.length} saved on device)
+              </span>
+            ) : (
+              <span>
+                Showing <strong>{lectures.length}</strong> of <strong>{totalCount}</strong> verified lectures
+                {selectedBoard && <span> for <strong>{selectedBoard}</strong></span>}
+                {selectedSubject && <span> in <strong>{selectedSubject}</strong></span>}
+                {selectedChapter && <span> • <strong>{selectedChapter}</strong></span>}
+              </span>
+            )}
           </div>
-          {(selectedBoard || selectedSubject || selectedChapter || selectedChannel || searchQuery) && (
+          {showHistoryOnly ? (
+            <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+              {watchHistory.length > 0 && (
+                <button
+                  type="button"
+                  onClick={clearWatchHistory}
+                  style={{
+                    fontSize: '0.8rem',
+                    color: '#f87171',
+                    background: 'rgba(239, 68, 68, 0.12)',
+                    border: '1px solid rgba(239, 68, 68, 0.3)',
+                    padding: '4px 10px',
+                    borderRadius: '6px',
+                    cursor: 'pointer',
+                    fontWeight: 600,
+                  }}
+                >
+                  🗑️ Clear Watch History
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowHistoryOnly(false)}
+                style={{
+                  fontSize: '0.8rem',
+                  color: '#93c5fd',
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontWeight: 600,
+                }}
+              >
+                Back to All Lectures
+              </button>
+            </div>
+          ) : (selectedBoard || selectedSubject || selectedChapter || selectedChannel || searchQuery) && (
             <button
               type="button"
               onClick={() => {
@@ -671,11 +776,11 @@ export default function VideoLecturesPage() {
         </div>
 
         {/* Lectures Card Grid */}
-        {loading ? (
+        {loading && !showHistoryOnly ? (
           <div style={{ padding: '60px', textAlign: 'center', color: '#94a3b8' }}>
             Loading verified lectures from catalog...
           </div>
-        ) : lectures.length === 0 ? (
+        ) : (showHistoryOnly ? watchHistory : lectures).length === 0 ? (
           <div
             style={{
               padding: '60px 20px',
@@ -686,20 +791,23 @@ export default function VideoLecturesPage() {
             }}
           >
             <div style={{ fontSize: '1.2rem', fontWeight: 600, color: '#f1f5f9', marginBottom: '8px' }}>
-              No video lectures found
+              {showHistoryOnly ? 'No recently watched videos yet' : 'No video lectures found'}
             </div>
             <p style={{ color: '#94a3b8', fontSize: '0.9rem', maxWidth: '400px', margin: '0 auto 16px auto' }}>
-              Try searching with another keyword or resetting the board/subject filters.
+              {showHistoryOnly
+                ? 'Videos you click and watch will automatically be saved here so you can rewatch them anytime!'
+                : 'Try searching with another keyword or resetting the board/subject filters.'}
             </p>
             <button
               type="button"
               onClick={() => {
+                setShowHistoryOnly(false);
                 setSearchQuery('');
                 setSelectedBoard('');
                 setSelectedSubject('');
                 setSelectedChapter('');
                 setSelectedChannel('');
-                setSelectedLanguage('');
+                setSelectedLanguage('Hindi');
               }}
               style={{
                 padding: '8px 16px',
@@ -711,7 +819,7 @@ export default function VideoLecturesPage() {
                 fontWeight: 600,
               }}
             >
-              Reset Filters
+              {showHistoryOnly ? 'Browse All Lectures' : 'Reset Filters'}
             </button>
           </div>
         ) : (
@@ -723,7 +831,7 @@ export default function VideoLecturesPage() {
               marginBottom: '40px',
             }}
           >
-            {lectures.map(lec => (
+            {(showHistoryOnly ? watchHistory : lectures).map(lec => (
               <article
                 key={lec.id}
                 style={{
@@ -745,7 +853,7 @@ export default function VideoLecturesPage() {
                     backgroundColor: '#000',
                     cursor: 'pointer',
                   }}
-                  onClick={() => setActiveLecture(lec)}
+                  onClick={() => handleSelectLecture(lec)}
                 >
                   <img
                     src={lec.thumbnail_url || `https://i.ytimg.com/vi/${lec.youtube_video_id}/hqdefault.jpg`}
@@ -865,7 +973,7 @@ export default function VideoLecturesPage() {
                       overflow: 'hidden',
                       cursor: 'pointer',
                     }}
-                    onClick={() => setActiveLecture(lec)}
+                    onClick={() => handleSelectLecture(lec)}
                     title={lec.original_title}
                   >
                     {lec.original_title}
@@ -880,7 +988,7 @@ export default function VideoLecturesPage() {
                     {/* Action Button */}
                     <button
                       type="button"
-                      onClick={() => setActiveLecture(lec)}
+                      onClick={() => handleSelectLecture(lec)}
                       style={{
                         width: '100%',
                         padding: '9px',
