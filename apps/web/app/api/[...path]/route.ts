@@ -451,7 +451,7 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
 
   if (pathStr.includes('codex/generate') || pathStr.includes('codex/project') || pathStr.includes('codex/prompt')) {
     const prompt = bodyJson?.prompt || bodyJson?.task || 'Build interactive simulator';
-    const result = generateCodexProject(prompt);
+    const result = await generateCodexProject(bodyJson || { prompt });
     return NextResponse.json(result);
   }
 

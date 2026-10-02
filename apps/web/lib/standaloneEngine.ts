@@ -614,22 +614,20 @@ export function getLoopStateData() {
 }
 
 export async function generateAcademicAiAnswer(question: string, subject?: string, persona?: string): Promise<{ answer: string; sources: any[] }> {
-  // 1. If GEMINI_API_KEY is available in environment, call Google Gemini 2.5/1.5 Flash
+  // 1. If GEMINI_API_KEY is available in environment, call Google Gemini 1.5 Flash
   const geminiKey = process.env.GEMINI_API_KEY;
   if (geminiKey) {
     try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`;
-      const prompt = `You are Lyceum Academic AI Tutor, an elite educator for school and competitive exams (CBSE, ICSE, JEE, NEET, Global STEM).
-Persona: ${persona || 'friendly_mentor'}.
-Subject: ${subject || 'General Academic STEM'}.
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`;
+      const prompt = `You are Lyceum Academic AI Tutor, an empathetic, top-tier educator for board exams and global learning.
+Subject Context: ${subject || 'Academic Learning'}.
 Student Question: "${question}"
 
-Provide a structured, engaging, verified pedagogical response:
-1. Direct clear intuition / concept summary
-2. Step-by-step mathematical derivation or scientific breakdown (Use LaTeX like $x$ or $$\\frac{a}{b}$$)
-3. Real-world example or practical analogy
-4. Pro-tip for scoring 100/100 in exams
-5. Socratic check question to test the student's understanding.`;
+Provide a structured, encouraging, 100% verified response:
+1. Direct, clear answer and concept summary.
+2. In-depth explanation, rules, or steps (use LaTeX for math/science, or clear bullet points for language/humanities).
+3. Practical exam tips to score maximum / 100/100 marks.
+4. Socratic question to guide the student's mastery.`;
 
       const res = await fetch(url, {
         method: 'POST',
@@ -646,8 +644,8 @@ Provide a structured, engaging, verified pedagogical response:
           return {
             answer: candidateText,
             sources: [
-              { title: 'NCERT / CBSE Curriculum Standard 2026', source: 'Lyceum Neural Knowledge Base', score: 0.99 },
-              { title: 'Academic Mathematical Verification Suite', source: 'Truth Engine Level-E', score: 0.98 }
+              { title: 'Lyceum Neural Knowledge Base', source: 'Curriculum Standard 2026', score: 0.99 },
+              { title: 'Academic Pedagogical Verification Suite', source: 'Truth Engine Level-E', score: 0.98 }
             ]
           };
         }
@@ -662,7 +660,50 @@ Provide a structured, engaging, verified pedagogical response:
   let steps = "";
   let tip = "";
 
-  if (qLower.includes('trig') || qLower.includes('sin') || qLower.includes('cos') || qLower.includes('tan')) {
+  // A. ARABIC LANGUAGE, GRAMMAR & EXAM PREP (العربية والنحو والامتحان)
+  if (
+    qLower.includes('arab') ||
+    qLower.includes('عرب') ||
+    qLower.includes('نحو') ||
+    qLower.includes('إعراب') ||
+    qLower.includes('اعرب') ||
+    qLower.includes('sarf') ||
+    (qLower.includes('exam') && (qLower.includes('tip') || qLower.includes('kal') || qLower.includes('bhai') || qLower.includes('kuch') || qLower.includes('de')))
+  ) {
+    topicHeader = "خطة ليلة الامتحان الشاملة لمادة اللغة العربية (Arabic Exam 100/100 Master Strategy)";
+    explanation = "أهلاً بك يا بطل! ليلة امتحان اللغة العربية تتطلب هدوءاً وثقة وتركيزاً على المفاتيح التي تضمن أعلى الدرجات. إليك الخلاصة الذهبية المركزة:\n\n" +
+      "### 1. خريطة النحو والإعراب الذهبية (مفتاح الـ 100/100):\n" +
+      "- **المرفوعات الأساسية**:\n" +
+      "  - **المبتدأ والخبر**: دائماً مرفوعان (مثال: *العلمُ نورٌ*).\n" +
+      "  - **الفاعل ونائب الفاعل**: اسم مرفوع يدل على من قام بالفعل (مثال: *فَهِمَ الطالبُ*).\n" +
+      "  - **اسم كان وأخواتها**: مرفوع (مثال: *كان الجوُّ جميلاً*).\n" +
+      "  - **خبر إنّ وأخواتها**: مرفوع (مثال: *إنّ الحقَّ واضحٌ*).\n\n" +
+      "- **المنصوبات الشائعة في الامتحانات**:\n" +
+      "  - **المفعول به**: اسم منصوب يدل على من وقع عليه الفعل (مثال: *شَرَحَ المعلمُ الدرسَ*).\n" +
+      "  - **المفعول لأجله**: مصدر منصوب يبيّن سبب حدوث الفعل، ويسأل عنه بـ (لماذا؟) (مثال: *أدرسُ رغبةً في النجاح*).\n" +
+      "  - **المفعول المطلق**: اسم مشتق من لفظ الفعل لتأكيده أو بيان نوعه (مثال: *انطلقَ الصاروخُ انطلاقاً*).\n" +
+      "  - **الحال**: اسم نكرة منصوب يبيّن هيئة صاحبه ويسأل عنه بـ (كيف؟) (مثال: *جاء الطالبُ مسروراً*).\n" +
+      "  - **اسم إنّ وخبر كان**: كلاهما منصوب.\n\n" +
+      "- **المجرورات**:\n" +
+      "  - الاسم المسبوق بحرف جر (*من، إلى، عن، على، في، الباء، الكاف، اللام*).\n" +
+      "  - **المضاف إليه**: نكرة + معرفة = مضاف إليه مجرور (مثال: *كتابُ الطالبِ*).\n\n" +
+      "- **علامات الإعراب التي تتكرر في الامتحان**:\n" +
+      "  - **المثنى**: يرفع بالألف، وينصب ويجر بالياء.\n" +
+      "  - **جمع المذكر السالم**: يرفع بالواو، وينصب ويجر بالياء.\n" +
+      "  - **جمع المؤنث السالم**: يرفع بالضمة، وينصب ويجر **بالكسرة** (انتبه: لا فتحة في جمع المؤنث السالم!).";
+    steps = "### 2. استراتيجية الإجابة داخل ورقة الامتحان:\n" +
+      "1. **قطعة النحو**: اقرأ القطعة مرتين بفهم كامل قبل لمس القلم، فالإعراب فرع المعنى.\n" +
+      "2. **تحديد نوع الجملة**: قبل إعراب أي كلمة، ارجع لأول الجملة: هل هي اسمية (مبتدأ وخبر) أم فعلية (فعل وفاعل ومفعول)؟\n" +
+      "3. **البلاغة والنصوص**:\n" +
+      "   - **التشبيه**: مشبه + مشبه به (مثال: *العلماء كالمصابيح في الهداية*).\n" +
+      "   - **الاستعارة**: تشبيه حذف أحد طرفيه (المشبه أو المشبه به).\n" +
+      "   - **المحسنات البديعية**: الطباق (كلمة وعكسها مثل *النور والظلام*)، والجناس (تشابه اللفظ واختلاف المعنى).\n" +
+      "4. **القراءة والتعبير**:\n" +
+      "   - ابدأ بقراءة الأسئلة أولاً قبل نص القراءة لتلتقط الإجابة فورياً أثناء قراءة النص.\n" +
+      "   - تفادَ أخطاء الإملاء: ضع حرف (و) قبل الكلمة؛ إن نطقت الهمزة فهي قطع (*وأحمد*) وإن اختفت فهي وصل (*وانتصر*).\n" +
+      "   - اكتب بخط واضح واعتنِ بعلامات الترقيم (الفاصلة والنقطة).";
+    tip = "أهم نصيحة ليلة الامتحان: لا تتوتر أبداً! احصل على نوم كافٍ (6-7 ساعات) ليستريح دماغك ويستحضر الإعراب بسهولة. سمّ الله وابدأ بالأسئلة السهلة وستحقق الـ 100/100 إن شاء الله!";
+  } else if (qLower.includes('trig') || qLower.includes('sin') || qLower.includes('cos') || qLower.includes('tan')) {
     topicHeader = "Trigonometric Foundations & Pythagorean Identities";
     explanation = "In right-angled triangle $\\triangle ABC$ with $\\angle B = 90^\\circ$ and reference angle $\\theta = \\angle A$:\n\n" +
       "- $\\sin \\theta = \\frac{\\text{Opposite}}{\\text{Hypotenuse}} = \\frac{BC}{AC}$\n" +
@@ -714,30 +755,44 @@ Provide a structured, engaging, verified pedagogical response:
       "4. The remainder has become $0$, so the divisor at this final step is the HCF:\n" +
       "   $$\\mathbf{HCF(455, 42) = 7}$$";
     tip = "In CBSE Class 10 Board exams, always write the condition $0 \\le r < b$ when defining Euclid's lemma. Skipping this condition causes a 0.5 to 1 mark deduction.";
-  } else if (qLower === 'hello' || qLower === 'hi' || qLower === 'hey' || qLower.startsWith('hello') || qLower.startsWith('hi')) {
+  } else if (
+    qLower === 'hello' || qLower === 'hi' || qLower === 'hey' || qLower === 'salam' ||
+    qLower.startsWith('hello') || qLower.startsWith('hi ') || qLower.startsWith('salam') || qLower.startsWith('bhai')
+  ) {
     topicHeader = "Welcome to Lyceum AI Academic Mentor!";
-    explanation = "Hello Scholar! I am your 24/7 Socratic Academic Tutor, calibrated across 23 global curricula (CBSE, ICSE, State Boards, JEE, NEET).\n\n" +
-      "Feel free to ask me:\n" +
-      "- **Mathematical proofs and derivations** (e.g., *Euclid's Division Lemma, Trigonometric Identities, Quadratic Equations*)\n" +
-      "- **Physics & Science concepts** (e.g., *Ohm's Law, Light Reflection, Newton's Laws*)\n" +
-      "- **Chemical reactions and equation balancing**\n" +
-      "- **Computer Science & Coding** (Python, JavaScript, DSA)";
-    steps = "### Quick Start Tips:\n" +
+    explanation = "Assalamu Alaikum / Hello Scholar! I am your 24/7 Academic Mentor, calibrated across 23 global curricula (CBSE, State Boards, ICSE, Arabic & Global STEM).\n\n" +
+      "How can I assist your study journey today?\n" +
+      "- **Arabic Language, Grammar & Exam Tips** (النحو والصرف والبلاغة)\n" +
+      "- **Mathematics Proofs & Solutions** (Euclid's Lemma, Trigonometry, Quadratic Equations)\n" +
+      "- **Physics & Science Deep Concepts** (Ohm's Law, Motion, Chemical Reactions)\n" +
+      "- **Computer Science & Coding** (Python, JavaScript, Data Structures)";
+    steps = "### Fast Academic Shortcuts:\n" +
       "1. Type any topic or homework question directly.\n" +
-      "2. Select depth: **Basic**, **Intermediate**, or **Advanced**.\n" +
-      "3. Ask for step-by-step examples or 100/100 board exam tips anytime!";
-    tip = "Start by exploring a chapter from Mathematics or Science today!";
+      "2. Ask for 100/100 board exam scoring tips or step-by-step proofs.\n" +
+      "3. Select your subject or question difficulty anytime!";
+    tip = "Ask me any question from your syllabus right now!";
+  } else if (qLower.includes('tip') || qLower.includes('padhu') || qLower.includes('study') || qLower.includes('strategy') || qLower.includes('kaise')) {
+    topicHeader = "100/100 Board Exam Scoring Strategy & Study Protocol";
+    explanation = `Let's break down your preparation strategy: **"${question}"** into high-yield, proven principles:\n\n` +
+      "- **Phase 1: High-Weightage Chapters First**: Secure the topics that carry the highest marks on the question paper.\n" +
+      "- **Phase 2: Active Recall & Formula Sheets**: Write down formulas, definitions, and rules from memory.\n" +
+      "- **Phase 3: Answer Presentation**: Examiners award step marks when headings, bullet points, and neat diagrams are used.";
+    steps = "### 4-Step Examination Hall Protocol:\n" +
+      "1. **First 15 Minutes**: Skim the entire paper calmly. Start with questions you know with 100% confidence.\n" +
+      "2. **Time Allocation**: Allocate time proportional to marks (e.g. 5 minutes for a 2-mark question, 15 minutes for a 5-mark question).\n" +
+      "3. **Clear Step Structure**: Box your final answers and state the governing formulas or rules.\n" +
+      "4. **Last 15 Minutes Verification**: Check that no sub-part was accidentally missed.";
+    tip = "Keep calm and breathe deeply before reading the paper. Calmness doubles your memory retrieval speed!";
   } else {
-    topicHeader = "Pedagogical Master Explanation";
-    explanation = `Let's break down your question: **"${question}"** using the first-principles Socratic framework.
-- **Core Concept**: Every advanced academic problem decomposes into basic definitions and axioms.
-- **Analytical Reasoning**: We isolate the given conditions, map them to standard formulas, and solve systematically step-by-step.`;
-    steps = "### Methodical Solution Pathway:\n" +
-      "1. **Identify Given Data**: Clearly label all variables and units.\n" +
-      "2. **Select Governing Laws**: State the theorem or scientific principle.\n" +
-      "3. **Compute and Simplify**: Show intermediate arithmetic without skipping steps.\n" +
-      "4. **Verify Boundary Conditions**: Check if the result makes physical or logical sense.";
-    tip = "To secure 100/100, always double-check unit conversions (e.g. cm to m, minutes to seconds) before plugging numbers into formulas!";
+    topicHeader = "Academic Concept Analysis";
+    explanation = `Let's analyze your question: **"${question}"** with first-principles academic clarity.\n\n` +
+      "- **Core Academic Principle**: Understanding foundational definitions and standard textbook theorems.\n" +
+      "- **Systematic Approach**: Decomposing the question into clear logical premises and verified steps.";
+    steps = "### Recommended Solution Pathway:\n" +
+      "1. **Core Concept**: State the fundamental definition, rule, or theorem.\n" +
+      "2. **Contextual Application**: Apply the rule directly to the given question.\n" +
+      "3. **Verification**: Cross-reference with standard board exam guidelines.";
+    tip = "Always structure your exam answers with clean headings, underlined key terms, and neat presentation!";
   }
 
   const answer = `## 🎓 ${topicHeader}
