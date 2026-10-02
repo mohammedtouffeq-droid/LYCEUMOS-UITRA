@@ -382,24 +382,31 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
     });
   }
 
-  if (pathStr.includes('ai-tutor/chat') || pathStr.includes('ai-tutor/explain') || pathStr.includes('ai-tutor/step-by-step') || pathStr.includes('ai-tutor/solve')) {
-    const prompt = bodyJson?.prompt || bodyJson?.question || bodyJson?.message || searchParams.get('q') || 'Trigonometry concept';
-    const aiRes = await generateAcademicAiAnswer(prompt);
+  if (pathStr.includes('ai-tutor')) {
+    const prompt = bodyJson?.question || bodyJson?.prompt || bodyJson?.message || searchParams.get('q') || 'Academic concept';
+    const subject = bodyJson?.subject;
+    const persona = bodyJson?.persona;
+    const aiRes = await generateAcademicAiAnswer(prompt, subject, persona);
     const ans = aiRes.answer || '';
 
-    if (bodyJson?.stream !== false) {
+    // If client requested stream or called /stream endpoint
+    if (pathStr.includes('stream') || bodyJson?.stream !== false) {
       const encoder = new TextEncoder();
-      const chunks = [
-        `data: {"text": "${ans.slice(0, 120).replace(/"/g, '\\"').replace(/\n/g, '\\n')}"}\n\n`,
-        `data: {"text": "${ans.slice(120).replace(/"/g, '\\"').replace(/\n/g, '\\n')}"}\n\n`,
-        `data: {"done": true, "sources": ${JSON.stringify(aiRes.sources)}}\n\n`
-      ];
+      const words = ans.split(' ');
+      const chunkSize = 6;
+      const chunks: string[] = [];
+
+      for (let i = 0; i < words.length; i += chunkSize) {
+        const textChunk = words.slice(i, i + chunkSize).join(' ') + ' ';
+        chunks.push(`data: ${JSON.stringify({ text: textChunk })}\n\n`);
+      }
+      chunks.push(`data: ${JSON.stringify({ done: true, sources: aiRes.sources })}\n\n`);
 
       const stream = new ReadableStream({
         async start(controller) {
           for (const chunk of chunks) {
             controller.enqueue(encoder.encode(chunk));
-            await new Promise((r) => setTimeout(r, 40));
+            await new Promise((r) => setTimeout(r, 20));
           }
           controller.close();
         }

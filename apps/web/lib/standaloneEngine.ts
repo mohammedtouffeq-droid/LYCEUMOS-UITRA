@@ -698,6 +698,35 @@ Provide a structured, engaging, verified pedagogical response:
       "3. Count Oxygen on right: $(3 \\times 2) + (4 \\times 1) = 10$ Oxygens $\\implies 5O_2$.\n" +
       "4. **Balanced Equation**: $C_3H_8 + 5O_2 \\longrightarrow 3CO_2 + 4H_2O$";
     tip = "Always mention the physical state symbols: $(s)$ solid, $(l)$ liquid, $(g)$ gas, $(aq)$ aqueous in CBSE board exams for full marks!";
+  } else if (qLower.includes('euclid') || qLower.includes('lemma') || qLower.includes('division') || qLower.includes('hcf') || qLower.includes('real number')) {
+    topicHeader = "Euclid's Division Lemma & Fundamental Theorem of Arithmetic";
+    explanation = "Euclid's Division Lemma states that for any two given positive integers $a$ and $b$, there exist unique integers $q$ (quotient) and $r$ (remainder) satisfying:\n\n" +
+      "$$a = bq + r, \\quad \\text{where } 0 \\le r < b$$\n\n" +
+      "- **Dividend ($a$)** = **Divisor ($b$)** $\\times$ **Quotient ($q$)** + **Remainder ($r$)**\n" +
+      "- The remainder $r$ can be zero, but it must strictly be less than the divisor $b$.";
+    steps = "### Step-by-Step Worked Example (Find HCF of 455 and 42):\n" +
+      "1. Since $455 > 42$, apply Euclid's Division Lemma:\n" +
+      "   $$455 = 42 \\times 10 + 35 \\quad (r = 35 \\neq 0)$$\n" +
+      "2. Now apply the lemma to divisor $42$ and remainder $35$:\n" +
+      "   $$42 = 35 \\times 1 + 7 \\quad (r = 7 \\neq 0)$$\n" +
+      "3. Now apply the lemma to divisor $35$ and remainder $7$:\n" +
+      "   $$35 = 7 \\times 5 + 0 \\quad (r = 0)$$\n" +
+      "4. The remainder has become $0$, so the divisor at this final step is the HCF:\n" +
+      "   $$\\mathbf{HCF(455, 42) = 7}$$";
+    tip = "In CBSE Class 10 Board exams, always write the condition $0 \\le r < b$ when defining Euclid's lemma. Skipping this condition causes a 0.5 to 1 mark deduction.";
+  } else if (qLower === 'hello' || qLower === 'hi' || qLower === 'hey' || qLower.startsWith('hello') || qLower.startsWith('hi')) {
+    topicHeader = "Welcome to Lyceum AI Academic Mentor!";
+    explanation = "Hello Scholar! I am your 24/7 Socratic Academic Tutor, calibrated across 23 global curricula (CBSE, ICSE, State Boards, JEE, NEET).\n\n" +
+      "Feel free to ask me:\n" +
+      "- **Mathematical proofs and derivations** (e.g., *Euclid's Division Lemma, Trigonometric Identities, Quadratic Equations*)\n" +
+      "- **Physics & Science concepts** (e.g., *Ohm's Law, Light Reflection, Newton's Laws*)\n" +
+      "- **Chemical reactions and equation balancing**\n" +
+      "- **Computer Science & Coding** (Python, JavaScript, DSA)";
+    steps = "### Quick Start Tips:\n" +
+      "1. Type any topic or homework question directly.\n" +
+      "2. Select depth: **Basic**, **Intermediate**, or **Advanced**.\n" +
+      "3. Ask for step-by-step examples or 100/100 board exam tips anytime!";
+    tip = "Start by exploring a chapter from Mathematics or Science today!";
   } else {
     topicHeader = "Pedagogical Master Explanation";
     explanation = `Let's break down your question: **"${question}"** using the first-principles Socratic framework.
