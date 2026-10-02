@@ -14,36 +14,16 @@ router = APIRouter(prefix="/api/usage", tags=["learning-usage"])
 
 @router.get("/status")
 def usage_status(user=Depends(get_current_user)):
-    ent = database.get_entitlement(user["user_id"])
-    if ent.get("premium"):
-        return {"limited": False, "premium": True, "message": "Premium learning is unlimited."}
-    return {"limited": True, "premium": False, **database.get_learning_usage(user["user_id"])}
+    return {"limited": False, "premium": True, "message": "Lyceum learning is 100% Free & Unlimited for all."}
 
 @router.post("/start")
 def usage_start(user=Depends(get_current_user)):
-    ent = database.get_entitlement(user["user_id"])
-    if ent.get("premium"):
-        return {"limited": False, "premium": True, "message": "Premium learning is unlimited."}
-    try:
-        session = database.start_learning_session(user["user_id"])
-    except ValueError as exc:
-        raise HTTPException(429, detail={"code":"LEARNING_LIMIT","message":str(exc),"retry_after_seconds":10800})
-    return {"limited": True, "premium": False, **session, **database.get_learning_usage(user["user_id"])}
+    return {"limited": False, "premium": True, "session_id": "unlimited-session", "message": "100% Free Forever"}
 
 @router.post("/heartbeat/{session_id}")
-def usage_heartbeat(session_id: int, user=Depends(get_current_user)):
-    ent = database.get_entitlement(user["user_id"])
-    if ent.get("premium"):
-        return {"limited": False, "premium": True}
-    try:
-        result = database.heartbeat_learning_session(user["user_id"], session_id)
-    except ValueError as exc:
-        raise HTTPException(409, detail={"code":"SESSION_ENDED","message":str(exc)})
-    return {"limited": True, "premium": False, **result, **database.get_learning_usage(user["user_id"])}
+def usage_heartbeat(session_id: str, user=Depends(get_current_user)):
+    return {"limited": False, "premium": True}
 
 @router.post("/stop/{session_id}")
-def usage_stop(session_id: int, user=Depends(get_current_user)):
-    ent = database.get_entitlement(user["user_id"])
-    if ent.get("premium"):
-        return {"limited": False, "premium": True}
-    return {"limited": True, "premium": False, **database.stop_learning_session(user["user_id"], session_id), **database.get_learning_usage(user["user_id"])}
+def usage_stop(session_id: str, user=Depends(get_current_user)):
+    return {"limited": False, "premium": True}

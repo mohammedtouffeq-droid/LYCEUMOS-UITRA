@@ -144,6 +144,15 @@ function getAutonomousFallback(pathStr: string) {
     });
   }
 
+  if (p.includes('usage')) {
+    return NextResponse.json({
+      limited: false,
+      premium: true,
+      session_id: 'unlimited-session',
+      message: '100% Free Forever'
+    });
+  }
+
   if (p.includes('study/') || p.includes('learning/')) {
     return NextResponse.json({
       items: [],

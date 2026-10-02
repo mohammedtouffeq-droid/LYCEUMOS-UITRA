@@ -107,7 +107,7 @@ function ShellContent({children}: {children: ReactNode}) {
 
   const activeItem = NAV_ITEMS.find(item => routeIsActive(path, item.href));
   const title = path === '/account' ? t('nav.accountAccess') : activeItem ? t(activeItem.labelKey) : t('app.name');
-  const usageState = usage?.premium ? t('shell.premium') : usage?.limited ? t('shell.timedAccess') : t('shell.ready');
+  const usageState = '✦ 100% Free Access';
 
   const shellClasses = [
     'app-shell',
@@ -140,25 +140,7 @@ function ShellContent({children}: {children: ReactNode}) {
           )
         }
         noticeMessage={usageMsg}
-        usageBanner={
-          usage?.limited ? (
-            <div className="usage-banner">
-              <span>{t('shell.dailyAccess')}</span>
-              <b>
-                {t('shell.minutesUsed', {
-                  used: formatNumber(Math.floor((usage.used_seconds || 0) / 60)),
-                  total: formatNumber(180),
-                })}
-              </b>
-              <span>
-                {t('shell.sessionsUsed', {
-                  used: formatNumber(usage.session_count || 0),
-                  total: formatNumber(4),
-                })}
-              </span>
-            </div>
-          ) : undefined
-        }
+        usageBanner={undefined}
       >
         <div className="page-content">{children}</div>
       </MainContent>
