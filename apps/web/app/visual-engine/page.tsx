@@ -1,139 +1,49 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { AppShell } from '../../lib/shell/AppShell';
 import { PageHeader } from '../../lib/shell/PageHeader';
 import { ContentContainer } from '../../lib/shell/ContentContainer';
 import { StatusBadge } from '../../lib/experience/StatusBadge';
 import Icon from '../../components/Icons';
-
-interface ConceptStep {
-  t: number;
-  action: string;
-  label: string;
-  highlight: string;
-}
-
-interface ConceptModel {
-  id: string;
-  title: string;
-  category: string;
-  summary: string;
-  duration_seconds: number;
-  default_controls: Record<string, number>;
-  narration: string[];
-  steps: ConceptStep[];
-}
-
-const DEFAULT_PRESETS: ConceptModel[] = [
-  {
-    id: 'algebra_expansion',
-    title: '(a + b)² Geometric Algebraic Dissection',
-    category: 'Algebra & Geometry',
-    summary: 'Visual proof of (a+b)² = a² + 2ab + b² by dissecting a square into 4 sub-areas.',
-    duration_seconds: 12,
-    default_controls: { a: 150, b: 90 },
-    narration: [
-      'We start with a square of total side length a plus b.',
-      'Dissecting into sub-regions reveals a square of area a squared, another of b squared, and two rectangles of area a times b.',
-      'Summing the four sub-areas gives a squared plus two a b plus b squared.'
-    ],
-    steps: [
-      { t: 0, action: 'init', label: 'Total Square (a+b)²', highlight: 'outer' },
-      { t: 4, action: 'slice', label: 'Dissecting Sub-areas', highlight: 'inner' },
-      { t: 8, action: 'label', label: 'Summing: a² + 2ab + b²', highlight: 'sum' }
-    ]
-  },
-  {
-    id: 'calculus_derivative',
-    title: 'Calculus: Secant to Tangent Derivative Limit',
-    category: 'Calculus',
-    summary: 'Watch the secant line between (x, f(x)) and (x+Δx, f(x+Δx)) converge into the exact instantaneous tangent line as Δx → 0.',
-    duration_seconds: 12,
-    default_controls: { deltaX: 80 },
-    narration: [
-      'Consider the curve f of x equals x squared.',
-      'The secant line measures the average rate of change between two points separated by delta x.',
-      'As delta x shrinks towards zero, the secant line rotates into the exact instantaneous tangent line.'
-    ],
-    steps: [
-      { t: 0, action: 'curve', label: 'Function f(x) = x²', highlight: 'curve' },
-      { t: 4, action: 'secant', label: 'Secant Line (Average Rate)', highlight: 'secant' },
-      { t: 8, action: 'limit', label: 'Limit Δx → 0 (Derivative f\'(x))', highlight: 'tangent' }
-    ]
-  },
-  {
-    id: 'fourier_epicycles',
-    title: 'Fourier Series: Epicycles & Harmonic Waves',
-    category: 'Analysis & Signals',
-    summary: 'Approximating a square wave by summing rotating circular epicycles at odd harmonics (1, 3, 5, 7, ...).',
-    duration_seconds: 15,
-    default_controls: { harmonics: 5 },
-    narration: [
-      'Any periodic waveform can be decomposed into an infinite sum of simple sine waves.',
-      'Rotating circular vectors called epicycles trace out harmonic components at odd frequencies.',
-      'Adding more harmonics sharpens the edges, synthesizing a crisp square wave.'
-    ],
-    steps: [
-      { t: 0, action: 'first_circle', label: 'Fundamental Frequency (n=1)', highlight: 'circle1' },
-      { t: 5, action: 'harmonics', label: 'Adding Odd Harmonics (n=3, 5)', highlight: 'circles' },
-      { t: 10, action: 'wave', label: 'Synthesized Square Wave', highlight: 'wave' }
-    ]
-  },
-  {
-    id: 'pythagoras_proof',
-    title: 'Pythagorean Theorem: Geometric Square Dissection',
-    category: 'Geometry',
-    summary: 'Visual dynamic proof that the square on the hypotenuse equals the sum of the squares on the two adjacent sides: a² + b² = c².',
-    duration_seconds: 12,
-    default_controls: { a: 120, b: 160 },
-    narration: [
-      'Take a right-angled triangle with legs a and b, and hypotenuse c.',
-      'Construct squares on all three sides with areas a squared, b squared, and c squared.',
-      'The sum of the blue square area and the green square area exactly equals the golden hypotenuse square.'
-    ],
-    steps: [
-      { t: 0, action: 'triangle', label: 'Right Triangle ABC', highlight: 'triangle' },
-      { t: 4, action: 'squares', label: 'Constructing Squares a² and b²', highlight: 'legs' },
-      { t: 8, action: 'proof', label: 'a² + b² = c²', highlight: 'hypotenuse' }
-    ]
-  },
-  {
-    id: 'eigenvectors',
-    title: 'Linear Algebra: Eigenvectors & Matrix Transformation',
-    category: 'Linear Algebra',
-    summary: 'Visualizing how matrices transform the 2D plane and discovering the special directions that do not rotate: A·v = λ·v.',
-    duration_seconds: 12,
-    default_controls: { theta: 45 },
-    narration: [
-      'A matrix transformation stretches and rotates the two-dimensional coordinate grid.',
-      'Most vectors change their direction during the transformation.',
-      'Eigenvectors are the invariant axes that only stretch or shrink by a factor of lambda without rotating.'
-    ],
-    steps: [
-      { t: 0, action: 'grid', label: 'Standard Coordinate Grid', highlight: 'grid' },
-      { t: 4, action: 'transform', label: 'Matrix Linear Shear & Stretch', highlight: 'shear' },
-      { t: 8, action: 'eigen', label: 'Eigenvectors Invariant Directions (Av = λv)', highlight: 'eigen' }
-    ]
-  }
-];
+import { VISUAL_CONCEPTS_CATALOG, CATEGORIES_LIST, ConceptModel } from '../../lib/visualCatalog';
 
 export default function VisualEnginePage() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [activeTab, setActiveTab] = useState<'animator' | 'protege'>('animator');
   
-  // Model state initialized with rich presets
-  const [presets, setPresets] = useState<ConceptModel[]>(DEFAULT_PRESETS);
-  const [selectedConcept, setSelectedConcept] = useState<ConceptModel | null>(DEFAULT_PRESETS[0]);
+  // 86+ STEM Visual Models initialized directly
+  const [presets, setPresets] = useState<ConceptModel[]>(VISUAL_CONCEPTS_CATALOG);
+  const [selectedConcept, setSelectedConcept] = useState<ConceptModel | null>(VISUAL_CONCEPTS_CATALOG[0]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<string>('All (80+)');
   const [prompt, setPrompt] = useState('');
   const [compiling, setCompiling] = useState(false);
+
+  // Search & Category Filter Computation
+  const filteredConcepts = useMemo(() => {
+    let list = presets;
+    if (selectedCategory && selectedCategory !== 'All (80+)') {
+      list = list.filter(c => c.category === selectedCategory);
+    }
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      list = list.filter(c =>
+        c.title.toLowerCase().includes(q) ||
+        c.summary.toLowerCase().includes(q) ||
+        (c.formula && c.formula.toLowerCase().includes(q)) ||
+        c.category.toLowerCase().includes(q)
+      );
+    }
+    return list;
+  }, [presets, selectedCategory, searchQuery]);
 
   // Playback & Animation state
   const [isPlaying, setIsPlaying] = useState(true);
   const [playbackTime, setPlaybackTime] = useState(0); // in seconds
   const [playbackSpeed, setPlaybackSpeed] = useState(1.0);
   const [voiceEnabled, setVoiceEnabled] = useState(false);
-  const [controls, setControls] = useState<Record<string, number>>(DEFAULT_PRESETS[0].default_controls || { a: 150, b: 90 });
+  const [controls, setControls] = useState<Record<string, number>>(VISUAL_CONCEPTS_CATALOG[0].default_controls || { a: 150, b: 90 });
   const lastSpokenIndexRef = useRef<number>(-1);
 
   // Protégé Engine State
@@ -147,15 +57,17 @@ export default function VisualEnginePage() {
     progress: 0
   });
 
-  // 1. Fetch presets on mount (with fallback to DEFAULT_PRESETS)
+  // 1. Fetch presets on mount (with fallback to VISUAL_CONCEPTS_CATALOG)
   useEffect(() => {
     fetch('/api/visual-engine/presets')
       .then(r => r.json())
       .then(data => {
         if (data.presets && data.presets.length > 0) {
-          setPresets(data.presets);
-          setSelectedConcept(data.presets[0]);
-          setControls(data.presets[0].default_controls || {});
+          const ids = new Set(VISUAL_CONCEPTS_CATALOG.map(p => p.id));
+          const additions = data.presets.filter((p: any) => !ids.has(p.id));
+          if (additions.length > 0) {
+            setPresets([...VISUAL_CONCEPTS_CATALOG, ...additions]);
+          }
         }
       })
       .catch(() => {});
@@ -272,17 +184,38 @@ export default function VisualEnginePage() {
   ) {
     const cx = w / 2;
     const cy = h / 2;
+    const rType = concept.renderType || '';
 
-    if (concept.id === 'algebra_expansion') {
+    if (concept.id === 'algebra_expansion' || rType === 'algebra') {
       renderAlgebraExpansion(ctx, cx, cy, ctrls, time);
-    } else if (concept.id === 'eigenvectors') {
+    } else if (concept.id === 'eigenvectors' || rType === 'eigenvectors') {
       renderEigenvectors(ctx, cx, cy, ctrls, time);
-    } else if (concept.id === 'calculus_derivative') {
+    } else if (concept.id === 'calculus_derivative' || rType === 'calculus') {
       renderCalculusDerivative(ctx, cx, cy, ctrls, time);
-    } else if (concept.id === 'fourier_epicycles') {
+    } else if (concept.id === 'fourier_epicycles' || rType === 'fourier') {
       renderFourierEpicycles(ctx, cx, cy, ctrls, time);
-    } else if (concept.id === 'pythagoras_proof') {
+    } else if (concept.id === 'pythagoras_proof' || rType === 'pythagoras') {
       renderPythagoras(ctx, cx, cy, ctrls, time);
+    } else if (rType === 'orbit') {
+      renderOrbitSystem(ctx, cx, cy, concept, ctrls, time);
+    } else if (rType === 'wave') {
+      renderWaveSystem(ctx, cx, cy, concept, ctrls, time);
+    } else if (rType === 'pendulum') {
+      renderPendulumSystem(ctx, cx, cy, concept, ctrls, time);
+    } else if (rType === 'bohr') {
+      renderBohrAtom(ctx, cx, cy, concept, ctrls, time);
+    } else if (rType === 'neural') {
+      renderNeuralNetwork(ctx, cx, cy, concept, ctrls, time);
+    } else if (rType === 'dna') {
+      renderDNAHelix(ctx, cx, cy, concept, ctrls, time);
+    } else if (rType === 'sorting') {
+      renderSortingTree(ctx, cx, cy, concept, ctrls, time);
+    } else if (rType === 'fractal') {
+      renderFractalSystem(ctx, cx, cy, concept, ctrls, time);
+    } else if (rType === 'doppler') {
+      renderDopplerSystem(ctx, cx, cy, concept, ctrls, time);
+    } else if (rType === 'optics') {
+      renderOpticsSystem(ctx, cx, cy, concept, ctrls, time);
     } else {
       renderGenericDynamicConcept(ctx, cx, cy, concept, time);
     }
@@ -712,6 +645,600 @@ export default function VisualEnginePage() {
     ctx.font = '15px "Inter", sans-serif';
     ctx.fillStyle = '#cbd5e1';
     ctx.fillText(concept.summary, cx, cy + 140);
+    if (concept.formula) {
+      ctx.font = 'bold 16px monospace';
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText(concept.formula, cx, cy + 175);
+    }
+  }
+
+  // --- MODEL 6: ORBITAL & GRAVITATIONAL DYNAMICS (Kepler, Black Hole, Coriolis) ---
+  function renderOrbitSystem(
+    ctx: CanvasRenderingContext2D,
+    cx: number,
+    cy: number,
+    concept: ConceptModel,
+    ctrls: Record<string, number>,
+    time: number
+  ) {
+    const ecc = (ctrls.eccentricity || 50) / 100;
+    const a = 160;
+    const b = a * Math.sqrt(1 - ecc * ecc);
+    const focusX = cx - Math.sqrt(a * a - b * b);
+
+    // Glowing Central Body (Star / Singularity)
+    const starGrad = ctx.createRadialGradient(focusX, cy, 4, focusX, cy, 32);
+    starGrad.addColorStop(0, '#fef08a');
+    starGrad.addColorStop(0.3, '#f59e0b');
+    starGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+    ctx.fillStyle = starGrad;
+    ctx.beginPath();
+    ctx.arc(focusX, cy, 32, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath();
+    ctx.arc(focusX, cy, 9, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Orbit Ellipse Path
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, a, b, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Keplerian Anomaly Parameter Calculation
+    const M = time * 0.8;
+    let E = M;
+    for (let k = 0; k < 3; k++) E = E - (E - ecc * Math.sin(E) - M) / (1 - ecc * Math.cos(E));
+    const px = cx + a * Math.cos(E);
+    const py = cy + b * Math.sin(E);
+
+    // Swept Area Sector Triangle (Kepler 2nd Law)
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.15)';
+    ctx.beginPath();
+    ctx.moveTo(focusX, cy);
+    const prevE = E - 0.2;
+    ctx.lineTo(cx + a * Math.cos(prevE), cy + b * Math.sin(prevE));
+    ctx.lineTo(px, py);
+    ctx.closePath();
+    ctx.fill();
+
+    // Radius Vector r
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(focusX, cy);
+    ctx.lineTo(px, py);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Planet Bob
+    ctx.fillStyle = '#38bdf8';
+    ctx.shadowColor = '#38bdf8';
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(px, py, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // HUD Info
+    ctx.font = 'bold 15px "Inter", sans-serif';
+    ctx.fillStyle = '#bae6fd';
+    ctx.textAlign = 'center';
+    ctx.fillText(concept.title, cx, cy - 140);
+    ctx.font = '13px monospace';
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillText(concept.formula || 'dA/dt = const · T² ∝ a³', cx, cy + 170);
+  }
+
+  // --- MODEL 7: WAVE INTERFERENCE & SUPERPOSITION ---
+  function renderWaveSystem(
+    ctx: CanvasRenderingContext2D,
+    cx: number,
+    cy: number,
+    concept: ConceptModel,
+    ctrls: Record<string, number>,
+    time: number
+  ) {
+    const waveLen = ctrls.wavelength || 35;
+    const slitY1 = cy - 45;
+    const slitY2 = cy + 45;
+    const slitX = cx - 120;
+    const screenX = cx + 220;
+
+    // Double Slit Barrier
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(slitX, cy - 160, 10, 105);
+    ctx.fillRect(slitX, cy - 35, 10, 70);
+    ctx.fillRect(slitX, cy + 55, 10, 105);
+
+    // Circular Ripples from Slit 1 & 2
+    for (let r = 10; r < 280; r += waveLen) {
+      const currentR = (r + (time * 40) % waveLen);
+      const alpha = Math.max(0, 1 - currentR / 280);
+      ctx.strokeStyle = `rgba(56, 189, 248, ${alpha * 0.4})`;
+      ctx.lineWidth = 1.5;
+
+      ctx.beginPath();
+      ctx.arc(slitX + 5, slitY1, currentR, -Math.PI / 2, Math.PI / 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = `rgba(168, 85, 247, ${alpha * 0.4})`;
+      ctx.beginPath();
+      ctx.arc(slitX + 5, slitY2, currentR, -Math.PI / 2, Math.PI / 2);
+      ctx.stroke();
+    }
+
+    // Detector Screen
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(screenX, cy - 160, 6, 320);
+
+    // Interference Pattern Intensity Curve on Screen
+    ctx.strokeStyle = '#22c55e';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let y = -160; y <= 160; y += 4) {
+      const d1 = Math.hypot(screenX - slitX, (cy + y) - slitY1);
+      const d2 = Math.hypot(screenX - slitX, (cy + y) - slitY2);
+      const phaseDiff = (2 * Math.PI * (d1 - d2)) / waveLen;
+      const intensity = Math.pow(Math.cos(phaseDiff / 2), 2) * 55;
+      const plotX = screenX + 12 + intensity;
+      if (y === -160) ctx.moveTo(plotX, cy + y);
+      else ctx.lineTo(plotX, cy + y);
+    }
+    ctx.stroke();
+
+    ctx.font = 'bold 15px "Inter", sans-serif';
+    ctx.fillStyle = '#bae6fd';
+    ctx.textAlign = 'center';
+    ctx.fillText(concept.title, cx, cy - 180);
+    ctx.font = '13px monospace';
+    ctx.fillStyle = '#4ade80';
+    ctx.fillText('Bright Fringes: d·sin(θ) = m·λ', cx, cy + 185);
+  }
+
+  // --- MODEL 8: PENDULUM OSCILLATIONS & CHAOS ---
+  function renderPendulumSystem(
+    ctx: CanvasRenderingContext2D,
+    cx: number,
+    cy: number,
+    concept: ConceptModel,
+    ctrls: Record<string, number>,
+    time: number
+  ) {
+    const l1 = 90;
+    const l2 = 80;
+    const pivotX = cx;
+    const pivotY = cy - 80;
+
+    const theta1 = 0.8 * Math.sin(time * 1.8);
+    const theta2 = 1.1 * Math.sin(time * 2.7);
+
+    const x1 = pivotX + l1 * Math.sin(theta1);
+    const y1 = pivotY + l1 * Math.cos(theta1);
+    const x2 = x1 + l2 * Math.sin(theta2);
+    const y2 = y1 + l2 * Math.cos(theta2);
+
+    // Rod 1
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(pivotX, pivotY);
+    ctx.lineTo(x1, y1);
+    ctx.stroke();
+
+    // Rod 2
+    ctx.strokeStyle = '#94a3b8';
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    // Pivot & Bobs
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(pivotX, pivotY, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.arc(x1, y1, 10, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#f59e0b';
+    ctx.shadowColor = '#f59e0b';
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.arc(x2, y2, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.font = 'bold 15px "Inter", sans-serif';
+    ctx.fillStyle = '#bae6fd';
+    ctx.textAlign = 'center';
+    ctx.fillText(concept.title, cx, cy - 140);
+    ctx.font = '13px monospace';
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillText('Deterministic Chaos · Lyapunov Exponent λ > 0', cx, cy + 160);
+  }
+
+  // --- MODEL 9: BOHR ATOMIC QUANTIZATION & PHOTON BURST ---
+  function renderBohrAtom(
+    ctx: CanvasRenderingContext2D,
+    cx: number,
+    cy: number,
+    concept: ConceptModel,
+    ctrls: Record<string, number>,
+    time: number
+  ) {
+    // Dense Nucleus
+    const nucGrad = ctx.createRadialGradient(cx, cy, 3, cx, cy, 20);
+    nucGrad.addColorStop(0, '#f87171');
+    nucGrad.addColorStop(1, '#dc2626');
+    ctx.fillStyle = nucGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.font = 'bold 10px monospace';
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.fillText('+Ze', cx, cy + 4);
+
+    // Quantized Shells (n=1, n=2, n=3)
+    const shells = [50, 95, 140];
+    shells.forEach((r, idx) => {
+      ctx.strokeStyle = idx === 1 ? 'rgba(56, 189, 248, 0.6)' : 'rgba(255, 255, 255, 0.2)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.font = '10px monospace';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(`n=${idx+1}`, cx + r - 8, cy - 6);
+    });
+
+    // Orbiting Electron
+    const eAngle = time * 2.2;
+    const rCurrent = 95;
+    const ex = cx + rCurrent * Math.cos(eAngle);
+    const ey = cy + rCurrent * Math.sin(eAngle);
+
+    ctx.fillStyle = '#38bdf8';
+    ctx.shadowColor = '#38bdf8';
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.arc(ex, ey, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Emitted Photon Wave Burst
+    const photonX = cx + (time * 60) % 180;
+    const photonY = cy - 30;
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i < 40; i++) {
+      const px = photonX - i;
+      const py = photonY + Math.sin(i * 0.5) * 8;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    ctx.font = 'bold 11px monospace';
+    ctx.fillStyle = '#fde047';
+    ctx.fillText('Photon hf (ΔE = E₂ - E₁)', photonX, photonY - 14);
+
+    ctx.font = 'bold 15px "Inter", sans-serif';
+    ctx.fillStyle = '#bae6fd';
+    ctx.fillText(concept.title, cx, cy - 170);
+    ctx.font = '13px monospace';
+    ctx.fillStyle = '#4ade80';
+    ctx.fillText(concept.formula || 'ΔE = h·f = h·c / λ', cx, cy + 175);
+  }
+
+  // --- MODEL 10: ARTIFICIAL NEURAL NETWORK ---
+  function renderNeuralNetwork(
+    ctx: CanvasRenderingContext2D,
+    cx: number,
+    cy: number,
+    concept: ConceptModel,
+    ctrls: Record<string, number>,
+    time: number
+  ) {
+    const layers = [
+      { x: cx - 180, count: 3, label: 'Inputs x' },
+      { x: cx - 60, count: 5, label: 'Hidden 1' },
+      { x: cx + 60, count: 5, label: 'Hidden 2' },
+      { x: cx + 180, count: 2, label: 'Output y' }
+    ];
+
+    // Synaptic Connections
+    for (let l = 0; l < layers.length - 1; l++) {
+      const l1 = layers[l];
+      const l2 = layers[l + 1];
+      for (let i = 0; i < l1.count; i++) {
+        const y1 = cy - ((l1.count - 1) * 35) / 2 + i * 35;
+        for (let j = 0; j < l2.count; j++) {
+          const y2 = cy - ((l2.count - 1) * 35) / 2 + j * 35;
+          const pulse = (Math.sin(time * 3 + i * 0.5 + j * 0.3) + 1) / 2;
+          ctx.strokeStyle = `rgba(99, 102, 241, ${0.15 + pulse * 0.35})`;
+          ctx.lineWidth = 1 + pulse;
+          ctx.beginPath();
+          ctx.moveTo(l1.x, y1);
+          ctx.lineTo(l2.x, y2);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Neurons
+    layers.forEach(l => {
+      for (let i = 0; i < l.count; i++) {
+        const y = cy - ((l.count - 1) * 35) / 2 + i * 35;
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(l.x, y, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(l.x, y, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.font = '11px monospace';
+      ctx.fillStyle = '#94a3b8';
+      ctx.textAlign = 'center';
+      ctx.fillText(l.label, l.x, cy + 120);
+    });
+
+    ctx.font = 'bold 15px "Inter", sans-serif';
+    ctx.fillStyle = '#bae6fd';
+    ctx.textAlign = 'center';
+    ctx.fillText(concept.title, cx, cy - 145);
+    ctx.font = '13px monospace';
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillText(concept.formula || 'a^[l] = σ(W^[l]·a^[l-1] + b^[l])', cx, cy + 160);
+  }
+
+  // --- MODEL 11: DNA DOUBLE HELIX ROTATION ---
+  function renderDNAHelix(
+    ctx: CanvasRenderingContext2D,
+    cx: number,
+    cy: number,
+    concept: ConceptModel,
+    ctrls: Record<string, number>,
+    time: number
+  ) {
+    const rungs = 24;
+    const spacing = 18;
+    const startX = cx - (rungs * spacing) / 2;
+    const radius = 55;
+
+    for (let i = 0; i < rungs; i++) {
+      const x = startX + i * spacing;
+      const angle = time * 2.5 + i * 0.45;
+      const y1 = cy + Math.sin(angle) * radius;
+      const y2 = cy - Math.sin(angle) * radius;
+      const z = Math.cos(angle);
+
+      // Base Pair Rung
+      ctx.strokeStyle = z > 0 ? '#38bdf8' : '#64748b';
+      ctx.lineWidth = Math.max(1, (z + 1.2) * 2);
+      ctx.beginPath();
+      ctx.moveTo(x, y1);
+      ctx.lineTo(x, y2);
+      ctx.stroke();
+
+      // Strand 1 Nucleotide
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath();
+      ctx.arc(x, y1, Math.max(3, 4 + z * 2), 0, Math.PI * 2);
+      ctx.fill();
+
+      // Strand 2 Nucleotide
+      ctx.fillStyle = '#ec4899';
+      ctx.beginPath();
+      ctx.arc(x, y2, Math.max(3, 4 - z * 2), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.font = 'bold 15px "Inter", sans-serif';
+    ctx.fillStyle = '#bae6fd';
+    ctx.textAlign = 'center';
+    ctx.fillText(concept.title, cx, cy - 130);
+    ctx.font = '13px monospace';
+    ctx.fillStyle = '#4ade80';
+    ctx.fillText(concept.formula || 'A=T (2 H-bonds) · G≡C (3 H-bonds)', cx, cy + 140);
+  }
+
+  // --- MODEL 12: SORTING & DATA STRUCTURE TREES ---
+  function renderSortingTree(
+    ctx: CanvasRenderingContext2D,
+    cx: number,
+    cy: number,
+    concept: ConceptModel,
+    ctrls: Record<string, number>,
+    time: number
+  ) {
+    const bars = [25, 60, 45, 90, 30, 75, 110, 40, 85, 95, 20, 65, 105, 50];
+    const barWidth = 18;
+    const startX = cx - (bars.length * (barWidth + 6)) / 2;
+    const baseY = cy + 80;
+
+    bars.forEach((val, idx) => {
+      const x = startX + idx * (barWidth + 6);
+      const isPivot = idx === Math.floor((time * 2) % bars.length);
+      ctx.fillStyle = isPivot ? '#f59e0b' : '#38bdf8';
+      ctx.fillRect(x, baseY - val, barWidth, val);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '10px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(val), x + barWidth / 2, baseY + 16);
+    });
+
+    ctx.font = 'bold 15px "Inter", sans-serif';
+    ctx.fillStyle = '#bae6fd';
+    ctx.textAlign = 'center';
+    ctx.fillText(concept.title, cx, cy - 130);
+    ctx.font = '13px monospace';
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillText(concept.formula || 'Divide & Conquer · O(N log N) / O(log N)', cx, cy + 140);
+  }
+
+  // --- MODEL 13: FRACTAL & SELF-SIMILAR PATTERNS ---
+  function renderFractalSystem(
+    ctx: CanvasRenderingContext2D,
+    cx: number,
+    cy: number,
+    concept: ConceptModel,
+    ctrls: Record<string, number>,
+    time: number
+  ) {
+    const depth = 5;
+    function drawSierpinski(x: number, y: number, size: number, d: number) {
+      if (d === 0) {
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.moveTo(x, y - size / 2);
+        ctx.lineTo(x - size / 2, y + size / 2);
+        ctx.lineTo(x + size / 2, y + size / 2);
+        ctx.closePath();
+        ctx.fill();
+        return;
+      }
+      const half = size / 2;
+      drawSierpinski(x, y - half / 2, half, d - 1);
+      drawSierpinski(x - half / 2, y + half / 2, half, d - 1);
+      drawSierpinski(x + half / 2, y + half / 2, half, d - 1);
+    }
+    drawSierpinski(cx, cy + 10, 240, depth);
+
+    ctx.font = 'bold 15px "Inter", sans-serif';
+    ctx.fillStyle = '#bae6fd';
+    ctx.textAlign = 'center';
+    ctx.fillText(concept.title, cx, cy - 140);
+    ctx.font = '13px monospace';
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillText(concept.formula || 'Hausdorff Dimension D = log(3)/log(2) ≈ 1.585', cx, cy + 160);
+  }
+
+  // --- MODEL 14: DOPPLER SOUND & LIGHT COMPRESSION ---
+  function renderDopplerSystem(
+    ctx: CanvasRenderingContext2D,
+    cx: number,
+    cy: number,
+    concept: ConceptModel,
+    ctrls: Record<string, number>,
+    time: number
+  ) {
+    const vSource = 35;
+    const waveSpeed = 80;
+    const period = 0.5;
+
+    for (let i = 0; i < 7; i++) {
+      const age = (time % period) + i * period;
+      const sourceX = cx + (time - age) * vSource - 60;
+      const r = age * waveSpeed;
+      if (r > 10 && r < 240) {
+        ctx.strokeStyle = `rgba(56, 189, 248, ${Math.max(0.1, 1 - r / 240)})`;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(sourceX, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    const currentX = cx + (time * vSource) % 120 - 60;
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath();
+    ctx.arc(currentX, cy, 8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.font = 'bold 12px "Inter", sans-serif';
+    ctx.fillStyle = '#60a5fa';
+    ctx.textAlign = 'center';
+    ctx.fillText('◀ Blueshift (High Frequency)', cx + 130, cy - 60);
+    ctx.fillStyle = '#f87171';
+    ctx.fillText('Redshift (Low Frequency) ▶', cx - 130, cy - 60);
+
+    ctx.font = 'bold 15px "Inter", sans-serif';
+    ctx.fillStyle = '#bae6fd';
+    ctx.fillText(concept.title, cx, cy - 140);
+    ctx.font = '13px monospace';
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillText(concept.formula || "f' = f · (v / (v ∓ v_s))", cx, cy + 155);
+  }
+
+  // --- MODEL 15: OPTICS, SNELL'S LAW & AIRFOIL LIFT ---
+  function renderOpticsSystem(
+    ctx: CanvasRenderingContext2D,
+    cx: number,
+    cy: number,
+    concept: ConceptModel,
+    ctrls: Record<string, number>,
+    time: number
+  ) {
+    // Media Boundary
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+    ctx.fillRect(cx - 240, cy - 120, 480, 120);
+    ctx.fillStyle = 'rgba(14, 116, 144, 0.25)';
+    ctx.fillRect(cx - 240, cy, 480, 120);
+
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - 240, cy);
+    ctx.lineTo(cx + 240, cy);
+    ctx.stroke();
+
+    // Normal Dash Line
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 110);
+    ctx.lineTo(cx, cy + 110);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Incident Ray
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(cx - 100, cy - 80);
+    ctx.lineTo(cx, cy);
+    ctx.stroke();
+
+    // Refracted Ray (Bending toward normal)
+    ctx.strokeStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + 60, cy + 90);
+    ctx.stroke();
+
+    ctx.font = '12px monospace';
+    ctx.fillStyle = '#fde047';
+    ctx.fillText('Medium 1 (Air, n₁ = 1.0)', cx - 140, cy - 40);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillText('Medium 2 (Glass, n₂ = 1.5)', cx - 140, cy + 40);
+
+    ctx.font = 'bold 15px "Inter", sans-serif';
+    ctx.fillStyle = '#bae6fd';
+    ctx.textAlign = 'center';
+    ctx.fillText(concept.title, cx, cy - 140);
+    ctx.font = '13px monospace';
+    ctx.fillStyle = '#4ade80';
+    ctx.fillText(concept.formula || 'n₁ · sin(θ₁) = n₂ · sin(θ₂)', cx, cy + 160);
   }
 
   // --- PROTÉGÉ FAILURE SIMULATOR RENDER ---
@@ -1024,39 +1551,130 @@ export default function VisualEnginePage() {
 
           {activeTab === 'animator' ? (
             <>
-              {/* Presets Gallery Bar */}
-              <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 12, marginBottom: 16 }}>
-                {presets.map(p => (
+              {/* Category Filter Chips Bar */}
+              <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 10, marginBottom: 12 }}>
+                {CATEGORIES_LIST.map(cat => (
                   <button
-                    key={p.id}
+                    key={cat}
                     type="button"
-                    onClick={() => {
-                      setSelectedConcept(p);
-                      setControls(p.default_controls || {});
-                    }}
+                    onClick={() => setSelectedCategory(cat)}
                     style={{
-                      padding: '8px 16px',
-                      borderRadius: 10,
-                      background: selectedConcept?.id === p.id ? 'rgba(56, 189, 248, 0.2)' : 'rgba(255,255,255,0.04)',
-                      border: selectedConcept?.id === p.id ? '1px solid #38bdf8' : '1px solid rgba(255,255,255,0.08)',
-                      color: selectedConcept?.id === p.id ? '#38bdf8' : '#94a3b8',
-                      fontSize: 13,
-                      fontWeight: 600,
+                      padding: '7px 16px',
+                      borderRadius: 999,
+                      background: selectedCategory === cat ? 'linear-gradient(135deg, #0284c7, #38bdf8)' : 'rgba(255,255,255,0.05)',
+                      border: selectedCategory === cat ? '1px solid #38bdf8' : '1px solid rgba(255,255,255,0.1)',
+                      color: selectedCategory === cat ? '#000000' : '#cbd5e1',
+                      fontWeight: selectedCategory === cat ? 800 : 600,
+                      fontSize: 12,
                       cursor: 'pointer',
                       whiteSpace: 'nowrap',
+                      transition: 'all 0.15s ease',
                     }}
                   >
-                    {p.title.split(':')[0]}
+                    {cat}
                   </button>
                 ))}
               </div>
 
-              {/* On-The-Fly Prompt Compiler Form */}
+              {/* Instant Search Bar & Counter */}
+              <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 14 }}>
+                <div style={{ position: 'relative', flex: 1 }}>
+                  <span style={{ position: 'absolute', left: 14, top: 11, color: '#94a3b8', fontSize: 15 }}>🔍</span>
+                  <input
+                    className="input"
+                    style={{
+                      width: '100%',
+                      padding: '11px 16px 11px 40px',
+                      background: '#0f172a',
+                      border: '1px solid rgba(56, 189, 248, 0.25)',
+                      borderRadius: 12,
+                      color: '#ffffff',
+                      fontSize: 13,
+                    }}
+                    placeholder="Search 86 visual models (e.g. Pythagoras, Newton, Kepler, Fourier, DNA, Transformer, Bohr, Entropy)..."
+                    value={searchQuery}
+                    onChange={e => setSearchQuery(e.target.value)}
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      style={{ position: 'absolute', right: 12, top: 10, background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', fontSize: 14 }}
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
+                <div style={{ fontSize: 12, color: '#94a3b8', whiteSpace: 'nowrap', padding: '0 6px' }}>
+                  Showing <strong style={{ color: '#38bdf8' }}>{filteredConcepts.length}</strong> of {presets.length} models
+                </div>
+              </div>
+
+              {/* 86-Concept Interactive Visual Cards Carousel */}
+              <div style={{
+                display: 'flex',
+                gap: 10,
+                overflowX: 'auto',
+                paddingBottom: 12,
+                marginBottom: 16,
+                maxHeight: 180,
+                scrollbarWidth: 'thin'
+              }}>
+                {filteredConcepts.map(p => {
+                  const isSelected = selectedConcept?.id === p.id;
+                  return (
+                    <div
+                      key={p.id}
+                      onClick={() => {
+                        setSelectedConcept(p);
+                        setControls(p.default_controls || {});
+                        setPlaybackTime(0);
+                        setIsPlaying(true);
+                      }}
+                      style={{
+                        minWidth: 240,
+                        maxWidth: 260,
+                        padding: '12px 14px',
+                        borderRadius: 12,
+                        background: isSelected ? 'rgba(56, 189, 248, 0.15)' : 'rgba(15, 23, 42, 0.75)',
+                        border: isSelected ? '1.5px solid #38bdf8' : '1px solid rgba(255,255,255,0.08)',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'space-between',
+                        transition: 'all 0.15s ease',
+                        boxShadow: isSelected ? '0 0 16px rgba(56, 189, 248, 0.25)' : 'none',
+                      }}
+                    >
+                      <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                          <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', color: '#38bdf8' }}>
+                            {p.category}
+                          </span>
+                          {p.formula && (
+                            <span style={{ fontSize: 9, fontFamily: 'monospace', color: '#fbbf24', background: 'rgba(251, 191, 36, 0.1)', padding: '1px 6px', borderRadius: 4 }}>
+                              {p.formula.length > 18 ? p.formula.slice(0, 16) + '…' : p.formula}
+                            </span>
+                          )}
+                        </div>
+                        <h4 style={{ margin: '2px 0 4px', fontSize: 13, fontWeight: 700, color: isSelected ? '#ffffff' : '#e2e8f0', lineHeight: 1.3 }}>
+                          {p.title}
+                        </h4>
+                      </div>
+                      <p style={{ margin: 0, fontSize: 11, color: '#94a3b8', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                        {p.summary}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Optional Custom AI Compile Form */}
               <form onSubmit={handleCompilePrompt} style={{ display: 'flex', gap: 10, marginBottom: 18 }}>
                 <input
                   className="input"
-                  style={{ flex: 1, padding: '12px 16px', background: '#0f172a', border: '1px solid rgba(255,255,255,0.15)' }}
-                  placeholder="Ask ANY concept to visually animate (e.g. 'Why is (a+b)²', 'Eigenvectors meaning', 'Calculus derivative limit')..."
+                  style={{ flex: 1, padding: '11px 16px', background: '#0f172a', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 10, fontSize: 13 }}
+                  placeholder="Or enter ANY custom STEM prompt to animate with AI (e.g. 'Entropy in thermodynamics', 'Euler Lagrange mechanics')..."
                   value={prompt}
                   onChange={e => setPrompt(e.target.value)}
                 />
@@ -1064,9 +1682,9 @@ export default function VisualEnginePage() {
                   type="submit"
                   disabled={compiling || !prompt.trim()}
                   className="btn btn-brand"
-                  style={{ whiteSpace: 'nowrap', padding: '12px 24px', fontWeight: 700 }}
+                  style={{ whiteSpace: 'nowrap', padding: '11px 20px', fontWeight: 700, borderRadius: 10 }}
                 >
-                  {compiling ? 'Compiling AST…' : '✨ Animate Concept'}
+                  {compiling ? 'Compiling…' : '✨ Custom Animate'}
                 </button>
               </form>
 

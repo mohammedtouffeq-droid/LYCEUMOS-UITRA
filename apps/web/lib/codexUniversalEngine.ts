@@ -2125,8 +2125,8 @@ export async function synthesizeCodexApp(body: any): Promise<CodexProjectResult>
   const geminiKey = process.env.GEMINI_API_KEY || 'AQ.Ab8RN6LxXhyILgBt4K1mo-CzQJCK-JliXLa3-HMeeA5-uuZEfg';
   if (geminiKey) {
     const candidateModels = [
-      'models/gemini-3.5-flash',
       'models/gemini-3.5-flash-lite',
+      'models/gemini-3.5-flash',
       'models/gemini-flash-lite-latest',
       'models/gemini-3.1-flash-lite'
     ];
@@ -2159,7 +2159,7 @@ Return ONLY valid JSON with this exact schema:
     for (const model of candidateModels) {
       try {
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 22000);
+        const timeout = setTimeout(() => controller.abort(), 28000);
 
         const url = `https://generativelanguage.googleapis.com/v1beta/${model}:generateContent?key=${geminiKey}`;
         const res = await fetch(url, {
@@ -2177,7 +2177,12 @@ Return ONLY valid JSON with this exact schema:
           const data = await res.json();
           const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
           if (candidateText) {
-            const parsed = JSON.parse(candidateText.trim());
+            let clean = candidateText.trim();
+            // Handle markdown wrapping if present
+            if (clean.startsWith('```')) {
+              clean = clean.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+            }
+            const parsed = JSON.parse(clean);
             if (parsed.files && (parsed.files['index.html'] || parsed.files['app.js'])) {
               return {
                 files: {
