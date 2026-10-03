@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mohammed Ahmed — AI Product Builder & Autonomous Prototyper</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      line-height: 1.5;
+      padding: 30px 20px;
+    }
+    
+    .resume-container {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 44px 48px;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      border: 1px solid #e2e8f0;
+    }
+    
+    header {
+      border-bottom: 2px solid #0284c7;
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+    }
+    
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    
+    h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #090d16;
+    }
+    
+    .role-badge {
+      font-size: 13px;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 4px 12px;
+      border-radius: 20px;
+      letter-spacing: 0.2px;
+    }
+    
+    .contact-info {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 10px;
+      font-size: 13px;
+      color: #475569;
+    }
+    
+    .contact-info a {
+      color: #0284c7;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    
+    .contact-info a:hover {
+      text-decoration: underline;
+    }
+    
+    .section {
+      margin-bottom: 22px;
+    }
+    
+    .section-title {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #0369a1;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #e2e8f0;
+    }
+    
+    .summary-text {
+      font-size: 13.5px;
+      color: #334155;
+      line-height: 1.6;
+    }
+    
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      background: #f8fafc;
+      padding: 12px 14px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+    }
+    
+    .skill-cat strong {
+      font-size: 12.5px;
+      color: #0f172a;
+      display: block;
+      margin-bottom: 2px;
+    }
+    
+    .skill-cat span {
+      font-size: 12px;
+      color: #64748b;
+    }
+    
+    .project-card {
+      margin-bottom: 16px;
+    }
+    
+    .project-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    
+    .project-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    
+    .project-link {
+      font-size: 12.5px;
+      color: #0284c7;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    
+    .project-subtitle {
+      font-size: 12.5px;
+      color: #64748b;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+    
+    ul.bullet-list {
+      padding-left: 18px;
+      margin-top: 4px;
+    }
+    
+    ul.bullet-list li {
+      font-size: 13px;
+      color: #334155;
+      margin-bottom: 6px;
+      line-height: 1.5;
+    }
+    
+    ul.bullet-list li strong {
+      color: #0f172a;
+    }
+    
+    .callout-box {
+      background: #f0fdf4;
+      border-left: 3px solid #16a34a;
+      padding: 10px 14px;
+      border-radius: 0 6px 6px 0;
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: #166534;
+    }
+    
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .resume-container {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+        max-width: 100%;
+      }
+      .no-print {
+        display: none;
+      }
+    }
+    
+    .print-button {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0284c7;
+      color: #ffffff;
+      padding: 12px 20px;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 14px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4);
+    }
+  </style>
+</head>
+<body>
+
+  <button class="print-button no-print" onclick="window.print()">🖨️ Download / Print PDF</button>
+
+  <div class="resume-container">
+    <header>
+      <div class="header-top">
+        <h1>MOHAMMED AHMED</h1>
+        <span class="role-badge">AI Product Builder & Autonomous Prototyper</span>
+      </div>
+      <div class="contact-info">
+        <span>📍 Hyderabad, India</span>
+        <span>📧 <a href="mailto:mohammedtouffeq@gmail.com">mohammedtouffeq@gmail.com</a></span>
+        <span>📞 +91 7569641484</span>
+        <span>🌐 <a href="https://lyceumos-uitra-5vnp.vercel.app" target="_blank">lyceumos-uitra-5vnp.vercel.app</a></span>
+        <span>🐙 <a href="https://github.com/mohammedtouffeq-droid/LYCEUMOS-UITRA" target="_blank">github.com/mohammedtouffeq-droid</a></span>
+      </div>
+    </header>
+
+    <!-- Professional Summary -->
+    <section class="section">
+      <h2 class="section-title">Professional Summary</h2>
+      <p class="summary-text">
+        High-velocity <strong>AI Product Builder and Technical Prototyper</strong> specializing in turning complex ideas into production-ready web platforms at 10x speed using modern AI agent orchestration, Next.js, and API architectures. Creator of <strong>Lyceum OS Ultra</strong>—a comprehensive educational operating system featuring 64 verified production routes, 86 interactive 3Blue1Brown physics simulations, and an autonomous code synthesizer. Seeking part-time / contract roles (3-4 hours/day) with innovative startups to ship rapid MVPs, features, and autonomous AI workflows.
+      </p>
+    </section>
+
+    <!-- Core Capabilities -->
+    <section class="section">
+      <h2 class="section-title">Core Skills & Superpowers</h2>
+      <div class="skills-grid">
+        <div class="skill-cat">
+          <strong>AI Orchestration & Prompting</strong>
+          <span>Advanced AI Pair-Programming, Multi-Model Routing (Gemini 3.5, Claude, GPT), Autonomous Agents</span>
+        </div>
+        <div class="skill-cat">
+          <strong>Rapid Product Prototyping</strong>
+          <span>0-to-1 Full-Stack MVPs, Product Direction, UI/UX Wireframing, Real-time Feature Iteration</span>
+        </div>
+        <div class="skill-cat">
+          <strong>Frontend & Interactive Media</strong>
+          <span>Next.js 15, React 19, TypeScript, HTML5 Canvas 2D/60FPS Physics, Web Audio API, WebRTC</span>
+        </div>
+        <div class="skill-cat">
+          <strong>Backend & Cloud Deployment</strong>
+          <span>FastAPI, RESTful Microservices, Edge Middleware, Vercel Production CI/CD, Git Architecture</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Flagship Project -->
+    <section class="section">
+      <h2 class="section-title">Flagship Production Work</h2>
+      
+      <div class="project-card">
+        <div class="project-header">
+          <span class="project-title">Lyceum OS Ultra — Global Autonomous Learning Platform</span>
+          <a class="project-link" href="https://lyceumos-uitra-5vnp.vercel.app" target="_blank">Live Webapp ↗</a>
+        </div>
+        <div class="project-subtitle">Architect & Lead AI Product Builder · Production Live on Vercel · 64 Routes Verified</div>
+        
+        <ul class="bullet-list">
+          <li><strong>Autonomous Codex Code Synthesizer:</strong> Architected a zero-fallback code generation engine capable of synthesizing multi-file webapps (HTML, CSS, JS, Python) in <strong>19.14 seconds</strong> with Web Audio effects and zero placeholders.</li>
+          <li><strong>3Blue1Brown Mathematical Concept Engine:</strong> Scaled and deployed <strong>86 interactive STEM simulations</strong> with an instant keyword/formula search engine and 60FPS chalkboard canvas renderers.</li>
+          <li><strong>Social Study Groups & WebRTC Calling:</strong> Built real-time peer study circles with simulated academic assistance and 1-tap peer-to-peer <strong>WebRTC video classrooms and audio rooms</strong> (<a href="https://lyceumos-uitra-5vnp.vercel.app/social" target="_blank">/social</a>).</li>
+          <li><strong>AI Socratic Tutor & Classroom Suite:</strong> Built step-by-step homework solvers, 5E pedagogical lesson planners, and SM-2 spaced repetition memory gardens.</li>
+          <li><strong>Production Reliability:</strong> Successfully orchestrated compilation of all 64 Next.js routes with zero lint or build errors, deploying continuously via GitHub CI/CD to Vercel edge networks.</li>
+        </ul>
+
+        <div class="callout-box">
+          💡 <strong>Key Differentiator:</strong> Unlike traditional developers who take weeks to build a single prototype, I leverage AI orchestration to design, test, and ship complete full-stack production features in hours.
+        </div>
+      </div>
+    </section>
+
+    <!-- Availability & Work Mode -->
+    <section class="section">
+      <h2 class="section-title">Availability & Engagement Model</h2>
+      <ul class="bullet-list">
+        <li><strong>Commitment:</strong> 3 to 4 hours per day (Part-Time / Flexible Remote).</li>
+        <li><strong>Role Focus:</strong> Rapid MVP Prototyping, AI Feature Integration, Product Testing & QA, Feature Shipping.</li>
+        <li><strong>Contract Model:</strong> Independent Contractor / Freelance Retainer / Paid Apprenticeship.</li>
+        <li><strong>Communication:</strong> Async-first via Slack, Discord, WhatsApp, or Loom video walkthroughs.</li>
+      </ul>
+    </section>
+
+    <!-- Education / Background -->
+    <section class="section">
+      <h2 class="section-title">Background & Continuous Learning</h2>
+      <div class="project-header">
+        <span class="project-title">Self-Taught AI-Native Technologist</span>
+        <span class="project-subtitle">Hyderabad, India</span>
+      </div>
+      <p class="summary-text" style="font-size: 13px; margin-top: 4px;">
+        Hands-on practitioner in autonomous AI coding frameworks, prompt architecture, and production web deployment. High-speed learner driven by passion for building real-world software solutions.
+      </p>
+    </section>
+
+  </div>
+
+</body>
+</html>
