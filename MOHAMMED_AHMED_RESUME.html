@@ -227,9 +227,20 @@
 
   <div class="resume-container">
     <header>
-      <div class="header-top">
-        <h1>MOHAMMED AHMED</h1>
-        <span class="role-badge">AI Product Builder & Autonomous Prototyper</span>
+      <div class="header-top" style="display: flex; align-items: center; justify-content: space-between; gap: 20px;">
+        <div style="display: flex; align-items: center; gap: 20px;">
+          <!-- Executive Founder Profile Photo / Avatar -->
+          <div style="position: relative; width: 78px; height: 78px; border-radius: 50%; padding: 3px; background: linear-gradient(135deg, #0284c7 0%, #6366f1 100%); flex-shrink: 0; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);">
+            <div style="width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle at 30% 25%, #0284c7 0%, #1e1b4b 70%, #030712 100%); display: flex; align-items: center; justify-content: center; border: 2px solid #ffffff; overflow: hidden;">
+              <span id="avatar-initials" style="font-size: 26px; font-weight: 900; color: #ffffff; letter-spacing: 1px;">MA</span>
+              <img id="user-photo" src="photo.jpg" alt="Mohammed Ahmed" style="width: 100%; height: 100%; object-fit: cover; display: none;" onerror="this.style.display='none'; document.getElementById('avatar-initials').style.display='block';" onload="this.style.display='block'; document.getElementById('avatar-initials').style.display='none';">
+            </div>
+          </div>
+          <div>
+            <h1>MOHAMMED AHMED</h1>
+            <span class="role-badge">AI Product Builder & Autonomous Prototyper</span>
+          </div>
+        </div>
       </div>
       <div class="contact-info">
         <span>📍 Hyderabad, India</span>

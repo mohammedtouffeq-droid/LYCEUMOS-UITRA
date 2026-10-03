@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>50 Target AI Companies & Startups — 1-Click Founder Outreach</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #090d16;
+      color: #f8fafc;
+      padding: 30px 20px;
+    }
+    .container {
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+    header {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.2), rgba(99, 102, 241, 0.2));
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 24px 28px;
+      border-radius: 14px;
+      margin-bottom: 24px;
+    }
+    h1 {
+      font-size: 24px;
+      font-weight: 800;
+      color: #38bdf8;
+      margin-bottom: 6px;
+    }
+    p.sub {
+      font-size: 13.5px;
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+    .instructions {
+      background: rgba(34, 197, 94, 0.1);
+      border-left: 4px solid #22c55e;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin-top: 14px;
+      font-size: 13px;
+      color: #86efac;
+    }
+    .table-card {
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+    th {
+      background: #1e293b;
+      color: #cbd5e1;
+      padding: 12px 16px;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      vertical-align: middle;
+    }
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .btn-send {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%);
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 12px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .btn-send:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4);
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>🎯 50 Target Companies — 1-Click Founder & HR Outreach</h1>
+      <p class="sub">
+        Curated list of 50 fast-growing AI startups, rapid-prototyping agencies, and tech companies that hire <strong>AI Product Builders & Remote Contractors</strong> based on Proof of Work.
+      </p>
+      <div class="instructions">
+        💡 <strong>How to Use:</strong> Click any blue <strong>"🚀 1-Click Send Email"</strong> button below. It will automatically open your Gmail with the subject, pitch, and Lyceum OS links pre-filled. Just review and click <strong>Send</strong>!
+      </div>
+    </header>
+
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Company / Startup</th>
+            <th>Domain / Focus</th>
+            <th>Contact Email</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="company-rows">
+          <!-- Populated by JavaScript with pre-filled mailto links -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const companies = [
+      { name: "Replit", domain: "AI Coding & Environments", email: "jobs@replit.com", tag: "AI Dev Tools" },
+      { name: "Cursor (Anysphere)", domain: "AI Code Editor", email: "hi@anysphere.co", tag: "AI Editor" },
+      { name: "Vercel", domain: "Frontend Cloud & v0", email: "careers@vercel.com", tag: "Cloud / AI" },
+      { name: "Postman", domain: "API Platform (Bangalore/SF)", email: "careers@postman.com", tag: "API Tools" },
+      { name: "Hasura", domain: "Instant GraphQL & AI (India/US)", email: "careers@hasura.io", tag: "Data / AI" },
+      { name: "Kamoto.AI", domain: "AI Persona & Voice Agents (India)", email: "info@kamoto.ai", tag: "AI Voice" },
+      { name: "Sarvam AI", domain: "Indic GenAI Models (Bangalore)", email: "careers@sarvam.ai", tag: "GenAI India" },
+      { name: "Krutrim AI", domain: "Ola AI Ecosystem (Bangalore)", email: "careers@krutrim.com", tag: "AI Platforms" },
+      { name: "Together AI", domain: "Cloud AI Infrastructure", email: "careers@together.ai", tag: "LLM Cloud" },
+      { name: "Perplexity AI", domain: "AI Search Engine", email: "careers@perplexity.ai", tag: "AI Search" },
+      { name: "Cognition (Devin)", domain: "Autonomous AI Agents", email: "jobs@cognition-labs.com", tag: "AI Agents" },
+      { name: "LlamaIndex", domain: "Data Framework for LLMs", email: "careers@runllm.com", tag: "Data / RAG" },
+      { name: "Weights & Biases", domain: "MLOps Platform", email: "jobs@wandb.com", tag: "MLOps" },
+      { name: "RunwayML", domain: "GenAI Video & Media", email: "jobs@runwayml.com", tag: "Generative AI" },
+      { name: "Stability AI", domain: "Open Media AI", email: "careers@stability.ai", tag: "Open Source" },
+      { name: "Scale AI", domain: "Data Engine for AI", email: "careers@scale.com", tag: "Data / AI" },
+      { name: "Groq", domain: "LPU Ultra-Fast Inference", email: "jobs@groq.com", tag: "Inference Hardware" },
+      { name: "Mistral AI", domain: "Open Frontier LLMs", email: "jobs@mistral.ai", tag: "Frontier Models" },
+      { name: "Hugging Face", domain: "Open Source AI Community", email: "jobs@huggingface.co", tag: "Open Source" },
+      { name: "LangChain", domain: "Agentic AI Framework", email: "careers@langchain.dev", tag: "AI Agents" },
+      { name: "ElevenLabs", domain: "AI Voice & Speech Synthesis", email: "careers@elevenlabs.io", tag: "AI Audio" },
+      { name: "Synthesia", domain: "AI Video Generation", email: "jobs@synthesia.io", tag: "AI Video" },
+      { name: "Writesonic", domain: "GenAI Content & Chatsonic (India/US)", email: "careers@writesonic.com", tag: "SaaS / AI" },
+      { name: "Yellow.ai", domain: "Autonomous Enterprise CX (Bangalore)", email: "careers@yellow.ai", tag: "AI Agents" },
+      { name: "Observe.ai", domain: "Contact Center LLMs (Bangalore)", email: "careers@observe.ai", tag: "Speech AI" },
+      { name: "Haptik (Jio)", domain: "Conversational Commerce (Mumbai)", email: "careers@haptik.ai", tag: "AI Chat" },
+      { name: "Gupshup", domain: "Conversational Messaging (India)", email: "careers@gupshup.io", tag: "Messaging" },
+      { name: "Wysa", domain: "AI Mental Health Assistant (Bangalore)", email: "careers@wysa.io", tag: "Healthcare AI" },
+      { name: "Mad Street Den (Vue.ai)", domain: "Computer Vision & Retail AI (Chennai)", email: "careers@madstreetden.com", tag: "Retail AI" },
+      { name: "Entropik Tech", domain: "Emotion AI & Neuromarketing (India)", email: "careers@entropiktech.com", tag: "Emotion AI" },
+      { name: "Sigmoid Analytics", domain: "Data Engineering & AI (Bangalore)", email: "careers@sigmoid.com", tag: "Analytics" },
+      { name: "Tiger Analytics", domain: "Advanced AI Consulting (Chennai)", email: "careers@tigeranalytics.com", tag: "Consulting" },
+      { name: "Fractal Analytics", domain: "Enterprise AI & Decision Sciences", email: "careers@fractal.ai", tag: "Enterprise AI" },
+      { name: "Mu Sigma", domain: "Decision Sciences (Bangalore)", email: "careers@mu-sigma.com", tag: "Data Science" },
+      { name: "InMobi", domain: "AI AdTech & Glance Lockscreen (Bangalore)", email: "careers@inmobi.com", tag: "AdTech AI" },
+      { name: "BrowserStack", domain: "Web Testing Cloud (Mumbai/Dublin)", email: "careers@browserstack.com", tag: "Dev Tools" },
+      { name: "Innovaccer", domain: "Healthcare Data Activation Cloud", email: "careers@innovaccer.com", tag: "HealthTech" },
+      { name: "Darwinbox", domain: "Enterprise HR Tech (Hyderabad)", email: "careers@darwinbox.com", tag: "Enterprise SaaS" },
+      { name: "HighRadius", domain: "Autonomous Finance AI (Hyderabad)", email: "careers@highradius.com", tag: "FinTech AI" },
+      { name: "Zenoti", domain: "Cloud Platform for Salons/Spas (Hyderabad)", email: "careers@zenoti.com", tag: "Vertical SaaS" },
+      { name: "Chargebee", domain: "Subscription Billing (Chennai/SF)", email: "careers@chargebee.com", tag: "FinTech" },
+      { name: "Freshworks", domain: "SaaS Customer Experience (Chennai/SF)", email: "careers@freshworks.com", tag: "Customer SaaS" },
+      { name: "Zoho", domain: "Enterprise Cloud Suite (Chennai)", email: "careers@zohocorp.com", tag: "Cloud Apps" },
+      { name: "Groww", domain: "FinTech Investment Platform (Bangalore)", email: "careers@groww.in", tag: "FinTech" },
+      { name: "Zerodha", domain: "FinTech Brokerage & Tech (Bangalore)", email: "jobs@zerodha.com", tag: "FinTech" },
+      { name: "CRED", domain: "FinTech & Gamified Payments (Bangalore)", email: "careers@cred.club", tag: "FinTech" },
+      { name: "Razorpay", domain: "Payment Infrastructure (Bangalore)", email: "careers@razorpay.com", tag: "Payments" },
+      { name: "PhonePe", domain: "FinTech SuperApp (Bangalore)", email: "careers@phonepe.com", tag: "FinTech" },
+      { name: "Swiggy", domain: "Consumer Logistics & AI (Bangalore)", email: "careers@swiggy.in", tag: "Consumer AI" },
+      { name: "Zomato", domain: "Food Delivery & Blinkit (Gurgaon)", email: "careers@zomato.com", tag: "Commerce AI" }
+    ];
+
+    const tbody = document.getElementById('company-rows');
+
+    companies.forEach((c, idx) => {
+      const subject = encodeURIComponent(`AI Product Builder / Rapid Prototyper (Part-Time / Contract) — Mohammed Ahmed`);
+      const body = encodeURIComponent(`Hi ${c.name} Hiring & Engineering Team,\n\nI am reaching out to explore part-time or contractor roles (3 to 4 hours/day) as an AI Product Builder.\n\nI specialize in turning product concepts and wireframes into complete, production-ready web platforms at 10x velocity using AI orchestration, Next.js, and API architectures.\n\nAs proof of work, please review my live platform:\n👉 Lyceum OS Ultra: https://lyceumos-uitra-5vnp.vercel.app\n• 64 Production routes verified with Next.js 15 & FastAPI\n• Autonomous Codex App Synthesizer (synthesizes multi-file apps in 19s)\n• 86 Interactive 3Blue1Brown physics simulations at 60 FPS\n• WebRTC collaborative video calling and study rooms\n\nI would love to help your team rapidly prototype and ship new features, internal tools, or AI experiments.\n\nCould we connect for a brief discussion?\n\nBest regards,\nMohammed Ahmed\nAI Product Builder\nHyderabad, India\nPhone: +91 7569641484\nEmail: mohammedtouffeq@gmail.com\nPortfolio: https://lyceumos-uitra-5vnp.vercel.app\nGitHub: https://github.com/mohammedtouffeq-droid/LYCEUMOS-UITRA`);
+
+      const mailtoUrl = `mailto:${c.email}?subject=${subject}&body=${body}`;
+
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td style="color: #64748b; font-weight: 600;">${idx + 1}</td>
+        <td><strong>${c.name}</strong></td>
+        <td><span class="tag">${c.tag}</span> <span style="font-size: 12px; color: #94a3b8; margin-left: 6px;">${c.domain}</span></td>
+        <td style="font-family: monospace; font-size: 12px; color: #38bdf8;">${c.email}</td>
+        <td>
+          <a class="btn-send" href="${mailtoUrl}" target="_blank">🚀 1-Click Send Email</a>
+        </td>
+      `;
+      tbody.appendChild(row);
+    });
+  </script>
+
+</body>
+</html>
