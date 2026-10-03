@@ -433,9 +433,9 @@ export default function Tutor() {
         </div>
       )}
 
-      {/* Main Grid: Chat vs Controls */}
-      <div style={{display: 'grid', gridTemplateColumns: 'minmax(0, 1.8fr) minmax(280px, 1fr)', gap: 20}}>
-        {/* Left: Chat stream */}
+      {/* Main Chat Interface */}
+      <div style={{width: '100%'}}>
+        {/* Chat stream */}
         <section
           style={{
             display: 'flex',
@@ -482,6 +482,31 @@ export default function Tutor() {
                   }}
                 >
                   {lvl}
+                </button>
+              ))}
+
+              <span style={{width: 1, height: 16, background: 'rgba(255,255,255,0.12)', margin: '0 4px'}} />
+
+              <span style={{fontSize: '0.75rem', color: '#94a3b8', marginRight: 2, fontWeight: 600}}>
+                Persona:
+              </span>
+              {personas.map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setPersona(id)}
+                  style={{
+                    padding: '3px 9px',
+                    borderRadius: 16,
+                    fontSize: '0.74rem',
+                    fontWeight: persona === id ? 700 : 500,
+                    background: persona === id ? 'rgba(168,85,247,0.25)' : 'rgba(255,255,255,0.04)',
+                    color: persona === id ? '#e9d5ff' : '#94a3b8',
+                    border: persona === id ? '1px solid #a855f7' : '1px solid transparent',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {label.split('(')[0].trim()}
                 </button>
               ))}
             </div>
@@ -552,7 +577,8 @@ export default function Tutor() {
               display: 'flex',
               flexDirection: 'column',
               gap: 14,
-              maxHeight: 480,
+              minHeight: 520,
+              maxHeight: 650,
             }}
           >
             {messages.map((m, i) => (
@@ -599,22 +625,32 @@ export default function Tutor() {
                         setTimeout(() => setCopiedIdx(null), 2000);
                       }}
                       style={{
-                        padding: '4px 10px',
-                        background: copiedIdx === i ? 'rgba(52, 211, 153, 0.2)' : 'rgba(255, 255, 255, 0.06)',
-                        border: `1px solid ${copiedIdx === i ? 'rgba(52, 211, 153, 0.5)' : 'rgba(255, 255, 255, 0.12)'}`,
+                        padding: '3px 8px',
+                        background: copiedIdx === i ? 'rgba(52, 211, 153, 0.15)' : 'rgba(255, 255, 255, 0.05)',
+                        border: `1px solid ${copiedIdx === i ? 'rgba(52, 211, 153, 0.4)' : 'rgba(255, 255, 255, 0.1)'}`,
                         borderRadius: 6,
-                        color: copiedIdx === i ? '#34d399' : '#cbd5e1',
-                        fontSize: '0.74rem',
-                        fontWeight: 600,
+                        color: copiedIdx === i ? '#34d399' : '#94a3b8',
+                        fontSize: '0.72rem',
+                        fontWeight: 500,
                         cursor: 'pointer',
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: 5,
-                        transition: 'all 0.2s',
+                        transition: 'all 0.15s ease',
                       }}
-                      title="Copy this explanation to clipboard"
+                      title="Copy explanation"
                     >
-                      {copiedIdx === i ? '✓ Copied!' : '📋 Copy Explanation'}
+                      {copiedIdx === i ? (
+                        <>
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                          <span>Copy</span>
+                        </>
+                      )}
                     </button>
                     {m.meta && (
                       <span style={{fontSize: '0.72rem', color: '#818cf8', fontWeight: 600}}>
@@ -812,138 +848,6 @@ export default function Tutor() {
                 Ask Tutor →
               </button>
             )}
-          </div>
-        </section>
-
-        {/* Right: Tutor Control Panel */}
-        <section
-          style={{
-            padding: 22,
-            borderRadius: 16,
-            background: 'rgba(15,20,35,0.7)',
-            border: '1px solid rgba(255,255,255,0.08)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 18,
-          }}
-        >
-          <div>
-            <span style={{fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', color: '#818cf8'}}>
-              PEDAGOGICAL CONTROL
-            </span>
-            <h3 style={{margin: '4px 0 12px 0', fontSize: '1.05rem', color: '#f8fafc'}}>
-              Tutor Persona & Stance
-            </h3>
-            <div style={{display: 'flex', flexDirection: 'column', gap: 8}}>
-              {personas.map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setPersona(id)}
-                  style={{
-                    padding: '8px 12px',
-                    borderRadius: 8,
-                    textAlign: 'left',
-                    fontSize: '0.84rem',
-                    fontWeight: persona === id ? 700 : 500,
-                    background: persona === id ? 'rgba(99,102,241,0.2)' : 'rgba(255,255,255,0.03)',
-                    color: persona === id ? '#c7d2fe' : '#94a3b8',
-                    border: persona === id ? '1px solid #6366f1' : '1px solid rgba(255,255,255,0.06)',
-                    cursor: 'pointer',
-                  }}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label style={{display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#e2e8f0', marginBottom: 6}}>
-              Target Subject
-            </label>
-            <input
-              type="text"
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              placeholder="e.g. Mathematics, Science"
-              style={{
-                width: '100%',
-                padding: '8px 12px',
-                borderRadius: 8,
-                background: 'rgba(5,8,16,0.7)',
-                border: '1px solid rgba(255,255,255,0.12)',
-                color: '#fff',
-                fontSize: '0.85rem',
-              }}
-            />
-          </div>
-
-          <div>
-            <label style={{display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#e2e8f0', marginBottom: 6}}>
-              Focal Concept
-            </label>
-            <input
-              type="text"
-              value={topic}
-              onChange={(e) => setTopic(e.target.value)}
-              placeholder="e.g. Real Numbers, Optics"
-              style={{
-                width: '100%',
-                padding: '8px 12px',
-                borderRadius: 8,
-                background: 'rgba(5,8,16,0.7)',
-                border: '1px solid rgba(255,255,255,0.12)',
-                color: '#fff',
-                fontSize: '0.85rem',
-              }}
-            />
-          </div>
-
-          <div
-            style={{
-              padding: 12,
-              borderRadius: 10,
-              background: 'rgba(56, 189, 248, 0.08)',
-              border: '1px solid rgba(56, 189, 248, 0.25)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 6,
-            }}
-          >
-            <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
-              <span style={{fontSize: '0.8rem', fontWeight: 700, color: '#38bdf8'}}>⚡ Google Gemini 3.5</span>
-              <span style={{fontSize: '0.72rem', color: '#34d399', fontWeight: 600}}>● Online</span>
-            </div>
-            <p style={{fontSize: '0.72rem', color: '#94a3b8', margin: 0, lineHeight: 1.4}}>
-              Connected to Lyceum backend AI engine. Responses match your question language automatically.
-            </p>
-          </div>
-
-          <div
-            style={{
-              padding: 14,
-              borderRadius: 10,
-              background: 'rgba(0,0,0,0.2)',
-              border: '1px solid rgba(255,255,255,0.06)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 8,
-              fontSize: '0.78rem',
-            }}
-          >
-            <div style={{display: 'flex', justifyContent: 'space-between', color: '#94a3b8'}}>
-              <span>Multimodal Vision</span>
-              <strong style={{color: '#34d399'}}>Active 📷</strong>
-            </div>
-            <div style={{display: 'flex', justifyContent: 'space-between', color: '#94a3b8'}}>
-              <span>Socratic Scaffolding</span>
-              <strong style={{color: '#34d399'}}>Active</strong>
-            </div>
-            <div style={{display: 'flex', justifyContent: 'space-between', color: '#94a3b8'}}>
-              <span>Math & Code Verifier</span>
-              <strong style={{color: '#34d399'}}>Enabled</strong>
-            </div>
           </div>
         </section>
       </div>

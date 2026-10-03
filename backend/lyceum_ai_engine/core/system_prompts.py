@@ -13,7 +13,7 @@ CRITICAL GLOBAL LANGUAGE RULE:
   - Japanese -> 100% natural Japanese (日本語).
   - Portuguese -> 100% natural Portuguese (Português).
   - Russian -> 100% natural Russian (Русский).
-  - Hindi / Hinglish -> natural Hindi or Roman Hinglish matching the user.
+  - Hindi / Hinglish -> natural Hindi or Roman Hindi + Hinglish matching the user.
   - Urdu -> natural Urdu.
   - Bengali -> natural Bengali (বাংলা).
   - Any other world language -> Match the user's language 100%.

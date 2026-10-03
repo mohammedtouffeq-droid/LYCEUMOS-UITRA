@@ -1252,6 +1252,18 @@ export default function LyceumCodexPage() {
   const [explanation, setExplanation] = useState<string>(TEMPLATES[0].explanation);
   const [copied, setCopied] = useState<boolean>(false);
   const [fullPreview, setFullPreview] = useState<boolean>(false);
+  const [mobileTab, setMobileTab] = useState<'editor' | 'preview'>('editor');
+  const [viewportSize, setViewportSize] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
+  const [isMobileScreen, setIsMobileScreen] = useState(false);
+
+  useEffect(() => {
+    const checkScreen = () => {
+      setIsMobileScreen(window.innerWidth < 1024);
+    };
+    checkScreen();
+    window.addEventListener('resize', checkScreen);
+    return () => window.removeEventListener('resize', checkScreen);
+  }, []);
 
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
@@ -1442,6 +1454,7 @@ export default function LyceumCodexPage() {
           setActiveFile(firstKey);
           if (data.files['index.html']) {
             setRightTab('preview');
+            setMobileTab('preview');
           } else {
             setRightTab('terminal');
           }
@@ -1641,6 +1654,61 @@ export default function LyceumCodexPage() {
         ))}
       </div>
 
+      {/* Mobile Responsive Mode Switcher */}
+      {isMobileScreen && (
+        <div style={{
+          display: 'flex',
+          background: '#090b14',
+          padding: '6px 12px',
+          gap: 8,
+          borderBottom: '1px solid rgba(0, 242, 254, 0.2)',
+        }}>
+          <button
+            onClick={() => setMobileTab('editor')}
+            style={{
+              flex: 1,
+              padding: '8px 12px',
+              borderRadius: 8,
+              border: mobileTab === 'editor' ? '1px solid #00f2fe' : '1px solid rgba(255,255,255,0.08)',
+              background: mobileTab === 'editor' ? 'rgba(0, 242, 254, 0.15)' : 'rgba(255,255,255,0.03)',
+              color: mobileTab === 'editor' ? '#00f2fe' : '#94a3b8',
+              fontWeight: 700,
+              fontSize: 12,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 6,
+            }}
+          >
+            <span>💻 Code & AI Studio</span>
+          </button>
+          <button
+            onClick={() => {
+              setMobileTab('preview');
+              setRightTab('preview');
+            }}
+            style={{
+              flex: 1,
+              padding: '8px 12px',
+              borderRadius: 8,
+              border: mobileTab === 'preview' ? '1px solid #10b981' : '1px solid rgba(255,255,255,0.08)',
+              background: mobileTab === 'preview' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(255,255,255,0.03)',
+              color: mobileTab === 'preview' ? '#34d399' : '#94a3b8',
+              fontWeight: 700,
+              fontSize: 12,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 6,
+            }}
+          >
+            <span>🚀 Live App Canvas</span>
+          </button>
+        </div>
+      )}
+
       {/* Main Studio Body: Split View */}
       <div style={{
         display: 'flex',
@@ -1650,8 +1718,8 @@ export default function LyceumCodexPage() {
       }}>
         {/* Left Pane: Multi-File Editor & Autonomous Prompt */}
         <div style={{
-          width: fullPreview ? '0%' : '52%',
-          display: fullPreview ? 'none' : 'flex',
+          width: fullPreview ? '0%' : (isMobileScreen ? (mobileTab === 'editor' ? '100%' : '0%') : '52%'),
+          display: fullPreview || (isMobileScreen && mobileTab !== 'editor') ? 'none' : 'flex',
           flexDirection: 'column',
           borderRight: '1px solid rgba(255, 255, 255, 0.08)',
           background: '#090b11',
@@ -1843,21 +1911,23 @@ export default function LyceumCodexPage() {
 
         {/* Right Pane: Live App Canvas / Terminal / Explainer */}
         <div style={{
-          width: fullPreview ? '100%' : '48%',
-          display: 'flex',
+          width: fullPreview ? '100%' : (isMobileScreen ? (mobileTab === 'preview' ? '100%' : '0%') : '48%'),
+          display: !fullPreview && isMobileScreen && mobileTab !== 'preview' ? 'none' : 'flex',
           flexDirection: 'column',
           background: '#06070a',
         }}>
-          {/* Right Pane Tabs */}
+          {/* Right Pane Tabs & Device Viewport Selector */}
           <div style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 8,
             padding: '8px 16px',
             background: 'rgba(15, 19, 31, 0.85)',
             borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
           }}>
-            <div style={{ display: 'flex', gap: 6 }}>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               <button
                 onClick={() => setRightTab('preview')}
                 style={{
@@ -1886,7 +1956,7 @@ export default function LyceumCodexPage() {
                   cursor: 'pointer',
                 }}
               >
-                💻 Lyceum Terminal
+                💻 Terminal Logs
               </button>
               <button
                 onClick={() => setRightTab('explain')}
@@ -1901,11 +1971,84 @@ export default function LyceumCodexPage() {
                   cursor: 'pointer',
                 }}
               >
-                🧠 Socratic Analysis
+                🧠 Architecture
               </button>
             </div>
 
+            {/* Viewport Simulator & Tools */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              {rightTab === 'preview' && (
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  background: 'rgba(255, 255, 255, 0.05)',
+                  borderRadius: 6,
+                  padding: 2,
+                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                }}>
+                  <button
+                    onClick={() => setViewportSize('desktop')}
+                    style={{
+                      background: viewportSize === 'desktop' ? 'rgba(0, 242, 254, 0.2)' : 'transparent',
+                      color: viewportSize === 'desktop' ? '#00f2fe' : '#64748b',
+                      border: 'none',
+                      borderRadius: 4,
+                      padding: '3px 8px',
+                      fontSize: 11,
+                      cursor: 'pointer',
+                    }}
+                    title="Desktop 100% width"
+                  >
+                    🖥️ Full
+                  </button>
+                  <button
+                    onClick={() => setViewportSize('tablet')}
+                    style={{
+                      background: viewportSize === 'tablet' ? 'rgba(0, 242, 254, 0.2)' : 'transparent',
+                      color: viewportSize === 'tablet' ? '#00f2fe' : '#64748b',
+                      border: 'none',
+                      borderRadius: 4,
+                      padding: '3px 8px',
+                      fontSize: 11,
+                      cursor: 'pointer',
+                    }}
+                    title="Tablet 768px frame"
+                  >
+                    📟 Tablet
+                  </button>
+                  <button
+                    onClick={() => setViewportSize('mobile')}
+                    style={{
+                      background: viewportSize === 'mobile' ? 'rgba(0, 242, 254, 0.2)' : 'transparent',
+                      color: viewportSize === 'mobile' ? '#00f2fe' : '#64748b',
+                      border: 'none',
+                      borderRadius: 4,
+                      padding: '3px 8px',
+                      fontSize: 11,
+                      cursor: 'pointer',
+                    }}
+                    title="Mobile 375px frame"
+                  >
+                    📱 Phone
+                  </button>
+                  <button
+                    onClick={() => mountProjectInCanvas()}
+                    style={{
+                      background: 'transparent',
+                      color: '#34d399',
+                      border: 'none',
+                      borderRadius: 4,
+                      padding: '3px 8px',
+                      fontSize: 11,
+                      cursor: 'pointer',
+                    }}
+                    title="Restart / Reload Live Canvas"
+                  >
+                    🔄
+                  </button>
+                </div>
+              )}
+
               {executionTime !== null && (
                 <span style={{ fontSize: 11, color: '#38bdf8' }}>
                   🕒 {executionTime}ms
@@ -1924,7 +2067,7 @@ export default function LyceumCodexPage() {
                   cursor: 'pointer',
                 }}
               >
-                {fullPreview ? '◫ Split View' : '▣ Full Canvas'}
+                {fullPreview ? '◫ Split' : '▣ Full'}
               </button>
             </div>
           </div>
@@ -1935,20 +2078,38 @@ export default function LyceumCodexPage() {
             <div style={{
               width: '100%',
               height: '100%',
-              display: rightTab === 'preview' ? 'block' : 'none',
-              background: '#050608',
+              display: rightTab === 'preview' ? 'flex' : 'none',
+              alignItems: 'center',
+              justifyContent: 'center',
+              background: '#040508',
+              padding: viewportSize === 'desktop' ? 0 : 16,
+              overflow: 'auto',
             }}>
-              <iframe
-                ref={iframeRef}
-                title="Lyceum Codex Live Sandbox"
-                sandbox="allow-scripts allow-modals allow-same-origin"
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  border: 'none',
-                  background: '#050608',
-                }}
-              />
+              <div style={{
+                width: viewportSize === 'mobile' ? '375px' : (viewportSize === 'tablet' ? '768px' : '100%'),
+                height: viewportSize === 'mobile' ? '667px' : (viewportSize === 'tablet' ? '92%' : '100%'),
+                maxWidth: '100%',
+                maxHeight: '100%',
+                borderRadius: viewportSize === 'desktop' ? 0 : 16,
+                border: viewportSize === 'desktop' ? 'none' : '3px solid #1e293b',
+                boxShadow: viewportSize === 'desktop' ? 'none' : '0 20px 50px rgba(0,0,0,0.8)',
+                overflow: 'hidden',
+                background: '#000',
+                display: 'flex',
+                flexDirection: 'column',
+              }}>
+                <iframe
+                  ref={iframeRef}
+                  title="Lyceum Codex Live Sandbox"
+                  sandbox="allow-scripts allow-modals allow-same-origin"
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    border: 'none',
+                    background: '#050608',
+                  }}
+                />
+              </div>
             </div>
 
             {/* 2. Lyceum Terminal Sandbox */}

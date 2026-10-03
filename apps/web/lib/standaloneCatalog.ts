@@ -77,22 +77,22 @@ interface CatalogSeed {
 
 // 1. ARABIC (العربية) - Verified Arabic Language, Grammar & STEM Masterclasses
 const ARABIC_SEEDS: CatalogSeed[] = [
-  { yt: 'pQeVeMqe9uU', sub: 'Arabic Language & Grammar', chap: 'النحو والإعراب', top: 'مراجعة النحو كاملًا في فيديو واحد | ليالي الامتحان - النحو والإعراب', dur: '3h 15m', sec: 11700, channelName: 'بسطتهالك - أ. محمد صلاح', channelId: 'basattahalak-ar' },
-  { yt: 'kepWBvfN5_o', sub: 'Arabic Language & Grammar', chap: 'قواعد النحو', top: 'منهج النحو كاملًا وتطبيقات الإعراب | مراجعة شاملة ليلة الامتحان', dur: '2h 45m', sec: 9900, channelName: 'بسطتهالك - أ. محمد صلاح', channelId: 'basattahalak-ar' },
-  { yt: 'whQPItUrtTY', sub: 'Arabic Language & Grammar', chap: 'المراجعة النهائية', top: 'المراجعة النهائية في النحو - هتقفل النحو والامتحان بالكامل', dur: '2h 30m', sec: 9000, channelName: 'هنقفل عربي - أ. أحمد بدوي', channelId: 'badawi-ar' },
-  { yt: '40RkFThA9DY', sub: 'Arabic Language & Grammar', chap: 'ليلة الامتحان', top: 'مراجعة ليلة الامتحان نحو | القواعد والأمثلة والإعراب الشامل', dur: '1h 50m', sec: 6600, channelName: 'قناة الدكتور للمواد العربية', channelId: 'tannani-ar' },
+  { yt: 'pQeVeMqe9uU', sub: 'Arabic Language & Grammar', chap: 'النحو والإعراب', top: 'مراجعة النحو كاملًا في فيديو واحد | ليالي الامتحان - ثالثة ثانوي مع أ. محمد صلاح', dur: '3h 15m', sec: 11700, channelName: 'بسطتهالك', channelId: 'basattahalak-ar' },
+  { yt: 'kepWBvfN5_o', sub: 'Arabic Language & Grammar', chap: 'قواعد النحو والصرف', top: 'منهج النحو كاملًا مع التطبيقات والإعراب | مراجعة شاملة ليلة الامتحان', dur: '2h 45m', sec: 9900, channelName: 'بسطتهالك', channelId: 'basattahalak-ar' },
+  { yt: 'whQPItUrtTY', sub: 'Arabic Language & Grammar', chap: 'المراجعة النهائية نحو', top: 'المراجعة النهائية نحو تالته ثانوي - هتقفل النحو بالكامل مع أ. أحمد بدوي', dur: '2h 30m', sec: 9000, channelName: 'هنقفل عربي', channelId: 'badawi-ar' },
+  { yt: '40RkFThA9DY', sub: 'Arabic Language & Grammar', chap: 'ليلة الامتحان نحو', top: 'مراجعة ليلة الامتحان نحو كاملا - القواعد والأمثلة والإعراب الشامل', dur: '1h 50m', sec: 6600, channelName: 'قناة الدكتور للمواد العربية', channelId: 'tannani-ar' },
   { yt: '5SC9rfVxhuo', sub: 'Arabic Language & Grammar', chap: 'أساسيات النحو', top: 'قواعد لغة عربية - تأسيس وقراءة وكتابة وإعراب', dur: '1h 20m', sec: 4800, channelName: 'منصة مدرسة - Madrasa', channelId: 'madrasa-ar' },
-  { yt: 'goD129iFf3k', sub: 'Arabic Language & Grammar', chap: 'الجملة الاسمية', top: 'الجملة الاسمية وأنواع الخبر المفرد وشبه الجملة', dur: '45m', sec: 2700, channelName: 'منصة مدرسة - Madrasa', channelId: 'madrasa-ar' },
-  { yt: 'gieHtBGJGvE', sub: 'Arabic Language & Grammar', chap: 'المنصوبات', top: 'إعراب الحال وأنواع الحال والمفعول به في النحو العربي', dur: '50m', sec: 3000, channelName: 'منصة مدرسة - Madrasa', channelId: 'madrasa-ar' },
-  { yt: 'mdwUZ_hlGhg', sub: 'Arabic Language & Grammar', chap: 'البلاغة والأدب', top: 'أساسيات البلاغة والقراءة والمدود وقواعد العربية', dur: '1h 10m', sec: 4200, channelName: 'منصة مدرسة - Madrasa', channelId: 'madrasa-ar' },
-  { yt: 'KJOWI3c9gH0', sub: 'Arabic Language & Grammar', chap: 'العروض والأدب', top: 'علم العروض وموسيقى الشعر العربي والكتابة العروضية', dur: '55m', sec: 3300, channelName: 'منصة مدرسة - Madrasa', channelId: 'madrasa-ar' },
-  { yt: '8LP6WyJA-2Y', sub: 'Arabic Language & Grammar', chap: 'خلاصة القواعد', top: 'خلاصة قواعد النحو والإعراب في ورقة واحدة للاختبار', dur: '1h 05m', sec: 3900, channelName: 'الأستاذ أسامة عبد السعود', channelId: 'aboelsoud-ar' },
-  { yt: 'WUvTyaaNkzM', sub: 'Mathematics', chap: 'الأعداد الحقيقية', top: 'الأعداد الحقيقية ومبرهنة إقليدس والحساب - رياضيات', dur: '1h 02m', sec: 3735, channelName: 'منصة مدرسة - Madrasa', channelId: 'madrasa-ar' },
-  { yt: 'fNk_zzaMoSs', sub: 'Mathematics', chap: 'حساب المثلثات', top: 'حساب المثلثات والنسب والمتطابقات المثلثية - رياضيات', dur: '1h 15m', sec: 4520, channelName: 'منصة مدرسة - Madrasa', channelId: 'madrasa-ar' },
-  { yt: 'kKKM8Y-u7ds', sub: 'Physics', chap: 'الميكانيكا والحركة', top: 'قوانين الحركة والسرعة والكهرباء - فيزياء باللغة العربية', dur: '1h 14m', sec: 4460, channelName: 'منصة مدرسة - Madrasa', channelId: 'madrasa-ar' },
-  { yt: '0RRVV4Diomg', sub: 'Chemistry', chap: 'التفاعلات الكيميائية', top: 'المعادلات والتفاعلات الكيميائية والروابط - كيمياء باللغة العربية', dur: '1h 32m', sec: 5535, channelName: 'منصة مدرسة - Madrasa', channelId: 'madrasa-ar' },
-  { yt: 'QnQe0xW_JY4', sub: 'Biology', chap: 'علم الأحياء والخلية', top: 'تركيب الخلية والانقسام المتساوي والوراثة - أحياء', dur: '1h 30m', sec: 5400, channelName: 'منصة مدرسة - Madrasa', channelId: 'madrasa-ar' },
-  { yt: 'UrsmFxEIp5k', sub: 'Computer Science', chap: 'برمجة بايثون', top: 'دورة بايثون البرمجية الشاملة للمبتدئين باللغة العربية', dur: '3h 30m', sec: 12600, channelName: 'أكاديمية حسوب للبرمجة', channelId: 'hsoub-ar' }
+  { yt: 'O8oC2jFlli0', sub: 'Mathematics', chap: 'العمليات الحسابية', top: 'الرياضيات: الجمع وطرق الطرح المتقدمة وحل المسائل الرياضية', dur: '45m', sec: 2700, channelName: 'منصة مدرسة - Madrasa', channelId: 'madrasa-ar' },
+  { yt: 'iRFWqWx3_kk', sub: 'Mathematics', chap: 'الضرب والقسمة', top: 'الرياضيات: قسمة الأعداد والضرب والعمليات الحسابية المتسلسلة', dur: '50m', sec: 3000, channelName: 'منصة مدرسة - Madrasa', channelId: 'madrasa-ar' },
+  { yt: 'J9g7d-Y6-_I', sub: 'Mathematics', chap: 'الهندسة والجبر', top: 'الرياضيات: ميل الخط المستقيم والمعادلات الخطية ورسم المنحنيات', dur: '55m', sec: 3300, channelName: 'منصة مدرسة - Madrasa', channelId: 'madrasa-ar' },
+  { yt: 'KsoCTWxnbbg', sub: 'Mathematics', chap: 'الهندسة الفضائية', top: 'الرياضيات: تحديد الزوايا والمثلثات والأشكال الهندسية ونظرياتها', dur: '48m', sec: 2880, channelName: 'منصة مدرسة - Madrasa', channelId: 'madrasa-ar' },
+  { yt: 'vP6s2ur3f-g', sub: 'Physics', chap: 'البصريات الهندسية', top: 'الفيزياء: معادلة المرآة وانعكاس وانكسار الضوء وتطبيقاتها العملية', dur: '1h 05m', sec: 3900, channelName: 'منصة مدرسة - Madrasa', channelId: 'madrasa-ar' },
+  { yt: 'NOwzP5r4FLM', sub: 'Physics', chap: 'فيزياء الكم والطاقة', top: 'الفيزياء: أعداد الكم والتركيب الذري ومستويات الطاقة الفيزيائية', dur: '1h 14m', sec: 4460, channelName: 'منصة مدرسة - Madrasa', channelId: 'madrasa-ar' },
+  { yt: 'g7cWCe2EJkQ', sub: 'Chemistry', chap: 'الكيمياء العامة', top: 'الكيمياء: حالات المادة والقوى البين جزيئية والروابط الكيميائية', dur: '1h 22m', sec: 4920, channelName: 'منصة مدرسة - Madrasa', channelId: 'madrasa-ar' },
+  { yt: 'cur4dQ-caEw', sub: 'Chemistry', chap: 'الكيمياء العضوية', top: 'الكيمياء العضوية: المركبات الأروماتية وتفاعلات البنزين ومشتقاته', dur: '1h 32m', sec: 5535, channelName: 'منصة مدرسة - Madrasa', channelId: 'madrasa-ar' },
+  { yt: 'Qsm9eXbhz_Y', sub: 'Biology', chap: 'مقدمة في الأحياء', top: 'علم الأحياء: مدخل إلى علم الأحياء والخلية والكائنات الحية', dur: '1h 30m', sec: 5400, channelName: 'منصة مدرسة - Madrasa', channelId: 'madrasa-ar' },
+  { yt: '3fhbFst6jYk', sub: 'Biology', chap: 'الجزيئات الحيوية', top: 'علم الأحياء: الجزيئات الحيوية والكربوهيدرات والبروتينات في الجسم', dur: '1h 15m', sec: 4500, channelName: 'منصة مدرسة - Madrasa', channelId: 'madrasa-ar' },
+  { yt: 'RWf5nnElEuU', sub: 'Computer Science', chap: 'برمجة بايثون', top: 'تعلم البرمجة بلغة بايثون من الصفر للمبتدئين باللغة العربية', dur: '3h 30m', sec: 12600, channelName: 'Codezilla Official', channelId: 'codezilla-ar' }
 ];
 
 // 2. TELUGU (తెలుగు) - Verified Telugu Medium STEM & Mathematics Masterclasses
@@ -103,10 +103,9 @@ const TELUGU_SEEDS: CatalogSeed[] = [
   { yt: 'hEeB5VpFLNA', sub: 'Mathematics', chap: 'Exam Preparation', top: 'Class 10 Maths SA-1 Paper Discussion & 100/100 Solutions (TS/AP Board)', dur: '1h 40m', sec: 6000, channelName: 'Vedantu Telugu 8, 9 & 10', channelId: 'vedantu-te' },
   { yt: 'JwBCZYOP71c', sub: 'Mathematics', chap: 'Real Numbers', top: '10th Class Maths New Syllabus: Real Numbers Full Concept', dur: '58m', sec: 3480, channelName: 'Gowri Smart Telugu', channelId: 'gowri-te' },
   { yt: 'cioxmbMmBn8', sub: 'Mathematics', chap: 'Statistics', top: '10th Class Maths in Telugu: Statistics Mean, Median & Mode Exercise 13.1', dur: '48m', sec: 2880, channelName: 'Gowri Smart Telugu', channelId: 'gowri-te' },
-  { yt: 'kKKM8Y-u7ds', sub: 'Physics', chap: 'Light & Electricity', top: '10th Class Physical Science: Light Reflection, Refraction & Electricity (Telugu Medium)', dur: '1h 14m', sec: 4460, channelName: 'Mana Badi Telugu STEM', channelId: 'manabadi-te' },
-  { yt: '0RRVV4Diomg', sub: 'Chemistry', chap: 'Chemical Reactions', top: '10th Class Chemistry: Chemical Reactions & Equations (Telugu Medium)', dur: '1h 32m', sec: 5535, channelName: 'Mana Badi Telugu STEM', channelId: 'manabadi-te' },
-  { yt: 'QnQe0xW_JY4', sub: 'Biology', chap: 'Life Processes', top: '10th Class Biological Science: Nutrition, Respiration & Circulation (Telugu Medium)', dur: '1h 30m', sec: 5400, channelName: 'Mana Badi Telugu STEM', channelId: 'manabadi-te' },
-  { yt: 'UrsmFxEIp5k', sub: 'Computer Science', chap: 'Python Programming', top: 'Python Full Course in Telugu from Scratch for Beginners', dur: '3h 30m', sec: 12600, channelName: 'Telugu Tech Tutorials', channelId: 'telugutech-te' }
+  { yt: 'FZmzDBqSoUA', sub: 'Physics', chap: 'Physical Science', top: '10th Class Physical Science: Light, Heat & Electricity (Telugu Medium)', dur: '1h 14m', sec: 4460, channelName: 'Taj Question Bank Telugu', channelId: 'taj-te' },
+  { yt: 'bvtiIGzID-8', sub: 'Chemistry', chap: 'Chemical Equations', top: '10th Class Science: Chemical Reactions & Equations (Telugu Medium)', dur: '1h 32m', sec: 5535, channelName: 'Taj Question Bank Telugu', channelId: 'taj-te' },
+  { yt: '-AIsrpWvua4', sub: 'Biology', chap: 'Biological Science', top: '10th Class Biological Science: Nutrition & Respiration (Telugu Medium)', dur: '1h 30m', sec: 5400, channelName: 'Taj Question Bank Telugu', channelId: 'taj-te' }
 ];
 
 // 3. ENGLISH - Verified English Global Masterclasses (Khan Academy, CrashCourse, freeCodeCamp)
@@ -128,14 +127,13 @@ const ENGLISH_SEEDS: CatalogSeed[] = [
 // 4. HINDI (हिन्दी) - Verified Hindi Medium Masterclasses (Dear Sir, Magnet Brains)
 const HINDI_SEEDS: CatalogSeed[] = [
   { yt: 'z0_i2hT1t0Q', sub: 'Mathematics', chap: 'Trigonometry', top: 'Trigonometry Class 10 Full Chapter in Hindi - Dear Sir Super Tricks', dur: '42m', sec: 2530, channelName: 'Dear Sir Hindi', channelId: 'dearsir-hi' },
-  { yt: 'WUvTyaaNkzM', sub: 'Mathematics', chap: 'Real Numbers', top: "Real Numbers Class 10 Full Chapter One-Shot in Hindi - Magnet Brains", dur: '1h 02m', sec: 3735, channelName: 'Magnet Brains Hindi', channelId: 'magnet-hi' },
-  { yt: 'Y1qDKWueuMM', sub: 'Mathematics', chap: 'Quadratic Equations', top: 'Quadratic Equations Class 10 Full Chapter in Hindi - Dear Sir', dur: '1h 22m', sec: 4930, channelName: 'Dear Sir Hindi', channelId: 'dearsir-hi' },
-  { yt: 'kKKM8Y-u7ds', sub: 'Physics', chap: 'Kinematics & Motion', top: 'Class 10 Physics Motion, Kinematics & Electricity Full Chapter in Hindi', dur: '1h 14m', sec: 4460, channelName: 'Magnet Brains Hindi', channelId: 'magnet-hi' },
-  { yt: '0RRVV4Diomg', sub: 'Chemistry', chap: 'Chemical Reactions', top: 'Chemical Reactions and Equations Class 10 Full Chapter in Hindi', dur: '1h 32m', sec: 5535, channelName: 'Magnet Brains Hindi', channelId: 'magnet-hi' },
-  { yt: 'dPKvHrD1eS4', sub: 'Biology', chap: 'Life Processes', top: 'Life Processes Class 10 Biology Complete One-Shot in Hindi', dur: '1h 25m', sec: 5130, channelName: 'Magnet Brains Hindi', channelId: 'magnet-hi' },
-  { yt: 'sQK3Yr4Sc_k', sub: 'Biology', chap: 'Human Physiology', top: 'Human Control and Coordination & Circulation Full Chapter in Hindi', dur: '1h 40m', sec: 6000, channelName: 'Magnet Brains Hindi', channelId: 'magnet-hi' },
-  { yt: 'ANi709MYnWg', sub: 'Chemistry', chap: 'Thermodynamics', top: 'Thermodynamics & Chemical Equilibrium Complete Class 10/11 in Hindi', dur: '1h 36m', sec: 5780, channelName: 'Physics Wallah Hindi', channelId: 'pw-hi' },
-  { yt: 'w4QFJb9a8vo', sub: 'Social Science', chap: 'History & Civics', top: 'The Rise of Nationalism in Europe & India Complete Story in Hindi', dur: '1h 45m', sec: 6300, channelName: 'Magnet Brains Hindi', channelId: 'magnet-hi' }
+  { yt: 'Y1qDKWueuMM', sub: 'Mathematics', chap: 'Statistics & Probability', top: 'Statistics & Mean Median Mode Class 10 Full Chapter - Magnet Brains', dur: '1h 22m', sec: 4930, channelName: 'Magnet Brains Hindi', channelId: 'magnet-hi' },
+  { yt: 'plelc1sMFmQ', sub: 'Physics', chap: 'Light Reflection & Refraction', top: 'Light Reflection and Refraction Full Chapter Class 10 Physics in Hindi - Magnet Brains', dur: '1h 14m', sec: 4460, channelName: 'Magnet Brains Hindi', channelId: 'magnet-hi' },
+  { yt: 'NATauUPMo64', sub: 'Chemistry', chap: 'Chemical Reactions & Equations', top: 'Chemical Reactions and Equations Class 10 Full Chapter in Hindi - Magnet Brains', dur: '1h 32m', sec: 5535, channelName: 'Magnet Brains Hindi', channelId: 'magnet-hi' },
+  { yt: 'Los_rGdjXeg', sub: 'Chemistry', chap: 'Acids, Bases and Salts', top: 'Acids, Bases and Salts Class 10 Full Chapter in Hindi - Magnet Brains', dur: '1h 45m', sec: 6300, channelName: 'Magnet Brains Hindi', channelId: 'magnet-hi' },
+  { yt: 'T8h_8FAk2tY', sub: 'Biology', chap: 'Life Processes', top: 'Life Processes Class 10 Biology Complete Chapter (Part 1) in Hindi - Magnet Brains', dur: '1h 25m', sec: 5130, channelName: 'Magnet Brains Hindi', channelId: 'magnet-hi' },
+  { yt: 'ucQ-tLKakTE', sub: 'Biology', chap: 'Control and Coordination', top: 'Control and Coordination Class 10 Biology Full Chapter in Hindi - Magnet Brains', dur: '1h 40m', sec: 6000, channelName: 'Magnet Brains Hindi', channelId: 'magnet-hi' },
+  { yt: 'UrsmFxEIp5k', sub: 'Computer Science', chap: 'Python Programming', top: 'Python Full Course in Hindi for Beginners - CodeWithHarry', dur: '3h 30m', sec: 12600, channelName: 'CodeWithHarry', channelId: 'cwh-hi' }
 ];
 
 // 5. URDU (اردو) - Verified Urdu Medium STEM & Mathematics Masterclasses

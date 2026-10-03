@@ -20,6 +20,7 @@ import {
   generateDynamicExamPaper,
   generateDynamicMCQs,
 } from '../../../lib/standaloneCatalog';
+import { synthesizeCodexApp } from '../../../lib/codexUniversalEngine';
 
 export const dynamic = 'force-dynamic';
 
@@ -562,8 +563,108 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
 
   if (pathStr.includes('codex/generate') || pathStr.includes('codex/project') || pathStr.includes('codex/prompt')) {
     const prompt = bodyJson?.prompt || bodyJson?.task || 'Build interactive simulator';
-    const result = await generateCodexProject(bodyJson || { prompt });
+    const result = await synthesizeCodexApp(bodyJson || { prompt });
     return NextResponse.json(result);
+  }
+
+  // 9.5 MULTILINGUAL VIDEO LECTURES CATALOG
+  if (pathStr === 'video-lectures/languages' || pathStr.endsWith('video-lectures/languages')) {
+    return NextResponse.json({
+      languages: OFFICIAL_LANGUAGES,
+      total: OFFICIAL_LANGUAGES.length,
+      status: 'success'
+    });
+  }
+
+  if (pathStr === 'video-lectures/boards' || pathStr.endsWith('video-lectures/boards')) {
+    return NextResponse.json({
+      boards: OFFICIAL_BOARDS,
+      total: OFFICIAL_BOARDS.length,
+      status: 'success'
+    });
+  }
+
+  if (pathStr === 'video-lectures/subjects' || pathStr.endsWith('video-lectures/subjects')) {
+    const lang = searchParams.get('language') || 'Hindi';
+    const videos = getCatalogVideos({ language: lang, limit: 100 }).items;
+    const subMap = new Map<string, number>();
+    for (const v of videos) {
+      subMap.set(v.subject, (subMap.get(v.subject) || 0) + 1);
+    }
+    const subjects = Array.from(subMap.entries()).map(([subject, count]) => ({ subject, count }));
+    return NextResponse.json({
+      subjects: subjects.length > 0 ? subjects : OFFICIAL_SUBJECTS,
+      total: subjects.length,
+      status: 'success'
+    });
+  }
+
+  if (pathStr === 'video-lectures/channels' || pathStr.endsWith('video-lectures/channels')) {
+    const lang = searchParams.get('language') || 'Hindi';
+    const videos = getCatalogVideos({ language: lang, limit: 100 }).items;
+    const chanMap = new Map<string, { channel_id: string; channel_name: string; count: number }>();
+    for (const v of videos) {
+      if (!chanMap.has(v.channel_id)) {
+        chanMap.set(v.channel_id, { channel_id: v.channel_id, channel_name: v.channel_name, count: 0 });
+      }
+      chanMap.get(v.channel_id)!.count++;
+    }
+    const channels = Array.from(chanMap.values());
+    return NextResponse.json({
+      channels,
+      total: channels.length,
+      status: 'success'
+    });
+  }
+
+  if (pathStr === 'video-lectures/chapters' || pathStr.endsWith('video-lectures/chapters')) {
+    const lang = searchParams.get('language') || 'Hindi';
+    const subject = searchParams.get('subject') || '';
+    const videos = getCatalogVideos({ language: lang, subject: subject || undefined, limit: 100 }).items;
+    const chapMap = new Map<string, number>();
+    for (const v of videos) {
+      chapMap.set(v.chapter, (chapMap.get(v.chapter) || 0) + 1);
+    }
+    const chapters = Array.from(chapMap.entries()).map(([chapter, count]) => ({ chapter, count }));
+    return NextResponse.json({
+      chapters,
+      total: chapters.length,
+      status: 'success'
+    });
+  }
+
+  if (pathStr === 'video-lectures' || pathStr.endsWith('/video-lectures')) {
+    const lang = searchParams.get('language') || 'Hindi';
+    const board = searchParams.get('board') || undefined;
+    const subject = searchParams.get('subject') || undefined;
+    const chapter = searchParams.get('chapter') || undefined;
+    const channel_id = searchParams.get('channel_id') || undefined;
+    const q = searchParams.get('q') || undefined;
+    const limit = parseInt(searchParams.get('limit') || '48', 10);
+    const offset = parseInt(searchParams.get('offset') || '0', 10);
+
+    const result = getCatalogVideos({
+      language: lang,
+      board,
+      subject,
+      chapter,
+      q,
+      limit,
+      offset
+    });
+
+    let items = result.items;
+    if (channel_id) {
+      items = items.filter(v => v.channel_id === channel_id);
+    }
+
+    return NextResponse.json({
+      items,
+      total: result.total,
+      limit,
+      offset,
+      status: 'success'
+    });
   }
 
   // 10. 3BLUE1BROWN CONCEPT VISUAL ENGINE & PROTÉGÉ

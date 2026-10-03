@@ -9,16 +9,17 @@ import {routeIsActive} from './AppSidebar';
 
 export interface MobileNavItem {
   href: string;
-  labelKey: MessageKey;
+  labelKey?: MessageKey;
+  label?: string;
   icon: IconName;
 }
 
 export const DEFAULT_MOBILE_NAV_ITEMS: MobileNavItem[] = [
-  {href: '/', labelKey: 'nav.home', icon: 'home'},
-  {href: '/learn', labelKey: 'nav.learn', icon: 'compass'},
-  {href: '/social', labelKey: 'nav.connect', icon: 'users'},
-  {href: '/search', labelKey: 'nav.search', icon: 'search'},
-  {href: '/account', labelKey: 'nav.profile', icon: 'user'},
+  {href: '/', labelKey: 'nav.home', label: 'Home', icon: 'home'},
+  {href: '/tutor', label: 'AI Tutor', icon: 'sparkles'},
+  {href: '/codex', label: 'Codex', icon: 'code'},
+  {href: '/video-lectures', label: 'Lectures', icon: 'video'},
+  {href: '/account', labelKey: 'nav.profile', label: 'Profile', icon: 'user'},
 ];
 
 export interface MobileBottomNavProps {
@@ -38,6 +39,7 @@ export function MobileBottomNav({items = DEFAULT_MOBILE_NAV_ITEMS}: MobileBottom
     <nav className="mobile-nav" aria-label={t('accessibility.primaryNavigation')}>
       {items.map(item => {
         const active = routeIsActive(path, item.href);
+        const displayLabel = item.labelKey ? t(item.labelKey) : item.label;
         return (
           <Link
             key={item.href}
@@ -46,7 +48,7 @@ export function MobileBottomNav({items = DEFAULT_MOBILE_NAV_ITEMS}: MobileBottom
             aria-current={active ? 'page' : undefined}
           >
             <Icon name={item.icon} size={20} />
-            <small>{t(item.labelKey)}</small>
+            <small>{displayLabel}</small>
           </Link>
         );
       })}

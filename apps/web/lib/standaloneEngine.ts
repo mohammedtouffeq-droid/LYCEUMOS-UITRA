@@ -736,14 +736,16 @@ export async function generateAcademicAiAnswer(question: string, subject?: strin
   // 1. If GEMINI_API_KEY is available (or default edge key), call Google Gemini Active Models
   const geminiKey = process.env.GEMINI_API_KEY || 'AQ.Ab8RN6LxXhyILgBt4K1mo-CzQJCK-JliXLa3-HMeeA5-uuZEfg';
   if (geminiKey) {
+    // Prioritize high-quota, ultra-fast active models first
     const candidateModels = [
-      'models/gemini-3.8-flash',
       'models/gemini-3.5-flash-lite',
+      'models/gemini-3.5-flash',
       'models/gemini-flash-lite-latest',
-      'models/gemini-flash-latest'
+      'models/gemini-3.1-flash-lite',
+      'models/gemini-3.8-flash'
     ];
 
-    let languageDirective = 'Respond in the exact same language and tone as the student. If student writes in Hinglish (Hindi in Roman/English alphabet), respond in friendly, encouraging Hinglish. If in English, respond in English. If in Arabic script, respond in Arabic.';
+    let languageDirective = 'Respond in the exact same language and tone as the student. If student writes in friendly Hinglish (Hindi written in Roman/English alphabet), respond in enthusiastic, friendly, motivational Hinglish ("Arrey dost/bhai...", "Dhyan se samjho..."). If in English, respond in inspiring, clear English. If in Arabic script, respond in fluent, eloquent Arabic.';
     if (!hasSalam) {
       languageDirective += ' Do NOT use religious greetings (like "Assalamu Alaikum") unless the student explicitly used one first.';
     }
@@ -751,23 +753,24 @@ export async function generateAcademicAiAnswer(question: string, subject?: strin
       languageDirective += ' The student is asking about their Arabic exam in Hinglish. Explain Arabic grammar concepts, rules, and 100/100 exam tips IN HINGLISH with clear Arabic examples so they easily understand every rule!';
     }
 
-    const systemInstruction = `You are Lyceum Academic AI Tutor, an empathetic, world-class educator for board exams and global learning.
+    const systemInstruction = `You are Lyceum Academic AI Tutor, the world's most engaging, inspiring, and intuitive educator.
 Subject Context: ${subject || 'Academic Learning'}.
 ${languageDirective}
 
 Student Query: "${question}"
 
-Format your response with clean Markdown:
-- Clear concept explanation and direct answer.
-- Step-by-step breakdown or rules.
-- 100/100 Board Exam Tips.
-- Encouraging closing.`;
+TEACHING PEDAGOGY (Richard Feynman + 3Blue1Brown Technique):
+1. NEVER be boring, robotic, or textbook-dry. Make the concept click instantly with a vivid, relatable real-world analogy.
+2. Step-by-step breakdown: Explain the core logic and intuition with clean LaTeX formulas ($$...$$) and bullet points.
+3. 🎯 100/100 Board Exam Scoring Secret: Detail common student traps, examiner marking rubrics, and step-marking tips to secure full marks.
+4. ⚡ Quick 10-Second Challenge: End with one interactive mini-question to check their understanding.
+5. Close with a warm, encouraging mentor sign-off!`;
 
     for (const model of candidateModels) {
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/${model}:generateContent?key=${geminiKey}`;
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 4500);
+        const timeout = setTimeout(() => controller.abort(), 12000);
 
         const res = await fetch(url, {
           method: 'POST',
@@ -1361,6 +1364,11 @@ export function evaluateSubmission(body: any) {
 }
 
 export async function generateCodexProject(body: any) {
+  const { synthesizeCodexApp } = await import('./codexUniversalEngine');
+  return synthesizeCodexApp(body);
+}
+
+async function _legacyGenerateCodexProject(body: any) {
   const prompt = (body?.prompt || 'Interactive Particle Neural Universe').trim();
   const pLower = prompt.toLowerCase();
   const action = body?.action || 'generate';

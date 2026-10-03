@@ -123,14 +123,14 @@ def test_tutor_chat_module_registers_level_a_endpoints():
 
 def test_websocket_cancel_is_present_in_source():
     path = ROOT / "lyceum_ai_engine" / "routers" / "tutor_chat.py"
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     assert 'data.get("type") == "cancel"' in text
     assert "active.cancel()" in text
 
 
 def test_stream_endpoint_exposes_sse_media_type_and_no_buffering():
     path = ROOT / "lyceum_ai_engine" / "routers" / "tutor_chat.py"
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     assert 'media_type="text/event-stream"' in text
     assert '"X-Accel-Buffering"' in text
 

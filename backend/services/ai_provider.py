@@ -47,9 +47,9 @@ class GeminiProvider:
     name = "gemini"
     def __init__(self, api_key: str, model: str):
         self.api_key = api_key
-        self.model = model or "gemini-3.8-flash"
+        self.model = model or "gemini-3.5-flash-lite"
     def generate(self, prompt: str, *, system: str = "", **kwargs: Any) -> str:
-        models_to_try = [self.model, "gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-flash-latest"]
+        models_to_try = [self.model, "gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-3.8-flash"]
         seen = set()
         deduped_models = [m for m in models_to_try if not (m in seen or seen.add(m))]
         for m in deduped_models:

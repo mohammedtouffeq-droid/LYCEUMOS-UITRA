@@ -62,14 +62,14 @@ def test_expert_router_api_registers_routes():
 
 
 def test_universal_sandbox_image_contains_languages():
-    dockerfile=(ROOT.parent/"infrastructure"/"sandbox"/"Dockerfile").read_text()
-    runner=(ROOT.parent/"infrastructure"/"sandbox"/"runner.py").read_text()
+    dockerfile=(ROOT.parent/"infrastructure"/"sandbox"/"Dockerfile").read_text(encoding="utf-8")
+    runner=(ROOT.parent/"infrastructure"/"sandbox"/"runner.py").read_text(encoding="utf-8")
     for token in ["nodejs","g++","openjdk-17-jre-headless"]: assert token in dockerfile
     for token in ["main.js","Main.java","main.cpp"]: assert token in runner
 
 
 def test_tutor_chat_is_wired_to_expert_brain():
-    text=(ROOT/"lyceum_ai_engine"/"routers"/"tutor_chat.py").read_text()
+    text=(ROOT/"lyceum_ai_engine"/"routers"/"tutor_chat.py").read_text(encoding="utf-8")
     assert "expert_route(payload.question)" in text
     assert "expert_model_for(expert_decision)" in text
     assert "EXPERT BRAIN ROUTE" in text
@@ -77,7 +77,7 @@ def test_tutor_chat_is_wired_to_expert_brain():
 
 
 def test_ai_dependencies_include_sympy():
-    text=(ROOT/"requirements-ai.txt").read_text()
+    text=(ROOT/"requirements-ai.txt").read_text(encoding="utf-8")
     assert "sympy" in text
 
 def test_math_preflight_produces_verified_symbolic_result():
