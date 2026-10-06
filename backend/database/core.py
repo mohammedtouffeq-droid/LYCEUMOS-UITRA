@@ -22,7 +22,7 @@ from sqlalchemy import (
 )
 
 _default_sqlite_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data", "educore.db"))
-env_db_url = os.environ.get("DATABASE_URL", "")
+env_db_url = os.environ.get("DATABASE_URL", "").strip().strip("'\"")
 
 if not env_db_url or env_db_url.strip() in {"sqlite:///./data/educore.db", "sqlite:///data/educore.db", "sqlite:///educore.db"}:
     DATABASE_URL = f"sqlite:///{_default_sqlite_path.replace(os.sep, '/')}"
@@ -33,6 +33,7 @@ if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+psycopg://", 1)
 elif DATABASE_URL.startswith("postgresql://"):
     DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg://", 1)
+DATABASE_URL = DATABASE_URL.strip().strip("'\"")
 
 if DATABASE_URL.startswith("sqlite"):
     os.makedirs(os.path.dirname(_default_sqlite_path), exist_ok=True)
