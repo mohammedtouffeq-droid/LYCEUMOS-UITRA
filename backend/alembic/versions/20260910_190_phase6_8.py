@@ -18,8 +18,10 @@ def upgrade():
         if name not in t: op.create_table(name,*cols)
     idx=[('ix_bookmark_intelligence_user','bookmark_intelligence',['user_id','updated_at']),('ix_submission_ai_analysis_submission','submission_ai_analysis',['submission_id','created_at']),('ix_support_tickets_requester','support_tickets',['requester_id','updated_at']),('ix_support_tickets_queue','support_tickets',['status','priority','updated_at']),('ix_support_attachments_message','support_attachments',['message_id']),('ix_support_messages_ticket','support_messages',['ticket_id','created_at']),('ix_sms_delivery_status','sms_deliveries',['status','updated_at'])]
     for n,tn,cs in idx:
-        try: op.create_index(n,tn,cs)
-        except Exception: pass
+        if tn in t:
+            existing = {i['name'] for i in sa.inspect(b).get_indexes(tn)}
+            if n not in existing:
+                op.create_index(n, tn, cs)
 
 def downgrade():
     for n in ['sms_deliveries','support_attachments','support_messages','support_tickets','submission_ai_analysis','bookmark_actions','bookmark_intelligence']:

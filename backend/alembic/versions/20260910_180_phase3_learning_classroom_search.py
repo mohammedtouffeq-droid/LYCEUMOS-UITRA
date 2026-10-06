@@ -29,8 +29,10 @@ def upgrade():
     for idx, table, columns in [
         ('ix_review_due','schedule_state',['due_at']),('ix_review_student','review_items',['student_id','active']),('ix_review_attempts_student','review_attempts',['student_id','created_at']),
         ('ix_submission_versions_submission','submission_versions',['submission_id','version_no']),('ix_similarity_submission','similarity_reports',['submission_id','created_at']),('ix_search_runs_status','search_index_runs',['status','started_at'])]:
-        try: op.create_index(idx,table,columns)
-        except Exception: pass
+        if _table_exists(b, table):
+            existing = {i['name'] for i in sa.inspect(b).get_indexes(table)}
+            if idx not in existing:
+                op.create_index(idx, table, columns)
 
 def downgrade():
     for name in ['search_index_runs','assignment_attachments','similarity_reports','assignment_grade_history','ai_grade_suggestions','submission_versions','assignment_configs','assignment_rubrics','review_attempts','schedule_state','review_items']:
