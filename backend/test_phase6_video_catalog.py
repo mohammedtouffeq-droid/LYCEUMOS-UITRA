@@ -18,6 +18,8 @@ ST = {'user_id': 'p6-student-1', 'role': 'student'}
 @pytest.fixture(autouse=True)
 def init():
     database.init_db()
+    from scripts.seed_video_library import seed_video_library
+    seed_video_library()
     yield
     app.dependency_overrides.clear()
 

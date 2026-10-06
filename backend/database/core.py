@@ -30,7 +30,9 @@ else:
     DATABASE_URL = env_db_url
 
 if DATABASE_URL.startswith("postgres://"):
-    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+psycopg://", 1)
+elif DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg://", 1)
 
 if DATABASE_URL.startswith("sqlite"):
     os.makedirs(os.path.dirname(_default_sqlite_path), exist_ok=True)

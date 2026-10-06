@@ -475,7 +475,7 @@ async def tutor_websocket(websocket: WebSocket):
         except Exception: pass
 
 
-@router.post("/vision")
+@router.post("/vision-file")
 async def tutor_vision(file: UploadFile = File(...), question: str = Form(default=""), user=Depends(get_current_user)):
     check = validate_user_text(question or "Explain this educational image.", 2000)
     if not check.ok: raise HTTPException(400, detail=check.reason)

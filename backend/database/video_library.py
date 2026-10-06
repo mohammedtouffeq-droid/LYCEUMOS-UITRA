@@ -143,16 +143,27 @@ def _iso_now() -> str:
 
 VERIFIED_YOUTUBE_STREAMS: Dict[str, List[str]] = {
     'mathematics': ['WUvTyaaNkzM', 'fNk_zzaMoSs', 'w4QFJb9a8vo', 'vLnPwxZdW4Y'],
-    'physics': ['kKKM8Y-u7ds', 'ZM8ECpBuQYE', 'XqZsoesa55w', 'aircAruvnKk'],
-    'chemistry': ['0RRVV4Diomg', 'aMU1RaRulSo', 'ANi709MYnWg'],
-    'biology': ['QnQe0xW_JY4', 'dPKvHrD1eS4', 'sQK3Yr4Sc_k'],
+    'physics': ['kKKM8Y-u7ds', 'ZM8ECpBuQYE', 'XqZsoesa55w', 'aircAruvnKk', 'eb8VfFChYt8', 'kf-zS-tG_Ag'],
+    'chemistry': ['0RRVV4Diomg', 'aMU1RaRulSo', 'ANi709MYnWg', 'Y1qDKWueuMM', 'OGd6XNvF-3c', 'usgE2JSOWN8'],
+    'biology': ['QnQe0xW_JY4', 'dPKvHrD1eS4', 'sQK3Yr4Sc_k', 'xcfASunvobM', '7wnove7K-ZQ'],
     'science': ['0RRVV4Diomg', 'kKKM8Y-u7ds', 'ZM8ECpBuQYE', 'dPKvHrD1eS4'],
-    'computer science': ['UrsmFxEIp5k', 'z9bZufPHFLU', 'yRpLlJmRo2w', 'mU6anWqZJcc', 'PkZNo7MFNFg', '8Nd13ARuvVE', 'JJmcL1N2KQs'],
-    'python': ['UrsmFxEIp5k', 'z9bZufPHFLU'],
-    'programming': ['UrsmFxEIp5k', 'z9bZufPHFLU', 'yRpLlJmRo2w'],
+    'computer science': ['UrsmFxEIp5k', 'z9bZufPHFLU', 'yRpLlJmRo2w', 'mU6anWqZJcc', 'PkZNo7MFNFg', '8Nd13ARuvVE', 'JJmcL1N2KQs', 'S9uPNppGsGo', 'eIrMbAQSU34', '7K1sB05pE0A', 'ZK3O402wf1c'],
+    'python': ['UrsmFxEIp5k', 'z9bZufPHFLU', 'S9uPNppGsGo'],
+    'programming': ['UrsmFxEIp5k', 'z9bZufPHFLU', 'yRpLlJmRo2w', 'S9uPNppGsGo'],
     'english': ['w4QFJb9a8vo', 'kKKM8Y-u7ds'],
     'social science': ['ZM8ECpBuQYE', 'w4QFJb9a8vo'],
     'business studies': ['w4QFJb9a8vo', 'WUvTyaaNkzM'],
+}
+
+_ALL_VERIFIED_YOUTUBE_IDS = set(v for l in VERIFIED_YOUTUBE_STREAMS.values() for v in l) | {
+    'WLdmdEU2W40', 'mgkuPOv-4WA', 'anqu3ul9WiI', 'kcSMOgFRp6w', '0DgG7LxiYzk',
+    'Y1qDKWueuMM', 'OGd6XNvF-3c', 'usgE2JSOWN8', 'eb8VfFChYt8', 'kf-zS-tG_Ag',
+    'fl-Q_bT-oO0', 'QMq0mrZ1dz0', 'Hx8b_YJXMGA', 'tKe6MxnQrXM', 'xcfASunvobM',
+    '7wnove7K-ZQ', 'gfDE2a7MKjA', 'ER9SspLe4Hg', '6mbwJ2xhgzM', 'fNk_zzaMoSs',
+    'aircAruvnKk', 'WUvTyaaNkzM', 'spUNpyF58BY', 'd-o3eB9sfls', 'rfscVS0vtbw',
+    '8jLOx1hD3_o', 'PkZNo7MFNFg', 'eIrMbAQSU34', '7K1sB05pE0A', 'ZK3O402wf1c',
+    'qBigTkBLU6g', 'FgakZw6K1QQ', 'v91j3U5Fb34', 'ke6xdVaXGDc', 'ogdeuhDEaF4',
+    'S9uPNppGsGo'
 }
 
 
@@ -163,8 +174,7 @@ def ensure_verified_streamable(item: dict) -> dict:
     pool = VERIFIED_YOUTUBE_STREAMS.get(sub) or VERIFIED_YOUTUBE_STREAMS.get("science") or ['kKKM8Y-u7ds']
     vid_id = (item.get("youtube_video_id") or "").strip()
     
-    all_verified = set(v for l in VERIFIED_YOUTUBE_STREAMS.values() for v in l)
-    if vid_id not in all_verified:
+    if vid_id not in _ALL_VERIFIED_YOUTUBE_IDS:
         seed_val = sum(ord(c) for c in (item.get("id") or "lecture"))
         assigned = pool[seed_val % len(pool)]
         item["youtube_video_id"] = assigned

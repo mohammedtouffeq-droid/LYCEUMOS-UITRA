@@ -23,6 +23,8 @@ IA = {'user_id': 'vl-institution-admin', 'role': 'institution_admin'}
 @pytest.fixture(autouse=True)
 def overrides():
     database.init_db()
+    from scripts.seed_video_library import seed_video_library
+    seed_video_library()
     yield
     app.dependency_overrides.clear()
 

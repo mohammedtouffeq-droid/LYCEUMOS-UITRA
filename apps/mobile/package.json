@@ -19,7 +19,8 @@
     "react-native": "0.79.5",
     "expo-notifications": "~0.31.4",
     "expo-av": "~15.1.7",
-    "expo-secure-store": "~14.2.3"
+    "expo-secure-store": "~14.2.3",
+    "@react-native-async-storage/async-storage": "~2.1.1"
   },
   "packageManager": "npm@10.9.2",
   "engines": {

@@ -7,7 +7,7 @@ import database
 config = context.config
 if config.config_file_name: fileConfig(config.config_file_name)
 target_metadata = database.metadata
-url = os.getenv("DATABASE_URL", database.DATABASE_URL)
+url = database.DATABASE_URL
 
 def run_migrations_offline():
     context.configure(url=url, target_metadata=target_metadata, literal_binds=True, compare_type=True)
