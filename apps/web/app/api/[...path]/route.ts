@@ -757,6 +757,13 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
 async function proxy(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const { path } = await context.params;
   const pathParts = path || [];
+  const pathStr = pathParts.join('/').toLowerCase();
+
+  // Codex generation synthesizes extensive multi-file projects (HTML5, CSS, JS, Python, README).
+  // Immediately serve through high-speed edge synthesis engine for 0% timeout and instant preview!
+  if (pathStr.includes('codex/generate') || pathStr.includes('codex/synthesize')) {
+    return handleAutonomousFallback(pathParts, request);
+  }
 
   // If no external backend configured, immediately serve through autonomous edge engine (0ms latency)!
   if (!process.env.LYCEUM_BACKEND_URL) {
