@@ -106,7 +106,11 @@ function PracticeInner() {
           count: Number(count),
         }),
       });
-      setSession(data);
+      if (data && Array.isArray(data.questions) && data.questions.length > 0) {
+        setSession(data);
+      } else {
+        throw new Error((data as any)?.detail || (data as any)?.message || 'Practice questions could not be generated. Please try another topic.');
+      }
     } catch (err: any) {
       if (err.message?.includes('Login required') || err.message?.includes('401')) {
         setError('Please sign in to start adaptive practice and record your mastery progress.');
@@ -154,7 +158,7 @@ function PracticeInner() {
 
     try {
       // First ensure any unchecked answers are recorded
-      for (const q of session.questions) {
+      for (const q of (session.questions || [])) {
         if (!checkedFeedback[q.id] && userAnswers[q.id] !== undefined) {
           try {
             await api('/api/product/practice/answer', {
@@ -446,7 +450,7 @@ function PracticeInner() {
       )}
 
       {/* 2. Active Practice Session */}
-      {session && (
+      {session && Array.isArray(session.questions) && session.questions.length > 0 && (
         <section style={{display: 'flex', flexDirection: 'column', gap: 20}}>
           {/* Session Banner */}
           <div
@@ -472,7 +476,7 @@ function PracticeInner() {
             </div>
             <div style={{display: 'flex', alignItems: 'center', gap: 10}}>
               <span style={{fontSize: '0.82rem', color: '#94a3b8'}}>
-                {Object.keys(checkedFeedback).length} of {session.questions.length} checked
+                {Object.keys(checkedFeedback).length} of {(session.questions || []).length} checked
               </span>
               <button
                 type="button"
@@ -496,7 +500,7 @@ function PracticeInner() {
 
           {/* Question List */}
           <div style={{display: 'flex', flexDirection: 'column', gap: 16}}>
-            {session.questions.map((q, idx) => {
+            {(session.questions || []).map((q, idx) => {
               const fb = checkedFeedback[q.id];
               const isChecking = checkingQuestionId === q.id;
 
