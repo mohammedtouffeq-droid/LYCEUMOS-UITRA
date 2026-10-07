@@ -46,6 +46,14 @@ def list_languages():
     return {"languages": get_catalog_languages()}
 
 
+@router.post("/seed-catalog")
+def seed_catalog():
+    """Initializes or repopulates the verified video lecture catalog in database."""
+    from scripts.seed_video_library import seed_video_library
+    seed_video_library()
+    return {"status": "ok", "languages": database.list_catalog_languages()}
+
+
 @router.get("/boards")
 def list_boards(language: Optional[str] = None):
     """Lists educational boards (CBSE, ICSE, SSC, etc.) with active verified counts."""
