@@ -21,7 +21,11 @@ from typing import Optional, List, Dict, Any
 from pydantic import BaseModel, Field
 from fastapi import APIRouter, HTTPException, Response
 from fastapi.responses import StreamingResponse
-import httpx
+try:
+    import httpx
+except ImportError:
+    httpx = None
+import requests
 try:
     from backend.services.codex_engine import synthesize_project_by_prompt
 except ImportError:
@@ -261,8 +265,16 @@ async def generate_code(req: CodexGenerateRequest):
                     {"role": "user", "parts": [{"text": f"{CODEX_ENGINE_SYSTEM_PROMPT}\n\n{directive}"}]}
                 ]
             }
-            async with httpx.AsyncClient(timeout=30.0) as client:
-                resp = await client.post(url, json=payload)
+            if httpx is not None:
+                async with httpx.AsyncClient(timeout=30.0) as client:
+                    resp = await client.post(url, json=payload)
+                    if resp.status_code == 200:
+                        data = resp.json()
+                        candidates = data.get("candidates", [])
+                        if candidates:
+                            text_out = candidates[0].get("content", {}).get("parts", [{}])[0].get("text", "")
+            else:
+                resp = requests.post(url, json=payload, timeout=30.0)
                 if resp.status_code == 200:
                     data = resp.json()
                     candidates = data.get("candidates", [])

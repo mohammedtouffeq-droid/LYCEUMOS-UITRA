@@ -9,7 +9,11 @@ Supports:
 from __future__ import annotations
 import os
 import json
-import httpx
+try:
+    import httpx
+except ImportError:
+    httpx = None
+import requests
 from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field
 from fastapi import APIRouter, HTTPException
@@ -51,8 +55,16 @@ async def chat_with_voice_agent(req: VoiceAgentChatRequest):
                     {"role": "user", "parts": [{"text": f"{system_prompt}\n\nStudent asks: {q}"}]}
                 ]
             }
-            async with httpx.AsyncClient(timeout=15.0) as client:
-                res = await client.post(gemini_url, json=payload)
+            if httpx is not None:
+                async with httpx.AsyncClient(timeout=15.0) as client:
+                    res = await client.post(gemini_url, json=payload)
+                    if res.status_code == 200:
+                        data = res.json()
+                        candidates = data.get("candidates", [])
+                        if candidates:
+                            text_part = candidates[0].get("content", {}).get("parts", [{}])[0].get("text", "")
+            else:
+                res = requests.post(gemini_url, json=payload, timeout=15.0)
                 if res.status_code == 200:
                     data = res.json()
                     candidates = data.get("candidates", [])
