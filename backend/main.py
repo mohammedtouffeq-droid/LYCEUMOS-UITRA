@@ -106,6 +106,13 @@ async def lifespan(app: FastAPI):
     if settings.production:
         database.require_migration_state()
     database.ensure_lyceum_vip_accounts()
+    try:
+        if len(database.list_catalog_languages()) == 0:
+            logger.info("Video catalog empty in database; auto-seeding verified lectures...")
+            from scripts.seed_video_library import seed_video_library
+            seed_video_library()
+    except Exception as e:
+        logger.warning(f"Video catalog auto-seed check skipped: {e}")
     if auth.JWT_SECRET == "dev-secret-change-this-before-deploy":
         logger.warning("JWT_SECRET is using an insecure default. Set it before deploying.")
     if not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("OPENAI_API_KEY") or os.environ.get("GEMINI_API_KEY")):
