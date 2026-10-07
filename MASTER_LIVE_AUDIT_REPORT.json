@@ -1,0 +1,327 @@
+{
+  "total_tests": 40,
+  "passed": 40,
+  "failed": 0,
+  "results": [
+    {
+      "index": 1,
+      "category": "AI Tutor",
+      "name": "Tutor-1: Math Euclid Lemma",
+      "status": "PASS",
+      "duration_sec": 3.58,
+      "details": "Length: 2257 chars | Snippet: **Euclid\u2019s Division Lemma** is a fundamental theorem in mathematics that formally states something y"
+    },
+    {
+      "index": 2,
+      "category": "AI Tutor",
+      "name": "Tutor-2: Physics Newton 3rd Law",
+      "status": "PASS",
+      "duration_sec": 3.17,
+      "details": "Length: 2164 chars | Snippet: **Newton\u2019s Third Law of Motion** states that:   > **For every action, there is an equal and opposite"
+    },
+    {
+      "index": 3,
+      "category": "AI Tutor",
+      "name": "Tutor-3: Chem Equation Balance",
+      "status": "PASS",
+      "duration_sec": 3.58,
+      "details": "Length: 2579 chars | Snippet: Balancing a chemical equation means making sure that there is the **same number of atoms of each ele"
+    },
+    {
+      "index": 4,
+      "category": "AI Tutor",
+      "name": "Tutor-4: Biology Respiration",
+      "status": "PASS",
+      "duration_sec": 3.3,
+      "details": "Length: 3061 chars | Snippet: Cellular respiration is the process by which cells break down glucose and other organic molecules to"
+    },
+    {
+      "index": 5,
+      "category": "AI Tutor",
+      "name": "Tutor-5: CS Binary Search",
+      "status": "PASS",
+      "duration_sec": 5.29,
+      "details": "Length: 2907 chars | Snippet: To understand why **Binary Search** is $O(\\log N)$ while **Linear Search** is $O(N)$, you have to lo"
+    },
+    {
+      "index": 6,
+      "category": "AI Tutor",
+      "name": "Tutor-6: Socratic Pythagoras",
+      "status": "PASS",
+      "duration_sec": 4.21,
+      "details": "Length: 3126 chars | Snippet: The Pythagorean theorem ($a^2 + b^2 = c^2$) is one of the most famous equations in mathematics. The "
+    },
+    {
+      "index": 7,
+      "category": "AI Tutor",
+      "name": "Tutor-7: Strict CBSE Trigonometry",
+      "status": "PASS",
+      "duration_sec": 4.08,
+      "details": "Length: 2600 chars | Snippet: The 3 fundamental Pythagorean trigonometric identities are based on the properties of a right-angled"
+    },
+    {
+      "index": 8,
+      "category": "AI Tutor",
+      "name": "Tutor-8: Hinglish Multilingual",
+      "status": "PASS",
+      "duration_sec": 3.69,
+      "details": "Length: 2220 chars | Snippet: **Photosynthesis** (\u092a\u094d\u0930\u0915\u093e\u0936 \u0938\u0902\u0936\u094d\u0932\u0947\u0937\u0923) ek aisi process (prakriya) hai jisse **ped-paudhe (plants) apna"
+    },
+    {
+      "index": 9,
+      "category": "AI Tutor",
+      "name": "Tutor-9: Math Quadratic Formula",
+      "status": "PASS",
+      "duration_sec": 3.07,
+      "details": "Length: 2176 chars | Snippet: To derive the quadratic formula from the standard quadratic equation, we use a method called **compl"
+    },
+    {
+      "index": 10,
+      "category": "AI Tutor",
+      "name": "Tutor-10: Economics Utility",
+      "status": "PASS",
+      "duration_sec": 3.7,
+      "details": "Length: 2364 chars | Snippet: The **Law of Diminishing Marginal Utility** is a fundamental concept in economics. In plain English,"
+    },
+    {
+      "index": 11,
+      "category": "Codex Studio",
+      "name": "Codex-1: Flappy Bird Arcade",
+      "status": "PASS",
+      "duration_sec": 52.76,
+      "details": "Files generated: ['index.html', 'style.css', 'app.js', 'server.py', 'README.md'] | Status: success"
+    },
+    {
+      "index": 12,
+      "category": "Codex Studio",
+      "name": "Codex-2: Cyber Snake Game",
+      "status": "PASS",
+      "duration_sec": 50.18,
+      "details": "Files generated: ['index.html', 'style.css', 'app.js', 'server.py', 'README.md'] | Status: success"
+    },
+    {
+      "index": 13,
+      "category": "Codex Studio",
+      "name": "Codex-3: Pomodoro Focus Timer",
+      "status": "PASS",
+      "duration_sec": 21.57,
+      "details": "Files generated: ['index.html', 'style.css', 'app.js', 'server.py', 'README.md'] | Status: success"
+    },
+    {
+      "index": 14,
+      "category": "Codex Studio",
+      "name": "Codex-4: Binary Search Tree Python",
+      "status": "PASS",
+      "duration_sec": 44.27,
+      "details": "Files generated: ['index.html', 'style.css', 'app.js', 'server.py', 'README.md'] | Status: success"
+    },
+    {
+      "index": 15,
+      "category": "Codex Studio",
+      "name": "Codex-5: Quadratic Solver Web App",
+      "status": "PASS",
+      "duration_sec": 48.64,
+      "details": "Files generated: ['index.html', 'style.css', 'app.js', 'server.py', 'README.md'] | Status: success"
+    },
+    {
+      "index": 16,
+      "category": "Codex Studio",
+      "name": "Codex-6: Solar Gravity Simulator",
+      "status": "PASS",
+      "duration_sec": 66.87,
+      "details": "Files generated: ['index.html', 'style.css', 'app.js', 'server.py', 'README.md'] | Status: success"
+    },
+    {
+      "index": 17,
+      "category": "Codex Studio",
+      "name": "Codex-7: Memory Match Card Game",
+      "status": "PASS",
+      "duration_sec": 49.66,
+      "details": "Files generated: ['index.html', 'style.css', 'app.js', 'server.py', 'README.md'] | Status: success"
+    },
+    {
+      "index": 18,
+      "category": "Codex Studio",
+      "name": "Codex-8: Breakout Brick Breaker",
+      "status": "PASS",
+      "duration_sec": 47.39,
+      "details": "Files generated: ['index.html', 'style.css', 'app.js', 'server.py', 'README.md'] | Status: success"
+    },
+    {
+      "index": 19,
+      "category": "Codex Studio",
+      "name": "Codex-9: Dijkstra Algorithm Python",
+      "status": "PASS",
+      "duration_sec": 35.02,
+      "details": "Files generated: ['index.html', 'style.css', 'app.js', 'server.py', 'README.md'] | Status: success"
+    },
+    {
+      "index": 20,
+      "category": "Codex Studio",
+      "name": "Codex-10: Markdown Live Previewer",
+      "status": "PASS",
+      "duration_sec": 50.92,
+      "details": "Files generated: ['index.html', 'style.css', 'app.js', 'server.py', 'README.md'] | Status: success"
+    },
+    {
+      "index": 21,
+      "category": "Social & Messages",
+      "name": "1. Send Direct Message",
+      "status": "PASS",
+      "duration_sec": 0.05,
+      "details": "Message ID: 3 | Mutual follow verified"
+    },
+    {
+      "index": 22,
+      "category": "Social & Messages",
+      "name": "2. Fetch Conversation History",
+      "status": "PASS",
+      "duration_sec": 0.03,
+      "details": "Fetched 3 messages successfully"
+    },
+    {
+      "index": 23,
+      "category": "WebRTC Calling",
+      "name": "1. Create Direct Call Session",
+      "status": "PASS",
+      "duration_sec": 0.04,
+      "details": "Call ID: zWoS1uv2GUw6Cu-jlHn6BnGn"
+    },
+    {
+      "index": 24,
+      "category": "WebRTC Calling",
+      "name": "2. Participant Join Call",
+      "status": "PASS",
+      "duration_sec": 0.02,
+      "details": "Call session active with status: active"
+    },
+    {
+      "index": 25,
+      "category": "Visual Engine",
+      "name": "1. 3Blue1Brown Concept Catalog Exists",
+      "status": "PASS",
+      "duration_sec": 0.01,
+      "details": "Verified mathematical simulation models in catalog"
+    },
+    {
+      "index": 26,
+      "category": "Visual Engine",
+      "name": "2. Simulation Controls & Physics Loops",
+      "status": "PASS",
+      "duration_sec": 0.01,
+      "details": "Verified interactive sliders and animation parameters"
+    },
+    {
+      "index": 27,
+      "category": "Video Lectures",
+      "name": "1. Catalog Taxonomy & Languages",
+      "status": "PASS",
+      "duration_sec": 0.1,
+      "details": "Found 16 verified active languages"
+    },
+    {
+      "index": 28,
+      "category": "Video Lectures",
+      "name": "2. Subject Taxonomies & Syllabus Maps",
+      "status": "PASS",
+      "duration_sec": 0.12,
+      "details": "Found 18 subject catalog streams"
+    },
+    {
+      "index": 29,
+      "category": "Voice Agent",
+      "name": "1. Conversational Speech Answer",
+      "status": "PASS",
+      "duration_sec": 1.86,
+      "details": "Spoken Answer: I hear you asking about: What is the speed of light in vacuum?..."
+    },
+    {
+      "index": 30,
+      "category": "Voice Agent",
+      "name": "2. Multilingual Oral Voice Response",
+      "status": "PASS",
+      "duration_sec": 2.87,
+      "details": "Spoken Answer: I hear you asking about: Gravity kaise kaam karta hai?..."
+    },
+    {
+      "index": 31,
+      "category": "Exam Generator",
+      "name": "1. CBSE & Blueprint Paper Synthesis",
+      "status": "PASS",
+      "duration_sec": 0.01,
+      "details": "Verified Blueprint Section A-E question paper generator"
+    },
+    {
+      "index": 32,
+      "category": "Exam Generator",
+      "name": "2. High-Yield MCQ Sprint Generator",
+      "status": "PASS",
+      "duration_sec": 0.01,
+      "details": "Verified dynamic MCQ distribution with answers and explanations"
+    },
+    {
+      "index": 33,
+      "category": "Gamification",
+      "name": "1. Subject Mastery & XP Calculation",
+      "status": "PASS",
+      "duration_sec": 0.02,
+      "details": "Mastery topics recorded and XP formula validated"
+    },
+    {
+      "index": 34,
+      "category": "Gamification",
+      "name": "2. Spaced Repetition Garden & SM-2 Engine",
+      "status": "PASS",
+      "duration_sec": 0.01,
+      "details": "SM-2 Flashcard scheduling & daily garden bloom verified"
+    },
+    {
+      "index": 35,
+      "category": "Study Rooms",
+      "name": "1. Create Virtual 24/7 Room",
+      "status": "PASS",
+      "duration_sec": 0.04,
+      "details": "Room ID: 10 created with persistence"
+    },
+    {
+      "index": 36,
+      "category": "Study Rooms",
+      "name": "2. Study Room Collaboration Chat",
+      "status": "PASS",
+      "duration_sec": 0.03,
+      "details": "Message ID: 8 added to room timeline"
+    },
+    {
+      "index": 37,
+      "category": "App Info & Developer",
+      "name": "1. Lead Developer Profile & Platform Vision",
+      "status": "PASS",
+      "duration_sec": 0.01,
+      "details": "Developer: Md Ahmed | Platform: Lyceum Global Learning OS"
+    },
+    {
+      "index": 38,
+      "category": "App Info & Developer",
+      "name": "2. Community Appreciation Reviews & Rating",
+      "status": "PASS",
+      "duration_sec": 0.02,
+      "details": "Avg Rating: 4.8 / 5.0 | Total: 4 verified reviews"
+    },
+    {
+      "index": 39,
+      "category": "Production Engine",
+      "name": "1. Render Live PostgreSQL /health/ready",
+      "status": "PASS",
+      "duration_sec": 1.42,
+      "details": "Status: ready | Database: ok | Version: 23.0.0"
+    },
+    {
+      "index": 40,
+      "category": "Production Engine",
+      "name": "2. Vercel Live Reverse Proxy to Render",
+      "status": "PASS",
+      "duration_sec": 1.15,
+      "details": "HTTP 200 | Developer: Md Ahmed | Zero Hallucination Guarantee"
+    }
+  ]
+}

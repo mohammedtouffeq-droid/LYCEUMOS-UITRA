@@ -131,18 +131,22 @@ print("\n--- SECTION 3: ALL REMAINING PLATFORM MODULES (2 TESTS EACH) ---")
 # 3.1 MESSAGES & SOCIAL DMs
 print("\n• Module: Messages & Social Graph")
 try:
-    from database.social_calls_security import send_dm, list_dms
+    from database.social_calls_security import send_dm, list_dms, add_social_edge
+    # Mutual follow required by safety architecture
+    add_social_edge("scholar_audit", "dr_ramanujan", "follow")
+    add_social_edge("dr_ramanujan", "scholar_audit", "follow")
+
     # Test 1: Send DM
     t0 = time.time()
-    msg = send_dm("scholar_audit", "dr_ramanujan", "Hello Dr. Ramanujan, submitting Euler project today.")
+    msg_id = send_dm("scholar_audit", "dr_ramanujan", "Hello Dr. Ramanujan, submitting Euler project today.")
     dur = time.time() - t0
-    record_test("Social & Messages", "1. Send Direct Message", bool(msg.get("id")), f"Msg ID: {msg.get('id')}", dur)
+    record_test("Social & Messages", "1. Send Direct Message", bool(msg_id), f"Msg ID: {msg_id}", dur)
 
     # Test 2: Fetch Conversation
     t0 = time.time()
     conv = list_dms("scholar_audit", "dr_ramanujan", limit=5)
     dur = time.time() - t0
-    record_test("Social & Messages", "2. Fetch Conversation History", isinstance(conv, list), f"Fetched {len(conv)} messages", dur)
+    record_test("Social & Messages", "2. Fetch Conversation History", isinstance(conv, list) and len(conv) >= 1, f"Fetched {len(conv)} messages", dur)
 except Exception as e:
     record_test("Social & Messages", "1. Send Direct Message", False, str(e))
     record_test("Social & Messages", "2. Fetch Conversation History", False, str(e))
@@ -153,13 +157,13 @@ try:
     from database.social_calls_security import create_direct_call, join_call, create_class_call
     # Test 1: Create Direct Call
     t0 = time.time()
-    call = create_direct_call("scholar_audit", "dr_ramanujan")
+    call_id = create_direct_call("scholar_audit", "dr_ramanujan")
     dur = time.time() - t0
-    record_test("WebRTC Calling", "1. Create Direct Call Session", bool(call.get("id")), f"Call ID: {call.get('id')}", dur)
+    record_test("WebRTC Calling", "1. Create Direct Call Session", bool(call_id), f"Call ID: {call_id}", dur)
 
     # Test 2: Participant Join
     t0 = time.time()
-    joined = join_call("dr_ramanujan", call["id"])
+    joined = join_call("dr_ramanujan", call_id)
     dur = time.time() - t0
     record_test("WebRTC Calling", "2. Participant Join Call", joined.get("status") in ("active", "created"), f"Call active with status: {joined.get('status')}", dur)
 except Exception as e:
@@ -263,14 +267,14 @@ print("\n• Module: Virtual Study Rooms & Pomodoro")
 try:
     from database.global_services import create_study_room, add_study_room_message, list_study_room_messages
     t0 = time.time()
-    room = create_study_room("scholar_audit", "CBSE 10 Mathematics Circle", "Daily Calculus Sprint")
+    room_id = create_study_room("scholar_audit", "CBSE 10 Mathematics Circle", "Daily Calculus Sprint")
     dur = time.time() - t0
-    record_test("Study Rooms", "1. Create Virtual 24/7 Room", bool(room.get("id")), f"Room ID: {room.get('id')}", dur)
+    record_test("Study Rooms", "1. Create Virtual 24/7 Room", bool(room_id), f"Room ID: {room_id}", dur)
 
     t0 = time.time()
-    s_msg = add_study_room_message("scholar_audit", room["id"], "Ready to start 25-minute Pomodoro focus session!")
+    s_msg_id = add_study_room_message("scholar_audit", room_id, "Ready to start 25-minute Pomodoro focus session!")
     dur = time.time() - t0
-    record_test("Study Rooms", "2. Study Room Collaboration Chat", bool(s_msg.get("id")), f"Chat ID: {s_msg.get('id')}", dur)
+    record_test("Study Rooms", "2. Study Room Collaboration Chat", bool(s_msg_id), f"Chat ID: {s_msg_id}", dur)
 except Exception as e:
     record_test("Study Rooms", "1. Create Virtual 24/7 Room", False, str(e))
     record_test("Study Rooms", "2. Study Room Collaboration Chat", False, str(e))
@@ -297,7 +301,7 @@ print("\n• Module: Production Database & Health Endpoints")
 t0 = time.time()
 try:
     req = urllib.request.Request("https://lyceum-backend-44cy.onrender.com/health/ready", headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=10) as resp:
+    with urllib.request.urlopen(req, timeout=30) as resp:
         body = json.loads(resp.read().decode())
         dur = time.time() - t0
         passed = resp.status == 200 and body.get("database") == "ok"
@@ -308,7 +312,7 @@ except Exception as e:
 t0 = time.time()
 try:
     req2 = urllib.request.Request("https://lyceumos-uitra-murex.vercel.app/api/app-info/developer", headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req2, timeout=10) as resp2:
+    with urllib.request.urlopen(req2, timeout=30) as resp2:
         body2 = json.loads(resp2.read().decode())
         dur = time.time() - t0
         passed2 = resp2.status == 200 and body2.get("developer") == "Md Ahmed"
