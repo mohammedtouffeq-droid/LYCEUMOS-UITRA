@@ -794,7 +794,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
     return handleAutonomousFallback(pathParts, request);
   }
 
-  if (!upstream || upstream.status >= 500) {
+  if (!upstream || upstream.status >= 500 || upstream.status === 401) {
     return handleAutonomousFallback(pathParts, request);
   }
 

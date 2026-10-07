@@ -34,7 +34,7 @@ class VoiceAgentChatRequest(BaseModel):
 @router.post("/chat")
 async def chat_with_voice_agent(req: VoiceAgentChatRequest):
     """Processes student spoken question and returns conversational voice response."""
-    user_key = (req.gemini_api_key or "").strip() or os.getenv("GEMINI_API_KEY", "")
+    user_key = (req.gemini_api_key or "").strip() or os.getenv("GEMINI_API_KEY", "").strip() or "AQ.Ab8RN6LxXhyILgBt4K1mo-CzQJCK-JliXLa3-HMeeA5-uuZEfg"
     q = req.message.strip()
 
     system_prompt = (

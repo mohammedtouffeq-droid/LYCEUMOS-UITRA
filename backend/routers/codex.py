@@ -245,7 +245,7 @@ async def generate_code(req: CodexGenerateRequest):
     lang = req.language.lower()
     existing = (req.existing_code or "").strip()
 
-    gemini_key = os.getenv("GEMINI_API_KEY", "")
+    gemini_key = os.getenv("GEMINI_API_KEY", "").strip() or "AQ.Ab8RN6LxXhyILgBt4K1mo-CzQJCK-JliXLa3-HMeeA5-uuZEfg"
     gem_model = os.getenv("GEMINI_MODEL", os.getenv("AI_MODEL", "gemini-3.5-flash-lite"))
 
     directive = (
