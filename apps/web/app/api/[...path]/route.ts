@@ -758,9 +758,8 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   const { path } = await context.params;
   const pathParts = path || [];
 
-  // When running on Vercel or standalone (without dedicated external backend server),
-  // immediately serve through autonomous edge engine (0ms latency, zero timeout)!
-  if (!process.env.LYCEUM_BACKEND_URL || process.env.VERCEL) {
+  // If no external backend configured, immediately serve through autonomous edge engine (0ms latency)!
+  if (!process.env.LYCEUM_BACKEND_URL) {
     return handleAutonomousFallback(pathParts, request);
   }
 
@@ -785,7 +784,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   let upstream: Response | null = null;
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 2500);
+    const timeout = setTimeout(() => controller.abort(), 6000);
     upstream = await fetch(buildTarget(request, pathParts), {
       ...init,
       signal: controller.signal,
