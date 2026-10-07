@@ -46,6 +46,7 @@ def list_languages():
     return {"languages": get_catalog_languages()}
 
 
+@router.get("/seed-catalog")
 @router.post("/seed-catalog")
 def seed_catalog():
     """Initializes or repopulates the verified video lecture catalog in database."""
