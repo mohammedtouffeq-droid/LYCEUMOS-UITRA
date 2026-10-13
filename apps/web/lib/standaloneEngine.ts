@@ -738,11 +738,8 @@ export async function generateAcademicAiAnswer(question: string, subject?: strin
   if (geminiKey) {
     // Prioritize high-quota, ultra-fast active models first
     const candidateModels = [
-      'models/gemini-3.5-flash-lite',
-      'models/gemini-3.5-flash',
-      'models/gemini-flash-lite-latest',
-      'models/gemini-3.1-flash-lite',
-      'models/gemini-3.8-flash'
+      'models/gemini-2.0-flash',
+      'models/gemini-1.5-flash'
     ];
 
     let languageDirective = 'Respond in the exact same language and tone as the student. If student writes in friendly Hinglish (Hindi written in Roman/English alphabet), respond in enthusiastic, friendly, motivational Hinglish ("Arrey dost/bhai...", "Dhyan se samjho..."). If in English, respond in inspiring, clear English. If in Arabic script, respond in fluent, eloquent Arabic.';
@@ -770,7 +767,7 @@ TEACHING PEDAGOGY (Richard Feynman + 3Blue1Brown Technique):
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/${model}:generateContent?key=${geminiKey}`;
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 12000);
+        const timeout = setTimeout(() => controller.abort(), 3500);
 
         const res = await fetch(url, {
           method: 'POST',

@@ -454,6 +454,302 @@ export function generateDynamicExamPaper(params: {
   };
 }
 
+// Helper utilities for Procedural Parametric Question Generation
+function randInt(min: number, max: number): number {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function gcd(a: number, b: number): number {
+  a = Math.abs(a);
+  b = Math.abs(b);
+  while (b) {
+    const t = b;
+    b = a % b;
+    a = t;
+  }
+  return a || 1;
+}
+
+function shuffleChoices(correct: string, rawDistractors: string[]): { options: string[]; correct_index: number } {
+  const filtered = Array.from(new Set(rawDistractors.filter(d => d !== correct))).slice(0, 3);
+  let counter = 1;
+  while (filtered.length < 3) {
+    const fallback = `${parseInt(correct) || 10 + counter++}`;
+    if (!filtered.includes(fallback) && fallback !== correct) {
+      filtered.push(fallback);
+    }
+  }
+  const all = [correct, ...filtered.slice(0, 3)];
+  // Knuth Shuffle
+  for (let i = all.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [all[i], all[j]] = [all[j], all[i]];
+  }
+  return {
+    options: all,
+    correct_index: all.indexOf(correct)
+  };
+}
+
+interface ProceduralMCQ {
+  question: string;
+  options: string[];
+  correct_index: number;
+  explanation: string;
+  difficulty: 'Easy' | 'Medium' | 'Hard';
+}
+
+function buildEuclidQuestion(): ProceduralMCQ {
+  const b = randInt(11, 42);
+  const q = randInt(3, 14);
+  const r = randInt(1, b - 1);
+  const a = b * q + r;
+  const correct = `q = ${q}, r = ${r}`;
+  const distractors = [
+    `q = ${q + 1}, r = ${r}`,
+    `q = ${q}, r = ${r + 2}`,
+    `q = ${Math.max(1, q - 1)}, r = ${r}`
+  ];
+  const { options, correct_index } = shuffleChoices(correct, distractors);
+  return {
+    question: `By Euclid's Division Lemma (a = bq + r, where 0 ≤ r < b), when a = ${a} is divided by b = ${b}, what are the unique values of quotient q and remainder r?`,
+    options,
+    correct_index,
+    explanation: `Euclid's Lemma states a = bq + r. Dividing ${a} by ${b}: ${a} = ${b} × ${q} + ${r}. Since 0 ≤ ${r} < ${b}, quotient q = ${q} and remainder r = ${r}.`,
+    difficulty: 'Medium'
+  };
+}
+
+function buildHcfLcmQuestion(): ProceduralMCQ {
+  const g = randInt(3, 15);
+  const m = randInt(2, 6);
+  let n = randInt(2, 6);
+  if (m === n) n = m + 1;
+  const a = g * m;
+  const b = g * n;
+  const actualHcf = gcd(a, b);
+  const actualLcm = (a * b) / actualHcf;
+  const correct = `${actualHcf}`;
+  const distractors = [
+    `${actualHcf * 2}`,
+    `${Math.max(1, Math.floor(actualHcf / 2))}`,
+    `${actualHcf + 4}`
+  ];
+  const { options, correct_index } = shuffleChoices(correct, distractors);
+  return {
+    question: `What is the Highest Common Factor (HCF) of ${a} and ${b}?`,
+    options,
+    correct_index,
+    explanation: `Prime factorization shows ${a} = ${g} × ${m} and ${b} = ${g} × ${n}. The highest common divisor is ${actualHcf}. (Verification: LCM is ${actualLcm}, and HCF × LCM = ${a * b}).`,
+    difficulty: 'Easy'
+  };
+}
+
+function buildQuadraticRootsQuestion(): ProceduralMCQ {
+  const r1 = randInt(-5, 5) || 2;
+  let r2 = randInt(-5, 5) || -3;
+  if (r1 === r2) r2 = r1 + 2;
+  const B = -(r1 + r2);
+  const C = r1 * r2;
+  const bStr = B === 0 ? '' : B > 0 ? `+ ${B === 1 ? '' : B}x` : `- ${Math.abs(B) === 1 ? '' : Math.abs(B)}x`;
+  const cStr = C >= 0 ? `+ ${C}` : `- ${Math.abs(C)}`;
+  const correct = `x = ${r1}, x = ${r2}`;
+  const distractors = [
+    `x = ${-r1}, x = ${-r2}`,
+    `x = ${r1 + 1}, x = ${r2 - 1}`,
+    `x = ${-r1}, x = ${r2}`
+  ];
+  const { options, correct_index } = shuffleChoices(correct, distractors);
+  return {
+    question: `Find the real roots of the quadratic equation x² ${bStr} ${cStr} = 0:`,
+    options,
+    correct_index,
+    explanation: `Factoring into linear terms: (x - (${r1}))(x - (${r2})) = 0. Solving gives roots x = ${r1} and x = ${r2}.`,
+    difficulty: 'Medium'
+  };
+}
+
+function buildDiscriminantQuestion(): ProceduralMCQ {
+  const a = randInt(1, 3);
+  const b = randInt(-7, 7);
+  const c = randInt(-5, 5);
+  const D = b * b - 4 * a * c;
+  const nature = D > 0 ? 'Two distinct real roots' : D === 0 ? 'Two equal real roots' : 'No real roots';
+  const correct = `D = ${D} (${nature})`;
+  const distractors = [
+    `D = ${-D} (${nature})`,
+    `D = ${D + 8} (Two distinct real roots)`,
+    `D = ${D - 12} (No real roots)`
+  ];
+  const { options, correct_index } = shuffleChoices(correct, distractors);
+  const bStr = b >= 0 ? `+ ${b}x` : `- ${Math.abs(b)}x`;
+  const cStr = c >= 0 ? `+ ${c}` : `- ${Math.abs(c)}`;
+  return {
+    question: `Determine the discriminant and nature of roots for the quadratic equation ${a === 1 ? '' : a}x² ${bStr} ${cStr} = 0:`,
+    options,
+    correct_index,
+    explanation: `Discriminant formula D = b² - 4ac = (${b})² - 4(${a})(${c}) = ${b * b} - ${4 * a * c} = ${D}. Since D ${D > 0 ? '> 0' : D === 0 ? '= 0' : '< 0'}, roots are ${nature}.`,
+    difficulty: 'Hard'
+  };
+}
+
+function buildAPQuestion(): ProceduralMCQ {
+  const a = randInt(-8, 15);
+  const d = randInt(-4, 7) || 3;
+  const n = randInt(7, 22);
+  const an = a + (n - 1) * d;
+  const correct = `${an}`;
+  const distractors = [
+    `${an + d}`,
+    `${an - d}`,
+    `${an + 2 * d}`
+  ];
+  const { options, correct_index } = shuffleChoices(correct, distractors);
+  return {
+    question: `In an Arithmetic Progression where first term a = ${a} and common difference d = ${d}, find the ${n}th term (a_${n}):`,
+    options,
+    correct_index,
+    explanation: `Formula a_n = a + (n - 1)d = ${a} + (${n} - 1)(${d}) = ${a} + ${(n - 1) * d} = ${an}.`,
+    difficulty: 'Easy'
+  };
+}
+
+function buildTrigQuestion(): ProceduralMCQ {
+  const triples = [
+    [3, 4, 5],
+    [5, 12, 13],
+    [8, 15, 17],
+    [7, 24, 25]
+  ];
+  const [p, b, h] = triples[randInt(0, triples.length - 1)];
+  const correct = `${b}/${h}`;
+  const distractors = [
+    `${h}/${b}`,
+    `${p}/${b}`,
+    `${b}/${p}`
+  ];
+  const { options, correct_index } = shuffleChoices(correct, distractors);
+  return {
+    question: `In a right-angled triangle, if sin θ = ${p}/${h}, what is the exact value of cos θ?`,
+    options,
+    correct_index,
+    explanation: `By trigonometric identity cos²θ = 1 - sin²θ = 1 - (${p}/${h})² = (${h * h} - ${p * p})/${h * h} = ${b * b}/${h * h}. Thus cos θ = ${b}/${h}.`,
+    difficulty: 'Medium'
+  };
+}
+
+function buildCoordinateQuestion(): ProceduralMCQ {
+  const triples = [
+    [3, 4, 5],
+    [6, 8, 10],
+    [5, 12, 13],
+    [8, 15, 17]
+  ];
+  const [dx, dy, dist] = triples[randInt(0, triples.length - 1)];
+  const x1 = randInt(-5, 5);
+  const y1 = randInt(-5, 5);
+  const x2 = x1 + dx;
+  const y2 = y1 + dy;
+  const correct = `${dist} units`;
+  const distractors = [
+    `${dist + 2} units`,
+    `${Math.max(1, dist - 2)} units`,
+    `${dist * 2} units`
+  ];
+  const { options, correct_index } = shuffleChoices(correct, distractors);
+  return {
+    question: `Find the Euclidean distance between point A(${x1}, ${y1}) and point B(${x2}, ${y2}):`,
+    options,
+    correct_index,
+    explanation: `Distance formula d = √((x₂ - x₁)² + (y₂ - y₁)²) = √(${dx}² + ${dy}²) = √(${dx * dx + dy * dy}) = ${dist} units.`,
+    difficulty: 'Easy'
+  };
+}
+
+function buildOhmsLawQuestion(): ProceduralMCQ {
+  const R = randInt(3, 45);
+  const I = randInt(1, 8);
+  const V = I * R;
+  const correct = `${V} V`;
+  const distractors = [
+    `${Math.round(R / I)} V`,
+    `${V + 12} V`,
+    `${Math.max(1, V - 6)} V`
+  ];
+  const { options, correct_index } = shuffleChoices(correct, distractors);
+  return {
+    question: `An electric circuit with resistance ${R} Ω draws a current of ${I} A. What is the potential difference (voltage) across its terminals?`,
+    options,
+    correct_index,
+    explanation: `According to Ohm's Law: V = I × R = ${I} A × ${R} Ω = ${V} Volts.`,
+    difficulty: 'Easy'
+  };
+}
+
+function buildKineticEnergyQuestion(): ProceduralMCQ {
+  const m = randInt(2, 14) * 2;
+  const v = randInt(3, 11);
+  const KE = 0.5 * m * v * v;
+  const correct = `${KE} J`;
+  const distractors = [
+    `${m * v} J`,
+    `${KE * 2} J`,
+    `${Math.round(KE / 2)} J`
+  ];
+  const { options, correct_index } = shuffleChoices(correct, distractors);
+  return {
+    question: `A vehicle of mass ${m} kg is traveling with a velocity of ${v} m/s. What is its kinetic energy?`,
+    options,
+    correct_index,
+    explanation: `Kinetic energy formula KE = (1/2)mv² = 0.5 × ${m} kg × (${v} m/s)² = 0.5 × ${m} × ${v * v} = ${KE} Joules.`,
+    difficulty: 'Medium'
+  };
+}
+
+function buildElectricPowerQuestion(): ProceduralMCQ {
+  const V = randInt(100, 240);
+  const I = randInt(1, 9);
+  const P = V * I;
+  const correct = `${P} W`;
+  const distractors = [
+    `${Math.round(V / I)} W`,
+    `${P + 80} W`,
+    `${Math.max(10, P - 60)} W`
+  ];
+  const { options, correct_index } = shuffleChoices(correct, distractors);
+  return {
+    question: `An electric heating appliance operates at ${V} V and carries a current of ${I} A. What is its electric power rating?`,
+    options,
+    correct_index,
+    explanation: `Electric Power formula P = V × I = ${V} V × ${I} A = ${P} Watts.`,
+    difficulty: 'Easy'
+  };
+}
+
+function buildProbabilityQuestion(): ProceduralMCQ {
+  const red = randInt(3, 8);
+  const blue = randInt(3, 8);
+  const green = randInt(2, 6);
+  const total = red + blue + green;
+  const g = gcd(red, total);
+  const fracNum = red / g;
+  const fracDen = total / g;
+  const correct = `${fracNum}/${fracDen}`;
+  const distractors = [
+    `${blue}/${total}`,
+    `${green}/${total}`,
+    `${Math.min(fracNum + 1, fracDen - 1)}/${fracDen}`
+  ];
+  const { options, correct_index } = shuffleChoices(correct, distractors);
+  return {
+    question: `A bag contains ${red} red, ${blue} blue, and ${green} green marbles. If one marble is drawn at random, what is the probability that it is red?`,
+    options,
+    correct_index,
+    explanation: `Total marbles = ${red} + ${blue} + ${green} = ${total}. Favorable outcomes for red = ${red}. Probability = ${red}/${total} = ${fracNum}/${fracDen}.`,
+    difficulty: 'Medium'
+  };
+}
+
 export function generateDynamicMCQs(params: {
   board?: string;
   grade?: string;
@@ -461,106 +757,57 @@ export function generateDynamicMCQs(params: {
   topic?: string;
   count?: number;
 }) {
-  const count = params.count || 10;
-  const topic = params.topic || 'Core Chapter Topics';
+  const count = params.count || 5;
+  const topic = (params.topic || '').toLowerCase();
   const seed = Date.now();
 
-  const POOL = [
-    {
-      q: `If sin θ = 3/5, then the value of cos θ is:`,
-      opts: ['4/5', '5/4', '3/4', '1/5'],
-      ans: 0,
-      exp: `Using identity sin²θ + cos²θ = 1: cos θ = √(1 - 9/25) = √(16/25) = 4/5.`,
-      diff: 'Easy'
-    },
-    {
-      q: `The discriminant of the quadratic equation 2x² - 4x + 3 = 0 is:`,
-      opts: ['-8', '8', '16', '-16'],
-      ans: 0,
-      exp: `D = b² - 4ac = (-4)² - 4(2)(3) = 16 - 24 = -8. Roots are not real.`,
-      diff: 'Medium'
-    },
-    {
-      q: `Which of the following numbers is an irrational number?`,
-      opts: ['√9', '√4', '√7', '0.25'],
-      ans: 2,
-      exp: `√7 is non-terminating and non-repeating, hence an irrational number.`,
-      diff: 'Easy'
-    },
-    {
-      q: `The nth term of an AP is given by an = 3 + 4n. The common difference d is:`,
-      opts: ['3', '4', '7', '1'],
-      ans: 1,
-      exp: `a1 = 7, a2 = 11. Common difference d = a2 - a1 = 11 - 7 = 4.`,
-      diff: 'Easy'
-    },
-    {
-      q: `The distance of the point P(-6, 8) from the origin is:`,
-      opts: ['8', '10', '6', '14'],
-      ans: 1,
-      exp: `Distance = √((-6)² + 8²) = √(36 + 64) = √100 = 10 units.`,
-      diff: 'Easy'
-    },
-    {
-      q: `If tan A = 4/3, what is (sin A + cos A)?`,
-      opts: ['7/5', '1/5', '5/7', '3/5'],
-      ans: 0,
-      exp: `Opposite = 4, Adjacent = 3, Hypotenuse = 5. sin A = 4/5, cos A = 3/5. Sum = 7/5.`,
-      diff: 'Medium'
-    },
-    {
-      q: `Two parallel lines cannot have which of the following?`,
-      opts: ['Equal slopes', 'Infinite solutions', 'A unique intersection point', 'Same direction'],
-      ans: 2,
-      exp: `Parallel lines never intersect, so they can never have a unique intersection point.`,
-      diff: 'Medium'
-    },
-    {
-      q: `The perimeter of a sector of angle 60° of a circle with radius 7 cm is:`,
-      opts: ['21.33 cm', '14 cm', '7.33 cm', '28 cm'],
-      ans: 0,
-      exp: `Arc length = (60/360) * 2 * (22/7) * 7 = 7.33 cm. Perimeter = arc + 2r = 7.33 + 14 = 21.33 cm.`,
-      diff: 'Hard'
-    },
-    {
-      q: `What is the probability of getting an even number in a single throw of a die?`,
-      opts: ['1/2', '1/3', '1/6', '2/3'],
-      ans: 0,
-      exp: `Even outcomes are {2, 4, 6}. Probability = 3 / 6 = 1/2.`,
-      diff: 'Easy'
-    },
-    {
-      q: `In triangle ABC, DE || BC. If AD = 1.5 cm, DB = 3 cm, AE = 1 cm, then EC is:`,
-      opts: ['2 cm', '1.5 cm', '3 cm', '2.5 cm'],
-      ans: 0,
-      exp: `By Thales Theorem: AD/DB = AE/EC => 1.5 / 3 = 1 / EC => EC = 2 cm.`,
-      diff: 'Medium'
-    },
-    {
-      q: `The decimal expansion of 13 / 125 will terminate after how many decimal places?`,
-      opts: ['1', '2', '3', '4'],
-      ans: 2,
-      exp: `125 = 5³. Hence it terminates after 3 places of decimal.`,
-      diff: 'Medium'
-    },
-    {
-      q: `Evaluate: 2 tan² 45° + cos² 30° - sin² 60°:`,
-      opts: ['2', '1', '0', '√3'],
-      ans: 0,
-      exp: `2(1)² + (√3/2)² - (√3/2)² = 2 + 0 = 2.`,
-      diff: 'Easy'
-    }
+  const allGenerators = [
+    buildEuclidQuestion,
+    buildHcfLcmQuestion,
+    buildQuadraticRootsQuestion,
+    buildDiscriminantQuestion,
+    buildAPQuestion,
+    buildTrigQuestion,
+    buildCoordinateQuestion,
+    buildOhmsLawQuestion,
+    buildKineticEnergyQuestion,
+    buildElectricPowerQuestion,
+    buildProbabilityQuestion
   ];
 
-  // Shuffle and pick count
-  const shuffled = [...POOL].sort(() => Math.random() - 0.5).slice(0, count);
+  // Topic-sensitive matching
+  let selectedGenerators = allGenerators;
+  if (topic.includes('euclid') || topic.includes('real number') || topic.includes('hcf') || topic.includes('lcm') || topic.includes('lemma')) {
+    selectedGenerators = [buildEuclidQuestion, buildHcfLcmQuestion, buildEuclidQuestion, buildHcfLcmQuestion];
+  } else if (topic.includes('quadrat') || topic.includes('root') || topic.includes('discriminant') || topic.includes('polynomial')) {
+    selectedGenerators = [buildQuadraticRootsQuestion, buildDiscriminantQuestion, buildQuadraticRootsQuestion, buildDiscriminantQuestion];
+  } else if (topic.includes('ap') || topic.includes('arithmetic') || topic.includes('progression') || topic.includes('sequence')) {
+    selectedGenerators = [buildAPQuestion, buildAPQuestion, buildAPQuestion];
+  } else if (topic.includes('trig') || topic.includes('sin') || topic.includes('cos') || topic.includes('angle')) {
+    selectedGenerators = [buildTrigQuestion, buildTrigQuestion, buildTrigQuestion];
+  } else if (topic.includes('coordinate') || topic.includes('geometry') || topic.includes('distance')) {
+    selectedGenerators = [buildCoordinateQuestion, buildCoordinateQuestion, buildCoordinateQuestion];
+  } else if (topic.includes('ohm') || topic.includes('electric') || topic.includes('current') || topic.includes('circuit') || topic.includes('power')) {
+    selectedGenerators = [buildOhmsLawQuestion, buildElectricPowerQuestion, buildOhmsLawQuestion, buildElectricPowerQuestion];
+  } else if (topic.includes('energy') || topic.includes('motion') || topic.includes('physics') || topic.includes('velocity')) {
+    selectedGenerators = [buildKineticEnergyQuestion, buildOhmsLawQuestion, buildKineticEnergyQuestion];
+  } else if (topic.includes('probab') || topic.includes('dice') || topic.includes('chance') || topic.includes('card')) {
+    selectedGenerators = [buildProbabilityQuestion, buildProbabilityQuestion, buildProbabilityQuestion];
+  }
 
-  return shuffled.map((item, index) => ({
-    id: seed + index,
-    question: item.q,
-    options: item.opts,
-    correct_index: item.ans,
-    explanation: item.exp,
-    difficulty: item.diff
-  }));
+  const results = [];
+  for (let i = 0; i < count; i++) {
+    const fn = selectedGenerators[i % selectedGenerators.length] || allGenerators[randInt(0, allGenerators.length - 1)];
+    const q = fn();
+    results.push({
+      id: `${seed}-${i + 1}-${randInt(100, 999)}`,
+      question: q.question,
+      options: q.options,
+      correct_index: q.correct_index,
+      explanation: q.explanation,
+      difficulty: q.difficulty
+    });
+  }
+
+  return results;
 }

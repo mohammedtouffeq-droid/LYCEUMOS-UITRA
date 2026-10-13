@@ -419,6 +419,26 @@ export function VideoPlayerModal({ lecture, onClose, onSelectLecture }: VideoPla
                   {bookmarked ? 'Saved to Bookmarks' : 'Bookmark'}
                 </button>
 
+                <a
+                  href={`/practice?topic=${encodeURIComponent(lecture.chapter || lecture.subject)}&autoStart=true`}
+                  style={{
+                    padding: '8px 16px',
+                    fontSize: '0.85rem',
+                    borderRadius: '8px',
+                    border: '1px solid #6366f1',
+                    backgroundColor: 'rgba(99, 102, 241, 0.15)',
+                    color: '#c7d2fe',
+                    textDecoration: 'none',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    fontWeight: 700,
+                  }}
+                >
+                  <Icon name="check" size={16} />
+                  Practice Quiz (MCQs) →
+                </a>
+
                 <button
                   type="button"
                   onClick={handleReport}

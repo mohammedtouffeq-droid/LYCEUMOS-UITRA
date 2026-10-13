@@ -22,6 +22,7 @@ import {
   GuestLearningCockpit,
   TinyWinsGardenWidget,
   HomeVideoLecturesSection,
+  FocusDashboard,
   type HomeViewMode,
 } from '../components/home';
 import { WorldGamificationEngine } from '../components/gamification/WorldGamificationEngine';
@@ -80,7 +81,39 @@ export default function Home() {
     );
   }
 
-  // Guest view or unauthenticated state
+  const displayName =
+    summary?.profile?.display_name || summary?.user?.name || summary?.user?.username || (guest ? 'Scholar Pioneer' : 'Learner');
+
+  // 1. High-Performance Clean Focus Mode (World-Class Clean Learning View)
+  if (viewMode === 'focus') {
+    return (
+      <main className="home-page home-container" role="main" aria-label={`Academic Focus for ${displayName}`}>
+        {isOffline && (
+          <aside
+            className="usage-banner"
+            role="alert"
+            style={{ background: 'rgba(255, 183, 88, 0.15)', borderColor: 'rgba(255, 183, 88, 0.4)' }}
+          >
+            <span>⚠️</span>
+            <span>Offline — showing last available data. Reconnect for real-time synchronization.</span>
+          </aside>
+        )}
+
+        <div style={{ display: 'flex', justifyContent: 'center', margin: '14px 0 4px 0' }}>
+          <HomeViewSwitcher currentMode={viewMode} onModeChange={setViewMode} />
+        </div>
+
+        <FocusDashboard
+          summary={summary}
+          displayName={displayName}
+          isGuest={guest || !summary}
+          onSwitchToDetailed={() => setViewMode('cockpit')}
+        />
+      </main>
+    );
+  }
+
+  // 2. Guest view or unauthenticated state (Cockpit or Universe)
   if (guest || !summary) {
     return (
       <main className="home-page home-container" role="main" aria-label="Lyceum Learning Universe">
@@ -119,9 +152,6 @@ export default function Home() {
       </main>
     );
   }
-
-  const displayName =
-    summary.profile?.display_name || summary.user?.name || summary.user?.username || 'Learner';
 
   return (
     <main

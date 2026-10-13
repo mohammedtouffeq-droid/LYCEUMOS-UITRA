@@ -18,3 +18,4 @@ export * from './LyceumUniverseView';
 export * from './GuestLearningCockpit';
 export * from './TinyWinsGardenWidget';
 export * from './HomeVideoLecturesSection';
+export * from './FocusDashboard';

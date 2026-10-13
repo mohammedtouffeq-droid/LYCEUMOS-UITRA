@@ -90,3 +90,6 @@ __pycache__/
 Thumbs.db
 .vscode/
 .idea/
+*.tsbuildinfo
+.lyceum_store.json
+**/.lyceum_store.json

@@ -3,7 +3,7 @@
 import React from 'react';
 import Icon from '../Icons';
 
-export type HomeViewMode = 'cockpit' | 'universe';
+export type HomeViewMode = 'focus' | 'cockpit' | 'universe';
 
 interface HomeViewSwitcherProps {
   currentMode: HomeViewMode;
@@ -20,6 +20,19 @@ export function HomeViewSwitcher({ currentMode, onModeChange }: HomeViewSwitcher
       <button
         type="button"
         role="tab"
+        id="tab-focus"
+        aria-selected={currentMode === 'focus'}
+        aria-controls="panel-focus"
+        className={`switcher-pill ${currentMode === 'focus' ? 'active' : ''}`}
+        onClick={() => onModeChange('focus')}
+      >
+        <span className="switcher-icon" aria-hidden="true">⚡</span>
+        <span className="switcher-label">Focus Mode</span>
+      </button>
+
+      <button
+        type="button"
+        role="tab"
         id="tab-cockpit"
         aria-selected={currentMode === 'cockpit'}
         aria-controls="panel-cockpit"
@@ -27,7 +40,7 @@ export function HomeViewSwitcher({ currentMode, onModeChange }: HomeViewSwitcher
         onClick={() => onModeChange('cockpit')}
       >
         <span className="switcher-icon" aria-hidden="true">◉</span>
-        <span className="switcher-label">Learning Cockpit</span>
+        <span className="switcher-label">Cockpit</span>
       </button>
 
       <button

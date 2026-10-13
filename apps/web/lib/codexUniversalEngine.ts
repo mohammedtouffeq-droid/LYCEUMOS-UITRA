@@ -21,6 +21,17 @@ export interface CodexProjectResult {
   status: 'success';
 }
 
+import {
+  generateTodoApp,
+  generatePortfolioApp,
+  generateWeatherApp,
+  generateMusicSynthApp,
+  generateEcommerceApp,
+  generateTypingTestApp,
+  generateGravityOrbitApp,
+  generateMarkdownEditorApp
+} from './codexAppGenerators';
+
 function sanitizeTitle(str: string): string {
   const clean = str.replace(/[<>"'&]/g, '').trim();
   return clean.length > 40 ? clean.slice(0, 37) + '...' : clean;
@@ -2125,10 +2136,8 @@ export async function synthesizeCodexApp(body: any): Promise<CodexProjectResult>
   const geminiKey = process.env.GEMINI_API_KEY || 'AQ.Ab8RN6LxXhyILgBt4K1mo-CzQJCK-JliXLa3-HMeeA5-uuZEfg';
   if (geminiKey) {
     const candidateModels = [
-      'models/gemini-3.5-flash-lite',
-      'models/gemini-3.5-flash',
-      'models/gemini-flash-lite-latest',
-      'models/gemini-3.1-flash-lite'
+      'models/gemini-2.0-flash',
+      'models/gemini-1.5-flash'
     ];
 
     const existingContext = body?.existing_files 
@@ -2159,7 +2168,7 @@ Return ONLY valid JSON with this exact schema:
     for (const model of candidateModels) {
       try {
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 28000);
+        const timeout = setTimeout(() => controller.abort(), 3500);
 
         const url = `https://generativelanguage.googleapis.com/v1beta/${model}:generateContent?key=${geminiKey}`;
         const res = await fetch(url, {
@@ -2210,6 +2219,47 @@ Return ONLY valid JSON with this exact schema:
   // 2. THE UNIVERSAL DYNAMIC DISPATCHER (100% RELIABLE & INTUITIVE)
   // No repeated games! Analyzes the user's prompt intent accurately:
 
+  // A. Productivity & Task Management (Kanban, Linear, Todo, Habit)
+  if (pLower.includes('todo') || pLower.includes('task') || pLower.includes('kanban') || pLower.includes('list') || pLower.includes('habit') || pLower.includes('planner') || pLower.includes('project')) {
+    return generateTodoApp(prompt);
+  }
+
+  // B. Developer Portfolios & Resumes
+  if (pLower.includes('portfolio') || pLower.includes('resume') || pLower.includes('profile') || pLower.includes('cv') || pLower.includes('about me') || pLower.includes('bio') || pLower.includes('personal site')) {
+    return generatePortfolioApp(prompt);
+  }
+
+  // C. Live Weather & Climate Dashboard
+  if (pLower.includes('weather') || pLower.includes('forecast') || pLower.includes('temp') || pLower.includes('climate') || pLower.includes('mausam')) {
+    return generateWeatherApp(prompt);
+  }
+
+  // D. Audio Synthesizer, Piano & Drum Machine
+  if (pLower.includes('music') || pLower.includes('synth') || pLower.includes('drum') || pLower.includes('audio') || pLower.includes('piano') || pLower.includes('beat') || pLower.includes('sound') || pLower.includes('instrument')) {
+    return generateMusicSynthApp(prompt);
+  }
+
+  // E. Modern Cyber E-Commerce & Shopping Cart
+  if (pLower.includes('store') || pLower.includes('shop') || pLower.includes('ecommerce') || pLower.includes('e-commerce') || pLower.includes('cart') || pLower.includes('market') || pLower.includes('checkout') || pLower.includes('buy')) {
+    return generateEcommerceApp(prompt);
+  }
+
+  // F. Typing Speed & WPM Benchmark
+  if (pLower.includes('typing') || pLower.includes('speed test') || pLower.includes('type') || pLower.includes('wpm') || pLower.includes('keyboard')) {
+    return generateTypingTestApp(prompt);
+  }
+
+  // G. Orbital Physics & N-Body Gravity Simulator
+  if (pLower.includes('orbit') || pLower.includes('gravity') || pLower.includes('physics') || pLower.includes('space') || pLower.includes('planet') || pLower.includes('solar') || pLower.includes('simulat') || pLower.includes('galaxy')) {
+    return generateGravityOrbitApp(prompt);
+  }
+
+  // H. Markdown Live Editor & Note App
+  if (pLower.includes('markdown') || pLower.includes('notes') || pLower.includes('editor') || pLower.includes('document') || pLower.includes('writer') || pLower.includes('text') || pLower.includes('notepad')) {
+    return generateMarkdownEditorApp(prompt);
+  }
+
+  // I. Interactive Games & Utilities
   if (pLower.includes('snake') || pLower.includes('saanp') || pLower.includes('serpent')) {
     return generateSnakeGame(prompt);
   }
@@ -2234,6 +2284,13 @@ Return ONLY valid JSON with this exact schema:
     return generateCalculatorApp(prompt);
   }
 
-  // Catch-all for ANY other prompt: Dynamic custom generative synthesizer
-  return generateUniversalCustomGame(prompt);
+  // J. Dynamic Fallback:
+  // If the user asked for a game/arcade/play, generate custom game.
+  // If the user asked for general software/web/app/tool, generate a clean productivity suite.
+  if (pLower.includes('game') || pLower.includes('play') || pLower.includes('arcade') || pLower.includes('puzzle') || pLower.includes('khel')) {
+    return generateUniversalCustomGame(prompt);
+  }
+
+  // Professional app suite fallback
+  return generateTodoApp(prompt);
 }

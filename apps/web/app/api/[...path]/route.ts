@@ -21,10 +21,13 @@ import {
   generateDynamicMCQs,
 } from '../../../lib/standaloneCatalog';
 import { synthesizeCodexApp } from '../../../lib/codexUniversalEngine';
+import { LyceumDB } from '../../../lib/db';
 
 export const dynamic = 'force-dynamic';
 
 const inMemoryDms: Record<string, Array<{ id: string; sender_id: string; receiver_id: string; text: string; body: string; created_at: string }>> = {};
+const inMemoryPracticeQuestions: Record<string, { correct_index: number; explanation: string; choices: string[] }> = {};
+const inMemorySessionResults: Record<string, { correct: number; total: number }> = {};
 
 function backendBase() {
   return (process.env.LYCEUM_BACKEND_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
@@ -47,17 +50,31 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
     } catch {}
   }
 
-  // 1. AUTH & IDENTITY (Login, Signup, User Profile)
+  // 0. CLOUD PERSISTENCE & DATABASE HEALTH
+  if (pathStr === 'db/health' || pathStr.endsWith('/db/health')) {
+    return NextResponse.json(LyceumDB.getHealth());
+  }
+
+  // 1. AUTH & IDENTITY (Login, Signup, User Profile with Cloud Persistence)
   if (pathStr === 'auth/login' || pathStr.endsWith('auth/login')) {
     const username = bodyJson?.user_id || bodyJson?.username || bodyJson?.email || 'scholar_pioneer';
     const cleanUser = username.trim().replace(/^@/, '');
-    return NextResponse.json({
-      token: `jwt-lyceum-${Date.now()}`,
-      user_id: cleanUser,
+    const user = LyceumDB.saveUser({
+      id: cleanUser,
       username: cleanUser,
       name: cleanUser.replace(/[-_.]+/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()),
       email: `${cleanUser}@lyceum.global`,
-      role: 'student',
+    });
+    return NextResponse.json({
+      token: `jwt-lyceum-${Date.now()}`,
+      user_id: user.id,
+      username: user.username,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      tier: user.tier,
+      streak: user.streak,
+      xp: user.xp,
       message: 'Logged in successfully',
     });
   }
@@ -66,29 +83,52 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
     const username = bodyJson?.user_id || bodyJson?.username || 'scholar_learner';
     const cleanUser = username.trim().replace(/^@/, '');
     const name = bodyJson?.name || cleanUser;
-    return NextResponse.json({
-      token: `jwt-lyceum-${Date.now()}`,
-      user_id: cleanUser,
+    const user = LyceumDB.saveUser({
+      id: cleanUser,
       username: cleanUser,
       name: name,
       email: bodyJson?.email || `${cleanUser}@lyceum.global`,
       role: bodyJson?.role || 'student',
+    });
+    return NextResponse.json({
+      token: `jwt-lyceum-${Date.now()}`,
+      user_id: user.id,
+      username: user.username,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      tier: user.tier,
       message: 'Account created successfully',
     });
   }
 
   if (pathStr === 'auth/me' || pathStr === 'identity/me' || pathStr.endsWith('identity/me')) {
-    return NextResponse.json({
+    const tokenUser = searchParams.get('user') || 'scholar-pioneer-1';
+    const u = LyceumDB.getUser(tokenUser) || LyceumDB.getUser('scholar-pioneer-1') || {
       id: 'scholar-pioneer-1',
-      user_id: 'scholar-pioneer-1',
-      username: 'scholar-pioneer-1',
+      username: 'scholar_pioneer',
       name: 'Scholar Pioneer',
       email: 'scholar@lyceum.edu',
-      role: 'student',
+      role: 'student' as const,
       tier: 'Lifetime Scholar (Free)',
+      streak: 7,
+      xp: 450,
+      created_at: new Date().toISOString(),
+      last_active: new Date().toISOString(),
+    };
+    return NextResponse.json({
+      id: u.id,
+      user_id: u.id,
+      username: u.username,
+      name: u.name,
+      email: u.email,
+      role: u.role,
+      tier: u.tier,
+      streak: u.streak,
+      xp: u.xp,
       is_authenticated: true,
       profile: {
-        display_name: 'Scholar Pioneer',
+        display_name: u.name,
         avatar_url: '🎓',
         bio: 'All-India Board Exam & STEM Mastery',
         grade: 'Class 10 / 12 Standard',
@@ -140,23 +180,19 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
     if (request.method === 'POST') {
       const msgBody = bodyJson?.body || bodyJson?.text || '';
       const recipient = bodyJson?.receiver_id || targetUser || 'general';
-      const newMsg = {
-        id: `msg-${Date.now()}`,
-        sender_id: 'me',
+      const sender = bodyJson?.sender_id || 'me';
+      const newMsg = LyceumDB.saveMessage({
+        sender_id: sender,
         receiver_id: recipient,
         text: msgBody,
-        body: msgBody,
-        created_at: new Date().toISOString(),
-      };
-      if (!inMemoryDms[recipient]) inMemoryDms[recipient] = [];
-      inMemoryDms[recipient].push(newMsg);
+      });
       return NextResponse.json({
         success: true,
         message: newMsg,
       });
     }
 
-    const userMsgs = inMemoryDms[targetUser] || [];
+    const userMsgs = LyceumDB.getMessages('me', targetUser);
     return NextResponse.json({
       messages: userMsgs
     });
@@ -173,33 +209,66 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
   // 2A. PRACTICE ENGINE (Autonomous High-Speed Mastery Generation)
   if (pathStr.includes('practice/session') || pathStr === 'product/practice/session') {
     if (pathStr.endsWith('/finish')) {
+      const sessId = pathParts[pathParts.length - 2] || `session-${Date.now()}`;
+      const sess = inMemorySessionResults[sessId] || { correct: 0, total: 5 };
+      const total = sess.total > 0 ? sess.total : 5;
+      const correct = Math.min(sess.correct, total);
+      const accuracy = Math.round((correct / total) * 100);
+      const xpGained = correct * 20;
+
+      LyceumDB.savePracticeSession({
+        id: sessId,
+        user_id: 'scholar-pioneer-1',
+        topic: bodyJson?.topic || "Core Curriculum",
+        mode: 'practice',
+        difficulty: 'adaptive',
+        total_questions: total,
+        correct_answers: correct,
+        accuracy,
+        xp_gained: xpGained,
+        created_at: new Date().toISOString()
+      });
+
       return NextResponse.json({
-        session_id: pathParts[pathParts.length - 2] || `session-${Date.now()}`,
-        accuracy: 100,
-        correct: 5,
-        total: 5,
-        xp: { xp_gained: 50, total_xp: 350 },
-        state: 'mastered',
-        next_review: 'Tomorrow'
+        session_id: sessId,
+        accuracy,
+        correct,
+        total,
+        xp: { xp_gained: xpGained, total_xp: 150 + xpGained },
+        state: accuracy >= 80 ? 'mastered' : accuracy >= 40 ? 'developing' : 'repair',
+        next_review: accuracy >= 80 ? 'In 3 days' : 'Tomorrow'
       });
     }
+
     const topic = bodyJson?.topic || "Euclid's division lemma";
     const mode = bodyJson?.mode || 'practice';
     const difficulty = bodyJson?.difficulty || 'adaptive';
     const count = Number(bodyJson?.count) || 5;
 
     const mcqs = generateDynamicMCQs({ count, topic });
-    const questions = mcqs.map((m, idx) => ({
-      id: `q-${m.id || idx + 1}`,
-      prompt: m.question,
-      format: 'mcq' as const,
-      choices: m.options,
-      difficulty: m.difficulty || 'Medium',
-      explanation: m.explanation || `Key concept application for ${topic}.`
-    }));
+    const questions = mcqs.map((m, idx) => {
+      const qId = `q-${m.id || idx + 1}`;
+      inMemoryPracticeQuestions[qId] = {
+        correct_index: m.correct_index,
+        explanation: m.explanation || `Key concept application for ${topic}.`,
+        choices: m.options,
+      };
+
+      return {
+        id: qId,
+        prompt: m.question,
+        format: 'mcq' as const,
+        choices: m.options,
+        difficulty: m.difficulty || 'Medium',
+        explanation: m.explanation || `Key concept application for ${topic}.`
+      };
+    });
+
+    const sessionId = `prac-${Date.now()}`;
+    inMemorySessionResults[sessionId] = { correct: 0, total: 0 };
 
     return NextResponse.json({
-      id: `prac-${Date.now()}`,
+      id: sessionId,
       topic,
       mode,
       difficulty,
@@ -210,10 +279,39 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
   }
 
   if (pathStr.includes('practice/answer') || pathStr === 'product/practice/answer') {
+    const qId = String(bodyJson?.question_id || '');
+    const userAns = bodyJson?.answer;
+    const sessId = String(bodyJson?.session_id || '');
+    const stored = inMemoryPracticeQuestions[qId];
+
+    let isCorrect = false;
+    let explanation = '';
+
+    if (stored) {
+      const userIndex = Number(userAns);
+      isCorrect = (userIndex === stored.correct_index);
+      const correctChoiceText = stored.choices[stored.correct_index] || '';
+
+      if (isCorrect) {
+        explanation = `✓ Correct! ${stored.explanation}`;
+      } else {
+        explanation = `✗ Incorrect. The correct answer is option (${String.fromCharCode(65 + stored.correct_index)}): "${correctChoiceText}". ${stored.explanation}`;
+      }
+    } else {
+      isCorrect = false;
+      explanation = 'Incorrect answer. Please review the underlying principles and recalculate.';
+    }
+
+    if (sessId && inMemorySessionResults[sessId]) {
+      inMemorySessionResults[sessId].total += 1;
+      if (isCorrect) inMemorySessionResults[sessId].correct += 1;
+    }
+
     return NextResponse.json({
-      correct: true,
-      explanation: 'Verified solution: Theorem principles and calculations accurately verified.',
-      mastery_signal: 0.1
+      correct: isCorrect,
+      correct_index: stored ? stored.correct_index : undefined,
+      explanation,
+      mastery_signal: isCorrect ? 0.1 : -0.05
     });
   }
 
@@ -588,24 +686,49 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
     });
   }
 
-  // 9. CODEX STUDIO
+  // 9. CODEX STUDIO (Real Autonomous Python Runtime)
   if (pathStr.includes('codex/execute')) {
     const code = bodyJson?.code || '';
-    let stdout = '⚡ [Lyceum Sandbox Execution Engine]\n✓ Code compiled successfully.\n';
-    if (code.includes('GamePhysicsEngine') || code.includes('high_scores')) {
-      stdout += '⚡ [Lyceum Leaderboard] Top Scores:\n  #1: Scholar_Arya — 480 pts\n  #2: Coder_Zayn — 390 pts\n  #3: Byte_Master — 310 pts\n\n✓ Process finished with exit code 0.';
-    } else if (code.includes('AVLTree') || code.includes('TreeNode')) {
-      stdout += '🌳 [AVL Tree Balanced]\nInserting keys: [10, 20, 30, 40, 50, 25]\nInorder Traversal: [10, 20, 25, 30, 40, 50]\nRoot Balance Factor: 0 (Perfect Balance)\n\n✓ Logarithmic Verification Benchmark Passed.';
-    } else {
-      stdout += 'Output of script execution:\nHello from Lyceum Codex Environment!\n✓ Verification Benchmark: 0 errors detected.\nProcess finished with exit code 0.';
+    const startTime = Date.now();
+
+    try {
+      const { spawnSync } = await import('child_process');
+      const pyRun = spawnSync('python', ['-c', code], {
+        encoding: 'utf-8',
+        timeout: 6000,
+        maxBuffer: 1024 * 512,
+      });
+
+      const elapsed = Date.now() - startTime;
+      const stdout = (pyRun.stdout || '').trim();
+      const stderr = (pyRun.stderr || '').trim();
+      const exitCode = pyRun.status !== null ? pyRun.status : (pyRun.error ? 1 : 0);
+
+      let finalOutput = '';
+      if (stdout) {
+        finalOutput = stdout;
+      } else if (stderr) {
+        finalOutput = `❌ [Runtime Error / Traceback]\n${stderr}`;
+      } else {
+        finalOutput = '✓ Script executed successfully with 0 output lines.';
+      }
+
+      return NextResponse.json({
+        stdout: finalOutput,
+        stderr: stderr,
+        exit_code: exitCode,
+        execution_time_ms: Math.max(elapsed, 4),
+        status: exitCode === 0 ? 'success' : 'error'
+      });
+    } catch (e: any) {
+      return NextResponse.json({
+        stdout: '',
+        stderr: `Python execution error: ${e.message}`,
+        exit_code: 1,
+        execution_time_ms: Date.now() - startTime,
+        status: 'error'
+      });
     }
-    return NextResponse.json({
-      stdout,
-      stderr: '',
-      exit_code: 0,
-      execution_time_ms: 12,
-      status: 'success'
-    });
   }
 
   if (pathStr.includes('codex/generate') || pathStr.includes('codex/project') || pathStr.includes('codex/prompt')) {

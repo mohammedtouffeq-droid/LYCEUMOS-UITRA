@@ -28,6 +28,7 @@ interface PracticeSession {
 
 interface AnswerFeedback {
   correct: boolean;
+  correct_index?: number;
   explanation: string;
   mistake?: any;
   mastery_signal: number;
@@ -76,11 +77,37 @@ function PracticeInner() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Sync topic from query param if available
+  // Sync topic from query param if available & auto-start if requested
   useEffect(() => {
     const qTopic = searchParams.get('topic');
+    const auto = searchParams.get('autoStart') === 'true';
     if (qTopic) {
-      setTopic(qTopic);
+      const trimmed = qTopic.trim();
+      setTopic(trimmed);
+      if (auto) {
+        setBusy(true);
+        setError(null);
+        api<PracticeSession>('/api/product/practice/session', {
+          method: 'POST',
+          body: JSON.stringify({
+            topic: trimmed,
+            mode: 'practice',
+            difficulty: 'adaptive',
+            count: 5,
+          }),
+        })
+          .then((data) => {
+            if (data && Array.isArray(data.questions) && data.questions.length > 0) {
+              setSession(data);
+            }
+          })
+          .catch((err: any) => {
+            setError(err?.message || 'Unable to build auto-practice session.');
+          })
+          .finally(() => {
+            setBusy(false);
+          });
+      }
     }
   }, [searchParams]);
 
@@ -552,6 +579,33 @@ function PracticeInner() {
                           ? (userAnswers[q.id] || []).includes(cIdx)
                           : userAnswers[q.id] === cIdx;
 
+                        const isCorrectChoice = fb && fb.correct_index === cIdx;
+                        const isWrongSelection = fb && !fb.correct && isSelected;
+
+                        let bg = 'rgba(255,255,255,0.03)';
+                        let border = '1px solid rgba(255,255,255,0.06)';
+                        let color = '#cbd5e1';
+
+                        if (fb) {
+                          if (isCorrectChoice) {
+                            bg = 'rgba(16, 185, 129, 0.14)';
+                            border = '1.5px solid #10b981';
+                            color = '#34d399';
+                          } else if (isWrongSelection) {
+                            bg = 'rgba(239, 68, 68, 0.14)';
+                            border = '1.5px solid #ef4444';
+                            color = '#f87171';
+                          } else {
+                            bg = 'rgba(255,255,255,0.01)';
+                            border = '1px solid rgba(255,255,255,0.04)';
+                            color = '#64748b';
+                          }
+                        } else if (isSelected) {
+                          bg = 'rgba(99,102,241,0.18)';
+                          border = '1px solid #6366f1';
+                          color = '#f8fafc';
+                        }
+
                         return (
                           <label
                             key={cIdx}
@@ -559,30 +613,73 @@ function PracticeInner() {
                             style={{
                               display: 'flex',
                               alignItems: 'center',
+                              justifyContent: 'space-between',
                               gap: 12,
-                              padding: '10px 14px',
+                              padding: '12px 16px',
                               borderRadius: 10,
-                              background: isSelected
-                                ? 'rgba(99,102,241,0.18)'
-                                : 'rgba(255,255,255,0.03)',
-                              border: isSelected
-                                ? '1px solid #6366f1'
-                                : '1px solid rgba(255,255,255,0.06)',
+                              background: bg,
+                              border,
                               cursor: fb ? 'default' : 'pointer',
-                              color: isSelected ? '#f8fafc' : '#cbd5e1',
-                              fontSize: '0.9rem',
-                              transition: 'background 0.15s ease',
+                              color,
+                              fontSize: '0.92rem',
+                              transition: 'all 0.15s ease',
                             }}
                           >
-                            <input
-                              type={isMulti ? 'checkbox' : 'radio'}
-                              name={`question-${q.id}`}
-                              checked={isSelected}
-                              disabled={!!fb}
-                              onChange={() => {}}
-                              style={{accentColor: '#6366f1'}}
-                            />
-                            <span>{choice}</span>
+                            <div style={{display: 'flex', alignItems: 'center', gap: 12}}>
+                              <input
+                                type={isMulti ? 'checkbox' : 'radio'}
+                                name={`question-${q.id}`}
+                                checked={isSelected}
+                                disabled={!!fb}
+                                onChange={() => {}}
+                                style={{
+                                  accentColor: fb
+                                    ? isCorrectChoice
+                                      ? '#10b981'
+                                      : isWrongSelection
+                                      ? '#ef4444'
+                                      : '#6366f1'
+                                    : '#6366f1',
+                                }}
+                              />
+                              <span style={{fontWeight: isSelected || isCorrectChoice ? 600 : 400}}>
+                                {choice}
+                              </span>
+                            </div>
+
+                            {/* Status Pills */}
+                            {fb && isCorrectChoice && (
+                              <span
+                                style={{
+                                  fontSize: '0.72rem',
+                                  fontWeight: 700,
+                                  color: '#34d399',
+                                  background: 'rgba(16,185,129,0.15)',
+                                  border: '1px solid rgba(16,185,129,0.3)',
+                                  padding: '2px 8px',
+                                  borderRadius: 6,
+                                  whiteSpace: 'nowrap',
+                                }}
+                              >
+                                ✓ {isSelected ? 'Your Answer (Correct)' : 'Correct Answer'}
+                              </span>
+                            )}
+                            {fb && isWrongSelection && (
+                              <span
+                                style={{
+                                  fontSize: '0.72rem',
+                                  fontWeight: 700,
+                                  color: '#f87171',
+                                  background: 'rgba(239,68,68,0.15)',
+                                  border: '1px solid rgba(239,68,68,0.3)',
+                                  padding: '2px 8px',
+                                  borderRadius: 6,
+                                  whiteSpace: 'nowrap',
+                                }}
+                              >
+                                ✗ Your Answer (Incorrect)
+                              </span>
+                            )}
                           </label>
                         );
                       })}
