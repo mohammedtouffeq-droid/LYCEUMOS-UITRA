@@ -2,23 +2,35 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import {createRequire} from "node:module";
+import {fileURLToPath} from "node:url";
 
-const require = createRequire(import.meta.url);
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const repoRoot = path.resolve(__dirname, "..");
+const webDir = path.join(repoRoot, "apps", "web");
+
 let ts;
 try {
-  ts = require("typescript");
+  ts = createRequire(path.join(webDir, "package.json"))("typescript");
 } catch {
-  const globalCandidates = [
-    "/opt/nvm/versions/node/v22.16.0/lib/node_modules/typescript/lib/typescript.js",
-    "/usr/local/lib/node_modules/typescript/lib/typescript.js",
-  ];
-  const candidate = globalCandidates.find((entry) => fs.existsSync(entry));
-  if (!candidate) throw new Error("TypeScript compiler not installed; run npm install in apps/web.");
-  ts = await import(candidate);
-  ts = ts.default ?? ts;
+  try {
+    ts = createRequire(import.meta.url)("typescript");
+  } catch {
+    const globalCandidates = [
+      path.join(webDir, "node_modules", "typescript", "lib", "typescript.js"),
+      "/opt/nvm/versions/node/v22.16.0/lib/node_modules/typescript/lib/typescript.js",
+      "/usr/local/lib/node_modules/typescript/lib/typescript.js",
+    ];
+    const candidate = globalCandidates.find((entry) => fs.existsSync(entry));
+    if (!candidate) throw new Error("TypeScript compiler not installed; run npm install in apps/web.");
+    ts = await import(candidate);
+    ts = ts.default ?? ts;
+  }
 }
 
-const root = path.resolve(process.cwd(), "apps/web");
+const root = fs.existsSync(path.join(process.cwd(), "app")) 
+  ? process.cwd() 
+  : (fs.existsSync(path.join(process.cwd(), "apps", "web")) ? path.join(process.cwd(), "apps", "web") : webDir);
+
 const files = [];
 function walk(dir){
   for (const entry of fs.readdirSync(dir,{withFileTypes:true})) {
