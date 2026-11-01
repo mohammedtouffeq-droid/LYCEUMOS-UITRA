@@ -2136,8 +2136,10 @@ export async function synthesizeCodexApp(body: any): Promise<CodexProjectResult>
   const geminiKey = process.env.GEMINI_API_KEY || 'AQ.Ab8RN6LxXhyILgBt4K1mo-CzQJCK-JliXLa3-HMeeA5-uuZEfg';
   if (geminiKey) {
     const candidateModels = [
-      'models/gemini-2.0-flash',
-      'models/gemini-1.5-flash'
+      'models/gemini-3.1-flash-lite',
+      'models/gemini-3.5-flash-lite',
+      'models/gemini-flash-latest',
+      'models/gemini-3.8-flash'
     ];
 
     const existingContext = body?.existing_files 
@@ -2168,7 +2170,7 @@ Return ONLY valid JSON with this exact schema:
     for (const model of candidateModels) {
       try {
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 3500);
+        const timeout = setTimeout(() => controller.abort(), 7500);
 
         const url = `https://generativelanguage.googleapis.com/v1beta/${model}:generateContent?key=${geminiKey}`;
         const res = await fetch(url, {

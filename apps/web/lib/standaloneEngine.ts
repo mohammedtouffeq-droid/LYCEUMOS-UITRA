@@ -738,8 +738,10 @@ export async function generateAcademicAiAnswer(question: string, subject?: strin
   if (geminiKey) {
     // Prioritize high-quota, ultra-fast active models first
     const candidateModels = [
-      'models/gemini-2.0-flash',
-      'models/gemini-1.5-flash'
+      'models/gemini-3.1-flash-lite',
+      'models/gemini-3.5-flash-lite',
+      'models/gemini-flash-latest',
+      'models/gemini-3.8-flash'
     ];
 
     let languageDirective = 'Respond in the exact same language and tone as the student. If student writes in friendly Hinglish (Hindi written in Roman/English alphabet), respond in enthusiastic, friendly, motivational Hinglish ("Arrey dost/bhai...", "Dhyan se samjho..."). If in English, respond in inspiring, clear English. If in Arabic script, respond in fluent, eloquent Arabic.';
@@ -767,7 +769,7 @@ TEACHING PEDAGOGY (Richard Feynman + 3Blue1Brown Technique):
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/${model}:generateContent?key=${geminiKey}`;
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 3500);
+        const timeout = setTimeout(() => controller.abort(), 7500);
 
         const res = await fetch(url, {
           method: 'POST',
@@ -825,7 +827,7 @@ Batao bhai, kis specific question ya chapter se shuru karein? Main bilkul simple
     qLower.includes('kya kar sakte') || qLower.includes('kya kar sakti') ||
     qLower.includes('who are you') || qLower.includes('tum kaun') ||
     qLower.includes('features') || qLower.includes('kaise madad') ||
-    qLower.includes('what are you') || qLower.includes('help me')
+    qLower.includes('what are you') || qLower.includes('help me') || qLower.includes('need help') || qLower.includes('some help') || qLower.includes('help')
   ) {
     customAnswer = `## 🚀 Welcome to Lyceum AI — Your Global Academic & Coding OS!
 
@@ -861,7 +863,7 @@ Main aapka 24/7 Socratic Academic Mentor aur AI Pair-Programmer hoon. Chahe Boar
     qLower === 'hello bhai' || qLower === 'hello bhaiii' || qLower === 'hi bhai' ||
     qLower === 'hey bro' || qLower === 'salam bhai' || qLower === 'bhai' ||
     qLower === 'bhaiya' || qLower === 'bro' ||
-    qLower.startsWith('hello ') || qLower.startsWith('hi ') || qLower.startsWith('hey ')
+    qLower.startsWith('hello ') || qLower.startsWith('hi ') || qLower.startsWith('hey ') || qLower.includes('yo') || qLower.includes('dood') || qLower.includes('dude')
   ) {
     if (hasSalam) {
       customAnswer = `## 🎓 Wa Alaikum Assalam Scholar! Welcome to Lyceum AI Academic Mentor!
@@ -1158,6 +1160,20 @@ Let's break down your preparation strategy into high-yield, proven principles:
   }
   // L. NATURAL GEMINI-STYLE EXPLANATION FOR ANY CUSTOM ACADEMIC QUERY
   else {
+    const isAcademic = /(explain|how|what|why|prove|solve|derive|calculate|theorem|law|formula|equation|reaction|exam|definition|difference|summary)/i.test(question);
+    if (!isAcademic && question.trim().split(/\s+/).length <= 5) {
+      customAnswer = `## 👋 Hello Scholar! I'm Lyceum AI Academic Mentor
+
+I am ready to help you with your studies! What concept, problem, or subject would you like to explore today?
+
+### You can ask me:
+- 📐 **Mathematics**: Step-by-step proofs, formulas, and problem solving (Algebra, Trigonometry, Calculus, Geometry).
+- 🔬 **Science & Physics**: Concept breakdowns, circuit analysis, balancing chemical reactions, and laws of motion.
+- 📖 **Curriculum & Exam Prep**: CBSE, ICSE, Cambridge, IB syllabus doubt solving and 100/100 scoring tips.
+- 💻 **Computer Science**: Code explanations, Python algorithms, and debugging.
+
+Feel free to type any specific question or attach an image of your homework/textbook!`;
+    } else {
     customAnswer = `## 🎓 Concept Masterclass: ${question}
 
 Let's break down **"${question}"** with clear, first-principles academic reasoning:
@@ -1176,6 +1192,7 @@ When writing this in your exam, always state the underlying theorem or rule in t
 ---
 💡 **Board Exam 100/100 Examiner Tip:**
 > Always write clean steps with units. Examiners award 0.5 to 1 mark for each valid step even if the final calculation has a minor slip!`;
+  }
   }
 
   return {
