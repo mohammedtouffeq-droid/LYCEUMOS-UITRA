@@ -63,6 +63,7 @@ const enMessages: MessageMap = {
   'nav.futureLab': 'Future Lab',
   'nav.groupCommunity': 'Community',
   'nav.studyRooms': 'Study Rooms',
+  'nav.studio': '⚡ Unified Master Studio (5-in-1)',
   'nav.whiteboard': 'Collaborative Whiteboard',
   'nav.coursePlayer': 'Course Player (LearnHouse)',
   'nav.p2pStudyRoom': 'P2P Video Study Rooms',

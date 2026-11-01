@@ -26,6 +26,7 @@ export const DEFAULT_NAV_GROUPS: NavigationGroup[] = [
     labelKey: 'nav.groupLearn',
     items: [
       {href: '/', labelKey: 'nav.dashboard', icon: 'home'},
+      {href: '/studio', labelKey: 'nav.studio', icon: 'sparkles'},
       {href: '/tutor', labelKey: 'nav.aiTutor', icon: 'sparkles'},
       {href: '/codex', labelKey: 'nav.codex', icon: 'terminal'},
       {href: '/visual-engine', labelKey: 'nav.visualEngine', icon: 'sparkles'},

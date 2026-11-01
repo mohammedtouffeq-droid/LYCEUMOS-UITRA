@@ -130,6 +130,50 @@ export default function Home() {
 
         <HomeHero isGuest={true} />
 
+        {/* ⚡ All-In-One Unified Master Studio Card */}
+        <div style={{
+          margin: '14px 0',
+          padding: '16px 20px',
+          background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.15), rgba(139, 92, 246, 0.15))',
+          borderRadius: '16px',
+          border: '1px solid rgba(56, 189, 248, 0.3)',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '14px'
+        }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span style={{ fontSize: '22px' }}>⚡</span>
+              <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#f8fafc' }}>
+                All-In-One Unified Master Studio
+              </h2>
+              <span style={{ fontSize: '10px', background: 'linear-gradient(135deg, #0284c7, #8b5cf6)', color: '#fff', fontWeight: 800, padding: '2px 8px', borderRadius: '12px' }}>
+                5-IN-1 ONE LINK
+              </span>
+            </div>
+            <p style={{ margin: '4px 0 0 0', fontSize: '12px', color: '#94a3b8' }}>
+              Infinite Whiteboard + Notion Course Studio + P2P Video Call + Yjs CRDT Sync + SM-2 Flashcards connected in one unified pipe.
+            </p>
+          </div>
+          <Link href="/studio" style={{
+            padding: '10px 18px',
+            borderRadius: '10px',
+            background: 'linear-gradient(135deg, #0284c7, #2563eb)',
+            color: '#fff',
+            textDecoration: 'none',
+            fontSize: '13px',
+            fontWeight: 700,
+            boxShadow: '0 4px 16px rgba(2, 132, 199, 0.35)',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px'
+          }}>
+            Launch Unified Studio →
+          </Link>
+        </div>
+
         {/* Super Gamification Engine: Knowledge Flame, Streak Shields, Squad & Quests */}
         <WorldGamificationEngine />
 
@@ -197,6 +241,50 @@ export default function Home() {
 
       {/* Hero Section */}
       <HomeHero isGuest={false} displayName={displayName} />
+
+      {/* ⚡ All-In-One Unified Master Studio Card */}
+      <div style={{
+        margin: '14px 0',
+        padding: '16px 20px',
+        background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.15), rgba(139, 92, 246, 0.15))',
+        borderRadius: '16px',
+        border: '1px solid rgba(56, 189, 248, 0.3)',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: '14px'
+      }}>
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span style={{ fontSize: '22px' }}>⚡</span>
+            <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#f8fafc' }}>
+              All-In-One Unified Master Studio
+            </h2>
+            <span style={{ fontSize: '10px', background: 'linear-gradient(135deg, #0284c7, #8b5cf6)', color: '#fff', fontWeight: 800, padding: '2px 8px', borderRadius: '12px' }}>
+              5-IN-1 ONE LINK
+            </span>
+          </div>
+          <p style={{ margin: '4px 0 0 0', fontSize: '12px', color: '#94a3b8' }}>
+            Infinite Whiteboard + Notion Course Studio + P2P Video Call + Yjs CRDT Sync + SM-2 Flashcards connected in one unified pipe.
+          </p>
+        </div>
+        <Link href="/studio" style={{
+          padding: '10px 18px',
+          borderRadius: '10px',
+          background: 'linear-gradient(135deg, #0284c7, #2563eb)',
+          color: '#fff',
+          textDecoration: 'none',
+          fontSize: '13px',
+          fontWeight: 700,
+          boxShadow: '0 4px 16px rgba(2, 132, 199, 0.35)',
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '6px'
+        }}>
+          Launch Unified Studio →
+        </Link>
+      </div>
 
       {/* Presentation Switcher & Direct Verified Shortcuts */}
       <div
