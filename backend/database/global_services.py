@@ -359,13 +359,12 @@ def _ensure_call_dev_schema():
 
 def init_db():
     _ensure_call_dev_schema()
-    # Development/test convenience only. Production schema changes are applied
-    # through Alembic and are never silently created by the API process.
-    if os.getenv("ENVIRONMENT", "development").lower() not in {"production", "prod"}:
+    from . import core as _db_core
+    is_fallback = getattr(_db_core, "DB_BACKEND_MODE", "") == "sqlite-fallback"
+    # Development/test convenience (and emergency SQLite failover when primary Postgres expires).
+    # Primary production Postgres schema changes are applied through Alembic.
+    if os.getenv("ENVIRONMENT", "development").lower() not in {"production", "prod"} or is_fallback:
         metadata.create_all(engine)
-    # Schema indexes and structural changes belong to Alembic. Seed data is
-    # idempotent and may run on development/test databases only.
-    if os.getenv("ENVIRONMENT", "development").lower() not in {"production", "prod"}:
         _seed_global_curricula()
 
 
@@ -375,12 +374,17 @@ def require_migration_state():
     Deployments must run `alembic upgrade head` before starting API workers.
     This prevents create_all/schema drift from silently becoming production state.
     """
+    from . import core as _db_core
     with engine.connect() as conn:
         try:
             version = conn.exec_driver_sql("SELECT version_num FROM alembic_version LIMIT 1").scalar_one_or_none()
         except Exception as exc:
+            if getattr(_db_core, "DB_BACKEND_MODE", "") == "sqlite-fallback":
+                return
             raise RuntimeError("Production database is not migration-managed; run 'alembic upgrade head'") from exc
         if not version:
+            if getattr(_db_core, "DB_BACKEND_MODE", "") == "sqlite-fallback":
+                return
             raise RuntimeError("Production database has no Alembic revision; run 'alembic upgrade head'")
 
 def _seed_global_curricula():

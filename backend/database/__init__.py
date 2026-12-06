@@ -28,7 +28,7 @@ See REFACTOR_NOTES.md in this package for how the split was done and how
 it was verified against the original file.
 """
 
-from .core import engine, metadata, DATABASE_URL, _default_sqlite_path
+from .core import engine, metadata, DATABASE_URL, _default_sqlite_path, DB_BACKEND_MODE, DB_FALLBACK_REASON
 
 from .schema_core import *
 from .schema_platform import *

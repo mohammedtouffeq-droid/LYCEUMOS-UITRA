@@ -212,7 +212,13 @@ def health_live():
 def health_ready():
     try:
         database.health_check()
-        return {"status": "ready", "database": "ok", "environment": settings.environment, "version": settings.app_version}
+        return {
+            "status": "ready",
+            "database": "ok",
+            "database_mode": getattr(database, "DB_BACKEND_MODE", "unknown"),
+            "environment": settings.environment,
+            "version": settings.app_version,
+        }
     except Exception as exc:
         logger.exception("Readiness check failed")
         return JSONResponse(status_code=503, content={"status": "not_ready", "database": "error", "detail": str(exc)[:200]})
