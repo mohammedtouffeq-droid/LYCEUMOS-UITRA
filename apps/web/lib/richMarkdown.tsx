@@ -8,26 +8,33 @@ import { useRouter } from 'next/navigation';
  * without external KaTeX bundle bloat or broken raw backslashes.
  */
 export function prettifyMath(expr: string): string {
-  let s = expr;
-  // Fractions: \frac{a}{b} -> (a) / (b)
-  for (let i = 0; i < 4; i++) {
-    s = s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, (_, a, b) => {
-      const num = a.length <= 4 ? a : `(${a})`;
-      const den = b.length <= 4 ? b : `(${b})`;
-      return `${num} / ${den}`;
-    });
-  }
-  s = s
+  let s = expr
+    // Unwrap nested inner commands BEFORE matching \frac{num}{den}
     .replace(/\\text\{([^{}]*)\}/g, '$1')
     .replace(/\\mathrm\{([^{}]*)\}/g, '$1')
     .replace(/\\vec\{([^{}]+)\}/g, '$1\u20D7')
     .replace(/\\sqrt\{([^{}]+)\}/g, '√($1)')
+    .replace(/_\{([^{}]+)\}/g, '_$1')
+    .replace(/\^\{([^{}]+)\}/g, '^($1)');
+
+  // Fractions: \frac{a}{b} -> (a) / (b) (run iteratively for nested fractions)
+  for (let i = 0; i < 4; i++) {
+    s = s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, (_, a, b) => {
+      const cleanA = a.trim();
+      const cleanB = b.trim();
+      const num = cleanA.length <= 6 && !cleanA.includes(' ') ? cleanA : `(${cleanA})`;
+      const den = cleanB.length <= 6 && !cleanB.includes(' ') ? cleanB : `(${cleanB})`;
+      return `${num} / ${den}`;
+    });
+  }
+  s = s
     .replace(/\\xrightarrow\{([^{}]*)\}/g, ' —[$1]→ ')
     .replace(/\\longrightarrow/g, ' → ')
     .replace(/\\implies/g, ' ⇒ ')
     .replace(/\\iff/g, ' ⇔ ')
     .replace(/\\to\b/g, ' → ')
     .replace(/\\lim_\{([^{}]+)\}/g, 'lim($1) ')
+    .replace(/\\lim_([^\s]+)/g, 'lim($1) ')
     .replace(/\\sum_\{([^{}]+)\}\^\{([^{}]+)\}/g, '∑[$1 → $2] ')
     .replace(/\\int_\{?([^\s^]+)\}?\^\{?([^\s]+)\}?/g, '∫[$1 → $2] ')
     .replace(/\\int\b/g, '∫ ')
@@ -69,8 +76,6 @@ export function prettifyMath(expr: string): string {
     .replace(/\\left/g, '')
     .replace(/\\right/g, '')
     .replace(/\\begin\{pmatrix\}([\s\S]*?)\\end\{pmatrix\}/g, (_, body) => `[ ${body.replace(/\\\\/g, ' ; ').replace(/&/g, ', ').trim()} ]`)
-    .replace(/\^\{([^{}]+)\}/g, '^($1)')
-    .replace(/_\{([^{}]+)\}/g, '_$1')
     .replace(/\^2\b/g, '²')
     .replace(/\^3\b/g, '³')
     .replace(/\\([a-zA-Z]+)/g, '$1')
