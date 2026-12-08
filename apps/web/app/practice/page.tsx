@@ -1,241 +1,29 @@
 'use client';
 
-import React, {useEffect, useState} from 'react';
-
-interface QuizQuestion {
-  id: string;
-  subject: string;
-  prompt: string;
-  choices: string[];
-  correctIndex: number;
-  explanation: string;
-}
-
-const QUESTION_BANK: Record<string, QuizQuestion[]> = {
-  Physics: [
-    {
-      id: 'p1',
-      subject: 'Physics',
-      prompt: 'A 4 kg object accelerates from rest under a constant net force of 12 N. What is its velocity after 5 seconds?',
-      choices: ['10 m/s', '15 m/s', '20 m/s', '60 m/s'],
-      correctIndex: 1,
-      explanation: 'By Newton Second Law, a = F / m = 12 / 4 = 3 m/s^2. Then v = u + at = 0 + (3)(5) = 15 m/s.',
-    },
-    {
-      id: 'p2',
-      subject: 'Physics',
-      prompt: 'Two resistors of 6 ohm and 3 ohm are connected in parallel across a 12 V battery. What is the total current drawn?',
-      choices: ['2 A', '4 A', '6 A', '9 A'],
-      correctIndex: 2,
-      explanation: 'Parallel resistance R_eq = (6 * 3) / (6 + 3) = 2 ohm. By Ohm Law, I = V / R_eq = 12 / 2 = 6 A.',
-    },
-    {
-      id: 'p3',
-      subject: 'Physics',
-      prompt: 'When light enters glass (n = 1.5) from air (n = 1.0), which property stays constant?',
-      choices: ['Wavelength', 'Speed', 'Frequency', 'Angle relative to normal'],
-      correctIndex: 2,
-      explanation: 'Frequency depends only on the light source. Speed and wavelength both decrease by factor n while frequency remains constant.',
-    },
-    {
-      id: 'p4',
-      subject: 'Physics',
-      prompt: 'A ball is thrown vertically upward at 20 m/s (take g = 10 m/s^2). What maximum height does it reach?',
-      choices: ['10 m', '20 m', '30 m', '40 m'],
-      correctIndex: 1,
-      explanation: 'Using v^2 = u^2 - 2gh with v = 0 at peak: h = u^2 / (2g) = 400 / 20 = 20 m.',
-    },
-    {
-      id: 'p5',
-      subject: 'Physics',
-      prompt: 'If the distance between two point charges is doubled, the electrostatic force between them becomes:',
-      choices: ['Half as large', 'One-fourth as large', 'Twice as large', 'Unchanged'],
-      correctIndex: 1,
-      explanation: 'By Coulomb Law, F is proportional to 1 / r^2. Doubling r reduces the force to 1 / 2^2 = 1/4 of its original value.',
-    },
-  ],
-  Mathematics: [
-    {
-      id: 'm1',
-      subject: 'Mathematics',
-      prompt: 'What is the sum of the roots of the quadratic equation 2x^2 - 7x + 3 = 0?',
-      choices: ['3/2', '7/2', '-7/2', '7'],
-      correctIndex: 1,
-      explanation: 'For ax^2 + bx + c = 0, sum of roots = -b/a = -(-7)/2 = 7/2.',
-    },
-    {
-      id: 'm2',
-      subject: 'Mathematics',
-      prompt: 'What is the derivative of f(x) = 3x^4 - 2x^2 + 5 with respect to x?',
-      choices: ['12x^3 - 4x', '12x^3 - 4x + 5', '3x^3 - 2x', '12x^4 - 4x^2'],
-      correctIndex: 0,
-      explanation: 'Applying the power rule d/dx(x^n) = nx^(n-1): 3(4x^3) - 2(2x) + 0 = 12x^3 - 4x.',
-    },
-    {
-      id: 'm3',
-      subject: 'Mathematics',
-      prompt: 'If sin(theta) = 3/5 and theta is acute, what is cos(theta)?',
-      choices: ['2/5', '3/4', '4/5', '5/4'],
-      correctIndex: 2,
-      explanation: 'Using sin^2(theta) + cos^2(theta) = 1: cos(theta) = sqrt(1 - 9/25) = sqrt(16/25) = 4/5.',
-    },
-    {
-      id: 'm4',
-      subject: 'Mathematics',
-      prompt: 'What is the 10th term of the arithmetic progression 5, 9, 13, 17, ...?',
-      choices: ['37', '41', '45', '49'],
-      correctIndex: 1,
-      explanation: 'a_n = a_1 + (n - 1)d = 5 + (9)(4) = 5 + 36 = 41.',
-    },
-    {
-      id: 'm5',
-      subject: 'Mathematics',
-      prompt: 'Evaluate the definite integral of 2x from x = 1 to x = 4.',
-      choices: ['12', '15', '16', '18'],
-      correctIndex: 1,
-      explanation: 'Antiderivative of 2x is x^2. Evaluated from 1 to 4: 4^2 - 1^2 = 16 - 1 = 15.',
-    },
-  ],
-  'Computer Science': [
-    {
-      id: 'c1',
-      subject: 'Computer Science',
-      prompt: 'What is the worst-case time complexity of Binary Search on a sorted array of N elements?',
-      choices: ['O(1)', 'O(log N)', 'O(N)', 'O(N log N)'],
-      correctIndex: 1,
-      explanation: 'Binary search halves the remaining search interval at each comparison, giving O(log N) worst-case steps.',
-    },
-    {
-      id: 'c2',
-      subject: 'Computer Science',
-      prompt: 'Which data structure follows Last-In, First-Out (LIFO) ordering?',
-      choices: ['Queue', 'Stack', 'Linked List', 'Min-Heap'],
-      correctIndex: 1,
-      explanation: 'A Stack pushes and pops elements from the same top end (LIFO), used in call stacks and undo systems.',
-    },
-    {
-      id: 'c3',
-      subject: 'Computer Science',
-      prompt: 'In HTTP, which status code indicates that authentication is required or failed?',
-      choices: ['200', '301', '401', '503'],
-      correctIndex: 2,
-      explanation: 'HTTP 401 Unauthorized signals missing or invalid authentication credentials.',
-    },
-    {
-      id: 'c4',
-      subject: 'Computer Science',
-      prompt: 'What is the average-case time complexity of inserting or looking up a key in a Hash Table?',
-      choices: ['O(1)', 'O(log N)', 'O(N)', 'O(N^2)'],
-      correctIndex: 0,
-      explanation: 'With a well-distributed hash function and bounded load factor, average lookup and insert run in O(1) constant time.',
-    },
-    {
-      id: 'c5',
-      subject: 'Computer Science',
-      prompt: 'Which sorting algorithm guarantees O(N log N) time even in the worst case?',
-      choices: ['Bubble Sort', 'Insertion Sort', 'Merge Sort', 'Selection Sort'],
-      correctIndex: 2,
-      explanation: 'Merge Sort always splits the array in half and merges in linear time, guaranteeing O(N log N) worst-case performance.',
-    },
-  ],
-  Chemistry: [
-    {
-      id: 'ch1',
-      subject: 'Chemistry',
-      prompt: 'What is the pH of a neutral aqueous solution at 25 degrees Celsius?',
-      choices: ['0', '5', '7', '14'],
-      correctIndex: 2,
-      explanation: 'At 25 C, pure water has [H+] = 10^-7 M, so pH = -log10(10^-7) = 7.',
-    },
-    {
-      id: 'ch2',
-      subject: 'Chemistry',
-      prompt: 'How many valence electrons does a neutral Carbon atom (atomic number 6) have?',
-      choices: ['2', '4', '6', '8'],
-      correctIndex: 1,
-      explanation: 'Carbon electron configuration is 1s^2 2s^2 2p^2, giving 4 electrons in its outermost shell.',
-    },
-    {
-      id: 'ch3',
-      subject: 'Chemistry',
-      prompt: 'Which type of bond forms by sharing pairs of electrons between two non-metal atoms?',
-      choices: ['Ionic bond', 'Covalent bond', 'Metallic bond', 'Hydrogen bond'],
-      correctIndex: 1,
-      explanation: 'Covalent bonds form when non-metal atoms share valence electron pairs to achieve stable octets.',
-    },
-    {
-      id: 'ch4',
-      subject: 'Chemistry',
-      prompt: 'According to Boyle Law at constant temperature, if pressure on an ideal gas doubles, its volume:',
-      choices: ['Doubles', 'Halves', 'Quadruples', 'Stays constant'],
-      correctIndex: 1,
-      explanation: 'P1 * V1 = P2 * V2 at constant T and n. Doubling P cuts V to half.',
-    },
-    {
-      id: 'ch5',
-      subject: 'Chemistry',
-      prompt: 'In the reaction Zn + CuSO4 -> ZnSO4 + Cu, which substance is oxidized?',
-      choices: ['Zn', 'CuSO4', 'SO4^2-', 'Cu'],
-      correctIndex: 0,
-      explanation: 'Zinc loses 2 electrons (Zn -> Zn^2+ + 2e-), so Zn is oxidized while Cu^2+ is reduced.',
-    },
-  ],
-  Biology: [
-    {
-      id: 'b1',
-      subject: 'Biology',
-      prompt: 'Which organelle produces the majority of ATP during aerobic cellular respiration?',
-      choices: ['Ribosome', 'Golgi apparatus', 'Mitochondrion', 'Lysosome'],
-      correctIndex: 2,
-      explanation: 'Mitochondria run the Krebs cycle and oxidative phosphorylation to synthesize most cellular ATP.',
-    },
-    {
-      id: 'b2',
-      subject: 'Biology',
-      prompt: 'In DNA base pairing, Adenine (A) always pairs with:',
-      choices: ['Cytosine (C)', 'Guanine (G)', 'Thymine (T)', 'Uracil (U)'],
-      correctIndex: 2,
-      explanation: 'In double-stranded DNA, A pairs with T via two hydrogen bonds, and G pairs with C via three.',
-    },
-    {
-      id: 'b3',
-      subject: 'Biology',
-      prompt: 'Which tissue transports water and dissolved minerals upward from roots to leaves in vascular plants?',
-      choices: ['Phloem', 'Xylem', 'Epidermis', 'Cortex'],
-      correctIndex: 1,
-      explanation: 'Xylem conducts water and minerals upward through transpiration pull; phloem transports sugars.',
-    },
-    {
-      id: 'b4',
-      subject: 'Biology',
-      prompt: 'How many daughter cells are produced from one parent cell after complete meiosis?',
-      choices: ['2 genetically identical', '2 genetically distinct', '4 genetically distinct haploid', '4 diploid'],
-      correctIndex: 2,
-      explanation: 'Meiosis undergoes two rounds of division (Meiosis I & II), yielding 4 genetically distinct haploid gametes.',
-    },
-    {
-      id: 'b5',
-      subject: 'Biology',
-      prompt: 'Which component of blood is primarily responsible for oxygen transport?',
-      choices: ['Platelets', 'Red blood cells (hemoglobin)', 'White blood cells', 'Plasma fibrinogen'],
-      correctIndex: 1,
-      explanation: 'Red blood cells contain iron-rich hemoglobin that reversibly binds oxygen in the lungs and releases it to tissues.',
-    },
-  ],
-};
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import { PRACTICE_BANK, getAllPracticeQuestions, type DifficultyTier, type PracticeQuestion } from '../../lib/practiceBank';
+import { addFlashcardToDeck, logStudyActivity, recordPracticeResult } from '../../lib/masteryStore';
 
 export default function PracticePage() {
-  const subjects = Object.keys(QUESTION_BANK);
+  const subjects = Object.keys(PRACTICE_BANK);
   const [selectedSubject, setSelectedSubject] = useState<string>('Physics');
+  const [difficultyFilter, setDifficultyFilter] = useState<'All' | DifficultyTier>('All');
+  const [mode, setMode] = useState<'practice' | 'exam'>('practice');
+
   const [customTopic, setCustomTopic] = useState<string>('');
   const [generating, setGenerating] = useState<boolean>(false);
-  const [questions, setQuestions] = useState<QuizQuestion[]>(QUESTION_BANK.Physics);
+
+  const [questions, setQuestions] = useState<PracticeQuestion[]>(PRACTICE_BANK.Physics);
   const [idx, setIdx] = useState<number>(0);
   const [picked, setPicked] = useState<Record<string, number>>({});
+  const [flagged, setFlagged] = useState<Record<string, boolean>>({});
+  const [savedFlashcard, setSavedFlashcard] = useState<Record<string, boolean>>({});
   const [finished, setFinished] = useState<boolean>(false);
-  const [examSprint, setExamSprint] = useState<boolean>(false);
-  const [secondsLeft, setSecondsLeft] = useState<number>(300);
+  const [secondsLeft, setSecondsLeft] = useState<number>(600);
   const [completedTotal, setCompletedTotal] = useState<number>(0);
+
+  const urlInitRef = useRef(false);
 
   useEffect(() => {
     try {
@@ -243,36 +31,65 @@ export default function PracticePage() {
     } catch {}
   }, []);
 
+  // Support URL deep-links: /practice?subject=Physics or /practice?topic=Thermodynamics
   useEffect(() => {
-    if (!examSprint || finished) return;
+    if (urlInitRef.current || typeof window === 'undefined') return;
+    urlInitRef.current = true;
+    const params = new URLSearchParams(window.location.search);
+    const subjParam = params.get('subject');
+    const topicParam = params.get('topic');
+    if (subjParam && PRACTICE_BANK[subjParam]) {
+      startBank(subjParam, 'All', 'practice');
+    } else if (topicParam && topicParam.trim()) {
+      setCustomTopic(topicParam.trim());
+      triggerCustomQuiz(topicParam.trim());
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Countdown timer in Mock Exam mode
+  useEffect(() => {
+    if (mode !== 'exam' || finished) return;
     const t = setInterval(() => {
       setSecondsLeft(prev => {
         if (prev <= 1) {
-          setFinished(true);
+          finishQuiz();
           return 0;
         }
         return prev - 1;
       });
     }, 1000);
     return () => clearInterval(t);
-  }, [examSprint, finished]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, finished]);
 
-  function startBank(subj: string) {
+  function startBank(subj: string, diff: 'All' | DifficultyTier = difficultyFilter, nextMode: 'practice' | 'exam' = mode) {
     setSelectedSubject(subj);
-    setQuestions(QUESTION_BANK[subj] || QUESTION_BANK.Physics);
+    setDifficultyFilter(diff);
+    setMode(nextMode);
+    let pool = subj === 'Full STEM Mock' ? getAllPracticeQuestions() : PRACTICE_BANK[subj] || PRACTICE_BANK.Physics;
+    if (diff !== 'All') {
+      const filtered = pool.filter(q => q.difficulty === diff);
+      if (filtered.length > 0) pool = filtered;
+    }
+    if (nextMode === 'exam') {
+      // Shuffle & cap to 15 realistic exam questions
+      pool = [...pool].sort(() => Math.random() - 0.5).slice(0, Math.min(15, pool.length));
+      setSecondsLeft(pool.length * 60);
+    }
+    setQuestions(pool);
     setIdx(0);
     setPicked({});
+    setFlagged({});
     setFinished(false);
-    setSecondsLeft(300);
   }
 
-  async function generateCustomQuiz(e: React.FormEvent) {
-    e.preventDefault();
-    const topic = customTopic.trim();
+  async function triggerCustomQuiz(topicRaw: string) {
+    const topic = topicRaw.trim();
     if (!topic || generating) return;
     setGenerating(true);
     try {
-      const headers: Record<string, string> = {'Content-Type': 'application/json'};
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
       try {
         const gk = localStorage.getItem('lyceum_gemini_api_key');
         const gr = localStorage.getItem('lyceum_groq_api_key');
@@ -282,24 +99,53 @@ export default function PracticePage() {
       const resp = await fetch('/api/practice/generate', {
         method: 'POST',
         headers,
-        body: JSON.stringify({topic, count: 5}),
+        body: JSON.stringify({ topic, count: 6 }),
       });
       const data = await resp.json();
       if (Array.isArray(data.questions) && data.questions.length > 0) {
+        const mapped: PracticeQuestion[] = data.questions.map((q: any, i: number) => ({
+          id: String(q.id || `custom_${Date.now()}_${i}`),
+          subject: String(q.subject || topic),
+          topic,
+          difficulty: 'Standard',
+          prompt: String(q.prompt || ''),
+          choices: Array.isArray(q.choices) ? q.choices : [],
+          correctIndex: Number(q.correctIndex || 0),
+          explanation: String(q.explanation || ''),
+        }));
         setSelectedSubject(`Custom: ${topic}`);
-        setQuestions(data.questions);
+        setQuestions(mapped);
         setIdx(0);
         setPicked({});
+        setFlagged({});
         setFinished(false);
-        setSecondsLeft(300);
         setCustomTopic('');
       }
     } catch {}
     setGenerating(false);
   }
 
+  function selectOption(q: PracticeQuestion, choiceIndex: number) {
+    if (mode === 'practice' && picked[q.id] !== undefined) return;
+    setPicked(prev => ({ ...prev, [q.id]: choiceIndex }));
+    if (mode === 'practice') {
+      const ok = choiceIndex === q.correctIndex;
+      recordPracticeResult(q.subject, ok, q.topic);
+    }
+  }
+
   function finishQuiz() {
+    if (finished) return;
     setFinished(true);
+    if (mode === 'exam') {
+      questions.forEach(q => {
+        if (picked[q.id] !== undefined) {
+          recordPracticeResult(q.subject, picked[q.id] === q.correctIndex, q.topic);
+        }
+      });
+    }
+    const correct = questions.filter(q => picked[q.id] === q.correctIndex).length;
+    logStudyActivity('Practice', `Completed ${selectedSubject} (${correct}/${questions.length})`, Math.max(2, Math.ceil(questions.length / 2)));
     const next = completedTotal + 1;
     setCompletedTotal(next);
     try {
@@ -307,211 +153,357 @@ export default function PracticePage() {
     } catch {}
   }
 
+  function sendToFlashcards(q: PracticeQuestion) {
+    const ok = addFlashcardToDeck(
+      q.subject,
+      q.prompt,
+      `Correct Answer: ${q.choices[q.correctIndex]}\n\nWhy: ${q.explanation}`
+    );
+    if (ok) {
+      setSavedFlashcard(prev => ({ ...prev, [q.id]: true }));
+    }
+  }
+
   const current = questions[idx];
   const userChoice = current ? picked[current.id] : undefined;
   const correctCount = questions.filter(q => picked[q.id] === q.correctIndex).length;
+  const answeredCount = Object.keys(picked).length;
   const accuracy = questions.length ? Math.round((correctCount / questions.length) * 100) : 0;
   const mins = Math.floor(secondsLeft / 60);
   const secs = String(secondsLeft % 60).padStart(2, '0');
 
+  const topicBreakdown = useMemo(() => {
+    const map: Record<string, { topic: string; correct: number; total: number }> = {};
+    questions.forEach(q => {
+      const k = q.topic || q.subject;
+      if (!map[k]) map[k] = { topic: k, correct: 0, total: 0 };
+      map[k].total += 1;
+      if (picked[q.id] === q.correctIndex) map[k].correct += 1;
+    });
+    return Object.values(map);
+  }, [questions, picked]);
+
   return (
-    <div style={{display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 960, margin: '0 auto'}}>
-      {/* Subject Selector + Custom Topic Generator */}
-      <section className="card" style={{padding: 18, display: 'flex', flexDirection: 'column', gap: 12}}>
-        <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10}}>
-          <div style={{display: 'flex', gap: 6, flexWrap: 'wrap'}}>
-            {subjects.map(subj => (
-              <button
-                key={subj}
-                type="button"
-                className={selectedSubject === subj ? 'btn btn-primary' : 'btn btn-ghost'}
-                style={{padding: '6px 13px', fontSize: 12}}
-                onClick={() => startBank(subj)}
-              >
-                {subj}
-              </button>
-            ))}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 1080, margin: '0 auto' }}>
+      {/* Top Control Deck */}
+      <section className="card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+          <div>
+            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
+              ADAPTIVE PRACTICE &amp; MOCK EXAM ENGINE 2.0 · {getAllPracticeQuestions().length} VERIFIED STEM QUESTIONS
+            </div>
           </div>
-          <div style={{display: 'flex', gap: 8, alignItems: 'center', fontSize: 12}}>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
             <button
               type="button"
-              className={examSprint ? 'btn btn-primary' : 'btn btn-ghost'}
-              style={{padding: '6px 12px', fontSize: 12}}
-              onClick={() => {
-                setExamSprint(s => !s);
-                setSecondsLeft(300);
-              }}
+              className={mode === 'practice' ? 'btn btn-primary' : 'btn btn-ghost'}
+              style={{ padding: '5px 12px', fontSize: 12 }}
+              onClick={() => startBank(selectedSubject.startsWith('Custom:') ? 'Physics' : selectedSubject, difficultyFilter, 'practice')}
             >
-              {examSprint ? `Exam Sprint: ${mins}:${secs}` : 'Enable 5-Min Exam Timer'}
+              Adaptive Practice
             </button>
-            <span className="badge">Completed: {completedTotal}</span>
+            <button
+              type="button"
+              className={mode === 'exam' ? 'btn btn-primary' : 'btn btn-ghost'}
+              style={{ padding: '5px 12px', fontSize: 12 }}
+              onClick={() => startBank('Full STEM Mock', difficultyFilter, 'exam')}
+            >
+              {mode === 'exam' && !finished ? `Mock Exam · ${mins}:${secs}` : 'Start 15-Q Mock Exam'}
+            </button>
+            <span className="badge" style={{ fontSize: 11 }}>
+              Completed: {completedTotal}
+            </span>
           </div>
         </div>
 
-        <form onSubmit={generateCustomQuiz} style={{display: 'flex', gap: 8, flexWrap: 'wrap'}}>
-          <input
-            type="text"
-            className="input"
-            value={customTopic}
-            onChange={e => setCustomTopic(e.target.value)}
-            placeholder="Generate a custom 5-question quiz on ANY chapter (e.g. Thermodynamics, Python Recursion, World War II)..."
-            style={{flex: 1, minWidth: 240, padding: '9px 13px', fontSize: 13}}
-          />
-          <button type="submit" disabled={generating} className="btn btn-primary" style={{padding: '9px 16px', fontSize: 12.5}}>
-            {generating ? 'Generating...' : 'Generate Custom Quiz'}
-          </button>
-        </form>
+        {/* Subject Pills */}
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+          {subjects.map(subj => (
+            <button
+              key={subj}
+              type="button"
+              className={selectedSubject === subj ? 'btn btn-primary' : 'btn btn-ghost'}
+              style={{ padding: '5px 12px', fontSize: 12 }}
+              onClick={() => startBank(subj, difficultyFilter, mode)}
+            >
+              {subj} ({PRACTICE_BANK[subj].length})
+            </button>
+          ))}
+        </div>
+
+        {/* Difficulty + Custom AI Topic Generator */}
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'wrap' }}>
+            <span style={{ fontSize: 11, color: 'var(--ly-color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', marginRight: 4 }}>
+              Difficulty:
+            </span>
+            {(['All', 'Foundation', 'Standard', 'Olympiad'] as const).map(tier => (
+              <button
+                key={tier}
+                type="button"
+                className={difficultyFilter === tier ? 'btn btn-primary' : 'btn btn-ghost'}
+                style={{ padding: '4px 10px', fontSize: 11.5 }}
+                onClick={() => startBank(selectedSubject.startsWith('Custom:') ? 'Physics' : selectedSubject, tier, mode)}
+              >
+                {tier}
+              </button>
+            ))}
+          </div>
+
+          <form
+            onSubmit={e => {
+              e.preventDefault();
+              triggerCustomQuiz(customTopic);
+            }}
+            style={{ display: 'flex', gap: 6, flex: 1, minWidth: 260, maxWidth: 440 }}
+          >
+            <input
+              className="input"
+              style={{ flex: 1, padding: '7px 11px', fontSize: 12.5, borderRadius: 9 }}
+              value={customTopic}
+              onChange={e => setCustomTopic(e.target.value)}
+              placeholder="Generate AI quiz on any topic (e.g. Organic Chemistry)..."
+            />
+            <button type="submit" className="btn btn-primary" disabled={generating} style={{ padding: '7px 14px', fontSize: 12 }}>
+              {generating ? 'Building...' : 'Generate'}
+            </button>
+          </form>
+        </div>
       </section>
 
-      {/* Active Question OR Summary */}
-      {!finished && current ? (
-        <section className="card" style={{padding: 24, display: 'flex', flexDirection: 'column', gap: 16}}>
-          <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12, color: 'var(--ly-color-text-muted)', fontFamily: 'var(--ly-font-family-mono)'}}>
-            <span>{selectedSubject}</span>
-            <span>
-              Question {idx + 1} / {questions.length}
-            </span>
-          </div>
-
-          <div className="bar">
-            <i style={{width: `${Math.round(((idx + 1) / questions.length) * 100)}%`}} />
-          </div>
-
-          <h2 style={{margin: 0, fontSize: 19, fontWeight: 700, lineHeight: 1.45, letterSpacing: '-0.015em'}}>
-            {current.prompt}
-          </h2>
-
-          <div style={{display: 'grid', gap: 10}}>
-            {current.choices.map((ch, cIdx) => {
-              const isSelected = userChoice === cIdx;
-              const isAnswered = userChoice !== undefined;
-              const isCorrect = cIdx === current.correctIndex;
-              let statusLabel = '';
-              if (isAnswered && isCorrect) statusLabel = 'CORRECT';
-              else if (isAnswered && isSelected && !isCorrect) statusLabel = 'INCORRECT';
-
-              return (
-                <button
-                  key={cIdx}
-                  type="button"
-                  disabled={isAnswered}
-                  onClick={() => setPicked(prev => ({...prev, [current.id]: cIdx}))}
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    gap: 12,
-                    padding: '13px 16px',
-                    borderRadius: 12,
-                    textAlign: 'left',
-                    cursor: isAnswered ? 'default' : 'pointer',
-                    background: isSelected
-                      ? 'var(--ly-color-surface-active)'
-                      : 'var(--ly-color-surface-inset)',
-                    border:
-                      isAnswered && isCorrect
-                        ? '2px solid var(--ly-color-text-primary)'
-                        : isSelected
-                          ? '1px solid var(--ly-color-border-strong)'
-                          : '1px solid var(--ly-color-border-default)',
-                    color: 'var(--ly-color-text-primary)',
-                    fontSize: 14,
-                  }}
-                >
-                  <span>
-                    <strong style={{marginRight: 10, fontFamily: 'var(--ly-font-family-mono)', opacity: 0.6}}>
-                      {String.fromCharCode(65 + cIdx)}.
-                    </strong>
-                    {ch}
-                  </span>
-                  {statusLabel && <span className="badge">{statusLabel}</span>}
-                </button>
-              );
-            })}
-          </div>
-
-          {userChoice !== undefined && (
-            <div
-              style={{
-                padding: '14px 16px',
-                borderRadius: 12,
-                border: '1px solid var(--ly-color-border-strong)',
-                background: 'var(--ly-color-surface-inset)',
-                fontSize: 13.5,
-                lineHeight: 1.6,
-              }}
-            >
-              <div style={{fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 4, color: 'var(--ly-color-text-muted)'}}>
-                {userChoice === current.correctIndex ? 'VERIFIED CORRECT — EXPLANATION' : 'STEP-BY-STEP EXPLANATION'}
+      {/* Active Quiz or Diagnostic Score Report */}
+      {finished ? (
+        <section className="card" style={{ padding: 26, display: 'flex', flexDirection: 'column', gap: 18 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 14 }}>
+            <div>
+              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
+                DIAGNOSTIC PERFORMANCE REPORT · {selectedSubject}
               </div>
-              {current.explanation}
+              <h2 style={{ fontSize: 30, fontWeight: 700, margin: '6px 0 4px' }}>
+                {correctCount} / {questions.length} Correct ({accuracy}%)
+              </h2>
+              <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ly-color-text-secondary)' }}>
+                {accuracy >= 85
+                  ? 'Mastery verified. Your Mastery Graph on Command Home has been updated.'
+                  : 'Review missed items below and click "Save to Flashcards" to lock them into your SM-2 review queue.'}
+              </p>
             </div>
-          )}
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button type="button" className="btn btn-ghost" style={{ padding: '8px 14px', fontSize: 12 }} onClick={() => window.print()}>
+                Print Report
+              </button>
+              <button type="button" className="btn btn-primary" style={{ padding: '8px 16px', fontSize: 12 }} onClick={() => startBank(selectedSubject.startsWith('Custom:') ? 'Physics' : selectedSubject, difficultyFilter, mode)}>
+                New Session
+              </button>
+            </div>
+          </div>
 
-          <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 4}}>
-            <button
-              type="button"
-              className="btn btn-ghost"
-              disabled={idx === 0}
-              onClick={() => setIdx(i => Math.max(0, i - 1))}
-              style={{padding: '9px 16px', fontSize: 12.5}}
-            >
-              Previous
-            </button>
-            {idx < questions.length - 1 ? (
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => setIdx(i => i + 1)}
-                style={{padding: '9px 20px', fontSize: 12.5}}
-              >
-                Next Question
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={finishQuiz}
-                style={{padding: '9px 20px', fontSize: 12.5}}
-              >
-                Finish &amp; Score
-              </button>
-            )}
-          </div>
-        </section>
-      ) : (
-        <section className="card" style={{padding: 28, display: 'flex', flexDirection: 'column', gap: 16}}>
-          <div style={{fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)'}}>
-            SESSION REPORT · {selectedSubject}
-          </div>
-          <h2 style={{margin: 0, fontSize: 32, fontWeight: 700, letterSpacing: '-0.03em'}}>
-            {accuracy}% Accuracy ({correctCount} / {questions.length})
-          </h2>
-          <div style={{display: 'flex', flexDirection: 'column', gap: 10}}>
-            {questions.map((q, i) => {
-              const ok = picked[q.id] === q.correctIndex;
+          {/* Topic Accuracy Bars */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 10 }}>
+            {topicBreakdown.map(tb => {
+              const pct = Math.round((tb.correct / Math.max(1, tb.total)) * 100);
               return (
-                <div key={q.id} style={{padding: '12px 14px', borderRadius: 12, border: '1px solid var(--ly-color-border-default)', background: 'var(--ly-color-surface-inset)'}}>
-                  <div style={{display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 13, fontWeight: 600}}>
-                    <span>
-                      {i + 1}. {q.prompt}
-                    </span>
-                    <span className="badge">{ok ? 'PASS' : 'REVIEW'}</span>
+                <div key={tb.topic} style={{ padding: 12, borderRadius: 10, border: '1px solid var(--ly-color-border-default)', background: 'var(--ly-color-surface-inset)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 600 }}>
+                    <span>{tb.topic}</span>
+                    <span style={{ fontFamily: 'var(--ly-font-family-mono)' }}>{pct}%</span>
                   </div>
-                  <div style={{fontSize: 12.5, color: 'var(--ly-color-text-secondary)', marginTop: 6}}>
-                    Answer: <strong>{q.choices[q.correctIndex]}</strong> — {q.explanation}
+                  <div style={{ height: 5, borderRadius: 999, background: 'var(--ly-color-surface-default)', marginTop: 8, overflow: 'hidden' }}>
+                    <div style={{ width: `${pct}%`, height: '100%', background: 'var(--ly-color-primary-base)' }} />
                   </div>
                 </div>
               );
             })}
           </div>
-          <div>
-            <button type="button" className="btn btn-primary" style={{padding: '10px 20px', fontSize: 13}} onClick={() => startBank(subjects.includes(selectedSubject) ? selectedSubject : 'Physics')}>
-              Retry Practice Session
-            </button>
+
+          {/* Itemized Mistake Review + Flashcard Sync */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
+              FULL QUESTION REVIEW
+            </div>
+            {questions.map((q, qi) => {
+              const chosen = picked[q.id];
+              const isOk = chosen === q.correctIndex;
+              return (
+                <div key={q.id} style={{ padding: 14, borderRadius: 10, border: '1px solid var(--ly-color-border-default)', background: 'var(--ly-color-surface-inset)', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: 11, fontFamily: 'var(--ly-font-family-mono)', fontWeight: 700 }}>
+                      Q{qi + 1} · {isOk ? 'CORRECT' : 'MISSED'} · {q.topic} ({q.difficulty})
+                    </span>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <button type="button" className="btn btn-ghost" style={{ padding: '4px 10px', fontSize: 11 }} onClick={() => sendToFlashcards(q)}>
+                        {savedFlashcard[q.id] ? 'Saved to Flashcards' : 'Save to Flashcards'}
+                      </button>
+                      <Link href={`/tutor?q=${encodeURIComponent(`Explain this problem step by step: ${q.prompt}`)}`} className="btn btn-ghost" style={{ padding: '4px 10px', fontSize: 11 }}>
+                        Ask AI Tutor
+                      </Link>
+                    </div>
+                  </div>
+                  <div style={{ fontSize: 13.5, fontWeight: 600 }}>{q.prompt}</div>
+                  <div style={{ fontSize: 12.5, color: 'var(--ly-color-text-secondary)' }}>
+                    Correct: <strong>{q.choices[q.correctIndex]}</strong>
+                    {!isOk && chosen !== undefined && <> · Your choice: {q.choices[chosen]}</>}
+                  </div>
+                  <div style={{ fontSize: 12.5, color: 'var(--ly-color-text-muted)', lineHeight: 1.55 }}>{q.explanation}</div>
+                </div>
+              );
+            })}
           </div>
         </section>
-      )}
+      ) : current ? (
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 230px', gap: 16, alignItems: 'start' }}>
+          {/* Main Question Card */}
+          <section className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 11.5, fontFamily: 'var(--ly-font-family-mono)', color: 'var(--ly-color-text-muted)' }}>
+                <span>QUESTION {idx + 1} OF {questions.length}</span>
+                <span>·</span>
+                <span>{current.topic.toUpperCase()}</span>
+                <span>·</span>
+                <span className="badge" style={{ padding: '2px 8px', fontSize: 10.5 }}>{current.difficulty}</span>
+              </div>
+              <button
+                type="button"
+                className={flagged[current.id] ? 'btn btn-primary' : 'btn btn-ghost'}
+                style={{ padding: '4px 10px', fontSize: 11 }}
+                onClick={() => setFlagged(prev => ({ ...prev, [current.id]: !prev[current.id] }))}
+              >
+                {flagged[current.id] ? 'Flagged' : 'Flag for Review'}
+              </button>
+            </div>
+
+            <div style={{ height: 4, borderRadius: 999, background: 'var(--ly-color-surface-inset)', overflow: 'hidden' }}>
+              <div style={{ width: `${Math.round(((idx + 1) / questions.length) * 100)}%`, height: '100%', background: 'var(--ly-color-primary-base)', transition: 'width 0.2s' }} />
+            </div>
+
+            <h2 style={{ fontSize: 19, fontWeight: 700, lineHeight: 1.45, margin: 0 }}>{current.prompt}</h2>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
+              {current.choices.map((choice, ci) => {
+                const isSelected = userChoice === ci;
+                const reveal = mode === 'practice' && userChoice !== undefined;
+                const isCorrect = ci === current.correctIndex;
+                return (
+                  <button
+                    key={ci}
+                    type="button"
+                    onClick={() => selectOption(current, ci)}
+                    style={{
+                      textAlign: 'left',
+                      padding: '13px 16px',
+                      borderRadius: 11,
+                      cursor: reveal ? 'default' : 'pointer',
+                      border:
+                        reveal && isCorrect
+                          ? '2px solid var(--ly-color-primary-base)'
+                          : isSelected
+                          ? '2px solid var(--ly-color-border-strong)'
+                          : '1px solid var(--ly-color-border-default)',
+                      background: isSelected ? 'var(--ly-color-surface-active)' : 'var(--ly-color-surface-inset)',
+                      color: 'var(--ly-color-text-primary)',
+                      fontSize: 14,
+                      fontWeight: isSelected || (reveal && isCorrect) ? 600 : 400,
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: 10,
+                    }}
+                  >
+                    <span>
+                      <strong style={{ marginRight: 10, fontFamily: 'var(--ly-font-family-mono)', opacity: 0.7 }}>
+                        {String.fromCharCode(65 + ci)}.
+                      </strong>
+                      {choice}
+                    </span>
+                    {reveal && isCorrect && <span style={{ fontSize: 11, fontFamily: 'var(--ly-font-family-mono)', fontWeight: 700 }}>CORRECT</span>}
+                    {reveal && isSelected && !isCorrect && <span style={{ fontSize: 11, fontFamily: 'var(--ly-font-family-mono)', opacity: 0.75 }}>YOUR CHOICE</span>}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Instant First-Principles Explanation in Adaptive Practice Mode */}
+            {mode === 'practice' && userChoice !== undefined && (
+              <div style={{ padding: 14, borderRadius: 11, border: '1px solid var(--ly-color-border-default)', background: 'var(--ly-color-surface-subtle)', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                  <span style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                    {userChoice === current.correctIndex ? 'Correct — First-Principles Verification' : 'Review Concept — Step-by-Step'}
+                  </span>
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    <button type="button" className="btn btn-ghost" style={{ padding: '4px 10px', fontSize: 11 }} onClick={() => sendToFlashcards(current)}>
+                      {savedFlashcard[current.id] ? 'Saved to Flashcards' : 'Save to Flashcards'}
+                    </button>
+                    <Link href={`/tutor?q=${encodeURIComponent(`Explain this problem deeply: ${current.prompt}`)}`} className="btn btn-ghost" style={{ padding: '4px 10px', fontSize: 11 }}>
+                      Ask AI Tutor
+                    </Link>
+                  </div>
+                </div>
+                <div style={{ fontSize: 13.5, lineHeight: 1.6, color: 'var(--ly-color-text-secondary)' }}>{current.explanation}</div>
+              </div>
+            )}
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 }}>
+              <button type="button" className="btn btn-ghost" disabled={idx === 0} style={{ padding: '8px 15px', fontSize: 12.5 }} onClick={() => setIdx(i => Math.max(0, i - 1))}>
+                Previous
+              </button>
+              {idx < questions.length - 1 ? (
+                <button type="button" className="btn btn-primary" style={{ padding: '8px 18px', fontSize: 12.5 }} onClick={() => setIdx(i => Math.min(questions.length - 1, i + 1))}>
+                  Next Question
+                </button>
+              ) : (
+                <button type="button" className="btn btn-primary" style={{ padding: '8px 18px', fontSize: 12.5 }} onClick={finishQuiz}>
+                  Submit &amp; View Diagnostic Report
+                </button>
+              )}
+            </div>
+          </section>
+
+          {/* Right Question Palette Navigator */}
+          <aside className="card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
+              QUESTION PALETTE
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
+              {questions.map((q, qi) => {
+                const isCur = qi === idx;
+                const isAns = picked[q.id] !== undefined;
+                const isFlg = flagged[q.id];
+                return (
+                  <button
+                    key={q.id}
+                    type="button"
+                    onClick={() => setIdx(qi)}
+                    style={{
+                      padding: '7px 0',
+                      borderRadius: 7,
+                      fontFamily: 'var(--ly-font-family-mono)',
+                      fontSize: 12,
+                      fontWeight: isCur ? 700 : 500,
+                      cursor: 'pointer',
+                      background: isCur
+                        ? 'var(--ly-color-primary-base)'
+                        : isAns
+                        ? 'var(--ly-color-surface-active)'
+                        : 'var(--ly-color-surface-inset)',
+                      color: isCur ? 'var(--ly-color-primary-contrast)' : 'var(--ly-color-text-primary)',
+                      border: isFlg ? '2px dashed var(--ly-color-border-strong)' : '1px solid var(--ly-color-border-default)',
+                    }}
+                  >
+                    {qi + 1}
+                  </button>
+                );
+              })}
+            </div>
+            <div style={{ fontSize: 11.5, color: 'var(--ly-color-text-muted)', display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <div>Answered: {answeredCount} / {questions.length}</div>
+              <div>Flagged: {Object.values(flagged).filter(Boolean).length}</div>
+            </div>
+            <button type="button" className="btn btn-ghost" style={{ padding: '7px 10px', fontSize: 11.5 }} onClick={finishQuiz}>
+              Finish &amp; Grade Now
+            </button>
+          </aside>
+        </div>
+      ) : null}
     </div>
   );
 }

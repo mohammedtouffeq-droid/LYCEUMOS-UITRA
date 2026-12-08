@@ -229,7 +229,44 @@ export default function VideoLecturesPage() {
         </div>
       </section>
 
-        {/* Quick Topic & Language Chips */}
+      {/* Continue Watching Shelf */}
+      {!showHistoryOnly && watchHistory.length > 0 && (
+        <section style={{ padding: '12px 14px', borderRadius: 12, background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+            <span style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+              Continue Watching ({watchHistory.length})
+            </span>
+            <button type="button" onClick={() => setShowHistoryOnly(true)} style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', fontSize: '0.76rem', cursor: 'pointer', textDecoration: 'underline' }}>
+              View All
+            </button>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 10 }}>
+            {watchHistory.slice(0, 4).map(item => (
+              <div
+                key={`cw_${item.id}`}
+                onClick={() => handleSelectLecture(item)}
+                style={{ display: 'flex', gap: 10, alignItems: 'center', padding: 8, borderRadius: 9, background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', cursor: 'pointer' }}
+              >
+                <img
+                  src={item.thumbnail_url || `https://i.ytimg.com/vi/${item.youtube_video_id}/hqdefault.jpg`}
+                  alt=""
+                  style={{ width: 72, height: 42, objectFit: 'cover', borderRadius: 6, flexShrink: 0 }}
+                />
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: '0.8rem', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {item.original_title}
+                  </div>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                    {item.subject} · {item.language}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Quick Topic & Language Chips */}
         <div style={{ margin: '12px 0 14px', display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
           <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', marginRight: 4 }}>
             Quick Filters

@@ -38,11 +38,12 @@ export const DEFAULT_NAV_GROUPS: NavigationGroup[] = [
     labelKey: 'nav.groupExplore',
     labelOverride: 'Learning Studios',
     items: [
+      {href: '/labs', labelKey: 'nav.studio', labelOverride: 'STEM Visual Labs', icon: 'compass'},
       {href: '/video-lectures', labelKey: 'nav.videoLectures', labelOverride: 'Video Lectures', icon: 'video'},
       {href: '/practice', labelKey: 'nav.practice', labelOverride: 'Practice & Exams', icon: 'check'},
       {href: '/flashcards', labelKey: 'nav.flashcards', labelOverride: 'Flashcards', icon: 'layers'},
       {href: '/study-timer', labelKey: 'nav.studyTimer', labelOverride: 'Focus & Notes', icon: 'clock'},
-      {href: '/studio', labelKey: 'nav.studio', labelOverride: 'Whiteboard Studio', icon: 'compass'},
+      {href: '/studio', labelKey: 'nav.studio', labelOverride: 'Whiteboard Studio', icon: 'square'},
     ],
   },
   {

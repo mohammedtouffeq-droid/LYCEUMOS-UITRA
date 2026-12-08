@@ -1,6 +1,7 @@
 'use client';
 
 import React, {useEffect, useState} from 'react';
+import {logStudyActivity} from '../../lib/masteryStore';
 
 interface Flashcard {
   id: string;
@@ -69,9 +70,10 @@ export default function FlashcardsPage() {
   function rateCard(delta: number) {
     if (!current) return;
     const next = cards.map(c =>
-      c.id === current.id ? {...c, mastery: Math.max(0, Math.min(5, c.mastery + delta))} : c
+      c.id === current.id ? {...c, mastery: Math.max(0, Math.min(5, (c.mastery ?? 0) + delta))} : c
     );
     saveCards(next);
+    logStudyActivity('Flashcards', `Reviewed card in ${current.deck}`, 1);
     setFlipped(false);
     setIndex(i => (i + 1) % Math.max(1, visible.length));
   }

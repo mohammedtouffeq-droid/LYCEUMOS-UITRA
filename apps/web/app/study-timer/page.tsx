@@ -1,6 +1,7 @@
 'use client';
 
 import React, {useEffect, useRef, useState} from 'react';
+import {recordFocusMinutes} from '../../lib/masteryStore';
 
 interface StudyNote {
   id: string;
@@ -81,6 +82,7 @@ export default function FocusTimerNotesPage() {
           if (!completedFlagRef.current) {
             completedFlagRef.current = true;
             playSoftChime();
+            recordFocusMinutes(Math.max(1, Math.round(totalSec / 60)), 'Deep Focus Block');
             setSessions(s => {
               const next = s + 1;
               try {

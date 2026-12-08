@@ -1,91 +1,134 @@
 'use client';
 
-import React, {useEffect, useRef, useState} from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { RichAcademicMarkdown } from '../../lib/richMarkdown';
+import { addFlashcardToDeck, logStudyActivity } from '../../lib/masteryStore';
 
 interface ChatMsg {
   id: string;
-  role: 'ai' | 'user';
+  role: 'user' | 'ai';
   text: string;
   image?: string;
   provider?: string;
+  subject?: string;
+  followUps?: string[];
+  questionRef?: string;
   time: string;
 }
 
-const SUGGESTIONS = [
-  "Explain Newton's laws of motion with one real-world numerical problem",
-  'Derive the quadratic formula step by step and solve x^2 - 5x + 6 = 0',
-  'Explain Big-O time complexity of Binary Search vs Linear Search',
-  'Compare mitosis and meiosis in a clear revision summary',
-];
-
-const PERSONAS = [
-  ['academic_mentor', 'Academic Mentor'],
-  ['exam_master', 'Exam Master'],
-  ['socratic_guide', 'Socratic Guide'],
-];
-
-const LANGUAGES = ['English', 'Hindi', 'Hinglish', 'Telugu'];
-
-function cleanMath(raw: string): string {
-  return String(raw || '')
-    .replace(/\$\$([\s\S]*?)\$\$/g, (_, m) => `\n${m.trim()}\n`)
-    .replace(/\$([^$]+)\$/g, (_, m) => m.trim())
-    .replace(/\\times\b/g, '×')
-    .replace(/\\div\b/g, '÷')
-    .replace(/\\pm\b/g, '±')
-    .replace(/\\leq?\b/g, '≤')
-    .replace(/\\geq?\b/g, '≥')
-    .replace(/\\neq\b/g, '≠')
-    .replace(/\\pi\b/g, 'π')
-    .replace(/\\sqrt\{([^}]+)\}/g, '√($1)')
-    .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '($1 / $2)');
+interface TutorThread {
+  id: string;
+  title: string;
+  updatedAt: string;
+  messages: ChatMsg[];
 }
 
-const STORAGE_KEY = 'lyceum_tutor_v26_history';
+const THREADS_KEY = 'lyceum_tutor_threads_v27';
+
+const STARTER_PROMPTS = [
+  'Derive the quadratic formula and explain the discriminant with an example',
+  'Explain Newton Second Law and solve a friction block problem step by step',
+  'Compare Binary Search vs Merge Sort with Big-O complexity and Python code',
+  'Explain Laws of Thermodynamics and Carnot engine efficiency',
+  'Explain DNA transcription, translation, and aerobic cellular respiration',
+];
+
+function createWelcomeMessage(): ChatMsg {
+  return {
+    id: `welcome_${Date.now()}`,
+    role: 'ai',
+    text: `## Lyceum AI Academic Tutor 2.0
+
+Ask any question across **Physics, Mathematics, Computer Science, Chemistry, Biology, or Board/Competitive Exams**.
+
+- **Formatted Equations & Code:** Equations render cleanly, and every code snippet can launch directly inside **CoderX Ultra**.
+- **Connected Learning Loop:** Turn any answer into an **SM-2 Flashcard** or a **Practice Quiz** in one click.
+- **Full Vision & Generative AI:** Connect a free \$0 Gemini or Groq key in **Settings** for custom derivations and homework photo analysis.`,
+    provider: 'Lyceum Academic Engine',
+    followUps: [
+      'Explain derivatives and the Chain Rule with a worked example',
+      'Explain Fourier Series and square wave harmonics',
+      'Explain Dynamic Programming vs Recursion in Python',
+    ],
+    time: 'Ready',
+  };
+}
+
+function createFreshThread(): TutorThread {
+  return {
+    id: `th_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    title: 'New Study Session',
+    updatedAt: new Date().toISOString(),
+    messages: [createWelcomeMessage()],
+  };
+}
 
 export default function TutorPage() {
-  const [messages, setMessages] = useState<ChatMsg[]>([
-    {
-      id: 'welcome',
-      role: 'ai',
-      text: 'Welcome to Lyceum AI Academic Tutor. Ask any question across Physics, Mathematics, Computer Science, Chemistry, or Biology — or attach a photo of a problem for step-by-step guidance.',
-      provider: 'Lyceum Tutor',
-      time: '',
-    },
-  ]);
+  const [threads, setThreads] = useState<TutorThread[]>([]);
+  const [activeId, setActiveId] = useState<string>('');
   const [input, setInput] = useState('');
-  const [persona, setPersona] = useState('academic_mentor');
+  const [persona, setPersona] = useState<'Professor' | 'Socratic' | 'Exam Coach' | 'Scientist'>('Professor');
   const [language, setLanguage] = useState('English');
-  const [level, setLevel] = useState<'basic' | 'intermediate' | 'advanced'>('intermediate');
+  const [level, setLevel] = useState('Standard');
   const [attachedImg, setAttachedImg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [hasKey, setHasKey] = useState(false);
+  const [savedCardId, setSavedCardId] = useState<string | null>(null);
+  const [showSidebar, setShowSidebar] = useState<boolean>(true);
+
   const endRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const autoQueryHandledRef = useRef<boolean>(false);
 
+  // Load persisted threads
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = localStorage.getItem(THREADS_KEY);
       if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) setMessages(parsed);
+        const parsed: TutorThread[] = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setThreads(parsed);
+          setActiveId(parsed[0].id);
+          return;
+        }
       }
-      const gk = localStorage.getItem('lyceum_gemini_api_key');
-      const gr = localStorage.getItem('lyceum_groq_api_key');
-      setHasKey(Boolean(gk || gr));
     } catch {}
+    const initial = createFreshThread();
+    setThreads([initial]);
+    setActiveId(initial.id);
   }, []);
 
+  // Persist threads
+  useEffect(() => {
+    if (threads.length === 0) return;
+    try {
+      localStorage.setItem(THREADS_KEY, JSON.stringify(threads.slice(0, 20)));
+    } catch {}
+  }, [threads]);
+
+  const activeThread = threads.find(t => t.id === activeId) || threads[0];
+  const messages = activeThread?.messages || [];
+
+  // Auto-run query param /tutor?q=... (from STEM Visual Labs or Lectures)
+  useEffect(() => {
+    if (autoQueryHandledRef.current || !activeThread) return;
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get('q');
+    if (q && q.trim()) {
+      autoQueryHandledRef.current = true;
+      sendMessage(q.trim());
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeThread?.id]);
+
+  // Only scroll when conversation advances (prevents header jump on initial load)
   useEffect(() => {
     if (messages.length > 1) {
-      endRef.current?.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+      endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
-    try {
-      if (messages.length > 0) localStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-50)));
-    } catch {}
-  }, [messages]);
+  }, [messages.length]);
 
   function onAttachImage(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
@@ -96,27 +139,77 @@ export default function TutorPage() {
     e.target.value = '';
   }
 
+  function newThread() {
+    const fresh = createFreshThread();
+    setThreads(prev => [fresh, ...prev].slice(0, 20));
+    setActiveId(fresh.id);
+  }
+
+  function deleteThread(id: string) {
+    setThreads(prev => {
+      const next = prev.filter(t => t.id !== id);
+      if (next.length === 0) {
+        const fresh = createFreshThread();
+        setActiveId(fresh.id);
+        return [fresh];
+      }
+      if (activeId === id) setActiveId(next[0].id);
+      return next;
+    });
+  }
+
+  function exportThreadMarkdown() {
+    if (!activeThread) return;
+    const md = [
+      `# ${activeThread.title}`,
+      `Exported from Lyceum OS AI Tutor · ${new Date().toLocaleString()}`,
+      '',
+      ...activeThread.messages.map(m => `### ${m.role === 'user' ? 'Question' : `Lyceum AI (${m.provider || 'Academic Engine'})`}\n\n${m.text}\n`),
+    ].join('\n');
+    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `lyceum-tutor-${activeThread.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32)}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   async function sendMessage(customText?: string) {
     const prompt = (customText || input).trim();
-    if ((!prompt && !attachedImg) || busy) return;
+    if ((!prompt && !attachedImg) || busy || !activeThread) return;
 
-    const now = new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+    const targetThreadId = activeThread.id;
+    const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const imgToSend = attachedImg;
     setInput('');
     setAttachedImg(null);
     setBusy(true);
 
+    const userText = prompt || 'Analyze this attached study image step by step.';
     const userMsg: ChatMsg = {
       id: `u_${Date.now()}`,
       role: 'user',
-      text: prompt || 'Analyze this attached study image step by step.',
+      text: userText,
       image: imgToSend || undefined,
       time: now,
     };
-    setMessages(prev => [...prev, userMsg]);
+
+    setThreads(prev =>
+      prev.map(th => {
+        if (th.id !== targetThreadId) return th;
+        const nextTitle = th.title === 'New Study Session' ? userText.slice(0, 42) : th.title;
+        return {
+          ...th,
+          title: nextTitle,
+          updatedAt: new Date().toISOString(),
+          messages: [...th.messages, userMsg],
+        };
+      })
+    );
 
     try {
-      const headers: Record<string, string> = {'Content-Type': 'application/json'};
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
       try {
         const gk = localStorage.getItem('lyceum_gemini_api_key');
         const gr = localStorage.getItem('lyceum_groq_api_key');
@@ -124,12 +217,15 @@ export default function TutorPage() {
         if (gr) headers['X-Groq-Key'] = gr;
       } catch {}
 
-      const historyPayload = messages.slice(-8).map(m => ({role: m.role === 'user' ? 'user' : 'assistant', content: m.text}));
+      const historyPayload = messages
+        .slice(-8)
+        .map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text }));
+
       const resp = await fetch('/api/tutor/chat', {
         method: 'POST',
         headers,
         body: JSON.stringify({
-          prompt: userMsg.text,
+          prompt: userText,
           persona,
           language,
           level,
@@ -138,188 +234,364 @@ export default function TutorPage() {
         }),
       });
       const data = await resp.json();
-      const replyText = cleanMath(data.reply || data.answer || data.message || 'Unable to generate response. Please try again.');
-      setMessages(prev => [
-        ...prev,
-        {
-          id: `a_${Date.now()}`,
-          role: 'ai',
-          text: replyText,
-          provider: data.provider || 'Lyceum Academic Engine',
-          time: new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}),
-        },
-      ]);
+      const replyText = String(data.reply || data.answer || data.message || 'Unable to generate response. Please try again.');
+
+      const aiMsg: ChatMsg = {
+        id: `a_${Date.now()}`,
+        role: 'ai',
+        text: replyText,
+        provider: data.provider || 'Lyceum Academic Engine',
+        subject: data.subject || 'STEM Study',
+        followUps: Array.isArray(data.followUps) ? data.followUps : undefined,
+        questionRef: userText,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      };
+
+      setThreads(prev =>
+        prev.map(th =>
+          th.id === targetThreadId
+            ? { ...th, updatedAt: new Date().toISOString(), messages: [...th.messages, aiMsg] }
+            : th
+        )
+      );
+      logStudyActivity('AI Tutor', `Studied: ${userText.slice(0, 40)}`, 1);
     } catch (err: any) {
-      setMessages(prev => [
-        ...prev,
-        {
-          id: `e_${Date.now()}`,
-          role: 'ai',
-          text: `Connection issue: ${err?.message || 'Please check your network and retry.'}`,
-          provider: 'System',
-          time: new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}),
-        },
-      ]);
+      const errMsg: ChatMsg = {
+        id: `e_${Date.now()}`,
+        role: 'ai',
+        text: `Connection issue: ${err?.message || 'Please check your network and retry.'}`,
+        provider: 'System',
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      };
+      setThreads(prev =>
+        prev.map(th => (th.id === targetThreadId ? { ...th, messages: [...th.messages, errMsg] } : th))
+      );
     } finally {
       setBusy(false);
     }
   }
 
-  function clearChat() {
-    const fresh: ChatMsg[] = [
-      {
-        id: 'welcome',
-        role: 'ai',
-        text: 'Conversation cleared. What topic or numerical problem would you like to solve next?',
-        provider: 'Lyceum Tutor',
-        time: '',
-      },
-    ];
-    setMessages(fresh);
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {}
+  function saveMsgAsFlashcard(msg: ChatMsg) {
+    const front = msg.questionRef || activeThread?.title || 'Key Study Concept';
+    const summaryBack = msg.text
+      .replace(/^#+\s*/gm, '')
+      .replace(/\*\*/g, '')
+      .slice(0, 360)
+      .trim();
+    const ok = addFlashcardToDeck(msg.subject || 'AI Tutor Notes', front, summaryBack);
+    if (ok) {
+      setSavedCardId(msg.id);
+      setTimeout(() => setSavedCardId(null), 2200);
+    }
   }
 
   return (
-    <div style={{display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 1020, margin: '0 auto'}}>
-      {/* Controls Bar */}
-      <section className="card" style={{padding: '12px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap'}}>
-        <div style={{display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center'}}>
-          <select aria-label="Tutor Persona" className="select" value={persona} onChange={e => setPersona(e.target.value)} style={{width: 'auto', padding: '6px 12px', fontSize: 12, borderRadius: 999}}>
-            {PERSONAS.map(([id, label]) => (
-              <option key={id} value={id}>{label}</option>
-            ))}
-          </select>
-          <select aria-label="Response Language" className="select" value={language} onChange={e => setLanguage(e.target.value)} style={{width: 'auto', padding: '6px 12px', fontSize: 12, borderRadius: 999}}>
-            {LANGUAGES.map(l => (
-              <option key={l} value={l}>{l}</option>
-            ))}
-          </select>
-          <select aria-label="Explanation Depth" className="select" value={level} onChange={e => setLevel(e.target.value as any)} style={{width: 'auto', padding: '6px 12px', fontSize: 12, borderRadius: 999}}>
-            <option value="basic">Foundations</option>
-            <option value="intermediate">Standard</option>
-            <option value="advanced">Olympiad / Deep</option>
-          </select>
-        </div>
-
-        <div style={{display: 'flex', gap: 8, alignItems: 'center'}}>
-          <Link href="/settings" className="btn btn-ghost" style={{padding: '6px 12px', fontSize: 12, textDecoration: 'none'}}>
-            {hasKey ? 'Personal AI Key Active' : 'Connect Free AI Key'}
-          </Link>
-          <button type="button" className="btn btn-ghost" style={{padding: '6px 12px', fontSize: 12}} onClick={clearChat}>
-            Clear Chat
-          </button>
-        </div>
-      </section>
-
-      {/* Conversation Surface */}
-      <section
-        className="card"
-        style={{
-          padding: 20,
-          minHeight: '58vh',
-          maxHeight: '66vh',
-          overflowY: 'auto',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 14,
-        }}
-      >
-        {messages.map(m => (
-          <div
-            key={m.id}
-            style={{
-              alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start',
-              maxWidth: '85%',
-              padding: '13px 16px',
-              borderRadius: 14,
-              border: '1px solid var(--ly-color-border-default)',
-              background: m.role === 'user' ? 'var(--ly-color-surface-active)' : 'var(--ly-color-surface-inset)',
-            }}
-          >
-            {m.image && (
-              <img
-                src={m.image}
-                alt="Attached study diagram"
-                style={{maxWidth: 260, maxHeight: 180, borderRadius: 8, marginBottom: 8, display: 'block', border: '1px solid var(--ly-color-border-default)'}}
-              />
-            )}
-            <div style={{whiteSpace: 'pre-wrap', fontSize: 14, lineHeight: 1.65, color: 'var(--ly-color-text-primary)'}}>
-              {m.text}
-            </div>
-            <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginTop: 8, fontSize: 11, color: 'var(--ly-color-text-muted)', fontFamily: 'var(--ly-font-family-mono)'}}>
-              <span>{m.role === 'user' ? 'You' : m.provider || 'Lyceum Tutor'}{m.time ? ` · ${m.time}` : ''}</span>
-              {m.role === 'ai' && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    navigator.clipboard?.writeText(m.text);
-                    setCopiedId(m.id);
-                    setTimeout(() => setCopiedId(null), 1500);
-                  }}
-                  style={{background: 'transparent', border: 0, color: 'inherit', cursor: 'pointer', fontSize: 11}}
-                >
-                  {copiedId === m.id ? 'Copied' : 'Copy'}
-                </button>
-              )}
-            </div>
-          </div>
-        ))}
-        {busy && (
-          <div style={{alignSelf: 'flex-start', padding: '10px 14px', borderRadius: 12, border: '1px solid var(--ly-color-border-default)', fontSize: 13, color: 'var(--ly-color-text-muted)'}}>
-            Reasoning step by step...
-          </div>
-        )}
-        <div ref={endRef} />
-      </section>
-
-      {/* Suggestions */}
-      {messages.length <= 2 && (
-        <div style={{display: 'flex', gap: 8, flexWrap: 'wrap'}}>
-          {SUGGESTIONS.map(s => (
-            <button key={s} type="button" className="btn btn-ghost" style={{padding: '7px 12px', fontSize: 12, textAlign: 'left'}} onClick={() => sendMessage(s)}>
-              {s}
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: showSidebar ? '250px minmax(0, 1fr)' : 'minmax(0, 1fr)',
+        gap: 14,
+        height: 'calc(100vh - 150px)',
+        minHeight: 560,
+      }}
+    >
+      {/* Left Multi-Thread History Sidebar */}
+      {showSidebar && (
+        <aside className="card" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 10, overflow: 'hidden' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
+              STUDY THREADS
+            </span>
+            <button type="button" className="btn btn-primary" style={{ padding: '4px 10px', fontSize: 11.5 }} onClick={newThread}>
+              + New
             </button>
-          ))}
-        </div>
+          </div>
+
+          <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 4 }}>
+            {threads.map(th => {
+              const active = th.id === activeThread?.id;
+              return (
+                <div
+                  key={th.id}
+                  onClick={() => setActiveId(th.id)}
+                  style={{
+                    padding: '9px 10px',
+                    borderRadius: 9,
+                    cursor: 'pointer',
+                    background: active ? 'var(--ly-color-surface-active)' : 'transparent',
+                    border: active ? '1px solid var(--ly-color-border-strong)' : '1px solid transparent',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 6,
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <div
+                      style={{
+                        fontSize: 12.5,
+                        fontWeight: active ? 600 : 500,
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                    >
+                      {th.title}
+                    </div>
+                    <div style={{ fontSize: 10.5, color: 'var(--ly-color-text-muted)', marginTop: 2 }}>
+                      {th.messages.length} msg{th.messages.length === 1 ? '' : 's'}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Delete thread"
+                    onClick={e => {
+                      e.stopPropagation();
+                      deleteThread(th.id);
+                    }}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      color: 'var(--ly-color-text-muted)',
+                      cursor: 'pointer',
+                      fontSize: 13,
+                      padding: '2px 4px',
+                    }}
+                  >
+                    ×
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+
+          <button type="button" className="btn btn-ghost" style={{ padding: '7px 10px', fontSize: 11.5 }} onClick={exportThreadMarkdown}>
+            Export Study Guide (.md)
+          </button>
+        </aside>
       )}
 
-      {/* Composer */}
-      <form
-        onSubmit={e => {
-          e.preventDefault();
-          sendMessage();
-        }}
-        className="card"
-        style={{padding: 12, display: 'flex', flexDirection: 'column', gap: 8}}
-      >
-        {attachedImg && (
-          <div style={{display: 'flex', alignItems: 'center', gap: 10, fontSize: 12, color: 'var(--ly-color-text-secondary)'}}>
-            <span>Image attached for analysis</span>
-            <button type="button" className="btn btn-ghost" style={{padding: '2px 8px', fontSize: 11}} onClick={() => setAttachedImg(null)}>
-              Remove
+      {/* Main Tutor Workspace */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minHeight: 0 }}>
+        {/* Controls Header */}
+        <section
+          className="card"
+          style={{
+            padding: '11px 14px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 10,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              style={{ padding: '4px 10px', fontSize: 11.5 }}
+              onClick={() => setShowSidebar(s => !s)}
+            >
+              {showSidebar ? 'Hide Threads' : 'Threads'}
             </button>
+            <div>
+              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
+                AI ACADEMIC TUTOR 2.0
+              </div>
+              <div style={{ fontSize: 12, color: 'var(--ly-color-text-secondary)' }}>
+                Math Typography · Multi-Thread Memory · 1-Click Flashcard &amp; CoderX Handoff
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+            <select aria-label="Persona" value={persona} onChange={e => setPersona(e.target.value as any)} className="select" style={{ padding: '5px 10px', fontSize: 12, borderRadius: 999 }}>
+              <option value="Professor">Style: Professor</option>
+              <option value="Socratic">Style: Socratic</option>
+              <option value="Exam Coach">Style: Exam Coach</option>
+              <option value="Scientist">Style: Research Scientist</option>
+            </select>
+            <select aria-label="Language" value={language} onChange={e => setLanguage(e.target.value)} className="select" style={{ padding: '5px 10px', fontSize: 12, borderRadius: 999 }}>
+              {['English', 'Hindi', 'Hinglish', 'Urdu', 'Arabic', 'Telugu', 'Tamil', 'Spanish'].map(l => (
+                <option key={l} value={l}>
+                  {l}
+                </option>
+              ))}
+            </select>
+            <select aria-label="Level" value={level} onChange={e => setLevel(e.target.value)} className="select" style={{ padding: '5px 10px', fontSize: 12, borderRadius: 999 }}>
+              <option value="Simple">Simple</option>
+              <option value="Standard">Standard</option>
+              <option value="Olympiad">Olympiad / JEE</option>
+            </select>
+          </div>
+        </section>
+
+        {/* Conversation Feed */}
+        <section
+          className="card"
+          style={{
+            flex: 1,
+            minHeight: 0,
+            overflowY: 'auto',
+            padding: 18,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 16,
+          }}
+        >
+          {messages.map((m, idx) => {
+            const isLast = idx === messages.length - 1;
+            return (
+              <div
+                key={m.id}
+                style={{
+                  alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start',
+                  maxWidth: m.role === 'user' ? '78%' : '94%',
+                  padding: '14px 16px',
+                  borderRadius: 14,
+                  background: m.role === 'user' ? 'var(--ly-color-surface-active)' : 'var(--ly-color-surface-inset)',
+                  border: '1px solid var(--ly-color-border-default)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 8,
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, fontSize: 11, color: 'var(--ly-color-text-muted)' }}>
+                  <span style={{ fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase' }}>
+                    {m.role === 'user' ? 'You' : m.provider || 'Lyceum AI'}
+                  </span>
+                  <span>{m.time}</span>
+                </div>
+
+                {m.image && (
+                  <img
+                    src={m.image}
+                    alt="Attached study reference"
+                    style={{ maxWidth: 260, borderRadius: 10, border: '1px solid var(--ly-color-border-default)' }}
+                  />
+                )}
+
+                {m.role === 'user' ? (
+                  <div style={{ fontSize: 14, lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{m.text}</div>
+                ) : (
+                  <div style={{ fontSize: 13.8 }}>
+                    <RichAcademicMarkdown content={m.text} />
+                  </div>
+                )}
+
+                {/* Cross-Studio 1-Click Actions on AI Messages */}
+                {m.role === 'ai' && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 4, paddingTop: 8, borderTop: '1px solid var(--ly-color-border-default)' }}>
+                    <button
+                      type="button"
+                      className="btn btn-ghost"
+                      style={{ padding: '4px 10px', fontSize: 11 }}
+                      onClick={() => {
+                        navigator.clipboard?.writeText(m.text);
+                        setCopiedId(m.id);
+                        setTimeout(() => setCopiedId(null), 1500);
+                      }}
+                    >
+                      {copiedId === m.id ? 'Copied' : 'Copy'}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-ghost"
+                      style={{ padding: '4px 10px', fontSize: 11 }}
+                      onClick={() => saveMsgAsFlashcard(m)}
+                    >
+                      {savedCardId === m.id ? 'Saved to Flashcards' : 'Save as Flashcard'}
+                    </button>
+                    <Link
+                      href={`/practice?topic=${encodeURIComponent(m.questionRef || m.subject || 'Physics')}`}
+                      className="btn btn-ghost"
+                      style={{ padding: '4px 10px', fontSize: 11 }}
+                    >
+                      Quiz Me on This
+                    </Link>
+                  </div>
+                )}
+
+                {/* Follow-Up Suggestion Chips */}
+                {m.role === 'ai' && isLast && m.followUps && m.followUps.length > 0 && !busy && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
+                    {m.followUps.map(fu => (
+                      <button
+                        key={fu}
+                        type="button"
+                        className="btn btn-ghost"
+                        style={{ padding: '5px 11px', fontSize: 11.5, textAlign: 'left' }}
+                        onClick={() => sendMessage(fu)}
+                      >
+                        {fu}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+
+          {busy && (
+            <div style={{ fontSize: 12.5, color: 'var(--ly-color-text-muted)', padding: '6px 12px', fontFamily: 'var(--ly-font-family-mono)' }}>
+              Reasoning step-by-step...
+            </div>
+          )}
+          <div ref={endRef} />
+        </section>
+
+        {/* Starter Prompts when fresh */}
+        {messages.length <= 1 && (
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            {STARTER_PROMPTS.map(sp => (
+              <button
+                key={sp}
+                type="button"
+                className="btn btn-ghost"
+                style={{ padding: '5px 11px', fontSize: 11.5 }}
+                onClick={() => sendMessage(sp)}
+              >
+                {sp}
+              </button>
+            ))}
           </div>
         )}
-        <div style={{display: 'flex', gap: 8, alignItems: 'center'}}>
-          <input ref={fileRef} type="file" accept="image/*" onChange={onAttachImage} style={{display: 'none'}} />
-          <button type="button" className="btn btn-ghost" style={{padding: '9px 12px', fontSize: 12}} onClick={() => fileRef.current?.click()}>
-            Attach Photo
-          </button>
-          <input
-            type="text"
-            className="input"
-            value={input}
-            onChange={e => setInput(e.target.value)}
-            placeholder="Ask any academic question, paste a math problem, or request a step-by-step derivation..."
-            style={{flex: 1, padding: '10px 14px', fontSize: 13.5}}
-          />
-          <button type="submit" disabled={busy} className="btn btn-primary" style={{padding: '10px 20px', fontSize: 13}}>
-            {busy ? 'Sending' : 'Send'}
-          </button>
-        </div>
-      </form>
+
+        {/* Composer */}
+        <form
+          onSubmit={e => {
+            e.preventDefault();
+            sendMessage();
+          }}
+          className="card"
+          style={{ padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}
+        >
+          {attachedImg && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <img src={attachedImg} alt="Preview" style={{ height: 48, borderRadius: 8, border: '1px solid var(--ly-color-border-default)' }} />
+              <button type="button" className="btn btn-ghost" style={{ padding: '4px 10px', fontSize: 11 }} onClick={() => setAttachedImg(null)}>
+                Remove Image
+              </button>
+            </div>
+          )}
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <input ref={fileRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={onAttachImage} />
+            <button type="button" className="btn btn-ghost" style={{ padding: '9px 12px', fontSize: 12 }} onClick={() => fileRef.current?.click()}>
+              Attach Photo
+            </button>
+            <input
+              className="input"
+              style={{ flex: 1, padding: '9px 12px', fontSize: 13.5, borderRadius: 10 }}
+              value={input}
+              onChange={e => setInput(e.target.value)}
+              placeholder="Ask any STEM derivation, algorithm, board exam problem, or upload homework..."
+            />
+            <button type="submit" className="btn btn-primary" disabled={busy} style={{ padding: '9px 18px', fontSize: 13 }}>
+              {busy ? 'Thinking...' : 'Send'}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

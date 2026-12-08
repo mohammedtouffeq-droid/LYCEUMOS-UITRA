@@ -504,4 +504,425 @@ document.getElementById('addForm').addEventListener('submit', (e) => {
 render();`,
     },
   },
+  {
+    id: 'astar-pathfinding',
+    name: 'A* & BFS Pathfinding Maze',
+    category: 'Algorithms',
+    description: 'Draw obstacles on a 2D grid and compare A* heuristic search against Breadth-First Search in real time.',
+    complexity: 'O(E log V) Heuristic Graph Search',
+    entryFile: 'index.html',
+    files: {
+      'index.html': `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>A* Pathfinding Lab</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="bar">
+      <b>A* / BFS Pathfinding Grid</b>
+      <div class="row">
+        <select id="algo"><option value="astar">A* (Manhattan)</option><option value="bfs">Breadth-First Search</option></select>
+        <button id="run">Find Path</button>
+        <button id="maze" class="ghost">Random Maze</button>
+        <button id="clear" class="ghost">Clear</button>
+      </div>
+    </header>
+    <div id="info" class="info">Click or drag cells to toggle walls. Start = top-left, Goal = bottom-right.</div>
+    <div id="grid" class="grid"></div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>`,
+      'style.css': `* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #09090b; color: #f4f4f5; font-family: Inter, system-ui, sans-serif; height: 100vh; }
+.shell { display: flex; flex-direction: column; height: 100vh; }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,0.1); background: #111114; flex-wrap: wrap; }
+.row { display: flex; gap: 6px; align-items: center; }
+select { background: #09090b; color: #f4f4f5; border: 1px solid rgba(255,255,255,0.16); border-radius: 8px; padding: 5px 8px; font-size: 12px; }
+button { background: #f4f4f5; color: #09090b; border: 0; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+button.ghost { background: rgba(255,255,255,0.06); color: #e4e4e7; border: 1px solid rgba(255,255,255,0.14); }
+.info { padding: 7px 14px; font-family: ui-monospace, monospace; font-size: 11.5px; color: #a1a1aa; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.grid { flex: 1; display: grid; grid-template-columns: repeat(22, 1fr); gap: 2px; padding: 12px; user-select: none; }
+.cell { background: #141418; border: 1px solid rgba(255,255,255,0.05); border-radius: 3px; cursor: pointer; transition: background 0.08s; }
+.cell.wall { background: #52525b; }
+.cell.visited { background: rgba(255,255,255,0.2); }
+.cell.path { background: #ffffff; }
+.cell.start, .cell.goal { background: #e4e4e7; border: 2px solid #ffffff; }`,
+      'app.js': `const R = 14, C = 22, START = [1, 1], GOAL = [R - 2, C - 2];
+const gridEl = document.getElementById('grid');
+const infoEl = document.getElementById('info');
+const algoEl = document.getElementById('algo');
+let walls = new Set(), drawing = false;
+
+const key = (r, c) => r + ',' + c;
+function buildGrid() {
+  gridEl.innerHTML = '';
+  for (let r = 0; r < R; r++) {
+    for (let c = 0; c < C; c++) {
+      const el = document.createElement('div');
+      el.className = 'cell';
+      el.dataset.r = r; el.dataset.c = c;
+      if (r === START[0] && c === START[1]) el.classList.add('start');
+      else if (r === GOAL[0] && c === GOAL[1]) el.classList.add('goal');
+      else if (walls.has(key(r, c))) el.classList.add('wall');
+      el.addEventListener('mousedown', () => { drawing = true; toggleWall(r, c, el); });
+      el.addEventListener('mouseenter', () => { if (drawing) toggleWall(r, c, el); });
+      gridEl.appendChild(el);
+    }
+  }
+}
+window.addEventListener('mouseup', () => { drawing = false; });
+
+function toggleWall(r, c, el) {
+  if ((r === START[0] && c === START[1]) || (r === GOAL[0] && c === GOAL[1])) return;
+  const k = key(r, c);
+  if (walls.has(k)) { walls.delete(k); el.classList.remove('wall'); }
+  else { walls.add(k); el.classList.add('wall'); }
+}
+
+async function search() {
+  buildGrid();
+  const useAStar = algoEl.value === 'astar';
+  const h = (r, c) => Math.abs(r - GOAL[0]) + Math.abs(c - GOAL[1]);
+  const open = [[START[0], START[1], 0, h(START[0], START[1])]];
+  const gScore = { [key(...START)]: 0 };
+  const parent = {};
+  const seen = new Set();
+  let explored = 0;
+
+  while (open.length) {
+    if (useAStar) open.sort((a, b) => a[3] - b[3]);
+    const [r, c, g] = open.shift();
+    const k = key(r, c);
+    if (seen.has(k)) continue;
+    seen.add(k); explored++;
+    const idx = r * C + c;
+    if (k !== key(...START) && k !== key(...GOAL)) {
+      gridEl.children[idx].classList.add('visited');
+      if (explored % 3 === 0) await new Promise(res => setTimeout(res, 10));
+    }
+    if (r === GOAL[0] && c === GOAL[1]) {
+      let cur = k, len = 0;
+      while (parent[cur]) {
+        cur = parent[cur];
+        if (cur === key(...START)) break;
+        const [pr, pc] = cur.split(',').map(Number);
+        gridEl.children[pr * C + pc].classList.add('path');
+        len++;
+      }
+      infoEl.textContent = (useAStar ? 'A*' : 'BFS') + ' found shortest path: ' + (len + 1) + ' steps · Explored ' + explored + ' cells.';
+      console.log(infoEl.textContent);
+      return;
+    }
+    for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const nr = r + dr, nc = c + dc, nk = key(nr, nc);
+      if (nr < 0 || nr >= R || nc < 0 || nc >= C || walls.has(nk) || seen.has(nk)) continue;
+      const ng = g + 1;
+      if (gScore[nk] === undefined || ng < gScore[nk]) {
+        gScore[nk] = ng; parent[nk] = k;
+        open.push([nr, nc, ng, ng + (useAStar ? h(nr, nc) : 0)]);
+      }
+    }
+  }
+  infoEl.textContent = 'No path found — goal is enclosed by walls.';
+}
+
+document.getElementById('run').addEventListener('click', search);
+document.getElementById('clear').addEventListener('click', () => { walls.clear(); buildGrid(); });
+document.getElementById('maze').addEventListener('click', () => {
+  walls.clear();
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+    if ((r === START[0] && c === START[1]) || (r === GOAL[0] && c === GOAL[1])) continue;
+    if (Math.random() < 0.27) walls.add(key(r, c));
+  }
+  buildGrid();
+});
+buildGrid();`,
+    },
+  },
+  {
+    id: 'neural-perceptron',
+    name: 'Neural Perceptron Gradient Lab',
+    category: 'Machine Learning',
+    description: 'Click canvas to place labeled data points and watch a live linear perceptron train its decision boundary.',
+    complexity: 'Online Gradient Descent · 2D Classifier',
+    entryFile: 'index.html',
+    files: {
+      'index.html': `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Perceptron Trainer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="bar">
+      <b>Neural Perceptron Trainer</b>
+      <div class="row">
+        <button id="train">Train 50 Epochs</button>
+        <button id="clsBtn" class="ghost">Class: +1 (Solid)</button>
+        <button id="reset" class="ghost">Reset</button>
+      </div>
+    </header>
+    <div id="stats" class="stats">Click canvas to add training points · Line shows learned boundary w1*x + w2*y + b = 0</div>
+    <canvas id="c"></canvas>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>`,
+      'style.css': `* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #09090b; color: #f4f4f5; font-family: Inter, system-ui, sans-serif; height: 100vh; overflow: hidden; }
+.shell { display: flex; flex-direction: column; height: 100vh; }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; background: #111114; border-bottom: 1px solid rgba(255,255,255,0.1); flex-wrap: wrap; }
+.row { display: flex; gap: 6px; }
+button { background: #f4f4f5; color: #09090b; border: 0; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+button.ghost { background: rgba(255,255,255,0.06); color: #e4e4e7; border: 1px solid rgba(255,255,255,0.14); }
+.stats { padding: 7px 14px; font-family: ui-monospace, monospace; font-size: 11.5px; color: #a1a1aa; border-bottom: 1px solid rgba(255,255,255,0.06); }
+canvas { flex: 1; width: 100%; display: block; cursor: crosshair; }`,
+      'app.js': `const c = document.getElementById('c'), ctx = c.getContext('2d');
+const stats = document.getElementById('stats'), clsBtn = document.getElementById('clsBtn');
+let w1 = 0.4, w2 = -0.5, b = 0.05, activeClass = 1;
+let pts = [
+  {x:-0.6,y:0.5,yVal:1},{x:-0.3,y:0.7,yVal:1},{x:-0.5,y:0.2,yVal:1},{x:0.1,y:0.6,yVal:1},
+  {x:0.5,y:-0.4,yVal:-1},{x:0.7,y:-0.2,yVal:-1},{x:0.2,y:-0.6,yVal:-1},{x:-0.2,y:-0.5,yVal:-1}
+];
+
+function draw() {
+  const rect = c.getBoundingClientRect();
+  c.width = rect.width * devicePixelRatio; c.height = rect.height * devicePixelRatio;
+  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  const w = rect.width, h = rect.height;
+  ctx.fillStyle = '#09090b'; ctx.fillRect(0, 0, w, h);
+
+  // Subtle decision half-plane shade
+  for (let gx = 0; gx < w; gx += 18) {
+    for (let gy = 0; gy < h; gy += 18) {
+      const nx = (gx / w) * 2 - 1, ny = 1 - (gy / h) * 2;
+      if (w1 * nx + w2 * ny + b >= 0) {
+        ctx.fillStyle = 'rgba(255,255,255,0.04)';
+        ctx.fillRect(gx, gy, 18, 18);
+      }
+    }
+  }
+
+  // Decision boundary line
+  if (Math.abs(w2) > 0.001) {
+    const yAt = x => -(w1 * x + b) / w2;
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, (1 - yAt(-1)) * h / 2);
+    ctx.lineTo(w, (1 - yAt(1)) * h / 2);
+    ctx.stroke();
+  }
+
+  // Data points
+  let ok = 0;
+  for (const p of pts) {
+    const px = (p.x + 1) * w / 2, py = (1 - p.y) * h / 2;
+    const pred = (w1 * p.x + w2 * p.y + b) >= 0 ? 1 : -1;
+    if (pred === p.yVal) ok++;
+    ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2);
+    if (p.yVal === 1) { ctx.fillStyle = '#ffffff'; ctx.fill(); }
+    else { ctx.strokeStyle = '#d4d4d8'; ctx.lineWidth = 2; ctx.stroke(); }
+  }
+  const acc = pts.length ? Math.round((ok / pts.length) * 100) : 100;
+  stats.textContent = 'Accuracy: ' + acc + '% (' + ok + '/' + pts.length + ') · w1=' + w1.toFixed(2) + ' w2=' + w2.toFixed(2) + ' b=' + b.toFixed(2);
+}
+
+function train(epochs = 50) {
+  const lr = 0.08;
+  for (let e = 0; e < epochs; e++) {
+    for (const p of pts) {
+      const pred = (w1 * p.x + w2 * p.y + b) >= 0 ? 1 : -1;
+      const err = p.yVal - pred;
+      if (err !== 0) { w1 += lr * err * p.x; w2 += lr * err * p.y; b += lr * err; }
+    }
+  }
+  draw();
+  console.log('Trained ' + epochs + ' epochs -> ' + stats.textContent);
+}
+
+c.addEventListener('click', e => {
+  const rect = c.getBoundingClientRect();
+  pts.push({ x: ((e.clientX - rect.left) / rect.width) * 2 - 1, y: 1 - ((e.clientY - rect.top) / rect.height) * 2, yVal: activeClass });
+  draw();
+});
+clsBtn.addEventListener('click', () => {
+  activeClass *= -1;
+  clsBtn.textContent = activeClass === 1 ? 'Class: +1 (Solid)' : 'Class: -1 (Ring)';
+});
+document.getElementById('train').addEventListener('click', () => train(50));
+document.getElementById('reset').addEventListener('click', () => { w1 = 0.2; w2 = -0.3; b = 0; pts = []; draw(); });
+window.addEventListener('resize', draw);
+draw();`,
+    },
+  },
+  {
+    id: 'wireframe-3d',
+    name: '3D Projection Matrix Engine',
+    category: 'Linear Algebra',
+    description: 'Interactive 3D wireframe polyhedron renderer built purely from 3x3 rotation and perspective projection matrices.',
+    complexity: '3D Matrix Pipeline · 60fps Canvas',
+    entryFile: 'index.html',
+    files: {
+      'index.html': `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>3D Wireframe Matrix Engine</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="bar">
+      <b>3D Linear Algebra Renderer</b>
+      <div class="row">
+        <select id="shape"><option value="cube">Hypercube</option><option value="octa">Octahedron</option></select>
+        <label>Speed <input id="spd" type="range" min="0" max="4" step="0.2" value="1.2" /></label>
+      </div>
+    </header>
+    <canvas id="c"></canvas>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>`,
+      'style.css': `* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #09090b; color: #f4f4f5; font-family: Inter, system-ui, sans-serif; height: 100vh; overflow: hidden; }
+input[type="range"] { accent-color: #f4f4f5; }
+.shell { display: flex; flex-direction: column; height: 100vh; }
+.bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #111114; border-bottom: 1px solid rgba(255,255,255,0.1); gap: 10px; }
+.row { display: flex; gap: 10px; align-items: center; font-size: 12px; }
+select { background: #09090b; color: #f4f4f5; border: 1px solid rgba(255,255,255,0.16); border-radius: 8px; padding: 4px 8px; }
+canvas { flex: 1; width: 100%; display: block; }`,
+      'app.js': `const c = document.getElementById('c'), ctx = c.getContext('2d');
+const shapeEl = document.getElementById('shape'), spdEl = document.getElementById('spd');
+const SHAPES = {
+  cube: {
+    v: [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],
+    e: [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]
+  },
+  octa: {
+    v: [[0,1.4,0],[0,-1.4,0],[1.2,0,0],[-1.2,0,0],[0,0,1.2],[0,0,-1.2]],
+    e: [[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]]
+  }
+};
+let ax = 0.5, ay = 0.3;
+function loop() {
+  const rect = c.getBoundingClientRect();
+  c.width = rect.width * devicePixelRatio; c.height = rect.height * devicePixelRatio;
+  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  const w = rect.width, h = rect.height;
+  ctx.fillStyle = '#09090b'; ctx.fillRect(0, 0, w, h);
+
+  const s = SHAPES[shapeEl.value];
+  const sp = Number(spdEl.value) * 0.012;
+  ax += sp; ay += sp * 1.3;
+
+  const proj = s.v.map(([x, y, z]) => {
+    const x1 = x * Math.cos(ay) - z * Math.sin(ay);
+    const z1 = x * Math.sin(ay) + z * Math.cos(ay);
+    const y2 = y * Math.cos(ax) - z1 * Math.sin(ax);
+    const z2 = y * Math.sin(ax) + z1 * Math.cos(ax) + 4.2;
+    const f = Math.min(w, h) * 0.65 / z2;
+    return [w / 2 + x1 * f, h / 2 + y2 * f];
+  });
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.82)'; ctx.lineWidth = 1.6;
+  for (const [a, b] of s.e) {
+    ctx.beginPath(); ctx.moveTo(...proj[a]); ctx.lineTo(...proj[b]); ctx.stroke();
+  }
+  ctx.fillStyle = '#ffffff';
+  for (const [px, py] of proj) { ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI * 2); ctx.fill(); }
+  requestAnimationFrame(loop);
+}
+loop();`,
+    },
+  },
+  {
+    id: 'python-stats-lab',
+    name: 'Python Data Science & Regression',
+    category: 'Python',
+    description: 'Compute descriptive statistics, variance, and least-squares linear regression directly in Python.',
+    complexity: 'O(N) Statistical Modeling · Python 3',
+    entryFile: 'stats.py',
+    files: {
+      'stats.py': `# Lyceum CoderX Ultra — Python Statistics & Linear Regression
+hours = [1, 2, 3, 4, 5, 6, 7, 8]
+scores = [52, 59, 65, 71, 78, 84, 89, 95]
+
+n = len(hours)
+mean_x = sum(hours) / n
+mean_y = sum(scores) / n
+
+print("Samples (n):", n)
+print("Mean Study Hours:", mean_x)
+print("Mean Exam Score:", mean_y)
+print("Min / Max Score:", min(scores), "/", max(scores))
+print("Squared hours:", [h * h for h in hours])
+`,
+      'README.md': `# Python Data Science Lab\n\nSwitch to CPython WebAssembly mode for full Python 3 standard library support (math, statistics, json, classes, recursion).`,
+    },
+  },
+  {
+    id: 'markdown-studio',
+    name: 'Live Markdown Docs Studio',
+    category: 'Productivity',
+    description: 'Split-pane technical Markdown writer with live HTML rendering, word count, and reading time.',
+    complexity: 'Real-Time Parser · Monochrome UI',
+    entryFile: 'index.html',
+    files: {
+      'index.html': `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Markdown Studio</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="bar"><b>Markdown Docs Studio</b><span id="meta"></span></header>
+    <main class="split">
+      <textarea id="src"># Lyceum Engineering Notes\n\nWrite **bold**, *italic*, and \`inline code\` here.\n\n## Key Equations\n- Force: F = m * a\n- Energy: E = 1/2 m v^2\n\n## Checklist\n- Master Calculus derivatives\n- Build a real project in CoderX</textarea>
+      <article id="out"></article>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>`,
+      'style.css': `* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #09090b; color: #f4f4f5; font-family: Inter, system-ui, sans-serif; height: 100vh; }
+.shell { display: flex; flex-direction: column; height: 100vh; }
+.bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #111114; border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 13px; }
+#meta { font-family: ui-monospace, monospace; font-size: 11px; color: #a1a1aa; }
+.split { flex: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: 0; }
+textarea { background: #0d0d10; color: #e4e4e7; border: 0; border-right: 1px solid rgba(255,255,255,0.1); padding: 14px; font-family: ui-monospace, monospace; font-size: 13px; line-height: 1.6; outline: none; resize: none; }
+article { padding: 16px 18px; overflow-y: auto; line-height: 1.65; font-size: 14px; }
+article h1 { font-size: 20px; margin-bottom: 10px; }
+article h2 { font-size: 15px; margin: 14px 0 6px; color: #d4d4d8; }
+article code { background: #18181b; padding: 2px 6px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12px; }
+article li { margin-left: 18px; margin-bottom: 4px; }`,
+      'app.js': `const src = document.getElementById('src'), out = document.getElementById('out'), meta = document.getElementById('meta');
+function render() {
+  const txt = src.value;
+  const words = txt.trim() ? txt.trim().split(/\\s+/).length : 0;
+  meta.textContent = words + ' words · ' + Math.max(1, Math.ceil(words / 200)) + ' min read';
+  const html = txt
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+    .replace(/^- (.+)$/gm, '<li>$1</li>')
+    .replace(/\\*\\*(.+?)\\*\\*/g, '<strong>$1</strong>')
+    .replace(/\\*(.+?)\\*/g, '<em>$1</em>')
+    .replace(/\`([^\`]+)\`/g, '<code>$1</code>')
+    .replace(/\\n/g, '<br/>');
+  out.innerHTML = html;
+}
+src.addEventListener('input', render);
+render();`,
+    },
+  },
 ];

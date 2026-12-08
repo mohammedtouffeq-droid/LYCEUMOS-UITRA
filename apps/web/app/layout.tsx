@@ -24,7 +24,7 @@ if (typeof window !== "undefined") {
   if ("caches" in window) {
     caches.keys().then(function(keys) {
       keys.forEach(function(k) {
-        if (k.indexOf("v26") === -1) {
+        if (k.indexOf("v27") === -1) {
           caches.delete(k);
         }
       });

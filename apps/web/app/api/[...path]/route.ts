@@ -29,6 +29,7 @@ import {
   deterministicCodeAssist,
   stripPictographicEmojis,
 } from '../../../lib/lyceumAiEngine';
+import { matchDeepAcademicAnswer } from '../../../lib/deepAcademicEngine';
 
 export const dynamic = 'force-dynamic';
 
@@ -726,14 +727,23 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
     let ans = '';
     let provider = 'Lyceum Academic Engine';
     let sources: any[] = [];
+    let detectedSubject = subject || 'STEM Study';
+    let followUps: string[] = [];
 
     if (llm) {
       ans = llm.text;
       provider = llm.provider;
+      followUps = [
+        `Give me a worked numerical example on this`,
+        `What are the most common exam mistakes here?`,
+        `Generate a 5-question quiz on this topic`,
+      ];
     } else {
-      const aiRes = await generateAcademicAiAnswer(prompt, subject, persona);
-      ans = stripPictographicEmojis(aiRes.answer || '');
-      sources = aiRes.sources || [];
+      const deep = matchDeepAcademicAnswer(prompt, persona, level);
+      ans = stripPictographicEmojis(deep.answer);
+      detectedSubject = deep.subject;
+      followUps = deep.followUps;
+      provider = deep.matched ? 'Lyceum First-Principles Knowledge Engine' : 'Lyceum Academic Engine';
     }
 
     if (pathStr.includes('chat') || bodyJson?.stream === false) {
@@ -741,6 +751,8 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
         reply: ans,
         answer: ans,
         provider,
+        subject: detectedSubject,
+        followUps,
         sources,
         status: 'success',
       });

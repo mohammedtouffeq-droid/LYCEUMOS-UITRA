@@ -3397,3 +3397,23 @@ input[type="range"] {
   border: 1px solid var(--ly-color-border-default);
   color: var(--ly-color-text-muted);
 }
+
+/* CoderX Monochrome Syntax Tonal Hierarchy (Theme-Adaptive) */
+.cx-tok-kw {
+  font-weight: 700;
+  color: var(--ly-color-text-primary);
+}
+.cx-tok-string {
+  opacity: 0.78;
+  font-style: normal;
+  text-decoration: underline dotted var(--ly-color-border-strong);
+  text-underline-offset: 3px;
+}
+.cx-tok-comment {
+  opacity: 0.45;
+  font-style: italic;
+}
+.cx-tok-num {
+  font-weight: 600;
+  opacity: 0.9;
+}
