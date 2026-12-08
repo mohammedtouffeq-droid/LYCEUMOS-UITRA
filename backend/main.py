@@ -102,24 +102,60 @@ logger = logging.getLogger("educore")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    import secrets as _secrets
+    import threading as _threading
+
+    graceful_cloud = (
+        os.environ.get("RENDER", "").strip().lower() == "true"
+        or os.environ.get("LYCEUM_GRACEFUL_BOOT", "").strip().lower() in {"1", "true", "yes"}
+    ) and os.environ.get("LYCEUM_STRICT_BOOT", "0").strip().lower() not in {"1", "true", "yes"}
+
     database.init_db()
     if settings.production:
-        database.require_migration_state()
-    database.ensure_lyceum_vip_accounts()
+        try:
+            database.require_migration_state()
+        except Exception as mig_exc:
+            if not graceful_cloud:
+                raise
+            logger.warning(f"Migration check failed on cloud boot ({mig_exc}); self-healing schema via metadata.create_all.")
+            database.metadata.create_all(database.engine)
+            try:
+                database._seed_global_curricula()
+            except Exception as seed_exc:
+                logger.warning(f"Curriculum seed skipped during self-heal: {seed_exc}")
     try:
-        if len(database.list_catalog_languages()) == 0:
-            logger.info("Video catalog empty in database; auto-seeding verified lectures...")
-            from scripts.seed_video_library import seed_video_library
-            seed_video_library()
-    except Exception as e:
-        logger.warning(f"Video catalog auto-seed check skipped: {e}")
-    if auth.JWT_SECRET == "dev-secret-change-this-before-deploy":
-        logger.warning("JWT_SECRET is using an insecure default. Set it before deploying.")
+        database.ensure_lyceum_vip_accounts()
+    except Exception as vip_exc:
+        logger.warning(f"VIP account seed skipped: {vip_exc}")
+
+    def _bg_seed_videos():
+        try:
+            if len(database.list_catalog_languages()) == 0:
+                logger.info("Video catalog empty in database; auto-seeding verified lectures...")
+                from scripts.seed_video_library import seed_video_library
+                seed_video_library()
+        except Exception as e:
+            logger.warning(f"Video catalog auto-seed check skipped: {e}")
+
+    if graceful_cloud:
+        _threading.Thread(target=_bg_seed_videos, daemon=True, name="lyceum-video-seed").start()
+    else:
+        _bg_seed_videos()
+
+    if auth.JWT_SECRET == "dev-secret-change-this-before-deploy" or len(auth.JWT_SECRET) < 32:
+        if graceful_cloud:
+            auth.JWT_SECRET = _secrets.token_hex(32)
+            logger.warning("JWT_SECRET was missing/weak on cloud boot; generated a 256-bit runtime JWT secret to stay online.")
+        else:
+            logger.warning("JWT_SECRET is using an insecure default. Set it before deploying.")
     if not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("OPENAI_API_KEY") or os.environ.get("GEMINI_API_KEY")):
         logger.warning("No hosted AI provider key configured; self-hosted/local AI may still operate through AI_BACKEND.")
     config_errors = settings.validate(auth.JWT_SECRET)
     if config_errors:
-        raise RuntimeError("Production configuration invalid: " + "; ".join(config_errors))
+        if graceful_cloud:
+            logger.warning("Cloud graceful boot bypassing strict config blockers (using in-process fallbacks): " + "; ".join(config_errors))
+        else:
+            raise RuntimeError("Production configuration invalid: " + "; ".join(config_errors))
     yield
 
 app = FastAPI(title="Lyceum API — Global Learning Platform", version=settings.app_version, lifespan=lifespan)

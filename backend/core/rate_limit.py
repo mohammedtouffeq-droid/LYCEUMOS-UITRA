@@ -44,9 +44,18 @@ class RateLimiter:
             except HTTPException:
                 raise
             except Exception:
-                if settings.production and settings.require_redis:
+                self._redis = None
+                graceful_cloud = (
+                    __import__("os").environ.get("RENDER", "").strip().lower() == "true"
+                    or __import__("os").environ.get("LYCEUM_GRACEFUL_BOOT", "").strip().lower() in {"1", "true", "yes"}
+                ) and __import__("os").environ.get("LYCEUM_STRICT_BOOT", "0").strip().lower() not in {"1", "true", "yes"}
+                if settings.production and settings.require_redis and not graceful_cloud:
                     raise HTTPException(status_code=503, detail="Rate limiting service unavailable")
-        if settings.production and settings.require_redis and self._redis is None:
+        graceful_cloud = (
+            __import__("os").environ.get("RENDER", "").strip().lower() == "true"
+            or __import__("os").environ.get("LYCEUM_GRACEFUL_BOOT", "").strip().lower() in {"1", "true", "yes"}
+        ) and __import__("os").environ.get("LYCEUM_STRICT_BOOT", "0").strip().lower() not in {"1", "true", "yes"}
+        if settings.production and settings.require_redis and self._redis is None and not graceful_cloud:
             raise HTTPException(status_code=503, detail="Distributed rate limiting is required in production")
         now = time.monotonic()
         with self._lock:

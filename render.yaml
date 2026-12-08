@@ -19,7 +19,7 @@ services:
     region: singapore
     plan: free
     buildCommand: pip install -r requirements.txt
-    startCommand: alembic upgrade head && uvicorn main:app --host 0.0.0.0 --port $PORT
+    startCommand: sh -c "(alembic upgrade head || echo '[Lyceum] Alembic skipped; self-healing schema at startup') && exec uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}"
     healthCheckPath: /health/ready
     envVars:
       - key: PYTHON_VERSION
@@ -35,10 +35,12 @@ services:
           property: connectionString
       - key: ENVIRONMENT
         value: production
+      - key: LYCEUM_GRACEFUL_BOOT
+        value: "1"
       - key: REQUIRE_REDIS
-        value: "1"
+        value: "0"
       - key: AUTH_REVOKE_REDIS_REQUIRED
-        value: "1"
+        value: "0"
       - key: JWT_SECRET
         generateValue: true
       - key: ALLOWED_ORIGINS

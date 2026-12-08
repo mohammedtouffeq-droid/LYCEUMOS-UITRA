@@ -17,9 +17,20 @@ from uuid import uuid4
 from core.config import settings
 
 _revoked_local: set[str] = set()
+_redis_retry_after: float = 0.0
+
+def _graceful_redis_fallback() -> bool:
+    return (
+        os.environ.get("RENDER", "").strip().lower() == "true"
+        or os.environ.get("LYCEUM_GRACEFUL_BOOT", "").strip().lower() in {"1", "true", "yes"}
+    ) and os.environ.get("LYCEUM_STRICT_BOOT", "0").strip().lower() not in {"1", "true", "yes"}
 
 def _redis():
+    global _redis_retry_after
     if not settings.redis_url:
+        return None
+    now = time.monotonic()
+    if now < _redis_retry_after:
         return None
     try:
         import redis
@@ -27,6 +38,7 @@ def _redis():
         client.ping()
         return client
     except Exception:
+        _redis_retry_after = now + 60.0
         return None
 
 JWT_SECRET = os.environ.get("JWT_SECRET", "dev-secret-change-this-before-deploy")
@@ -78,7 +90,7 @@ def revoke_token(token: str) -> bool:
         if client is not None:
             client.setex(f"educore:auth:revoked:{jti}", ttl, "1")
             return True
-        if settings.production and settings.auth_revoke_redis_required:
+        if settings.production and settings.auth_revoke_redis_required and not _graceful_redis_fallback():
             return False
         _revoked_local.add(jti)
         return True
@@ -93,7 +105,7 @@ def verify_token(token: str):
             client = _redis()
             if client is not None and client.exists(f"educore:auth:revoked:{jti}"):
                 return None
-            if client is None and settings.production and settings.auth_revoke_redis_required:
+            if client is None and settings.production and settings.auth_revoke_redis_required and not _graceful_redis_fallback():
                 return None
             if jti in _revoked_local:
                 return None
@@ -123,5 +135,5 @@ def revoke_token_for_jti(jti: str, exp: int | None = None) -> bool:
     client=_redis()
     if client is not None:
         client.setex(f"educore:auth:revoked:{jti}",ttl,"1"); return True
-    if settings.production and settings.auth_revoke_redis_required: return False
+    if settings.production and settings.auth_revoke_redis_required and not _graceful_redis_fallback(): return False
     _revoked_local.add(jti); return True

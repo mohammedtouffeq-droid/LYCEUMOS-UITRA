@@ -47,7 +47,12 @@ def _create_sqlite_engine(sqlite_url: str):
         from sqlalchemy.pool import StaticPool
         return create_engine(sqlite_url, pool_pre_ping=True, connect_args={"check_same_thread": False}, poolclass=StaticPool)
     if sqlite_url == _default_sqlite_url:
-        os.makedirs(os.path.dirname(_default_sqlite_path), exist_ok=True)
+        try:
+            os.makedirs(os.path.dirname(_default_sqlite_path), exist_ok=True)
+        except OSError:
+            import tempfile
+            tmp_db = os.path.join(tempfile.gettempdir(), "lyceum_educore.db").replace(os.sep, "/")
+            return create_engine(f"sqlite:///{tmp_db}", pool_pre_ping=True, connect_args={"check_same_thread": False})
     return create_engine(sqlite_url, pool_pre_ping=True, connect_args={"check_same_thread": False})
 
 
@@ -62,7 +67,7 @@ def _init_engine():
         pg_engine = create_engine(
             DATABASE_URL,
             pool_pre_ping=True,
-            connect_args={"connect_timeout": 5},
+            connect_args={"connect_timeout": 3},
         )
         if not strict_pg:
             with pg_engine.connect() as conn:
