@@ -3,7 +3,7 @@
 import {usePathname, useRouter} from 'next/navigation';
 import {type ReactNode, useEffect, useRef, useState} from 'react';
 import {useI18n} from '../i18n';
-import {useTheme, THEMES, type ThemeId} from '../lib/theme';
+import {useTheme, THEMES, WALLPAPERS, type ThemeId, type WallpaperId} from '../lib/theme';
 import SpaceBackground from './SpaceBackground';
 import {SkipToContent} from '../lib/accessibility';
 import {
@@ -36,7 +36,7 @@ export type {NavigationItem, NavigationGroup};
 interface CommandEntry {
   id: string;
   label: string;
-  group: 'Studio' | 'Theme';
+  group: 'Studio' | 'Theme' | 'Wallpaper';
   hint: string;
   action: () => void;
 }
@@ -45,7 +45,7 @@ function ShellContent({children}: {children: ReactNode}) {
   const path = usePathname();
   const router = useRouter();
   const {t} = useI18n();
-  const {setTheme} = useTheme();
+  const {setTheme, setWallpaper} = useTheme();
   const {readingMode, layoutMode} = useShell();
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdQuery, setCmdQuery] = useState('');
@@ -95,6 +95,16 @@ function ShellContent({children}: {children: ReactNode}) {
       hint: th.desc,
       action: () => {
         setTheme(th.id as ThemeId);
+        setCmdOpen(false);
+      },
+    })),
+    ...WALLPAPERS.map(wp => ({
+      id: `wp-${wp.id}`,
+      label: `Wallpaper: ${wp.name}`,
+      group: 'Wallpaper' as const,
+      hint: wp.desc,
+      action: () => {
+        setWallpaper(wp.id as WallpaperId);
         setCmdOpen(false);
       },
     })),

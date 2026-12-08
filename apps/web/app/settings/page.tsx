@@ -1,11 +1,18 @@
 'use client';
 
 import React, {useEffect, useState} from 'react';
-import {useTheme, THEMES, type ThemeId} from '../../lib/theme';
+import {
+  useTheme,
+  THEMES,
+  WALLPAPERS,
+  type ThemeId,
+  type WallpaperId,
+  type WallpaperIntensity,
+} from '../../lib/theme';
 import {useShell} from '../../lib/shell';
 
 export default function SettingsPage() {
-  const {theme, setTheme} = useTheme();
+  const {theme, setTheme, wallpaper, setWallpaper, wallpaperIntensity, setWallpaperIntensity} = useTheme();
   const {readingMode, toggleReadingMode} = useShell();
   const [displayName, setDisplayName] = useState<string>('');
   const [geminiKey, setGeminiKey] = useState<string>('');
@@ -99,6 +106,93 @@ export default function SettingsPage() {
           <button type="button" className={readingMode ? 'btn btn-primary' : 'btn btn-ghost'} style={{padding: '7px 14px', fontSize: 12}} onClick={toggleReadingMode}>
             {readingMode ? 'Enabled' : 'Disabled'}
           </button>
+        </div>
+      </section>
+
+      {/* Study-Boosting Ambient Wallpapers (8 Calm Atmospheres, Zero Cars) */}
+      <section className="card" style={{padding: 22, display: 'flex', flexDirection: 'column', gap: 14}}>
+        <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 10}}>
+          <div>
+            <div style={{fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)'}}>
+              STUDY FOCUS WALLPAPERS · 8 CALM ATMOSPHERES
+            </div>
+            <p style={{margin: '6px 0 0', fontSize: 13.5, color: 'var(--ly-color-text-secondary)'}}>
+              Research-inspired low-distraction environments designed to boost deep focus — from your original Celestial Starfield to quiet libraries, rain windows, and alpine mist.
+            </p>
+          </div>
+          {wallpaper !== 'none' && (
+            <div style={{display: 'flex', gap: 4, alignItems: 'center'}}>
+              {(['subtle', 'balanced', 'immersive'] as WallpaperIntensity[]).map(lvl => (
+                <button
+                  key={lvl}
+                  type="button"
+                  className={wallpaperIntensity === lvl ? 'btn btn-primary' : 'btn btn-ghost'}
+                  style={{padding: '5px 11px', fontSize: 11.5, textTransform: 'capitalize'}}
+                  onClick={() => setWallpaperIntensity(lvl)}
+                >
+                  {lvl}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: 12}}>
+          {WALLPAPERS.map(wp => {
+            const active = wallpaper === wp.id;
+            return (
+              <button
+                key={wp.id}
+                type="button"
+                onClick={() => setWallpaper(wp.id as WallpaperId)}
+                style={{
+                  padding: 10,
+                  borderRadius: 12,
+                  textAlign: 'left',
+                  cursor: 'pointer',
+                  background: active ? 'var(--ly-color-surface-active)' : 'var(--ly-color-surface-inset)',
+                  border: active ? '2px solid var(--ly-color-text-primary)' : '1px solid var(--ly-color-border-default)',
+                  color: 'var(--ly-color-text-primary)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 8,
+                }}
+              >
+                <div
+                  style={{
+                    height: 82,
+                    borderRadius: 8,
+                    background: wp.image ? `${wp.previewBg} url(${wp.image}) center/cover no-repeat` : wp.previewBg,
+                    border: '1px solid rgba(128,128,128,0.22)',
+                    position: 'relative',
+                    overflow: 'hidden',
+                  }}
+                >
+                  <span
+                    style={{
+                      position: 'absolute',
+                      top: 6,
+                      left: 6,
+                      fontSize: 9.5,
+                      fontWeight: 700,
+                      letterSpacing: '0.08em',
+                      padding: '2px 6px',
+                      borderRadius: 4,
+                      background: 'rgba(9,9,11,0.78)',
+                      color: '#f4f4f5',
+                    }}
+                  >
+                    {wp.tag}
+                  </span>
+                </div>
+                <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
+                  <strong style={{fontSize: 13}}>{wp.name}</strong>
+                  <span className="badge" style={{fontSize: 10}}>{active ? 'ACTIVE' : 'USE'}</span>
+                </div>
+                <div style={{fontSize: 11.5, color: 'var(--ly-color-text-muted)', lineHeight: 1.4}}>{wp.desc}</div>
+              </button>
+            );
+          })}
         </div>
       </section>
 

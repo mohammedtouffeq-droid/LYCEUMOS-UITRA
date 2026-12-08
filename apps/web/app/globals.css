@@ -3417,3 +3417,67 @@ input[type="range"] {
   font-weight: 600;
   opacity: 0.9;
 }
+
+/* ==========================================================================
+   LYCEUM OS v28 — STUDY-BOOSTING AMBIENT WALLPAPER & MONOCHROME STARFIELD
+   Zero neon/purple clutter, pure meditative focus with crisp frosted surfaces
+   ========================================================================== */
+.ly-mono-starfield {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ly-stars-layer {
+  position: absolute;
+  inset: -40%;
+  background-repeat: repeat;
+  will-change: transform;
+}
+.ly-stars-sm {
+  background-size: 210px 210px;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.85) 0 1px, transparent 1.4px),
+    radial-gradient(circle, rgba(228, 228, 231, 0.55) 0 0.9px, transparent 1.3px);
+  background-position: 18px 42px, 112px 136px;
+  animation: lyStarsDrift 160s linear infinite;
+}
+.ly-stars-md {
+  background-size: 310px 310px;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.9) 0 1.3px, transparent 1.9px),
+    radial-gradient(circle, rgba(212, 212, 216, 0.5) 0 1.1px, transparent 1.6px);
+  background-position: 64px 28px, 198px 210px;
+  opacity: 0.65;
+  animation: lyStarsDrift 220s linear infinite reverse;
+}
+.ly-stars-lg {
+  background-size: 460px 460px;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 1.7px, transparent 2.5px);
+  background-position: 140px 90px;
+  opacity: 0.42;
+  animation: lyStarsDrift 290s linear infinite;
+}
+.ly-lunar-horizon {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 68% 36% at 50% 108%, rgba(255, 255, 255, 0.08), transparent 68%),
+    radial-gradient(ellipse 42% 24% at 78% 14%, rgba(255, 255, 255, 0.05), transparent 65%);
+}
+@keyframes lyStarsDrift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-180px, -120px, 0); }
+}
+
+/* Frosted matte surfaces when a calm study wallpaper is active */
+html[data-lyceum-wallpaper="on"] .sidebar {
+  background: color-mix(in srgb, var(--ly-color-bg-subtle) 82%, transparent) !important;
+  backdrop-filter: blur(18px) !important;
+}
+html[data-lyceum-wallpaper="on"] .card,
+html[data-lyceum-wallpaper="on"] .action-card {
+  background: color-mix(in srgb, var(--ly-color-surface-default) 84%, transparent) !important;
+  backdrop-filter: blur(14px) !important;
+}

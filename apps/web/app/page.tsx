@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useTheme, THEMES, type ThemeId } from '../lib/theme';
+import { useTheme, THEMES, WALLPAPERS, type ThemeId, type WallpaperId } from '../lib/theme';
 import {
   computeCurrentStreak,
   getDueFlashcardCount,
@@ -90,7 +90,7 @@ function getGreetingPrefix(): string {
 }
 
 export default function HomePage() {
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, wallpaper, setWallpaper } = useTheme();
   const [name, setName] = useState<string>('Scholar');
   const [greeting, setGreeting] = useState<string>('Welcome back');
   const [goals, setGoals] = useState<StudyGoal[]>(DEFAULT_GOALS);
@@ -404,11 +404,56 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
+        <section className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
+              STUDY FOCUS WALLPAPERS (8 CALM ATMOSPHERES)
+            </div>
+            <Link href="/settings" style={{ fontSize: 11.5, color: 'var(--ly-color-text-secondary)', textDecoration: 'underline' }}>
+              Intensity
+            </Link>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
+            {WALLPAPERS.map(wp => {
+              const active = wallpaper === wp.id;
+              return (
+                <button
+                  key={wp.id}
+                  type="button"
+                  onClick={() => setWallpaper(wp.id as WallpaperId)}
+                  style={{
+                    padding: 5,
+                    borderRadius: 9,
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                    background: active ? 'var(--ly-color-surface-active)' : 'var(--ly-color-surface-inset)',
+                    border: active ? '2px solid var(--ly-color-text-primary)' : '1px solid var(--ly-color-border-default)',
+                    color: 'var(--ly-color-text-primary)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 4,
+                  }}
+                >
+                  <div
+                    style={{
+                      height: 38,
+                      borderRadius: 6,
+                      background: wp.image ? `${wp.previewBg} url(${wp.image}) center/cover no-repeat` : wp.previewBg,
+                      border: '1px solid rgba(128,128,128,0.2)',
+                    }}
+                  />
+                  <div style={{ fontSize: 10.5, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {wp.name}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)', paddingTop: 4 }}>
             ARCHITECTURAL MONOCHROME THEMES (6 PRESETS)
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
             {THEMES.map(th => {
               const active = theme === th.id;
               return (
@@ -419,9 +464,9 @@ export default function HomePage() {
                   style={{
                     display: 'flex',
                     alignItems: 'center',
-                    gap: 10,
-                    padding: '10px 12px',
-                    borderRadius: 10,
+                    gap: 7,
+                    padding: '7px 9px',
+                    borderRadius: 9,
                     cursor: 'pointer',
                     textAlign: 'left',
                     background: active ? 'var(--ly-color-surface-active)' : 'var(--ly-color-surface-inset)',
@@ -429,13 +474,10 @@ export default function HomePage() {
                     color: 'var(--ly-color-text-primary)',
                   }}
                 >
-                  <span style={{ width: 22, height: 22, borderRadius: 6, background: th.previewBg, border: `1px solid ${th.previewCard}`, flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <span style={{ width: 8, height: 8, borderRadius: '50%', background: th.previewFg }} />
+                  <span style={{ width: 16, height: 16, borderRadius: 5, background: th.previewBg, border: `1px solid ${th.previewCard}`, flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <span style={{ width: 6, height: 6, borderRadius: '50%', background: th.previewFg }} />
                   </span>
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: 12.5, fontWeight: 600 }}>{th.name}</div>
-                    <div style={{ fontSize: 10.5, color: 'var(--ly-color-text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{th.desc}</div>
-                  </div>
+                  <span style={{ fontSize: 11.5, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{th.name}</span>
                 </button>
               );
             })}

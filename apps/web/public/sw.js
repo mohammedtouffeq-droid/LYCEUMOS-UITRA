@@ -1,6 +1,6 @@
-const CACHE = 'lyceum-shell-v27';
-const RUNTIME = 'lyceum-runtime-v27';
-const SHARE_CACHE = 'lyceum-share-v27';
+const CACHE = 'lyceum-shell-v28';
+const RUNTIME = 'lyceum-runtime-v28';
+const SHARE_CACHE = 'lyceum-share-v28';
 const SHELL = ['/', '/manifest.webmanifest', '/share', '/tier-runtime'];
 
 self.addEventListener('install', (e) => {

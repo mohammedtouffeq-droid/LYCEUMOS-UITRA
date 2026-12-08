@@ -19,6 +19,93 @@ export const THEME_IDS = [
 
 export type ThemeId = typeof THEME_IDS[number];
 
+export const WALLPAPER_IDS = [
+  'starfield',
+  'library',
+  'rain',
+  'alpine',
+  'zen',
+  'observatory',
+  'blueprint',
+  'none',
+] as const;
+
+export type WallpaperId = typeof WALLPAPER_IDS[number];
+export type WallpaperIntensity = 'subtle' | 'balanced' | 'immersive';
+
+export interface WallpaperConfig {
+  id: WallpaperId;
+  name: string;
+  tag: string;
+  desc: string;
+  image?: string;
+  previewBg: string;
+}
+
+export const WALLPAPERS: WallpaperConfig[] = [
+  {
+    id: 'starfield',
+    name: 'Celestial Starfield',
+    tag: 'ORIGINAL',
+    desc: 'Calm deep-space starfield with slow meditative drift for deep focus.',
+    previewBg: 'radial-gradient(circle at 30% 25%, #27272a, #09090b 75%)',
+  },
+  {
+    id: 'library',
+    name: 'Oxford Quiet Library',
+    tag: 'READING',
+    desc: 'Classical dim university hall with soft study lamp ambiance.',
+    image: '/wallpapers/library.jpg',
+    previewBg: '#141312',
+  },
+  {
+    id: 'rain',
+    name: 'Rain on Study Window',
+    tag: 'FLOW STATE',
+    desc: 'Peaceful monochrome rainy window overlooking a misty dusk horizon.',
+    image: '/wallpapers/rain.jpg',
+    previewBg: '#12151a',
+  },
+  {
+    id: 'alpine',
+    name: 'Alpine Dawn Mist',
+    tag: 'CLARITY',
+    desc: 'Serene monochrome mountain ridges emerging through quiet fog.',
+    image: '/wallpapers/alpine.jpg',
+    previewBg: '#16171a',
+  },
+  {
+    id: 'zen',
+    name: 'Kyoto Zen Sanctuary',
+    tag: 'CALM',
+    desc: 'Minimalist concrete and timber pavilion framing misty pines.',
+    image: '/wallpapers/zen.jpg',
+    previewBg: '#151716',
+  },
+  {
+    id: 'observatory',
+    name: 'Night Observatory',
+    tag: 'STEM',
+    desc: 'Minimalist astronomical dome beneath a fine monochrome starfield.',
+    image: '/wallpapers/observatory.jpg',
+    previewBg: '#0b0c10',
+  },
+  {
+    id: 'blueprint',
+    name: 'Fibonacci Blueprint',
+    tag: 'ENGINEERING',
+    desc: 'Hairline architectural drafting grid with golden-ratio geometry.',
+    previewBg: 'linear-gradient(135deg, #121216 0%, #09090b 100%)',
+  },
+  {
+    id: 'none',
+    name: 'Pure Matte',
+    tag: 'MINIMAL',
+    desc: 'Zero wallpaper — pure solid architectural monochrome canvas.',
+    previewBg: '#09090b',
+  },
+];
+
 export interface ThemeConfig {
   id: ThemeId;
   name: string;
