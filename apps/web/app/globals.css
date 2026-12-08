@@ -3172,6 +3172,37 @@ html, body {
   color: var(--ly-color-text-primary) !important;
   -webkit-font-smoothing: antialiased;
 }
+:root {
+  --bg-canvas: var(--ly-color-bg-canvas);
+  --bg-surface: var(--ly-color-surface-default);
+  --bg-surface-hover: var(--ly-color-surface-hover);
+  --border-subtle: var(--ly-color-border-default);
+  --border-strong: var(--ly-color-border-strong);
+  --text-primary: var(--ly-color-text-primary);
+  --text-secondary: var(--ly-color-text-secondary);
+  --text-muted: var(--ly-color-text-muted);
+  --accent: var(--ly-color-primary-base);
+  --accent-fg: var(--ly-color-primary-contrast);
+}
+h1, h2, h3, h4, h5, h6 {
+  color: var(--ly-color-text-primary) !important;
+}
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+  accent-color: var(--ly-color-primary-base);
+}
+.sidebar nav a svg,
+.sidebar nav a.active svg,
+.sidebar nav .nav-group-links a svg,
+.sidebar nav .nav-group-links a.active svg {
+  color: currentColor !important;
+  stroke: currentColor !important;
+}
+.sidebar nav .nav-group-links a.active::before {
+  background: var(--ly-color-text-primary) !important;
+  box-shadow: none !important;
+}
 .sidebar {
   background: var(--ly-color-bg-subtle) !important;
   border-right: 1px solid var(--ly-color-border-default) !important;

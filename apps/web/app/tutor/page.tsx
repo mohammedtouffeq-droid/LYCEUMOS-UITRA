@@ -79,7 +79,9 @@ export default function TutorPage() {
   }, []);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({behavior: 'smooth'});
+    if (messages.length > 1) {
+      endRef.current?.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+    }
     try {
       if (messages.length > 0) localStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-50)));
     } catch {}

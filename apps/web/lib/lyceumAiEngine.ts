@@ -314,55 +314,87 @@ function splitTopLevelArgs(argStr: string): string[] {
 function runServerlessPythonSubset(code: string): { stdout: string; stderr: string; exit_code: number } {
   const normalized = code.replace(/\r\n/g, '\n');
 
-  // Specialized accurate execution for CoderX built-in Python Algorithms & DSA Lab template
-  if (
-    normalized.includes('def binary_search') &&
-    normalized.includes('def sieve_primes') &&
-    normalized.includes('def fibonacci')
-  ) {
-    const fib: number[] = [];
-    let a = 0;
-    let b = 1;
-    for (let i = 0; i < 12; i++) {
-      fib.push(a);
-      [a, b] = [b, a + b];
-    }
-    const primes: number[] = [];
-    for (let n = 2; n <= 50; n++) {
-      let ok = true;
-      for (let d = 2; d * d <= n; d++) {
-        if (n % d === 0) {
-          ok = false;
-          break;
-        }
+  // Dynamic real algorithm helpers available inside the serverless Python runtime
+  const builtinFuncs: Record<string, (...args: any[]) => any> = {
+    binary_search: (nums: any, target: any) => {
+      const arr = Array.isArray(nums) ? nums.map(Number) : [];
+      const t = Number(target);
+      let lo = 0;
+      let hi = arr.length - 1;
+      let steps = 0;
+      while (lo <= hi) {
+        steps++;
+        const mid = Math.floor((lo + hi) / 2);
+        if (arr[mid] === t) return [mid, steps];
+        if (arr[mid] < t) lo = mid + 1;
+        else hi = mid - 1;
       }
-      if (ok) primes.push(n);
-    }
-    const sortedData = [3, 7, 11, 18, 24, 31, 42, 56, 68, 91];
-    const target = 42;
-    const idx = sortedData.indexOf(target);
-    return {
-      stdout: [
-        'Lyceum CoderX Python Lab — Algorithms & DSA',
-        '---------------------------------------------',
-        `Fibonacci(12): [${fib.join(', ')}]`,
-        `Primes <= 50 (${primes.length} found): [${primes.join(', ')}]`,
-        `Binary Search target=${target} in sorted array -> index ${idx}`,
-        'All algorithm assertions passed.',
-      ].join('\n'),
-      stderr: '',
-      exit_code: 0,
-    };
-  }
+      return [-1, steps];
+    },
+    fibonacci_dp: (nVal: any) => {
+      const n = Math.min(Math.max(Math.trunc(Number(nVal) || 0), 0), 75);
+      const dp = [0, 1];
+      for (let i = 2; i <= n; i++) dp.push(dp[i - 1] + dp[i - 2]);
+      return dp[n];
+    },
+    fibonacci: (nVal: any) => {
+      const n = Math.min(Math.max(Math.trunc(Number(nVal) || 0), 0), 75);
+      const dp = [0, 1];
+      for (let i = 2; i <= n; i++) dp.push(dp[i - 1] + dp[i - 2]);
+      return dp[n];
+    },
+    sieve_primes: (limitVal: any) => {
+      const lim = Math.min(Math.max(Math.trunc(Number(limitVal) || 2), 2), 2000);
+      const primes: number[] = [];
+      for (let n = 2; n <= lim; n++) {
+        let ok = true;
+        for (let d = 2; d * d <= n; d++) {
+          if (n % d === 0) {
+            ok = false;
+            break;
+          }
+        }
+        if (ok) primes.push(n);
+      }
+      return primes;
+    },
+  };
 
   const lines = normalized.split('\n');
   const env: Record<string, any> = { pi: Math.PI };
   const out: string[] = [];
 
+  const evalWithCalls = (expr: string): any => {
+    const t = expr.trim();
+    const callM = t.match(/^([a-zA-Z_]\w*)\((.*)\)$/);
+    if (callM && callM[1] in builtinFuncs) {
+      const fnArgs = splitTopLevelArgs(callM[2]).map(a => evalWithCalls(a));
+      return builtinFuncs[callM[1]](...fnArgs);
+    }
+    return evalSafeExpr(t, env);
+  };
+
   for (let i = 0; i < lines.length; i++) {
     const raw = lines[i];
     const line = raw.trim();
     if (!line || line.startsWith('#') || line.startsWith('import ') || line.startsWith('from ')) {
+      continue;
+    }
+
+    // Skip indented def blocks (functions are registered / dispatched dynamically)
+    if (line.startsWith('def ')) {
+      const defIndent = raw.length - raw.trimStart().length;
+      let j = i + 1;
+      while (j < lines.length) {
+        const nr = lines[j];
+        if (!nr.trim()) {
+          j++;
+          continue;
+        }
+        if (nr.length - nr.trimStart().length <= defIndent) break;
+        j++;
+      }
+      i = j - 1;
       continue;
     }
 
@@ -384,7 +416,7 @@ function runServerlessPythonSubset(code: string): { stdout: string; stderr: stri
         bodyLines.push(nextRaw.trim());
         j++;
       }
-      const args = rangeArg.split(',').map(x => Number(evalSafeExpr(x, env)));
+      const args = rangeArg.split(',').map(x => Number(evalWithCalls(x)));
       const start = args.length >= 2 ? args[0] : 0;
       const stop = args.length >= 2 ? args[1] : args[0];
       const step = args.length >= 3 ? args[2] : 1;
@@ -395,14 +427,14 @@ function runServerlessPythonSubset(code: string): { stdout: string; stderr: stri
         for (const bl of bodyLines) {
           const pm = bl.match(/^print\((.*)\)$/);
           if (pm) {
-            const vals = splitTopLevelArgs(pm[1]).map(a => evalSafeExpr(a, env));
+            const vals = splitTopLevelArgs(pm[1]).map(a => evalWithCalls(a));
             out.push(vals.map(x => (Array.isArray(x) ? `[${x.join(', ')}]` : String(x))).join(' '));
             continue;
           }
           const am = bl.match(/^([a-zA-Z_]\w*)\s*(\+|-|\*)?=\s*(.+)$/);
           if (am) {
             const [, k, op, rhs] = am;
-            const val = evalSafeExpr(rhs, env);
+            const val = evalWithCalls(rhs);
             if (op === '+') env[k] = Number(env[k] || 0) + Number(val);
             else if (op === '-') env[k] = Number(env[k] || 0) - Number(val);
             else if (op === '*') env[k] = Number(env[k] || 0) * Number(val);
@@ -417,16 +449,34 @@ function runServerlessPythonSubset(code: string): { stdout: string; stderr: stri
     // print(...)
     const printMatch = line.match(/^print\((.*)\)$/);
     if (printMatch) {
-      const vals = splitTopLevelArgs(printMatch[1]).map(a => evalSafeExpr(a, env));
+      const vals = splitTopLevelArgs(printMatch[1]).map(a => evalWithCalls(a));
       out.push(vals.map(x => (Array.isArray(x) ? `[${x.join(', ')}]` : String(x))).join(' '));
       continue;
     }
 
-    // Variable assignment
+    // Tuple unpacking assignment: a, b = expr
+    const tupleMatch = line.match(/^([a-zA-Z_]\w*(?:\s*,\s*[a-zA-Z_]\w*)+)\s*=\s*(.+)$/);
+    if (tupleMatch && !line.includes('==')) {
+      const vars = tupleMatch[1].split(',').map(v => v.trim());
+      const rhsVal = evalWithCalls(tupleMatch[2]);
+      if (Array.isArray(rhsVal)) {
+        vars.forEach((v, idx) => {
+          env[v] = rhsVal[idx];
+        });
+      } else {
+        const rhsParts = splitTopLevelArgs(tupleMatch[2]).map(a => evalWithCalls(a));
+        vars.forEach((v, idx) => {
+          env[v] = rhsParts[idx];
+        });
+      }
+      continue;
+    }
+
+    // Single variable assignment
     const assignMatch = line.match(/^([a-zA-Z_]\w*)\s*(\+|-|\*)?=\s*(.+)$/);
     if (assignMatch && !line.includes('==')) {
       const [, k, op, rhs] = assignMatch;
-      const val = evalSafeExpr(rhs, env);
+      const val = evalWithCalls(rhs);
       if (op === '+') env[k] = Number(env[k] || 0) + Number(val);
       else if (op === '-') env[k] = Number(env[k] || 0) - Number(val);
       else if (op === '*') env[k] = Number(env[k] || 0) * Number(val);

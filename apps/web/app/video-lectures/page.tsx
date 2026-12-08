@@ -1,9 +1,6 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { AppShell } from '../../lib/shell/AppShell';
-import { PageHeader } from '../../lib/shell/PageHeader';
-import { ContentContainer } from '../../lib/shell/ContentContainer';
 import Icon from '../../components/Icons';
 import { VideoPlayerModal, type VideoLectureItem } from '../../lib/video-lectures/VideoPlayerModal';
 
@@ -172,54 +169,65 @@ export default function VideoLecturesPage() {
   };
 
   return (
-    <AppShell
-      title="Video Lectures"
-      eyebrow="Academic Catalog"
-      statusText="Verified Library"
-    >
-      <ContentContainer size="full">
-        <PageHeader
-          eyebrow="Multilingual Video Catalog"
-          title="Curated Academic Lectures"
-          description="Browse verified STEM, Humanities, and Board curriculum lectures across languages and educational boards with direct YouTube playback."
-          actions={
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <span
-                style={{
-                  fontSize: '0.76rem',
-                  fontWeight: 600,
-                  padding: '5px 11px',
-                  borderRadius: 999,
-                  border: '1px solid var(--border-subtle)',
-                  background: 'var(--bg-surface)',
-                  color: 'var(--text-secondary)',
-                }}
-              >
-                {totalCount > 0 ? `${totalCount.toLocaleString()} Indexed` : 'Verified Catalog'}
-              </span>
-              <button
-                type="button"
-                onClick={() => setShowHistoryOnly(v => !v)}
-                style={{
-                  padding: '6px 12px',
-                  borderRadius: 8,
-                  border: showHistoryOnly ? '1px solid var(--accent)' : '1px solid var(--border-subtle)',
-                  background: showHistoryOnly ? 'var(--accent)' : 'var(--bg-surface)',
-                  color: showHistoryOnly ? 'var(--accent-fg)' : 'var(--text-primary)',
-                  fontSize: '0.8rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                }}
-              >
-                <span>Recently Watched</span>
-                <span style={{ opacity: 0.75, fontSize: '0.74rem' }}>({watchHistory.length})</span>
-              </button>
-            </div>
-          }
-        />
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <section
+        className="card"
+        style={{
+          padding: '20px 22px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 14,
+        }}
+      >
+        <div style={{ maxWidth: 660 }}>
+          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+            MULTILINGUAL VIDEO CATALOG
+          </div>
+          <h2 style={{ fontSize: 22, fontWeight: 700, margin: '6px 0 6px', letterSpacing: '-0.025em' }}>
+            Curated Academic Lectures
+          </h2>
+          <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+            Browse verified STEM, Humanities, and Board curriculum lectures across 16 languages and major educational boards with instant YouTube playback.
+          </p>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <span
+            style={{
+              fontSize: '0.76rem',
+              fontWeight: 600,
+              padding: '6px 12px',
+              borderRadius: 999,
+              border: '1px solid var(--border-subtle)',
+              background: 'var(--bg-canvas)',
+              color: 'var(--text-secondary)',
+            }}
+          >
+            {totalCount > 0 ? `${totalCount.toLocaleString()} Indexed` : 'Verified Catalog'}
+          </span>
+          <button
+            type="button"
+            onClick={() => setShowHistoryOnly(v => !v)}
+            style={{
+              padding: '7px 14px',
+              borderRadius: 999,
+              border: showHistoryOnly ? '1px solid var(--accent)' : '1px solid var(--border-subtle)',
+              background: showHistoryOnly ? 'var(--accent)' : 'var(--bg-canvas)',
+              color: showHistoryOnly ? 'var(--accent-fg)' : 'var(--text-primary)',
+              fontSize: '0.8rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+            }}
+          >
+            <span>Recently Watched</span>
+            <span style={{ opacity: 0.75, fontSize: '0.74rem' }}>({watchHistory.length})</span>
+          </button>
+        </div>
+      </section>
 
         {/* Quick Topic & Language Chips */}
         <div style={{ margin: '12px 0 14px', display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
@@ -327,7 +335,7 @@ export default function VideoLecturesPage() {
             <option value="">All Boards</option>
             {boards.map(b => (
               <option key={b.board} value={b.board}>
-                {b.board} ({b.count})
+                {b.board}
               </option>
             ))}
           </select>
@@ -344,7 +352,7 @@ export default function VideoLecturesPage() {
             <option value="">All Languages</option>
             {languages.map(l => (
               <option key={l.language} value={l.language}>
-                {l.language} ({l.count})
+                {l.language}
               </option>
             ))}
           </select>
@@ -464,7 +472,6 @@ export default function VideoLecturesPage() {
                     }}
                   >
                     <span>{s.subject}</span>
-                    <span style={{ opacity: 0.7, fontSize: '0.7rem' }}>{s.count}</span>
                   </button>
                 );
               })}
@@ -837,7 +844,6 @@ export default function VideoLecturesPage() {
             onSelectLecture={lec => setActiveLecture(lec)}
           />
         )}
-      </ContentContainer>
-    </AppShell>
+    </div>
   );
 }

@@ -49,6 +49,7 @@ export const CODERX_TEMPLATES: CoderXTemplate[] = [
 </html>`,
       'style.css': `* { box-sizing: border-box; margin: 0; padding: 0; }
 body { background: #09090b; color: #f4f4f5; font-family: Inter, system-ui, sans-serif; height: 100vh; overflow: hidden; }
+input[type="range"] { accent-color: #f4f4f5; }
 .app { display: flex; flex-direction: column; height: 100vh; }
 .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.12); background: #111114; flex-wrap: wrap; }
 .title { font-weight: 700; font-size: 14px; letter-spacing: -0.01em; }
