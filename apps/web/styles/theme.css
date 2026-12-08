@@ -1,290 +1,278 @@
 /**
- * Lyceum — Universal Learning OS
- * Centralized Theme Definitions — Web Foundation
- * Phase 1 / Task 1.1
- *
- * Themes supported:
- * - Lyceum Cinematic (`midnight` / `cinematic`): Space visual direction (deep obsidian, cosmic accents)
- * - Light (`white-nebula` / `light`): High-contrast clean day/classroom workspace
- * - Dark (`graphite` / `dark`): Slate-toned focused dark workspace
- * - Variants: `blue-orbit`, `aurora`, `nasa-cinema`
+ * Lyceum OS v26 — Pure Architectural Monochrome 6-Theme System
+ * Zero neon borders, zero rainbow gradients, Apple / Linear / OpenAI craft.
  */
 
-/* ==========================================================================
-   1. LYCEUM CINEMATIC SPACE THEME (Default)
-   ========================================================================== */
+/* 1. OBSIDIAN BLACK (Default) */
+:root,
 :root[data-lyceum-theme="midnight"],
+:root[data-lyceum-theme="obsidian"],
 :root[data-lyceum-theme="cinematic"] {
-  /* Surfaces & Backgrounds */
-  --ly-color-bg-canvas: #010205;
-  --ly-color-bg-subtle: #050811;
-  --ly-color-surface-default: rgba(7, 10, 17, 0.74);
-  --ly-color-surface-elevated: rgba(4, 6, 11, 0.88);
-  --ly-color-surface-subtle: rgba(255, 255, 255, 0.045);
-  --ly-color-surface-inset: #030509;
-  --ly-color-surface-overlay: rgba(6, 8, 14, 0.94);
-  --ly-color-surface-hover: rgba(255, 255, 255, 0.065);
-  --ly-color-surface-active: rgba(255, 255, 255, 0.1);
+  color-scheme: dark;
+  --ly-color-bg-canvas: #09090b;
+  --ly-color-bg-subtle: #0e0e11;
+  --ly-color-surface-default: #111114;
+  --ly-color-surface-elevated: #16161a;
+  --ly-color-surface-subtle: rgba(255, 255, 255, 0.04);
+  --ly-color-surface-inset: #0b0b0e;
+  --ly-color-surface-overlay: rgba(12, 12, 15, 0.96);
+  --ly-color-surface-hover: rgba(255, 255, 255, 0.07);
+  --ly-color-surface-active: rgba(255, 255, 255, 0.11);
 
-  /* Text & Hierarchy */
-  --ly-color-text-primary: #f7f9ff;
-  --ly-color-text-secondary: #c2cde2;
-  --ly-color-text-tertiary: #929fb5;
-  --ly-color-text-muted: #8896ad;
-  --ly-color-text-inverse: #03060d;
-  --ly-color-text-brand: #91a7ff;
+  --ly-color-text-primary: #f4f4f5;
+  --ly-color-text-secondary: #d4d4d8;
+  --ly-color-text-tertiary: #a1a1aa;
+  --ly-color-text-muted: #8a8a94;
+  --ly-color-text-inverse: #09090b;
+  --ly-color-text-brand: #ffffff;
 
-  /* Borders & Dividers */
-  --ly-color-border-default: rgba(255, 255, 255, 0.085);
-  --ly-color-border-subtle: rgba(255, 255, 255, 0.05);
-  --ly-color-border-strong: rgba(255, 255, 255, 0.18);
-  --ly-color-border-focus: #91a7ff;
+  --ly-color-border-default: rgba(255, 255, 255, 0.10);
+  --ly-color-border-subtle: rgba(255, 255, 255, 0.06);
+  --ly-color-border-strong: rgba(255, 255, 255, 0.22);
+  --ly-color-border-focus: rgba(255, 255, 255, 0.55);
 
-  /* Brand / Primary / Accent */
-  --ly-color-primary-base: #91a7ff;
-  --ly-color-primary-hover: #a6baff;
-  --ly-color-primary-active: #7892fc;
-  --ly-color-primary-subtle: rgba(145, 167, 255, 0.12);
-  --ly-color-primary-contrast: #071023;
+  --ly-color-primary-base: #f4f4f5;
+  --ly-color-primary-hover: #ffffff;
+  --ly-color-primary-active: #e4e4e7;
+  --ly-color-primary-subtle: rgba(255, 255, 255, 0.08);
+  --ly-color-primary-contrast: #09090b;
 
-  --ly-color-accent-base: #e5eaff;
+  --ly-color-accent-base: #e4e4e7;
   --ly-color-accent-hover: #ffffff;
-  --ly-color-accent-subtle: rgba(229, 234, 255, 0.1);
+  --ly-color-accent-subtle: rgba(255, 255, 255, 0.08);
 
-  /* Card */
-  --ly-color-card-bg: rgba(7, 10, 17, 0.74);
-  --ly-color-card-border: rgba(255, 255, 255, 0.085);
-  --ly-color-card-border-hover: rgba(145, 167, 255, 0.24);
+  --ly-color-success-base: #d4d4d8;
+  --ly-color-success-subtle: rgba(255, 255, 255, 0.07);
+  --ly-color-success-text: #f4f4f5;
+  --ly-color-success-border: rgba(255, 255, 255, 0.18);
 
-  /* Focus & Shadow */
-  --ly-color-focus-ring: #91a7ff;
-  --ly-shadow-glow: 0 0 28px rgba(145, 167, 255, 0.28);
+  --ly-color-warning-base: #d4d4d8;
+  --ly-color-warning-subtle: rgba(255, 255, 255, 0.06);
+  --ly-color-warning-text: #e4e4e7;
+  --ly-color-warning-border: rgba(255, 255, 255, 0.18);
+
+  --ly-color-error-base: #e4e4e7;
+  --ly-color-error-subtle: rgba(255, 255, 255, 0.07);
+  --ly-color-error-text: #f4f4f5;
+  --ly-color-error-border: rgba(255, 255, 255, 0.25);
+
+  --ly-color-info-base: #d4d4d8;
+  --ly-color-info-subtle: rgba(255, 255, 255, 0.06);
+  --ly-color-info-text: #e4e4e7;
+  --ly-color-info-border: rgba(255, 255, 255, 0.16);
+
+  --ly-color-card-bg: #111114;
+  --ly-color-card-border: rgba(255, 255, 255, 0.10);
+  --ly-color-card-border-hover: rgba(255, 255, 255, 0.24);
+  --ly-color-focus-ring: rgba(255, 255, 255, 0.45);
+  --ly-shadow-glow: 0 20px 60px rgba(0, 0, 0, 0.55);
 }
 
-/* ==========================================================================
-   2. LIGHT THEME (White Nebula) — Clean, Luminous Workspace
-   ========================================================================== */
+/* 2. ALABASTER WHITE (Light Mode) */
 :root[data-lyceum-theme="white-nebula"],
+:root[data-lyceum-theme="alabaster"],
 :root[data-lyceum-theme="light"] {
-  /* Surfaces & Backgrounds */
-  --ly-color-bg-canvas: #f2f4f7;
-  --ly-color-bg-subtle: #e6ebf2;
-  --ly-color-surface-default: rgba(255, 255, 255, 0.88);
-  --ly-color-surface-elevated: rgba(255, 255, 255, 0.96);
-  --ly-color-surface-subtle: rgba(20, 29, 42, 0.035);
-  --ly-color-surface-inset: #ebf0f5;
+  color-scheme: light;
+  --ly-color-bg-canvas: #f6f6f7;
+  --ly-color-bg-subtle: #ededef;
+  --ly-color-surface-default: #ffffff;
+  --ly-color-surface-elevated: #ffffff;
+  --ly-color-surface-subtle: rgba(0, 0, 0, 0.035);
+  --ly-color-surface-inset: #f0f0f2;
   --ly-color-surface-overlay: rgba(255, 255, 255, 0.98);
-  --ly-color-surface-hover: rgba(20, 29, 42, 0.045);
-  --ly-color-surface-active: rgba(20, 29, 42, 0.08);
+  --ly-color-surface-hover: rgba(0, 0, 0, 0.05);
+  --ly-color-surface-active: rgba(0, 0, 0, 0.09);
 
-  /* Text & Hierarchy */
-  --ly-color-text-primary: #121821;
-  --ly-color-text-secondary: #323d4e;
-  --ly-color-text-tertiary: #546277;
-  --ly-color-text-muted: #637084;
-  --ly-color-text-inverse: #f7f9ff;
-  --ly-color-text-brand: #364fa3;
+  --ly-color-text-primary: #111113;
+  --ly-color-text-secondary: #27272a;
+  --ly-color-text-tertiary: #52525b;
+  --ly-color-text-muted: #63636e;
+  --ly-color-text-inverse: #ffffff;
+  --ly-color-text-brand: #111113;
 
-  /* Borders & Dividers */
-  --ly-color-border-default: rgba(20, 29, 42, 0.11);
-  --ly-color-border-subtle: rgba(20, 29, 42, 0.06);
-  --ly-color-border-strong: rgba(20, 29, 42, 0.22);
-  --ly-color-border-focus: #3b5cd6;
+  --ly-color-border-default: rgba(0, 0, 0, 0.11);
+  --ly-color-border-subtle: rgba(0, 0, 0, 0.06);
+  --ly-color-border-strong: rgba(0, 0, 0, 0.22);
+  --ly-color-border-focus: #111113;
 
-  /* Brand / Primary / Accent */
-  --ly-color-primary-base: #3b5cd6;
-  --ly-color-primary-hover: #2d4cbe;
-  --ly-color-primary-active: #223ca0;
-  --ly-color-primary-subtle: rgba(59, 92, 214, 0.1);
+  --ly-color-primary-base: #111113;
+  --ly-color-primary-hover: #27272a;
+  --ly-color-primary-active: #000000;
+  --ly-color-primary-subtle: rgba(0, 0, 0, 0.06);
   --ly-color-primary-contrast: #ffffff;
 
-  --ly-color-accent-base: #1f307a;
-  --ly-color-accent-hover: #121e52;
-  --ly-color-accent-subtle: rgba(31, 48, 122, 0.08);
+  --ly-color-accent-base: #27272a;
+  --ly-color-accent-hover: #111113;
+  --ly-color-accent-subtle: rgba(0, 0, 0, 0.06);
 
-  /* Status Colors (tuned for light surface contrast) */
-  --ly-color-success-base: #1b8a5b;
-  --ly-color-success-subtle: rgba(27, 138, 91, 0.1);
-  --ly-color-success-text: #146e48;
-  --ly-color-success-border: rgba(27, 138, 91, 0.22);
+  --ly-color-success-base: #27272a;
+  --ly-color-success-subtle: rgba(0, 0, 0, 0.05);
+  --ly-color-success-text: #111113;
+  --ly-color-success-border: rgba(0, 0, 0, 0.16);
 
-  --ly-color-warning-base: #c26915;
-  --ly-color-warning-subtle: rgba(194, 105, 21, 0.1);
-  --ly-color-warning-text: #9b530f;
-  --ly-color-warning-border: rgba(194, 105, 21, 0.22);
+  --ly-color-warning-base: #3f3f46;
+  --ly-color-warning-subtle: rgba(0, 0, 0, 0.05);
+  --ly-color-warning-text: #18181b;
+  --ly-color-warning-border: rgba(0, 0, 0, 0.18);
 
-  --ly-color-error-base: #c93b3b;
-  --ly-color-error-subtle: rgba(201, 59, 59, 0.1);
-  --ly-color-error-text: #a82929;
-  --ly-color-error-border: rgba(201, 59, 59, 0.24);
+  --ly-color-error-base: #18181b;
+  --ly-color-error-subtle: rgba(0, 0, 0, 0.06);
+  --ly-color-error-text: #111113;
+  --ly-color-error-border: rgba(0, 0, 0, 0.24);
 
-  --ly-color-info-base: #286bc7;
-  --ly-color-info-subtle: rgba(40, 107, 199, 0.1);
-  --ly-color-info-text: #1e55a0;
-  --ly-color-info-border: rgba(40, 107, 199, 0.22);
+  --ly-color-info-base: #3f3f46;
+  --ly-color-info-subtle: rgba(0, 0, 0, 0.05);
+  --ly-color-info-text: #18181b;
+  --ly-color-info-border: rgba(0, 0, 0, 0.15);
 
-  /* Focus & Disabled */
-  --ly-color-focus-ring: #3b5cd6;
-  --ly-color-disabled-surface: rgba(20, 29, 42, 0.04);
-  --ly-color-disabled-text: rgba(20, 29, 42, 0.38);
-  --ly-color-disabled-border: rgba(20, 29, 42, 0.08);
-
-  /* Card */
-  --ly-color-card-bg: rgba(255, 255, 255, 0.90);
-  --ly-color-card-border: rgba(20, 29, 42, 0.11);
-  --ly-color-card-border-hover: rgba(59, 92, 214, 0.3);
-
-  /* Overlay / Modal */
-  --ly-color-overlay-backdrop: rgba(16, 24, 38, 0.45);
-
-  /* Shadows (Tuned for light background depth) */
-  --ly-shadow-sm: 0 2px 8px rgba(18, 28, 45, 0.06);
-  --ly-shadow-md: 0 8px 24px rgba(18, 28, 45, 0.08);
-  --ly-shadow-lg: 0 20px 60px rgba(18, 28, 45, 0.12);
-  --ly-shadow-glow: 0 0 24px rgba(59, 92, 214, 0.15);
+  --ly-color-card-bg: #ffffff;
+  --ly-color-card-border: rgba(0, 0, 0, 0.10);
+  --ly-color-card-border-hover: rgba(0, 0, 0, 0.24);
+  --ly-color-focus-ring: rgba(0, 0, 0, 0.35);
+  --ly-shadow-glow: 0 12px 32px rgba(0, 0, 0, 0.08);
 }
 
-/* ==========================================================================
-   3. DARK THEME (Graphite) — Muted Slate Productivity Workspace
-   ========================================================================== */
+/* 3. MIDNIGHT SLATE */
+:root[data-lyceum-theme="blue-orbit"] {
+  color-scheme: dark;
+  --ly-color-bg-canvas: #070d17;
+  --ly-color-bg-subtle: #0b1322;
+  --ly-color-surface-default: #0f1829;
+  --ly-color-surface-elevated: #142036;
+  --ly-color-surface-subtle: rgba(226, 232, 240, 0.05);
+  --ly-color-surface-inset: #09101d;
+  --ly-color-surface-overlay: rgba(10, 16, 28, 0.96);
+  --ly-color-surface-hover: rgba(226, 232, 240, 0.08);
+  --ly-color-surface-active: rgba(226, 232, 240, 0.12);
+
+  --ly-color-text-primary: #eef2f8;
+  --ly-color-text-secondary: #cbd5e1;
+  --ly-color-text-tertiary: #94a3b8;
+  --ly-color-text-muted: #8293ab;
+  --ly-color-text-inverse: #070d17;
+  --ly-color-text-brand: #ffffff;
+
+  --ly-color-border-default: rgba(226, 232, 240, 0.11);
+  --ly-color-border-subtle: rgba(226, 232, 240, 0.06);
+  --ly-color-border-strong: rgba(226, 232, 240, 0.24);
+  --ly-color-border-focus: rgba(226, 232, 240, 0.55);
+
+  --ly-color-primary-base: #eef2f8;
+  --ly-color-primary-hover: #ffffff;
+  --ly-color-primary-active: #dce5f2;
+  --ly-color-primary-subtle: rgba(226, 232, 240, 0.09);
+  --ly-color-primary-contrast: #070d17;
+
+  --ly-color-card-bg: #0f1829;
+  --ly-color-card-border: rgba(226, 232, 240, 0.11);
+  --ly-color-card-border-hover: rgba(226, 232, 240, 0.26);
+}
+
+/* 4. GRAPHITE CARBON */
 :root[data-lyceum-theme="graphite"],
 :root[data-lyceum-theme="dark"] {
-  /* Surfaces & Backgrounds */
-  --ly-color-bg-canvas: #07080a;
-  --ly-color-bg-subtle: #0d0f13;
-  --ly-color-surface-default: rgba(15, 17, 21, 0.82);
-  --ly-color-surface-elevated: rgba(9, 10, 13, 0.92);
-  --ly-color-surface-subtle: rgba(255, 255, 255, 0.04);
-  --ly-color-surface-inset: #090a0d;
-  --ly-color-surface-overlay: rgba(10, 12, 15, 0.95);
-  --ly-color-surface-hover: rgba(255, 255, 255, 0.05);
-  --ly-color-surface-active: rgba(255, 255, 255, 0.08);
+  color-scheme: dark;
+  --ly-color-bg-canvas: #121316;
+  --ly-color-bg-subtle: #17191e;
+  --ly-color-surface-default: #1b1d23;
+  --ly-color-surface-elevated: #22252d;
+  --ly-color-surface-subtle: rgba(255, 255, 255, 0.05);
+  --ly-color-surface-inset: #14161a;
+  --ly-color-surface-overlay: rgba(22, 24, 29, 0.96);
+  --ly-color-surface-hover: rgba(255, 255, 255, 0.08);
+  --ly-color-surface-active: rgba(255, 255, 255, 0.12);
 
-  /* Text & Hierarchy */
-  --ly-color-text-primary: #f2f4f8;
-  --ly-color-text-secondary: #c2c9d6;
-  --ly-color-text-tertiary: #8f98a8;
-  --ly-color-text-muted: #828c9c;
-  --ly-color-text-inverse: #08090b;
-  --ly-color-text-brand: #a5afbf;
+  --ly-color-text-primary: #f4f4f5;
+  --ly-color-text-secondary: #d4d4d8;
+  --ly-color-text-tertiary: #a1a1aa;
+  --ly-color-text-muted: #91919c;
+  --ly-color-text-inverse: #121316;
+  --ly-color-text-brand: #ffffff;
 
-  /* Borders & Dividers */
-  --ly-color-border-default: rgba(255, 255, 255, 0.08);
-  --ly-color-border-subtle: rgba(255, 255, 255, 0.045);
-  --ly-color-border-strong: rgba(255, 255, 255, 0.16);
-  --ly-color-border-focus: #a5afbf;
+  --ly-color-border-default: rgba(255, 255, 255, 0.11);
+  --ly-color-border-subtle: rgba(255, 255, 255, 0.06);
+  --ly-color-border-strong: rgba(255, 255, 255, 0.24);
+  --ly-color-border-focus: rgba(255, 255, 255, 0.55);
 
-  /* Brand / Primary / Accent */
-  --ly-color-primary-base: #a5afbf;
-  --ly-color-primary-hover: #c4ccd9;
-  --ly-color-primary-active: #8b95a5;
-  --ly-color-primary-subtle: rgba(165, 175, 191, 0.12);
-  --ly-color-primary-contrast: #07080a;
+  --ly-color-primary-base: #f4f4f5;
+  --ly-color-primary-hover: #ffffff;
+  --ly-color-primary-active: #e4e4e7;
+  --ly-color-primary-subtle: rgba(255, 255, 255, 0.09);
+  --ly-color-primary-contrast: #121316;
 
-  --ly-color-accent-base: #eef1f5;
-  --ly-color-accent-hover: #ffffff;
-  --ly-color-accent-subtle: rgba(238, 241, 245, 0.1);
-
-  /* Card */
-  --ly-color-card-bg: rgba(15, 17, 21, 0.82);
-  --ly-color-card-border: rgba(255, 255, 255, 0.08);
-  --ly-color-card-border-hover: rgba(165, 175, 191, 0.22);
-
-  /* Focus & Shadow */
-  --ly-color-focus-ring: #a5afbf;
-  --ly-shadow-glow: 0 0 24px rgba(165, 175, 191, 0.16);
+  --ly-color-card-bg: #1b1d23;
+  --ly-color-card-border: rgba(255, 255, 255, 0.11);
+  --ly-color-card-border-hover: rgba(255, 255, 255, 0.26);
 }
 
-/* ==========================================================================
-   4. VARIANT THEMES (Blue Orbit, Aurora, NASA Video Worlds)
-   ========================================================================== */
-/* Blue Orbit: Cool Cyan/Blue Space Glow */
-:root[data-lyceum-theme="blue-orbit"] {
-  --ly-color-bg-canvas: #020711;
-  --ly-color-bg-subtle: #040e20;
-  --ly-color-surface-default: rgba(5, 14, 28, 0.74);
-  --ly-color-surface-elevated: rgba(2, 8, 18, 0.90);
-  --ly-color-primary-base: #68a6ff;
-  --ly-color-primary-hover: #8ec0ff;
-  --ly-color-primary-active: #4a8ff0;
-  --ly-color-primary-subtle: rgba(104, 166, 255, 0.14);
-  --ly-color-primary-contrast: #010612;
-  --ly-color-accent-base: #d9ecff;
-  --ly-color-border-focus: #68a6ff;
-  --ly-color-focus-ring: #68a6ff;
-  --ly-shadow-glow: 0 0 30px rgba(104, 166, 255, 0.25);
-}
-
-/* Aurora: Deep Teal / Emerald Aurora Atmosphere */
+/* 5. DEEP FOREST */
 :root[data-lyceum-theme="aurora"] {
-  --ly-color-bg-canvas: #010706;
-  --ly-color-bg-subtle: #02110e;
-  --ly-color-surface-default: rgba(4, 15, 14, 0.72);
-  --ly-color-surface-elevated: rgba(2, 8, 8, 0.90);
-  --ly-color-primary-base: #71e4c4;
-  --ly-color-primary-hover: #93ebd2;
-  --ly-color-primary-active: #52cfae;
-  --ly-color-primary-subtle: rgba(113, 228, 196, 0.14);
-  --ly-color-primary-contrast: #010807;
-  --ly-color-accent-base: #d8fff2;
-  --ly-color-border-focus: #71e4c4;
-  --ly-color-focus-ring: #71e4c4;
-  --ly-shadow-glow: 0 0 30px rgba(113, 228, 196, 0.22);
+  color-scheme: dark;
+  --ly-color-bg-canvas: #070f0b;
+  --ly-color-bg-subtle: #0b1610;
+  --ly-color-surface-default: #0f1d16;
+  --ly-color-surface-elevated: #14261d;
+  --ly-color-surface-subtle: rgba(236, 253, 245, 0.05);
+  --ly-color-surface-inset: #08120d;
+  --ly-color-surface-overlay: rgba(10, 20, 15, 0.96);
+  --ly-color-surface-hover: rgba(236, 253, 245, 0.08);
+  --ly-color-surface-active: rgba(236, 253, 245, 0.12);
+
+  --ly-color-text-primary: #edf5f0;
+  --ly-color-text-secondary: #cce0d5;
+  --ly-color-text-tertiary: #97b5a5;
+  --ly-color-text-muted: #82a090;
+  --ly-color-text-inverse: #070f0b;
+  --ly-color-text-brand: #ffffff;
+
+  --ly-color-border-default: rgba(236, 253, 245, 0.11);
+  --ly-color-border-subtle: rgba(236, 253, 245, 0.06);
+  --ly-color-border-strong: rgba(236, 253, 245, 0.24);
+  --ly-color-border-focus: rgba(236, 253, 245, 0.55);
+
+  --ly-color-primary-base: #edf5f0;
+  --ly-color-primary-hover: #ffffff;
+  --ly-color-primary-active: #d9ebe0;
+  --ly-color-primary-subtle: rgba(236, 253, 245, 0.09);
+  --ly-color-primary-contrast: #070f0b;
+
+  --ly-color-card-bg: #0f1d16;
+  --ly-color-card-border: rgba(236, 253, 245, 0.11);
+  --ly-color-card-border-hover: rgba(236, 253, 245, 0.26);
 }
 
-/* NASA Cinema & NASA Moon */
-:root[data-lyceum-theme="nasa-cinema"],
-:root[data-lyceum-theme="nasa-moon"] {
-  --ly-color-bg-canvas: #010307;
-  --ly-color-bg-subtle: #030814;
-  --ly-color-surface-default: rgba(5, 10, 18, 0.74);
-  --ly-color-surface-elevated: rgba(2, 5, 10, 0.90);
-  --ly-color-primary-base: #87b2ff;
-  --ly-color-primary-contrast: #02050e;
-  --ly-color-accent-base: #e8f3ff;
-  --ly-color-border-focus: #87b2ff;
-  --ly-color-focus-ring: #87b2ff;
-}
+/* 6. WARM CHARCOAL */
+:root[data-lyceum-theme="warm-charcoal"] {
+  color-scheme: dark;
+  --ly-color-bg-canvas: #0e0d0c;
+  --ly-color-bg-subtle: #141210;
+  --ly-color-surface-default: #191714;
+  --ly-color-surface-elevated: #211e1a;
+  --ly-color-surface-subtle: rgba(245, 242, 235, 0.05);
+  --ly-color-surface-inset: #100e0d;
+  --ly-color-surface-overlay: rgba(20, 18, 16, 0.96);
+  --ly-color-surface-hover: rgba(245, 242, 235, 0.08);
+  --ly-color-surface-active: rgba(245, 242, 235, 0.12);
 
-/* ==========================================================================
-   5. HIGH-CONTRAST ACCESSIBILITY MODE
-   ========================================================================== */
-@media (prefers-contrast: more) {
-  :root {
-    --ly-color-border-default: rgba(255, 255, 255, 0.35);
-    --ly-color-border-subtle: rgba(255, 255, 255, 0.25);
-    --ly-color-border-strong: #ffffff;
-    --ly-focus-ring-width: 4px;
-    --ly-color-focus-ring: #ffffff;
-  }
+  --ly-color-text-primary: #f5f2eb;
+  --ly-color-text-secondary: #ddd7cb;
+  --ly-color-text-tertiary: #a8a296;
+  --ly-color-text-muted: #948e82;
+  --ly-color-text-inverse: #0e0d0c;
+  --ly-color-text-brand: #ffffff;
 
-  :root[data-lyceum-theme="white-nebula"],
-  :root[data-lyceum-theme="light"] {
-    --ly-color-border-default: rgba(20, 29, 42, 0.38);
-    --ly-color-border-subtle: rgba(20, 29, 42, 0.25);
-    --ly-color-border-strong: #121821;
-    --ly-color-focus-ring: #121821;
-  }
-}
+  --ly-color-border-default: rgba(245, 242, 235, 0.11);
+  --ly-color-border-subtle: rgba(245, 242, 235, 0.06);
+  --ly-color-border-strong: rgba(245, 242, 235, 0.24);
+  --ly-color-border-focus: rgba(245, 242, 235, 0.55);
 
-:root[data-lyceum-contrast="high"] {
-  --ly-color-border-default: rgba(255, 255, 255, 0.35);
-  --ly-color-border-strong: #ffffff;
-  --ly-focus-ring-width: 4px;
-  --ly-color-focus-ring: #ffffff;
-}
+  --ly-color-primary-base: #f5f2eb;
+  --ly-color-primary-hover: #ffffff;
+  --ly-color-primary-active: #e6e0d3;
+  --ly-color-primary-subtle: rgba(245, 242, 235, 0.09);
+  --ly-color-primary-contrast: #0e0d0c;
 
-:root[data-lyceum-contrast="high"][data-lyceum-theme="white-nebula"],
-:root[data-lyceum-contrast="high"][data-lyceum-theme="light"] {
-  --ly-color-border-default: rgba(20, 29, 42, 0.38);
-  --ly-color-border-strong: #121821;
-  --ly-color-focus-ring: #121821;
-}
-
-/* ==========================================================================
-   6. RTL & LOGICAL DIRECTION HELPERS
-   ========================================================================== */
-[dir="rtl"] {
-  /* Directional flow indicators for logical readiness */
-  text-align: right;
+  --ly-color-card-bg: #191714;
+  --ly-color-card-border: rgba(245, 242, 235, 0.11);
+  --ly-color-card-border-hover: rgba(245, 242, 235, 0.26);
 }

@@ -2,13 +2,13 @@ import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import Shell from '../components/Shell';
 import OfflineSyncBootstrap from '../components/OfflineSyncBootstrap';
-import {I18nProvider} from '../i18n';
-import {ThemeProvider} from '../lib/theme';
-import {LiveRegionProvider} from '../lib/accessibility';
+import { I18nProvider } from '../i18n';
+import { ThemeProvider } from '../lib/theme';
+import { LiveRegionProvider } from '../lib/accessibility';
 
 export const metadata: Metadata = {
-  title: 'Lyceum',
-  description: 'Lyceum — learning for everyone',
+  title: 'Lyceum OS — Academic & Engineering Workspace',
+  description: 'Lyceum OS — Pure monochrome academic workspace with CoderX Ultra IDE, AI Tutor, Verified Video Lectures, Practice Lab, Flashcards, and Focus Studio.',
 };
 
 export const viewport: Viewport = {
@@ -16,7 +16,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   viewportFit: 'cover',
-  themeColor: '#0b1020',
+  themeColor: '#09090b',
 };
 
 const swBootstrapScript = `
@@ -24,7 +24,7 @@ if (typeof window !== "undefined") {
   if ("caches" in window) {
     caches.keys().then(function(keys) {
       keys.forEach(function(k) {
-        if (k.indexOf("v25") === -1) {
+        if (k.indexOf("v26") === -1) {
           caches.delete(k);
         }
       });
@@ -39,7 +39,7 @@ if (typeof window !== "undefined") {
 }
 `;
 
-export default function RootLayout({children}: {children: React.ReactNode}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" data-lyceum-theme="midnight">
       <body>
@@ -51,7 +51,7 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
             </LiveRegionProvider>
           </ThemeProvider>
         </I18nProvider>
-        <script dangerouslySetInnerHTML={{__html: swBootstrapScript}} />
+        <script dangerouslySetInnerHTML={{ __html: swBootstrapScript }} />
       </body>
     </html>
   );

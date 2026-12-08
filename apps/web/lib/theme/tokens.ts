@@ -1,15 +1,17 @@
 /**
- * Lyceum — Universal Learning OS
- * Web Design Tokens Contract & TypeScript Definitions
- * Phase 1 / Task 1.1
+ * Lyceum OS v26 — Pure Monochrome Luxury Design Tokens & 6-Theme Contract
+ * Zero decorative emojis, zero neon lines, architectural hairline contrast.
  */
 
 export const THEME_IDS = [
   'midnight',
   'white-nebula',
-  'graphite',
   'blue-orbit',
+  'graphite',
   'aurora',
+  'warm-charcoal',
+  'obsidian',
+  'alabaster',
   'cinematic',
   'light',
   'dark',
@@ -22,44 +24,75 @@ export interface ThemeConfig {
   name: string;
   desc: string;
   category: 'cinematic' | 'light' | 'dark' | 'variant';
+  previewBg: string;
+  previewSide: string;
+  previewCard: string;
+  previewFg: string;
 }
 
 export const THEMES: ThemeConfig[] = [
   {
     id: 'midnight',
-    name: 'Midnight Space',
-    desc: 'Deep black with dense moving stars and cosmic lighting.',
-    category: 'cinematic',
+    name: 'Obsidian Black',
+    desc: 'Signature deep monochrome dark workspace.',
+    category: 'dark',
+    previewBg: '#09090b',
+    previewSide: '#0f0f12',
+    previewCard: '#16161a',
+    previewFg: '#f4f4f5',
   },
   {
     id: 'white-nebula',
-    name: 'White Nebula',
-    desc: 'Clean, luminous high-contrast day & classroom workspace.',
+    name: 'Alabaster White',
+    desc: 'Crisp minimalist daylight paper workspace.',
     category: 'light',
-  },
-  {
-    id: 'graphite',
-    name: 'Graphite',
-    desc: 'Muted dark workspace with focused slate surfaces.',
-    category: 'dark',
+    previewBg: '#f6f6f7',
+    previewSide: '#ececee',
+    previewCard: '#ffffff',
+    previewFg: '#111113',
   },
   {
     id: 'blue-orbit',
-    name: 'Blue Orbit',
-    desc: 'Cool blue cinematic space with nebula ambiance.',
+    name: 'Midnight Slate',
+    desc: 'Quiet deep twilight architectural slate.',
     category: 'variant',
+    previewBg: '#070d17',
+    previewSide: '#0c1422',
+    previewCard: '#121d2f',
+    previewFg: '#e6edf7',
+  },
+  {
+    id: 'graphite',
+    name: 'Graphite Carbon',
+    desc: 'Soft studio carbon with balanced contrast.',
+    category: 'dark',
+    previewBg: '#121316',
+    previewSide: '#181a1f',
+    previewCard: '#202228',
+    previewFg: '#f4f4f5',
   },
   {
     id: 'aurora',
-    name: 'Aurora',
-    desc: 'Deep-space emerald and teal aurora atmosphere.',
+    name: 'Deep Forest',
+    desc: 'Calm botanical matte dark for long study sessions.',
     category: 'variant',
+    previewBg: '#070f0b',
+    previewSide: '#0c1711',
+    previewCard: '#122119',
+    previewFg: '#edf5f0',
+  },
+  {
+    id: 'warm-charcoal',
+    name: 'Warm Charcoal',
+    desc: 'Editorial warm ink with soft parchment text.',
+    category: 'variant',
+    previewBg: '#0e0d0c',
+    previewSide: '#151311',
+    previewCard: '#1e1b18',
+    previewFg: '#f5f2eb',
   },
 ];
 
-/**
- * Semantic CSS Variable references for direct usage in JS / inline-styles.
- */
 export const tokens = {
   color: {
     bg: {

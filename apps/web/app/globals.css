@@ -3148,3 +3148,221 @@ h1, h2, h3, h4, h5, h6 {
   font-style: italic !important;
 }
 
+
+
+/* ==========================================================================
+   LYCEUM OS v26 — PURE MONOCHROME LUXURY ARCHITECTURAL LAYER
+   Zero neon glows, zero loud color lines, hairline precision across all 6 themes
+   ========================================================================== */
+.lyceum-matte-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: var(--ly-color-bg-canvas);
+}
+.lyceum-matte-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 75% 45% at 50% 0%, var(--ly-color-surface-subtle), transparent 70%);
+}
+html, body {
+  background: var(--ly-color-bg-canvas) !important;
+  color: var(--ly-color-text-primary) !important;
+  -webkit-font-smoothing: antialiased;
+}
+.sidebar {
+  background: var(--ly-color-bg-subtle) !important;
+  border-right: 1px solid var(--ly-color-border-default) !important;
+  color: var(--ly-color-text-primary) !important;
+  backdrop-filter: none !important;
+  padding: 20px 14px !important;
+}
+.brand { padding: 2px 8px 20px !important; }
+.brand-mark {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 10px !important;
+  background: var(--ly-color-primary-base) !important;
+  color: var(--ly-color-primary-contrast) !important;
+  box-shadow: none !important;
+}
+.brand b { font-size: 14px !important; letter-spacing: 0.12em !important; color: var(--ly-color-text-primary) !important; }
+.brand small { color: var(--ly-color-text-muted) !important; font-size: 11px !important; }
+.nav-group-toggle {
+  color: var(--ly-color-text-muted) !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  font-weight: 700 !important;
+}
+.sidebar nav a,
+.sidebar-bottom a {
+  color: var(--ly-color-text-secondary) !important;
+  border-radius: 9px !important;
+  padding: 9px 11px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+}
+.sidebar nav a:hover {
+  background: var(--ly-color-surface-hover) !important;
+  color: var(--ly-color-text-primary) !important;
+}
+.sidebar nav a.active {
+  background: var(--ly-color-surface-active) !important;
+  color: var(--ly-color-text-primary) !important;
+  border-color: var(--ly-color-border-default) !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+.topbar {
+  border-bottom: 1px solid var(--ly-color-border-subtle);
+  padding-bottom: 16px;
+  margin-bottom: 24px !important;
+}
+.eyebrow {
+  color: var(--ly-color-text-muted) !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.14em !important;
+  font-weight: 700 !important;
+}
+.topbar h1 {
+  color: var(--ly-color-text-primary) !important;
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.025em !important;
+}
+.card, .action-card, .topic, .resource, .state, .rich-empty, .hero {
+  background: var(--ly-color-surface-default) !important;
+  border: 1px solid var(--ly-color-border-default) !important;
+  color: var(--ly-color-text-primary) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+.hero::after { display: none !important; }
+.card:hover, .action-card:hover {
+  border-color: var(--ly-color-border-strong) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+.btn {
+  border-radius: 999px;
+  transition: opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.btn-primary, .btn-brand {
+  background: var(--ly-color-primary-base) !important;
+  color: var(--ly-color-primary-contrast) !important;
+  border: 1px solid var(--ly-color-primary-base) !important;
+  box-shadow: none !important;
+}
+.btn-primary:hover, .btn-brand:hover { opacity: 0.9; }
+.btn-ghost {
+  background: var(--ly-color-surface-subtle) !important;
+  color: var(--ly-color-text-primary) !important;
+  border: 1px solid var(--ly-color-border-default) !important;
+}
+.btn-ghost:hover {
+  background: var(--ly-color-surface-hover) !important;
+  border-color: var(--ly-color-border-strong) !important;
+}
+.badge, .status-pill {
+  background: var(--ly-color-surface-subtle) !important;
+  color: var(--ly-color-text-secondary) !important;
+  border: 1px solid var(--ly-color-border-default) !important;
+  box-shadow: none !important;
+}
+.bar > i { background: var(--ly-color-primary-base) !important; }
+.select, .input, .textarea {
+  background: var(--ly-color-surface-inset) !important;
+  color: var(--ly-color-text-primary) !important;
+  border: 1px solid var(--ly-color-border-default) !important;
+}
+.select:focus, .input:focus, .textarea:focus {
+  border-color: var(--ly-color-border-focus) !important;
+  outline: none !important;
+}
+.mobile-nav {
+  background: var(--ly-color-surface-overlay) !important;
+  border-top: 1px solid var(--ly-color-border-default) !important;
+  box-shadow: none !important;
+}
+.mobile-nav a { color: var(--ly-color-text-muted) !important; }
+.mobile-nav a.active { color: var(--ly-color-text-primary) !important; }
+*:focus-visible { outline: 2px solid var(--ly-color-border-focus) !important; outline-offset: 2px; }
+
+/* Global Ctrl+K Command Palette */
+.ly-cmd-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 12vh 16px 24px;
+}
+.ly-cmd-modal {
+  width: min(580px, 96vw);
+  background: var(--ly-color-surface-overlay);
+  border: 1px solid var(--ly-color-border-strong);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 32px 96px rgba(0, 0, 0, 0.65);
+}
+.ly-cmd-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--ly-color-border-default);
+}
+.ly-cmd-input {
+  flex: 1;
+  background: transparent;
+  border: 0;
+  color: var(--ly-color-text-primary);
+  font-size: 14px;
+  outline: none;
+}
+.ly-cmd-list {
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ly-cmd-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ly-color-text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+.ly-cmd-item:hover {
+  background: var(--ly-color-surface-hover);
+  border-color: var(--ly-color-border-default);
+}
+.ly-cmd-title { font-size: 13.5px; font-weight: 600; }
+.ly-cmd-hint { font-size: 11.5px; color: var(--ly-color-text-muted); margin-top: 2px; }
+.ly-cmd-tag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--ly-color-border-default);
+  color: var(--ly-color-text-muted);
+}

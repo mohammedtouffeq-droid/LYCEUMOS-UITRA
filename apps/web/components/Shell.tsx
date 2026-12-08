@@ -1,9 +1,9 @@
 'use client';
 
-import {usePathname} from 'next/navigation';
+import {usePathname, useRouter} from 'next/navigation';
 import {type ReactNode, useEffect, useRef, useState} from 'react';
-import {useI18n, type MessageKey} from '../i18n';
-import {api} from '../lib/api';
+import {useI18n} from '../i18n';
+import {useTheme, THEMES, type ThemeId} from '../lib/theme';
 import SpaceBackground from './SpaceBackground';
 import {SkipToContent} from '../lib/accessibility';
 import {
@@ -33,81 +33,77 @@ export const NAV_GROUPS = DEFAULT_NAV_GROUPS;
 export const NAV_ITEMS = NAV_GROUPS.flatMap(group => group.items);
 export type {NavigationItem, NavigationGroup};
 
-function getErrorMessage(error: unknown, fallback: string): string {
-  if (error instanceof Error) {
-    const msg = error.message;
-    if (
-      msg.includes('Login required') ||
-      msg.includes('Session expired') ||
-      msg.includes('401') ||
-      msg.includes('You cannot start another session') ||
-      msg.includes('Daily session limit') ||
-      msg.includes('cooldown')
-    ) {
-      return '';
-    }
-    return msg;
-  }
-  return fallback;
+interface CommandEntry {
+  id: string;
+  label: string;
+  group: 'Studio' | 'Theme';
+  hint: string;
+  action: () => void;
 }
 
 function ShellContent({children}: {children: ReactNode}) {
   const path = usePathname();
-  const {t, formatNumber} = useI18n();
-  const translateRef = useRef(t);
+  const router = useRouter();
+  const {t} = useI18n();
+  const {setTheme} = useTheme();
   const {readingMode, layoutMode} = useShell();
-  const [usage, setUsage] = useState<Usage | null>(null);
-  const [usageMsg, setUsageMsg] = useState('');
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [cmdQuery, setCmdQuery] = useState('');
+  const cmdInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    translateRef.current = t;
-  }, [t]);
-
-  useEffect(() => {
-    let timer: ReturnType<typeof setInterval> | undefined;
-    let stopped = false;
-
-    async function start() {
-      try {
-        const response = await api<Usage>('/api/usage/start', {method: 'POST'});
-        if (stopped) return;
-        setUsage(response);
-        if (response.session_id) {
-          timer = setInterval(async () => {
-            try {
-              const heartbeat = await api<Usage>(`/api/usage/heartbeat/${response.session_id}`, {method: 'POST'});
-              if (!stopped) {
-                setUsage(heartbeat);
-                if (heartbeat.message && !heartbeat.message.includes('cannot start')) {
-                  setUsageMsg(heartbeat.message);
-                }
-              }
-            } catch (error: unknown) {
-              if (!stopped) {
-                const msg = getErrorMessage(error, '');
-                if (msg) setUsageMsg(msg);
-              }
-            }
-          }, 30000);
-        }
-      } catch (error: unknown) {
-        if (!stopped) {
-          const msg = getErrorMessage(error, '');
-          if (msg) setUsageMsg(msg);
-        }
+    function onKey(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCmdOpen(prev => !prev);
+      } else if (e.key === 'Escape' && cmdOpen) {
+        setCmdOpen(false);
       }
     }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [cmdOpen]);
 
-    start();
-    return () => {
-      stopped = true;
-      if (timer) clearInterval(timer);
-    };
-  }, []);
+  useEffect(() => {
+    if (cmdOpen) {
+      setCmdQuery('');
+      setTimeout(() => cmdInputRef.current?.focus(), 30);
+    }
+  }, [cmdOpen]);
 
   const activeItem = NAV_ITEMS.find(item => routeIsActive(path, item.href));
-  const title = path === '/account' ? t('nav.accountAccess') : activeItem ? t(activeItem.labelKey) : t('app.name');
-  const usageState = '✦ 100% Free Access';
+  const title =
+    path === '/account'
+      ? 'Account'
+      : activeItem?.labelOverride || (activeItem ? t(activeItem.labelKey) : 'Lyceum');
+
+  const commands: CommandEntry[] = [
+    ...NAV_ITEMS.map(item => ({
+      id: `nav-${item.href}`,
+      label: item.labelOverride || t(item.labelKey),
+      group: 'Studio' as const,
+      hint: item.href,
+      action: () => {
+        setCmdOpen(false);
+        router.push(item.href);
+      },
+    })),
+    ...THEMES.map(th => ({
+      id: `theme-${th.id}`,
+      label: `Theme: ${th.name}`,
+      group: 'Theme' as const,
+      hint: th.desc,
+      action: () => {
+        setTheme(th.id as ThemeId);
+        setCmdOpen(false);
+      },
+    })),
+  ];
+
+  const q = cmdQuery.trim().toLowerCase();
+  const filteredCommands = q
+    ? commands.filter(c => c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q))
+    : commands;
 
   const shellClasses = [
     'app-shell',
@@ -134,12 +130,12 @@ function ShellContent({children}: {children: ReactNode}) {
           !isImmersive && (
             <AppHeader
               title={title}
-              statusText={usageState}
               hideSidebarToggle={isMinimal}
+              onOpenCommandPalette={() => setCmdOpen(true)}
             />
           )
         }
-        noticeMessage={usageMsg}
+        noticeMessage=""
         usageBanner={undefined}
       >
         <div className="page-content">{children}</div>
@@ -147,6 +143,65 @@ function ShellContent({children}: {children: ReactNode}) {
 
       {!isMinimal && !isImmersive && <MobileBottomNav />}
       <OverlayLayer />
+
+      {cmdOpen && (
+        <div
+          className="ly-cmd-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Lyceum Command Palette"
+          onClick={e => {
+            if (e.target === e.currentTarget) setCmdOpen(false);
+          }}
+        >
+          <div className="ly-cmd-modal">
+            <div className="ly-cmd-head">
+              <input
+                ref={cmdInputRef}
+                type="text"
+                value={cmdQuery}
+                onChange={e => setCmdQuery(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' && filteredCommands[0]) {
+                    filteredCommands[0].action();
+                  }
+                }}
+                placeholder="Jump to CoderX, AI Tutor, Lectures, Practice, or switch theme..."
+                className="ly-cmd-input"
+              />
+              <button
+                type="button"
+                className="btn btn-ghost"
+                style={{padding: '4px 10px', fontSize: 11}}
+                onClick={() => setCmdOpen(false)}
+              >
+                ESC
+              </button>
+            </div>
+            <div className="ly-cmd-list">
+              {filteredCommands.map(cmd => (
+                <button
+                  key={cmd.id}
+                  type="button"
+                  className="ly-cmd-item"
+                  onClick={cmd.action}
+                >
+                  <div>
+                    <div className="ly-cmd-title">{cmd.label}</div>
+                    <div className="ly-cmd-hint">{cmd.hint}</div>
+                  </div>
+                  <span className="ly-cmd-tag">{cmd.group}</span>
+                </button>
+              ))}
+              {filteredCommands.length === 0 && (
+                <div style={{padding: 20, textAlign: 'center', fontSize: 13, color: 'var(--ly-color-text-muted)'}}>
+                  No matching studio or theme.
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

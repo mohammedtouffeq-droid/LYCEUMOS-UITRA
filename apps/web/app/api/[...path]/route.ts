@@ -22,6 +22,13 @@ import {
 } from '../../../lib/standaloneCatalog';
 import { synthesizeCodexApp } from '../../../lib/codexUniversalEngine';
 import { LyceumDB } from '../../../lib/db';
+import {
+  callRealLLM,
+  extractJsonObject,
+  executePythonSmart,
+  deterministicCodeAssist,
+  stripPictographicEmojis,
+} from '../../../lib/lyceumAiEngine';
 
 export const dynamic = 'force-dynamic';
 
@@ -129,7 +136,7 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
       is_authenticated: true,
       profile: {
         display_name: u.name,
-        avatar_url: '🎓',
+        avatar_url: '',
         bio: 'All-India Board Exam & STEM Mastery',
         grade: 'Class 10 / 12 Standard',
       },
@@ -138,10 +145,10 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
 
   // 2. SOCIAL, PEOPLE & MESSAGES (Clean slate: user connects voluntarily, no fake friends forced)
   const SAMPLE_USERS = [
-    { user_id: 'dr_ramanujan', name: 'Srinivasa Ramanujan', display_name: 'Dr. Ramanujan (Maths)', bio: 'Number Theory, Modular Equations & Infinite Series', avatar_url: '🎓', followers: 1420, following: 12 },
-    { user_id: 'marie_curie_stem', name: 'Marie Curie', display_name: 'Marie Curie STEM', bio: 'Radioactivity, Physics & Chemistry Research', avatar_url: '⚡', followers: 980, following: 35 },
-    { user_id: 'ayaan_khan', name: 'Ayaan Khan', display_name: 'Ayaan Khan', bio: 'Computer Science, Python Algorithms & AI', avatar_url: '💻', followers: 310, following: 80 },
-    { user_id: 'priya_patel', name: 'Priya Patel', display_name: 'Priya Patel', bio: 'Biology, Botany & Medical Foundation', avatar_url: '🧬', followers: 412, following: 110 }
+    { user_id: 'dr_ramanujan', name: 'Srinivasa Ramanujan', display_name: 'Dr. Ramanujan (Maths)', bio: 'Number Theory, Modular Equations & Infinite Series', avatar_url: '', followers: 1420, following: 12 },
+    { user_id: 'marie_curie_stem', name: 'Marie Curie', display_name: 'Marie Curie STEM', bio: 'Radioactivity, Physics & Chemistry Research', avatar_url: '', followers: 980, following: 35 },
+    { user_id: 'ayaan_khan', name: 'Ayaan Khan', display_name: 'Ayaan Khan', bio: 'Computer Science, Python Algorithms & AI', avatar_url: '', followers: 310, following: 80 },
+    { user_id: 'priya_patel', name: 'Priya Patel', display_name: 'Priya Patel', bio: 'Biology, Botany & Medical Foundation', avatar_url: '', followers: 412, following: 110 }
   ];
 
   if (pathStr === 'advanced/social' && request.method === 'GET') {
@@ -207,6 +214,53 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
   }
 
   // 2A. PRACTICE ENGINE (Autonomous High-Speed Mastery Generation)
+  if (pathStr === 'practice/generate' || pathStr.endsWith('/practice/generate')) {
+    const topic = String(bodyJson?.topic || 'Physics Mechanics').trim();
+    const count = Math.min(Math.max(Number(bodyJson?.count) || 5, 1), 10);
+    const geminiKey = request.headers.get('x-gemini-key');
+    const groqKey = request.headers.get('x-groq-key');
+
+    const llm = await callRealLLM({
+      geminiKey,
+      groqKey,
+      jsonMode: true,
+      maxTokens: 2000,
+      systemPrompt:
+        'You are an academic examiner. Return ONLY valid JSON with key "questions": an array of MCQs. Each item MUST have: "id" (string), "subject" (string), "prompt" (string), "choices" (array of exactly 4 strings), "correctIndex" (integer 0-3), "explanation" (concise step-by-step string). Never use emojis.',
+      prompt: `Generate ${count} rigorous multiple-choice questions on the topic: "${topic}".`,
+    });
+
+    if (llm) {
+      const parsed = extractJsonObject<{ questions?: any[] }>(llm.text);
+      if (parsed && Array.isArray(parsed.questions) && parsed.questions.length > 0) {
+        const clean = parsed.questions
+          .filter((q: any) => q?.prompt && Array.isArray(q?.choices) && q.choices.length >= 2)
+          .map((q: any, i: number) => ({
+            id: String(q.id || `ai_q_${Date.now()}_${i}`),
+            subject: String(q.subject || topic),
+            prompt: stripPictographicEmojis(String(q.prompt)),
+            choices: q.choices.slice(0, 4).map((c: any) => stripPictographicEmojis(String(c))),
+            correctIndex: Math.min(Math.max(Number(q.correctIndex) || 0, 0), 3),
+            explanation: stripPictographicEmojis(String(q.explanation || `Core concept for ${topic}.`)),
+          }));
+        if (clean.length > 0) {
+          return NextResponse.json({ questions: clean, provider: llm.provider, status: 'success' });
+        }
+      }
+    }
+
+    const mcqs = generateDynamicMCQs({ count, topic });
+    const questions = mcqs.map((m, idx) => ({
+      id: `q-${m.id || idx + 1}`,
+      subject: topic,
+      prompt: stripPictographicEmojis(m.question),
+      choices: m.options.map(o => stripPictographicEmojis(o)),
+      correctIndex: m.correct_index,
+      explanation: stripPictographicEmojis(m.explanation || `Key concept application for ${topic}.`),
+    }));
+    return NextResponse.json({ questions, provider: 'Lyceum Exam Engine', status: 'success' });
+  }
+
   if (pathStr.includes('practice/session') || pathStr === 'product/practice/session') {
     if (pathStr.endsWith('/finish')) {
       const sessId = pathParts[pathParts.length - 2] || `session-${Date.now()}`;
@@ -599,7 +653,7 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
       tier_rank: {
         league: 'Diamond League',
         tier: 5,
-        icon: '💎',
+        icon: 'D5',
         rank: 3,
         total_competitors: 50,
       },
@@ -629,33 +683,69 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
     return NextResponse.json({ success: true, xp_gained: 75, message: 'Quest Completed! +75 XP awarded.' });
   }
 
-  // 8. AI TUTOR (SSE Streaming)
+  // 8. AI TUTOR (Real Gemini/Groq + Structured Academic Fallback, Zero Emojis)
   if (pathStr.includes('ai-tutor/health')) {
     return NextResponse.json({
       status: 'healthy',
       configured: true,
-      model: 'Lyceum Academic Neural Engine 3.5 (Edge Active)',
+      model: 'Lyceum Academic Neural Engine v26',
       provider: 'Lyceum Global AI Engine',
       latency_ms: 8,
     });
   }
 
-  if (pathStr.includes('ai-tutor')) {
-    const prompt = bodyJson?.question || bodyJson?.prompt || bodyJson?.message || searchParams.get('q') || 'Academic concept';
+  if (pathStr === 'tutor/chat' || pathStr.endsWith('/tutor/chat') || pathStr.includes('ai-tutor')) {
+    const prompt = String(bodyJson?.prompt || bodyJson?.question || bodyJson?.message || searchParams.get('q') || 'Academic concept').trim();
     const subject = bodyJson?.subject;
-    const persona = bodyJson?.persona;
-    const aiRes = await generateAcademicAiAnswer(prompt, subject, persona);
-    const ans = aiRes.answer || '';
+    const persona = String(bodyJson?.persona || 'Professor');
+    const language = String(bodyJson?.language || 'English');
+    const level = String(bodyJson?.level || 'Standard');
+    const image = bodyJson?.image || null;
+    const history = Array.isArray(bodyJson?.history) ? bodyJson.history : [];
+    const geminiKey = request.headers.get('x-gemini-key');
+    const groqKey = request.headers.get('x-groq-key');
 
-    // If /chat or non-stream request, return JSON directly
+    const systemPrompt = [
+      `You are the Lyceum AI Academic Tutor adopting the "${persona}" teaching style.`,
+      `Respond in ${language} at the "${level}" depth level.`,
+      'Be rigorous, crystal clear, step-by-step, and concise.',
+      'Use clean plain-text math notation (e.g. x^2, sqrt(x), pi, integral).',
+      'STRICT RULE: Never output any emojis or pictographic symbols.',
+    ].join(' ');
+
+    const llm = await callRealLLM({
+      prompt,
+      systemPrompt,
+      geminiKey,
+      groqKey,
+      imageDataUrl: image,
+      history,
+      maxTokens: 2000,
+    });
+
+    let ans = '';
+    let provider = 'Lyceum Academic Engine';
+    let sources: any[] = [];
+
+    if (llm) {
+      ans = llm.text;
+      provider = llm.provider;
+    } else {
+      const aiRes = await generateAcademicAiAnswer(prompt, subject, persona);
+      ans = stripPictographicEmojis(aiRes.answer || '');
+      sources = aiRes.sources || [];
+    }
+
     if (pathStr.includes('chat') || bodyJson?.stream === false) {
       return NextResponse.json({
+        reply: ans,
         answer: ans,
-        sources: aiRes.sources
+        provider,
+        sources,
+        status: 'success',
       });
     }
 
-    // Default to high-speed SSE stream
     const encoder = new TextEncoder();
     const words = ans.split(' ');
     const chunkSize = 6;
@@ -665,13 +755,13 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
       const textChunk = words.slice(i, i + chunkSize).join(' ') + ' ';
       chunks.push(`data: ${JSON.stringify({ text: textChunk })}\n\n`);
     }
-    chunks.push(`data: ${JSON.stringify({ done: true, sources: aiRes.sources })}\n\n`);
+    chunks.push(`data: ${JSON.stringify({ done: true, sources, provider })}\n\n`);
 
     const stream = new ReadableStream({
       async start(controller) {
         for (const chunk of chunks) {
           controller.enqueue(encoder.encode(chunk));
-          await new Promise((r) => setTimeout(r, 15));
+          await new Promise((r) => setTimeout(r, 12));
         }
         controller.close();
       }
@@ -686,55 +776,97 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
     });
   }
 
-  // 9. CODEX STUDIO (Real Autonomous Python Runtime)
-  if (pathStr.includes('codex/execute')) {
-    const code = bodyJson?.code || '';
-    const startTime = Date.now();
-
-    try {
-      const { spawnSync } = await import('child_process');
-      const pyRun = spawnSync('python', ['-c', code], {
-        encoding: 'utf-8',
-        timeout: 6000,
-        maxBuffer: 1024 * 512,
-      });
-
-      const elapsed = Date.now() - startTime;
-      const stdout = (pyRun.stdout || '').trim();
-      const stderr = (pyRun.stderr || '').trim();
-      const exitCode = pyRun.status !== null ? pyRun.status : (pyRun.error ? 1 : 0);
-
-      let finalOutput = '';
-      if (stdout) {
-        finalOutput = stdout;
-      } else if (stderr) {
-        finalOutput = `❌ [Runtime Error / Traceback]\n${stderr}`;
-      } else {
-        finalOutput = '✓ Script executed successfully with 0 output lines.';
-      }
-
-      return NextResponse.json({
-        stdout: finalOutput,
-        stderr: stderr,
-        exit_code: exitCode,
-        execution_time_ms: Math.max(elapsed, 4),
-        status: exitCode === 0 ? 'success' : 'error'
-      });
-    } catch (e: any) {
-      return NextResponse.json({
-        stdout: '',
-        stderr: `Python execution error: ${e.message}`,
-        exit_code: 1,
-        execution_time_ms: Date.now() - startTime,
-        status: 'error'
-      });
-    }
+  // 9. CODERX ULTRA IDE (Python Execution + AI Assist + Multi-File Synthesis)
+  if (pathStr.includes('codex/execute') || pathStr.includes('codex/run')) {
+    const code = String(bodyJson?.code || '');
+    const execRes = await executePythonSmart(code);
+    return NextResponse.json(execRes);
   }
 
-  if (pathStr.includes('codex/generate') || pathStr.includes('codex/project') || pathStr.includes('codex/prompt')) {
-    const prompt = bodyJson?.prompt || bodyJson?.task || 'Build interactive simulator';
+  if (pathStr.includes('codex/assist')) {
+    const mode = (['explain', 'fix', 'optimize', 'tests'].includes(bodyJson?.mode) ? bodyJson.mode : 'explain') as 'explain' | 'fix' | 'optimize' | 'tests';
+    const filename = String(bodyJson?.filename || 'app.js');
+    const code = String(bodyJson?.code || '');
+    const errorContext = String(bodyJson?.error_context || '');
+    const geminiKey = request.headers.get('x-gemini-key');
+    const groqKey = request.headers.get('x-groq-key');
+
+    const modeInstructions: Record<string, string> = {
+      explain: 'Return JSON: {"analysis": "clear architectural explanation of the code"}.',
+      fix: 'Return JSON: {"analysis": "list of bugs fixed", "updated_code": "complete corrected full file source"}.',
+      optimize: 'Return JSON: {"analysis": "list of optimizations", "updated_code": "complete optimized full file source"}.',
+      tests: 'Return JSON: {"analysis": "summary of unit tests", "test_filename": "name of test file", "test_code": "complete runnable test file source"}.',
+    };
+
+    const llm = await callRealLLM({
+      geminiKey,
+      groqKey,
+      jsonMode: true,
+      maxTokens: 3000,
+      systemPrompt: `You are CoderX Ultra AI Co-Architect, a principal software engineer. Never use emojis. ${modeInstructions[mode]}`,
+      prompt: `Filename: ${filename}\nMode: ${mode}\n${errorContext ? `Console Error: ${errorContext}\n` : ''}Code:\n${code.slice(0, 12000)}`,
+    });
+
+    if (llm) {
+      const parsed = extractJsonObject<any>(llm.text);
+      if (parsed && parsed.analysis) {
+        return NextResponse.json({
+          analysis: stripPictographicEmojis(String(parsed.analysis)),
+          updated_code: typeof parsed.updated_code === 'string' ? stripPictographicEmojis(parsed.updated_code) : undefined,
+          test_filename: typeof parsed.test_filename === 'string' ? parsed.test_filename : undefined,
+          test_code: typeof parsed.test_code === 'string' ? stripPictographicEmojis(parsed.test_code) : undefined,
+          provider: llm.provider,
+          status: 'success',
+        });
+      }
+    }
+
+    const fallback = deterministicCodeAssist({ mode, filename, code, error_context: errorContext });
+    return NextResponse.json({ ...fallback, provider: 'CoderX Static Engine', status: 'success' });
+  }
+
+  if (pathStr.includes('codex/generate') || pathStr.includes('codex/project') || pathStr.includes('codex/prompt') || pathStr.includes('codex/synthesize')) {
+    const prompt = String(bodyJson?.prompt || bodyJson?.task || 'Build interactive monochrome tool').trim();
+    const geminiKey = request.headers.get('x-gemini-key');
+    const groqKey = request.headers.get('x-groq-key');
+
+    const llm = await callRealLLM({
+      geminiKey,
+      groqKey,
+      jsonMode: true,
+      maxTokens: 4000,
+      systemPrompt:
+        'You are CoderX Ultra App Synthesizer. Return ONLY valid JSON: {"files": {"index.html": "...", "style.css": "...", "app.js": "..."}, "explanation": "..."}. Use a pure monochrome luxury dark UI (#09090b canvas, #121216 panels, #f4f4f5 text, crisp 1px borders). STRICT RULE: ZERO emojis and ZERO neon rainbow gradients. Make the app 100% interactive with zero external CDN dependencies.',
+      prompt: `Synthesize a complete interactive multi-file web app for: "${prompt}".`,
+    });
+
+    if (llm) {
+      const parsed = extractJsonObject<{ files?: Record<string, string>; explanation?: string }>(llm.text);
+      if (parsed && parsed.files && typeof parsed.files === 'object' && Object.keys(parsed.files).length > 0) {
+        const cleanFiles: Record<string, string> = {};
+        for (const [k, v] of Object.entries(parsed.files)) {
+          cleanFiles[k] = stripPictographicEmojis(String(v));
+        }
+        return NextResponse.json({
+          files: cleanFiles,
+          explanation: stripPictographicEmojis(String(parsed.explanation || `Synthesized ${Object.keys(cleanFiles).length} files via ${llm.provider}.`)),
+          provider: llm.provider,
+          status: 'success',
+        });
+      }
+    }
+
     const result = await synthesizeCodexApp(bodyJson || { prompt });
-    return NextResponse.json(result);
+    const cleanFiles: Record<string, string> = {};
+    for (const [k, v] of Object.entries(result.files || {})) {
+      cleanFiles[k] = stripPictographicEmojis(String(v));
+    }
+    return NextResponse.json({
+      ...result,
+      files: cleanFiles,
+      explanation: stripPictographicEmojis(result.raw_explanation || 'Synthesized multi-file workspace.'),
+      raw_explanation: stripPictographicEmojis(result.raw_explanation || 'Synthesized multi-file workspace.'),
+    });
   }
 
   // 9.5 MULTILINGUAL VIDEO LECTURES CATALOG
@@ -929,9 +1061,18 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   const pathParts = path || [];
   const pathStr = pathParts.join('/').toLowerCase();
 
-  // Codex generation synthesizes extensive multi-file projects (HTML5, CSS, JS, Python, README).
-  // Immediately serve through high-speed edge synthesis engine for 0% timeout and instant preview!
-  if (pathStr.includes('codex/generate') || pathStr.includes('codex/synthesize')) {
+  // Fast-path Flagship Studio APIs directly on Vercel edge/serverless for zero cold-start latency:
+  if (
+    pathStr.includes('codex/generate') ||
+    pathStr.includes('codex/synthesize') ||
+    pathStr.includes('codex/assist') ||
+    pathStr.includes('codex/run') ||
+    pathStr.includes('codex/execute') ||
+    pathStr === 'tutor/chat' ||
+    pathStr.endsWith('/tutor/chat') ||
+    pathStr === 'practice/generate' ||
+    pathStr.endsWith('/practice/generate')
+  ) {
     return handleAutonomousFallback(pathParts, request);
   }
 

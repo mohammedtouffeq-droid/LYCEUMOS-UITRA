@@ -1,6 +1,6 @@
 'use client';
 
-import React, {createContext, useContext, useEffect, useState, useMemo, type ReactNode} from 'react';
+import React, {createContext, useEffect, useState, useMemo, type ReactNode} from 'react';
 import {THEMES, tokens, type ThemeId} from './tokens';
 
 const STORAGE_KEY = 'lyceum_theme';
@@ -20,15 +20,15 @@ export const ThemeContext = createContext<ThemeContextValue>({
   setTheme: () => {},
   isDark: true,
   isLight: false,
-  isCinematic: true,
+  isCinematic: false,
   tokens,
 });
 
 function normalizeTheme(id: string | null): ThemeId {
   if (!id) return DEFAULT_THEME;
-  if (id === 'light') return 'white-nebula';
+  if (id === 'light' || id === 'alabaster') return 'white-nebula';
   if (id === 'dark') return 'graphite';
-  if (id === 'cinematic') return 'midnight';
+  if (id === 'cinematic' || id === 'obsidian') return 'midnight';
   const match = THEMES.find(t => t.id === id);
   return match ? match.id : DEFAULT_THEME;
 }
@@ -36,10 +36,8 @@ function normalizeTheme(id: string | null): ThemeId {
 export function ThemeProvider({children}: {children: ReactNode}) {
   const [theme, setThemeState] = useState<ThemeId>(DEFAULT_THEME);
 
-  // Initialize theme from document attribute or localStorage
   useEffect(() => {
     if (typeof window === 'undefined') return;
-
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
@@ -49,7 +47,6 @@ export function ThemeProvider({children}: {children: ReactNode}) {
         return;
       }
     } catch {}
-
     const docTheme = document.documentElement.getAttribute('data-lyceum-theme');
     if (docTheme) {
       setThemeState(normalizeTheme(docTheme));
@@ -69,8 +66,8 @@ export function ThemeProvider({children}: {children: ReactNode}) {
     }
   };
 
-  const isLight = theme === 'white-nebula' || theme === 'light';
-  const isCinematic = theme === 'midnight' || theme === 'cinematic' || theme === 'blue-orbit' || theme === 'aurora';
+  const isLight = theme === 'white-nebula' || theme === 'light' || theme === 'alabaster';
+  const isCinematic = false;
   const isDark = !isLight;
 
   const value = useMemo(

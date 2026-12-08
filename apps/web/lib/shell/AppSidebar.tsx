@@ -11,87 +11,47 @@ import {useShell} from './useShell';
 export type NavigationItem = {
   href: string;
   labelKey: MessageKey;
+  labelOverride?: string;
   icon: IconName;
 };
 
 export type NavigationGroup = {
   id: string;
   labelKey: MessageKey;
+  labelOverride?: string;
   items: NavigationItem[];
 };
 
 export const DEFAULT_NAV_GROUPS: NavigationGroup[] = [
   {
-    id: 'learn',
+    id: 'workspace',
     labelKey: 'nav.groupLearn',
+    labelOverride: 'Core Workspace',
     items: [
-      {href: '/', labelKey: 'nav.dashboard', icon: 'home'},
-      {href: '/studio', labelKey: 'nav.studio', icon: 'sparkles'},
-      {href: '/tutor', labelKey: 'nav.aiTutor', icon: 'sparkles'},
-      {href: '/codex', labelKey: 'nav.codex', icon: 'terminal'},
-      {href: '/visual-engine', labelKey: 'nav.visualEngine', icon: 'sparkles'},
-      {href: '/app-info', labelKey: 'nav.appInfo', icon: 'info'},
-      {href: '/video-lectures', labelKey: 'nav.videoLectures', icon: 'video'},
-      {href: '/exam-generator', labelKey: 'nav.examGenerator', icon: 'award'},
-      {href: '/voice-agent', labelKey: 'nav.voiceAgent', icon: 'mic'},
-      {href: '/tiny-wins-garden', labelKey: 'nav.tinyWins', icon: 'heart'},
-      {href: '/study-timer', labelKey: 'nav.studyTimer', icon: 'clock'},
-      {href: '/learning-os', labelKey: 'nav.learningOS', icon: 'sparkles'},
-      {href: '/curriculum', labelKey: 'nav.curriculum', icon: 'book'},
-      {href: '/practice', labelKey: 'nav.practice', icon: 'check'},
-      {href: '/study-rooms', labelKey: 'nav.studyRooms', icon: 'users'},
-      {href: '/whiteboard', labelKey: 'nav.whiteboard', icon: 'compass'},
-      {href: '/course-player', labelKey: 'nav.coursePlayer', icon: 'video'},
-      {href: '/p2p-study-room', labelKey: 'nav.p2pStudyRoom', icon: 'users'},
-      {href: '/flashcards', labelKey: 'nav.flashcards', icon: 'layers'},
-      {href: '/crdt-sync', labelKey: 'nav.crdtSync', icon: 'rocket'},
-      {href: '/social', labelKey: 'nav.peopleMessages', icon: 'message'},
+      {href: '/', labelKey: 'nav.dashboard', labelOverride: 'Command Home', icon: 'home'},
+      {href: '/codex', labelKey: 'nav.codex', labelOverride: 'CoderX Ultra', icon: 'terminal'},
+      {href: '/tutor', labelKey: 'nav.aiTutor', labelOverride: 'AI Tutor', icon: 'sparkles'},
     ],
   },
   {
-    id: 'classroom',
-    labelKey: 'nav.groupClassroom',
-    items: [
-      {href: '/classroom-suite', labelKey: 'nav.classroomSuite', icon: 'sparkles'},
-      {href: '/class-chat', labelKey: 'nav.classChat', icon: 'message'},
-      {href: '/lesson-planner', labelKey: 'nav.lessonPlanner', icon: 'book'},
-      {href: '/ai-slides', labelKey: 'nav.aiSlides', icon: 'layers'},
-      {href: '/live-quiz', labelKey: 'nav.liveQuiz', icon: 'award'},
-      {href: '/snap-mark', labelKey: 'nav.snapMark', icon: 'eye'},
-      {href: '/family-digest', labelKey: 'nav.familyDigest', icon: 'user'},
-      {href: '/learning-walls', labelKey: 'nav.learningWalls', icon: 'compass'},
-      {href: '/arcade', labelKey: 'nav.arcade', icon: 'rocket'},
-      {href: '/quiet-signal', labelKey: 'nav.quietSignal', icon: 'bell'},
-      {href: '/tiny-wins-garden', labelKey: 'nav.tinyWins', icon: 'heart'},
-      {href: '/project-packs', labelKey: 'nav.projectPacks', icon: 'layers'},
-    ],
-  },
-  {
-    id: 'intelligence',
-    labelKey: 'nav.groupIntelligence',
-    items: [
-      {href: '/learning-graph', labelKey: 'nav.learningGraph', icon: 'network'},
-      {href: '/learning-core', labelKey: 'nav.memoryEngine', icon: 'brain'},
-    ],
-  },
-  {
-    id: 'explore',
+    id: 'studios',
     labelKey: 'nav.groupExplore',
+    labelOverride: 'Learning Studios',
     items: [
-      {href: '/search', labelKey: 'nav.universalSearch', icon: 'search'},
-      {href: '/study-tools', labelKey: 'nav.studyTools', icon: 'layers'},
-      {href: '/resources', labelKey: 'nav.resources', icon: 'book'},
+      {href: '/video-lectures', labelKey: 'nav.videoLectures', labelOverride: 'Video Lectures', icon: 'video'},
+      {href: '/practice', labelKey: 'nav.practice', labelOverride: 'Practice & Exams', icon: 'check'},
+      {href: '/flashcards', labelKey: 'nav.flashcards', labelOverride: 'Flashcards', icon: 'layers'},
+      {href: '/study-timer', labelKey: 'nav.studyTimer', labelOverride: 'Focus & Notes', icon: 'clock'},
+      {href: '/studio', labelKey: 'nav.studio', labelOverride: 'Whiteboard Studio', icon: 'compass'},
     ],
   },
   {
     id: 'manage',
     labelKey: 'nav.groupManage',
+    labelOverride: 'System',
     items: [
-      {href: '/settings', labelKey: 'nav.controlCenter', icon: 'sliders'},
-      {href: '/app-info', labelKey: 'nav.appInfo', icon: 'info'},
-      {href: '/account', labelKey: 'nav.accountAccess', icon: 'gear'},
-      {href: '/support', labelKey: 'nav.support', icon: 'help'},
-      {href: '/patron', labelKey: 'nav.patron', icon: 'sparkles'},
+      {href: '/settings', labelKey: 'nav.controlCenter', labelOverride: 'Themes & Settings', icon: 'sliders'},
+      {href: '/account', labelKey: 'nav.accountAccess', labelOverride: 'Account', icon: 'user'},
     ],
   },
 ];
@@ -111,8 +71,6 @@ export function AppSidebar({groups = DEFAULT_NAV_GROUPS, headerSlot, footerSlot}
   const {t} = useI18n();
   const {sidebarOpen, setSidebarOpen, isMinimal} = useShell();
 
-  const activeGroup = groups.find(group => group.items.some(item => routeIsActive(path, item.href)));
-  // Always expand all groups by default so that every single option is visible on the left side
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(
     () => new Set(groups.map(group => group.id)),
   );
@@ -120,12 +78,10 @@ export function AppSidebar({groups = DEFAULT_NAV_GROUPS, headerSlot, footerSlot}
   const drawerRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
-  // Close drawer on navigation on mobile, keeping all categories expanded and visible
   useEffect(() => {
     setSidebarOpen(false);
   }, [path, setSidebarOpen]);
 
-  // Handle focus trapping and keyboard navigation when drawer is open on mobile
   useEffect(() => {
     if (!sidebarOpen) return;
 
@@ -204,12 +160,15 @@ export function AppSidebar({groups = DEFAULT_NAV_GROUPS, headerSlot, footerSlot}
         suppressHydrationWarning
       >
         <div className="brand">
-          <span className="brand-mark">
-            <Icon name="sparkles" size={19} />
+          <span className="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+              <polygon points="12 2 20 7 20 17 12 22 4 17 4 7 12 2" />
+              <circle cx="12" cy="12" r="2.6" />
+            </svg>
           </span>
           <div className="brand-copy" id="lyceum-brand">
-            <b>{t('app.name')}</b>
-            <small>{t('app.tagline')}</small>
+            <b>LYCEUM</b>
+            <small>Learning OS</small>
           </div>
           <button
             ref={closeButtonRef}
@@ -236,7 +195,7 @@ export function AppSidebar({groups = DEFAULT_NAV_GROUPS, headerSlot, footerSlot}
                   aria-controls={`nav-group-${group.id}`}
                   onClick={() => toggleGroup(group.id)}
                 >
-                  <span>{t(group.labelKey)}</span>
+                  <span>{group.labelOverride || t(group.labelKey)}</span>
                   <Icon name="chevron" size={14} />
                 </button>
                 <div
@@ -253,8 +212,8 @@ export function AppSidebar({groups = DEFAULT_NAV_GROUPS, headerSlot, footerSlot}
                         key={item.href}
                         href={item.href}
                       >
-                        <Icon name={item.icon} />
-                        <span>{t(item.labelKey)}</span>
+                        <Icon name={item.icon} size={16} />
+                        <span>{item.labelOverride || t(item.labelKey)}</span>
                       </Link>
                     );
                   })}
@@ -267,25 +226,10 @@ export function AppSidebar({groups = DEFAULT_NAV_GROUPS, headerSlot, footerSlot}
         {footerSlot}
 
         <div className="sidebar-bottom">
-          <Link
-            href="/account"
-            className={path === '/account' ? 'active' : ''}
-            aria-current={path === '/account' ? 'page' : undefined}
-            onClick={() => setSidebarOpen(false)}
-          >
-            <Icon name="gear" size={16} /> {t('nav.accountAccess')}
-          </Link>
-          <Link
-            href="/login"
-            className={path === '/login' ? 'active' : ''}
-            aria-current={path === '/login' ? 'page' : undefined}
-            onClick={() => setSidebarOpen(false)}
-            style={{display: 'flex', alignItems: 'center', gap: 6, color: '#38bdf8', fontWeight: 600}}
-          >
-            <Icon name="user" size={16} /> Sign In / Switch Account
-          </Link>
           <LanguageSwitcher className="select sidebar-language" showLanguageName />
-          <span>{t('shell.offlineFirst')}</span>
+          <span style={{fontSize: 11, letterSpacing: '0.02em', opacity: 0.65}}>
+            Lyceum OS · 100% Free
+          </span>
         </div>
       </aside>
     </>

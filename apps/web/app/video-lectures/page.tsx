@@ -4,13 +4,26 @@ import React, { useEffect, useState } from 'react';
 import { AppShell } from '../../lib/shell/AppShell';
 import { PageHeader } from '../../lib/shell/PageHeader';
 import { ContentContainer } from '../../lib/shell/ContentContainer';
-import { StatusBadge } from '../../lib/experience/StatusBadge';
 import Icon from '../../components/Icons';
 import { VideoPlayerModal, type VideoLectureItem } from '../../lib/video-lectures/VideoPlayerModal';
 
+const QUICK_CHIPS = [
+  { label: 'English STEM', action: 'lang', value: 'English', subject: '' },
+  { label: 'Hindi Medium', action: 'lang', value: 'Hindi', subject: '' },
+  { label: 'Arabic Grammar & Exam', action: 'lang', value: 'Arabic', subject: '' },
+  { label: 'Telugu STEM', action: 'lang', value: 'Telugu', subject: '' },
+  { label: 'Urdu Medium', action: 'lang', value: 'Urdu', subject: '' },
+  { label: 'CBSE', action: 'board', value: 'CBSE', subject: '' },
+  { label: 'ICSE & ISC', action: 'board', value: 'ICSE', subject: '' },
+  { label: 'Physics', action: 'query', value: 'physics', subject: '' },
+  { label: 'Trigonometry', action: 'query', value: 'trigonometry', subject: '' },
+  { label: 'Python & DSA', action: 'query', value: 'dsa', subject: '' },
+  { label: 'JEE & NEET', action: 'query', value: 'jee', subject: '' },
+];
+
 export default function VideoLecturesPage() {
   const [languages, setLanguages] = useState<{ language: string; count: number }[]>([]);
-  const [selectedLanguage, setSelectedLanguage] = useState<string>('Hindi');
+  const [selectedLanguage, setSelectedLanguage] = useState<string>('English');
 
   const [boards, setBoards] = useState<{ board: string; count: number }[]>([]);
   const [selectedBoard, setSelectedBoard] = useState<string>('');
@@ -75,48 +88,37 @@ export default function VideoLecturesPage() {
     } catch {}
   }
 
-  // 1. Fetch available languages and boards
   useEffect(() => {
     fetch('/api/video-lectures/languages')
       .then(r => r.json())
       .then(data => {
-        if (data.languages && data.languages.length > 0) {
-          setLanguages(data.languages);
-        }
+        if (data.languages && data.languages.length > 0) setLanguages(data.languages);
       })
       .catch(() => {});
 
     fetch('/api/video-lectures/boards')
       .then(r => r.json())
       .then(data => {
-        if (data.boards && data.boards.length > 0) {
-          setBoards(data.boards);
-        }
+        if (data.boards && data.boards.length > 0) setBoards(data.boards);
       })
       .catch(() => {});
   }, []);
 
-  // 2. Fetch subjects based on language selection
   useEffect(() => {
     setSelectedSubject('');
     setSelectedChapter('');
     const langParam = selectedLanguage ? `?language=${encodeURIComponent(selectedLanguage)}` : '';
     fetch(`/api/video-lectures/subjects${langParam}`)
       .then(r => r.json())
-      .then(data => {
-        setSubjects(data.subjects || []);
-      })
+      .then(data => setSubjects(data.subjects || []))
       .catch(() => {});
 
     fetch(`/api/video-lectures/channels${langParam}`)
       .then(r => r.json())
-      .then(data => {
-        setChannels(data.channels || []);
-      })
+      .then(data => setChannels(data.channels || []))
       .catch(() => {});
   }, [selectedLanguage]);
 
-  // 3. Fetch chapters when subject changes
   useEffect(() => {
     if (!selectedSubject) {
       setChapters([]);
@@ -129,13 +131,10 @@ export default function VideoLecturesPage() {
 
     fetch(`/api/video-lectures/chapters?${params.toString()}`)
       .then(r => r.json())
-      .then(data => {
-        setChapters(data.chapters || []);
-      })
+      .then(data => setChapters(data.chapters || []))
       .catch(() => {});
   }, [selectedLanguage, selectedSubject]);
 
-  // 4. Fetch lectures based on all filters + search query
   useEffect(() => {
     setLoading(true);
     const params = new URLSearchParams();
@@ -159,476 +158,232 @@ export default function VideoLecturesPage() {
       .catch(() => setLoading(false));
   }, [selectedLanguage, selectedBoard, selectedSubject, selectedChapter, selectedChannel, searchQuery]);
 
-  const quickFilter = (text: string, boardVal?: string) => {
-    setSearchQuery(text);
-    if (boardVal !== undefined) setSelectedBoard(boardVal);
+  const displayedLectures = showHistoryOnly ? watchHistory : lectures;
+
+  const inputStyle: React.CSSProperties = {
+    width: '100%',
+    padding: '9px 12px',
+    borderRadius: 8,
+    border: '1px solid var(--border-subtle)',
+    background: 'var(--bg-canvas)',
+    color: 'var(--text-primary)',
+    fontSize: '0.84rem',
+    outline: 'none',
   };
 
   return (
     <AppShell
       title="Video Lectures"
-      eyebrow="GLOBAL EDUCATIONAL VIDEO CATALOG"
-      statusText="Verified Academic Library"
+      eyebrow="Academic Catalog"
+      statusText="Verified Library"
     >
       <ContentContainer size="full">
         <PageHeader
-          eyebrow="Lyceum Multilingual Video Library"
-          title="Curated All-India Educational Lectures"
-          description="Explore over 7,800 authentic academic lectures across CBSE, ICSE, SSC, State Boards, and competitive exams. Multi-language verified sources with exact chapter and topic taxonomy."
+          eyebrow="Multilingual Video Catalog"
+          title="Curated Academic Lectures"
+          description="Browse verified STEM, Humanities, and Board curriculum lectures across languages and educational boards with direct YouTube playback."
           actions={
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              <StatusBadge intent="success">
-                <span style={{ display: 'inline-block', width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#10b981', marginRight: '4px' }} />
-                7,800+ Verified Lectures
-              </StatusBadge>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <span
+                style={{
+                  fontSize: '0.76rem',
+                  fontWeight: 600,
+                  padding: '5px 11px',
+                  borderRadius: 999,
+                  border: '1px solid var(--border-subtle)',
+                  background: 'var(--bg-surface)',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                {totalCount > 0 ? `${totalCount.toLocaleString()} Indexed` : 'Verified Catalog'}
+              </span>
               <button
                 type="button"
-                onClick={() => {
-                  const text = encodeURIComponent("Bhai, ye check kar! Lyceum par sari NCERT & State Board video classes aur AI Tutor 100% free hai: " + (typeof window !== 'undefined' ? window.location.origin : '') + "/video-lectures");
-                  window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
-                }}
+                onClick={() => setShowHistoryOnly(v => !v)}
                 style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
                   padding: '6px 12px',
-                  borderRadius: '8px',
-                  background: '#25D366',
-                  color: '#ffffff',
+                  borderRadius: 8,
+                  border: showHistoryOnly ? '1px solid var(--accent)' : '1px solid var(--border-subtle)',
+                  background: showHistoryOnly ? 'var(--accent)' : 'var(--bg-surface)',
+                  color: showHistoryOnly ? 'var(--accent-fg)' : 'var(--text-primary)',
                   fontSize: '0.8rem',
-                  fontWeight: 700,
-                  border: 'none',
+                  fontWeight: 600,
                   cursor: 'pointer',
-                }}
-              >
-                <span>📲</span> Share to WhatsApp
-              </button>
-              <a
-                href="/patron"
-                style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '6px',
-                  padding: '6px 12px',
-                  borderRadius: '8px',
-                  background: 'rgba(234, 179, 8, 0.15)',
-                  color: '#facc15',
-                  border: '1px solid rgba(234, 179, 8, 0.4)',
-                  fontSize: '0.8rem',
-                  fontWeight: 700,
-                  textDecoration: 'none',
+                  gap: 6,
                 }}
               >
-                <span>💛</span> Support Lyceum
-              </a>
+                <span>Recently Watched</span>
+                <span style={{ opacity: 0.75, fontSize: '0.74rem' }}>({watchHistory.length})</span>
+              </button>
             </div>
           }
         />
 
-        {/* Quick Topic Chips */}
-        <div style={{ margin: '14px 0 6px 0', display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
-          <span style={{ fontSize: '0.8rem', color: '#94a3b8', fontWeight: 600, marginRight: '4px' }}>
-            🔥 Popular:
+        {/* Quick Topic & Language Chips */}
+        <div style={{ margin: '12px 0 14px', display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+          <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', marginRight: 4 }}>
+            Quick Filters
           </span>
-          <button
-            type="button"
-            onClick={() => { setShowHistoryOnly(false); setSelectedLanguage('Arabic'); setSelectedSubject(''); setSearchQuery(''); setSelectedBoard(''); }}
-            style={{
-              padding: '6px 14px',
-              borderRadius: '20px',
-              backgroundColor: (!showHistoryOnly && selectedLanguage === 'Arabic') ? '#059669' : '#1e293b',
-              border: (!showHistoryOnly && selectedLanguage === 'Arabic') ? '1px solid #34d399' : '1px solid rgba(52, 211, 153, 0.4)',
-              color: '#ffffff',
-              fontSize: '0.82rem',
-              cursor: 'pointer',
-              fontWeight: 700,
-            }}
-          >
-            🇸🇦 اللغة العربية (Arabic Exam & Grammar)
-          </button>
-          <button
-            type="button"
-            onClick={() => { setShowHistoryOnly(false); setSelectedLanguage('Telugu'); setSelectedSubject(''); setSearchQuery(''); setSelectedBoard(''); }}
-            style={{
-              padding: '6px 14px',
-              borderRadius: '20px',
-              backgroundColor: (!showHistoryOnly && selectedLanguage === 'Telugu') ? '#0d9488' : '#1e293b',
-              border: (!showHistoryOnly && selectedLanguage === 'Telugu') ? '1px solid #2dd4bf' : '1px solid rgba(45, 212, 191, 0.4)',
-              color: '#ffffff',
-              fontSize: '0.82rem',
-              cursor: 'pointer',
-              fontWeight: 700,
-            }}
-          >
-            🇮🇳 తెలుగు మాధ్యమం (Telugu Medium STEM)
-          </button>
-          <button
-            type="button"
-            onClick={() => { setSelectedLanguage('English'); setSelectedSubject('English Grammar'); setSearchQuery(''); setSelectedBoard(''); }}
-            style={{
-              padding: '6px 14px',
-              borderRadius: '20px',
-              backgroundColor: (selectedLanguage === 'English' && selectedSubject === 'English Grammar') ? '#0284c7' : '#1e293b',
-              border: (selectedLanguage === 'English' && selectedSubject === 'English Grammar') ? '1px solid #38bdf8' : '1px solid rgba(56, 189, 248, 0.4)',
-              color: '#ffffff',
-              fontSize: '0.82rem',
-              cursor: 'pointer',
-              fontWeight: 700,
-            }}
-          >
-            📖 English Grammar & Literature
-          </button>
-          <button
-            type="button"
-            onClick={() => { setSelectedLanguage('English'); setSelectedSubject(''); setSearchQuery(''); setSelectedBoard(''); }}
-            style={{
-              padding: '6px 14px',
-              borderRadius: '20px',
-              backgroundColor: (selectedLanguage === 'English' && selectedSubject === '') ? '#2563eb' : '#1e293b',
-              border: (selectedLanguage === 'English' && selectedSubject === '') ? '1px solid #60a5fa' : '1px solid rgba(59, 130, 246, 0.4)',
-              color: '#ffffff',
-              fontSize: '0.82rem',
-              cursor: 'pointer',
-              fontWeight: 600,
-            }}
-          >
-            🇬🇧 English Medium STEM (1,520+ Videos)
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowHistoryOnly(!showHistoryOnly)}
-            style={{
-              padding: '6px 14px',
-              borderRadius: '20px',
-              backgroundColor: showHistoryOnly ? '#8b5cf6' : 'rgba(139, 92, 246, 0.18)',
-              border: showHistoryOnly ? '1px solid #c084fc' : '1px solid rgba(139, 92, 246, 0.45)',
-              color: '#ffffff',
-              fontSize: '0.82rem',
-              cursor: 'pointer',
-              fontWeight: 600,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-            }}
-          >
-            <span>🕒 Recently Watched</span>
-            <span
-              style={{
-                background: showHistoryOnly ? '#5b21b6' : 'rgba(255,255,255,0.2)',
-                padding: '1px 7px',
-                borderRadius: '10px',
-                fontSize: '0.72rem',
-                fontWeight: 700,
-              }}
-            >
-              {watchHistory.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => { setShowHistoryOnly(false); setSelectedLanguage('Hindi'); setSearchQuery(''); setSelectedBoard(''); }}
-            style={{
-              padding: '6px 14px',
-              borderRadius: '20px',
-              backgroundColor: !showHistoryOnly && selectedLanguage === 'Hindi' ? '#ea580c' : '#1e293b',
-              border: !showHistoryOnly && selectedLanguage === 'Hindi' ? '1px solid #fb923c' : '1px solid rgba(255, 255, 255, 0.1)',
-              color: '#ffffff',
-              fontSize: '0.82rem',
-              cursor: 'pointer',
-              fontWeight: 600,
-            }}
-          >
-            🇮🇳 Hindi Medium (4,460+ Videos)
-          </button>
-          <button
-            type="button"
-            onClick={() => quickFilter('trigonometry')}
-            style={{
-              padding: '5px 12px',
-              borderRadius: '20px',
-              backgroundColor: '#1e293b',
-              border: '1px solid rgba(59, 130, 246, 0.4)',
-              color: '#93c5fd',
-              fontSize: '0.8rem',
-              cursor: 'pointer',
-              fontWeight: 500,
-            }}
-          >
-            📐 Trigonometry
-          </button>
-          <button
-            type="button"
-            onClick={() => { setSelectedBoard('CBSE'); setSearchQuery(''); }}
-            style={{
-              padding: '5px 12px',
-              borderRadius: '20px',
-              backgroundColor: '#1e293b',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-              color: '#cbd5e1',
-              fontSize: '0.8rem',
-              cursor: 'pointer',
-              fontWeight: 500,
-            }}
-          >
-            🏫 CBSE Classes 6–12
-          </button>
-          <button
-            type="button"
-            onClick={() => { setSelectedBoard('ICSE'); setSearchQuery(''); }}
-            style={{
-              padding: '5px 12px',
-              borderRadius: '20px',
-              backgroundColor: '#1e293b',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-              color: '#cbd5e1',
-              fontSize: '0.8rem',
-              cursor: 'pointer',
-              fontWeight: 500,
-            }}
-          >
-            🏛️ ICSE & ISC
-          </button>
-          <button
-            type="button"
-            onClick={() => { setSelectedBoard('Maharashtra SSC'); setSearchQuery(''); }}
-            style={{
-              padding: '5px 12px',
-              borderRadius: '20px',
-              backgroundColor: '#1e293b',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-              color: '#cbd5e1',
-              fontSize: '0.8rem',
-              cursor: 'pointer',
-              fontWeight: 500,
-            }}
-          >
-            🚩 Maharashtra SSC
-          </button>
-          <button
-            type="button"
-            onClick={() => { setSelectedLanguage('Urdu'); setSearchQuery(''); }}
-            style={{
-              padding: '5px 12px',
-              borderRadius: '20px',
-              backgroundColor: '#1e293b',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-              color: '#cbd5e1',
-              fontSize: '0.8rem',
-              cursor: 'pointer',
-              fontWeight: 500,
-            }}
-          >
-            📖 Urdu Medium
-          </button>
-          <button
-            type="button"
-            onClick={() => quickFilter('physics')}
-            style={{
-              padding: '5px 12px',
-              borderRadius: '20px',
-              backgroundColor: '#1e293b',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-              color: '#cbd5e1',
-              fontSize: '0.8rem',
-              cursor: 'pointer',
-              fontWeight: 500,
-            }}
-          >
-            ⚛️ Physics
-          </button>
-          <button
-            type="button"
-            onClick={() => quickFilter('jee')}
-            style={{
-              padding: '5px 12px',
-              borderRadius: '20px',
-              backgroundColor: '#1e293b',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-              color: '#cbd5e1',
-              fontSize: '0.8rem',
-              cursor: 'pointer',
-              fontWeight: 500,
-            }}
-          >
-            🎯 IIT-JEE & NEET
-          </button>
-          <button
-            type="button"
-            onClick={() => quickFilter('dsa')}
-            style={{
-              padding: '5px 12px',
-              borderRadius: '20px',
-              backgroundColor: '#1e293b',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-              color: '#cbd5e1',
-              fontSize: '0.8rem',
-              cursor: 'pointer',
-              fontWeight: 500,
-            }}
-          >
-            💻 Python & DSA
-          </button>
+          {QUICK_CHIPS.map(chip => {
+            const isActive =
+              !showHistoryOnly &&
+              ((chip.action === 'lang' && selectedLanguage === chip.value && !selectedBoard && !searchQuery) ||
+                (chip.action === 'board' && selectedBoard === chip.value) ||
+                (chip.action === 'query' && searchQuery.toLowerCase() === chip.value));
+            return (
+              <button
+                key={chip.label}
+                type="button"
+                onClick={() => {
+                  setShowHistoryOnly(false);
+                  if (chip.action === 'lang') {
+                    setSelectedLanguage(chip.value);
+                    setSelectedBoard('');
+                    setSelectedSubject(chip.subject);
+                    setSearchQuery('');
+                  } else if (chip.action === 'board') {
+                    setSelectedBoard(chip.value);
+                    setSearchQuery('');
+                  } else {
+                    setSearchQuery(chip.value);
+                  }
+                }}
+                style={{
+                  padding: '5px 12px',
+                  borderRadius: 999,
+                  background: isActive ? 'var(--accent)' : 'var(--bg-surface)',
+                  border: isActive ? '1px solid var(--accent)' : '1px solid var(--border-subtle)',
+                  color: isActive ? 'var(--accent-fg)' : 'var(--text-secondary)',
+                  fontSize: '0.78rem',
+                  fontWeight: isActive ? 600 : 500,
+                  cursor: 'pointer',
+                  transition: 'all 0.14s ease',
+                }}
+              >
+                {chip.label}
+              </button>
+            );
+          })}
         </div>
 
-        {/* Top Control Bar: Search & Selectors */}
+        {/* Control Bar */}
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-            gap: '12px',
-            margin: '14px 0',
-            padding: '16px',
-            backgroundColor: '#0f172a',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
-            borderRadius: '12px',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+            gap: 10,
+            marginBottom: 14,
+            padding: 14,
+            background: 'var(--bg-surface)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: 12,
           }}
         >
-          {/* Search Input with Typo Tolerance */}
           <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-            <span style={{ position: 'absolute', left: '12px', color: '#64748b' }}>
-              <Icon name="search" size={18} />
+            <span style={{ position: 'absolute', left: 11, color: 'var(--text-muted)', display: 'flex' }}>
+              <Icon name="search" size={16} />
             </span>
             <input
               type="text"
-              placeholder="Search lectures (e.g. Trigonometry, Physics, ICSE, Urdu)..."
+              placeholder="Search lectures, chapters, or boards..."
               value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '10px 12px 10px 38px',
-                borderRadius: '8px',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-                backgroundColor: '#1e293b',
-                color: '#f8fafc',
-                fontSize: '0.9rem',
-                outline: 'none',
+              onChange={e => {
+                setShowHistoryOnly(false);
+                setSearchQuery(e.target.value);
               }}
+              style={{ ...inputStyle, paddingLeft: 34, paddingRight: searchQuery ? 28 : 12 }}
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
+                aria-label="Clear search"
                 style={{
                   position: 'absolute',
-                  right: '10px',
+                  right: 8,
                   background: 'none',
                   border: 'none',
-                  color: '#94a3b8',
+                  color: 'var(--text-muted)',
                   cursor: 'pointer',
+                  fontSize: '0.78rem',
                 }}
               >
-                ✕
+                Clear
               </button>
             )}
           </div>
 
-          {/* Board Selector */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <label style={{ fontSize: '0.85rem', color: '#94a3b8', whiteSpace: 'nowrap' }}>
-              Board:
-            </label>
-            <select
-              value={selectedBoard}
-              onChange={e => setSelectedBoard(e.target.value)}
-              style={{
-                flex: 1,
-                padding: '10px 12px',
-                borderRadius: '8px',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-                backgroundColor: '#1e293b',
-                color: '#f8fafc',
-                fontSize: '0.85rem',
-                outline: 'none',
-                cursor: 'pointer',
-              }}
-            >
-              <option value="">📚 All Educational Boards</option>
-              {boards.map(b => (
-                <option key={b.board} value={b.board}>
-                  {b.board} ({b.count})
-                </option>
-              ))}
-            </select>
-          </div>
+          <select
+            aria-label="Board filter"
+            value={selectedBoard}
+            onChange={e => {
+              setShowHistoryOnly(false);
+              setSelectedBoard(e.target.value);
+            }}
+            style={inputStyle}
+          >
+            <option value="">All Boards</option>
+            {boards.map(b => (
+              <option key={b.board} value={b.board}>
+                {b.board} ({b.count})
+              </option>
+            ))}
+          </select>
 
-          {/* Language Selector */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <label style={{ fontSize: '0.85rem', color: '#94a3b8', whiteSpace: 'nowrap' }}>
-              Language:
-            </label>
-            <select
-              value={selectedLanguage}
-              onChange={e => setSelectedLanguage(e.target.value)}
-              style={{
-                flex: 1,
-                padding: '10px 12px',
-                borderRadius: '8px',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-                backgroundColor: '#1e293b',
-                color: '#f8fafc',
-                fontSize: '0.85rem',
-                outline: 'none',
-                cursor: 'pointer',
-              }}
-            >
-              <option value="">🌍 All Languages (Global)</option>
-              {languages.map(l => (
-                <option key={l.language} value={l.language}>
-                  {l.language} ({l.count})
-                </option>
-              ))}
-            </select>
-          </div>
+          <select
+            aria-label="Language filter"
+            value={selectedLanguage}
+            onChange={e => {
+              setShowHistoryOnly(false);
+              setSelectedLanguage(e.target.value);
+            }}
+            style={inputStyle}
+          >
+            <option value="">All Languages</option>
+            {languages.map(l => (
+              <option key={l.language} value={l.language}>
+                {l.language} ({l.count})
+              </option>
+            ))}
+          </select>
 
-          {/* Channel Filter */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <label style={{ fontSize: '0.85rem', color: '#94a3b8', whiteSpace: 'nowrap' }}>
-              Channel:
-            </label>
-            <select
-              value={selectedChannel}
-              onChange={e => setSelectedChannel(e.target.value)}
-              style={{
-                flex: 1,
-                padding: '10px 12px',
-                borderRadius: '8px',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-                backgroundColor: '#1e293b',
-                color: '#f8fafc',
-                fontSize: '0.85rem',
-                outline: 'none',
-                cursor: 'pointer',
-              }}
-            >
-              <option value="">All Channels</option>
-              {channels.map(c => (
-                <option key={c.id} value={c.id}>
-                  {c.channel_name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <select
+            aria-label="Channel filter"
+            value={selectedChannel}
+            onChange={e => {
+              setShowHistoryOnly(false);
+              setSelectedChannel(e.target.value);
+            }}
+            style={inputStyle}
+          >
+            <option value="">All Channels</option>
+            {channels.map(c => (
+              <option key={c.id || c.channel_id} value={c.id || c.channel_id}>
+                {c.channel_name}
+              </option>
+            ))}
+          </select>
         </div>
 
-        {/* Smart Typo Correction & Fallback Notification Banner */}
         {correctedQuery && (
           <div
             style={{
-              padding: '10px 16px',
-              backgroundColor: 'rgba(59, 130, 246, 0.12)',
-              border: '1px solid rgba(59, 130, 246, 0.3)',
-              borderRadius: '8px',
-              marginBottom: '14px',
+              padding: '9px 14px',
+              background: 'var(--bg-surface)',
+              border: '1px solid var(--border-strong)',
+              borderRadius: 8,
+              marginBottom: 12,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              fontSize: '0.88rem',
-              color: '#93c5fd',
+              fontSize: '0.84rem',
+              color: 'var(--text-secondary)',
             }}
           >
             <span>
-              ✨ Showing verified results for <strong>&quot;{correctedQuery}&quot;</strong> (Auto-corrected from &quot;{searchQuery}&quot;)
+              Showing verified results for <strong style={{ color: 'var(--text-primary)' }}>&quot;{correctedQuery}&quot;</strong>
             </span>
             <button
               type="button"
@@ -636,14 +391,14 @@ export default function VideoLecturesPage() {
               style={{
                 background: 'none',
                 border: 'none',
-                color: '#60a5fa',
+                color: 'var(--text-primary)',
                 cursor: 'pointer',
                 fontWeight: 600,
                 fontSize: '0.8rem',
                 textDecoration: 'underline',
               }}
             >
-              Keep this query
+              Use query
             </button>
           </div>
         )}
@@ -651,107 +406,98 @@ export default function VideoLecturesPage() {
         {fallbackUsed && (
           <div
             style={{
-              padding: '10px 16px',
-              backgroundColor: 'rgba(16, 185, 129, 0.12)',
-              border: '1px solid rgba(16, 185, 129, 0.3)',
-              borderRadius: '8px',
-              marginBottom: '14px',
-              fontSize: '0.85rem',
-              color: '#6ee7b7',
+              padding: '9px 14px',
+              background: 'var(--bg-surface)',
+              border: '1px solid var(--border-subtle)',
+              borderRadius: 8,
+              marginBottom: 12,
+              fontSize: '0.82rem',
+              color: 'var(--text-secondary)',
             }}
           >
-            🌐 Searched across all educational boards and languages to find the best matching lectures.
+            Expanded search across all boards and languages for the closest matching lectures.
           </div>
         )}
 
-        {/* Subject Filter Pills */}
-        <div style={{ marginBottom: '14px' }}>
-          <div style={{ fontSize: '0.78rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px', fontWeight: 600 }}>
-            Subjects {selectedLanguage ? `in ${selectedLanguage}` : '(All Languages)'}
-          </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-            <button
-              type="button"
-              onClick={() => setSelectedSubject('')}
-              style={{
-                padding: '6px 12px',
-                borderRadius: '20px',
-                fontSize: '0.82rem',
-                fontWeight: 500,
-                border: 'none',
-                cursor: 'pointer',
-                backgroundColor: !selectedSubject ? '#3b82f6' : '#1e293b',
-                color: !selectedSubject ? '#ffffff' : '#cbd5e1',
-                transition: 'all 0.15s ease',
-              }}
-            >
-              All Subjects
-            </button>
-            {subjects.map(s => {
-              const active = selectedSubject === s.subject;
-              return (
-                <button
-                  key={s.subject}
-                  type="button"
-                  onClick={() => setSelectedSubject(s.subject)}
-                  style={{
-                    padding: '6px 12px',
-                    borderRadius: '20px',
-                    fontSize: '0.82rem',
-                    fontWeight: 500,
-                    border: 'none',
-                    cursor: 'pointer',
-                    backgroundColor: active ? '#3b82f6' : '#1e293b',
-                    color: active ? '#ffffff' : '#cbd5e1',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    transition: 'all 0.15s ease',
-                  }}
-                >
-                  {s.subject}
-                  <span
+        {/* Subject Pills */}
+        {!showHistoryOnly && subjects.length > 0 && (
+          <div style={{ marginBottom: 14 }}>
+            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 7, fontWeight: 600 }}>
+              Subjects {selectedLanguage ? `· ${selectedLanguage}` : '· All Languages'}
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              <button
+                type="button"
+                onClick={() => setSelectedSubject('')}
+                style={{
+                  padding: '5px 11px',
+                  borderRadius: 999,
+                  fontSize: '0.78rem',
+                  fontWeight: !selectedSubject ? 600 : 500,
+                  border: !selectedSubject ? '1px solid var(--accent)' : '1px solid var(--border-subtle)',
+                  cursor: 'pointer',
+                  background: !selectedSubject ? 'var(--accent)' : 'var(--bg-surface)',
+                  color: !selectedSubject ? 'var(--accent-fg)' : 'var(--text-secondary)',
+                }}
+              >
+                All Subjects
+              </button>
+              {subjects.map(s => {
+                const active = selectedSubject === s.subject;
+                return (
+                  <button
+                    key={s.subject}
+                    type="button"
+                    onClick={() => setSelectedSubject(s.subject)}
                     style={{
-                      fontSize: '0.72rem',
-                      padding: '2px 5px',
-                      borderRadius: '10px',
-                      backgroundColor: active ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.06)',
+                      padding: '5px 11px',
+                      borderRadius: 999,
+                      fontSize: '0.78rem',
+                      fontWeight: active ? 600 : 500,
+                      border: active ? '1px solid var(--accent)' : '1px solid var(--border-subtle)',
+                      cursor: 'pointer',
+                      background: active ? 'var(--accent)' : 'var(--bg-surface)',
+                      color: active ? 'var(--accent-fg)' : 'var(--text-secondary)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 5,
                     }}
                   >
-                    {s.count}
-                  </span>
-                </button>
-              );
-            })}
+                    <span>{s.subject}</span>
+                    <span style={{ opacity: 0.7, fontSize: '0.7rem' }}>{s.count}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )}
 
-        {/* Chapter Filter Pills (if subject selected) */}
-        {chapters.length > 0 && (
+        {/* Chapter Pills */}
+        {!showHistoryOnly && chapters.length > 0 && (
           <div
             style={{
-              marginBottom: '20px',
-              padding: '12px',
-              backgroundColor: 'rgba(30, 41, 59, 0.4)',
-              borderRadius: '10px',
-              border: '1px solid rgba(255, 255, 255, 0.05)',
+              marginBottom: 16,
+              padding: 12,
+              background: 'var(--bg-surface)',
+              borderRadius: 10,
+              border: '1px solid var(--border-subtle)',
             }}
           >
-            <div style={{ fontSize: '0.78rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px', fontWeight: 600 }}>
-              Syllabus Chapters ({selectedSubject})
+            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 7, fontWeight: 600 }}>
+              Chapters · {selectedSubject}
             </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               <button
                 type="button"
                 onClick={() => setSelectedChapter('')}
                 style={{
-                  padding: '5px 10px',
-                  borderRadius: '14px',
-                  fontSize: '0.78rem',
-                  border: 'none',
+                  padding: '4px 10px',
+                  borderRadius: 999,
+                  fontSize: '0.76rem',
+                  border: !selectedChapter ? '1px solid var(--accent)' : '1px solid var(--border-subtle)',
                   cursor: 'pointer',
-                  backgroundColor: !selectedChapter ? '#0284c7' : '#0f172a',
-                  color: !selectedChapter ? '#fff' : '#94a3b8',
+                  background: !selectedChapter ? 'var(--accent)' : 'var(--bg-canvas)',
+                  color: !selectedChapter ? 'var(--accent-fg)' : 'var(--text-secondary)',
                 }}
               >
                 All Chapters
@@ -764,16 +510,16 @@ export default function VideoLecturesPage() {
                     type="button"
                     onClick={() => setSelectedChapter(c.chapter)}
                     style={{
-                      padding: '5px 10px',
-                      borderRadius: '14px',
-                      fontSize: '0.78rem',
-                      border: 'none',
+                      padding: '4px 10px',
+                      borderRadius: 999,
+                      fontSize: '0.76rem',
+                      border: active ? '1px solid var(--accent)' : '1px solid var(--border-subtle)',
                       cursor: 'pointer',
-                      backgroundColor: active ? '#0284c7' : '#0f172a',
-                      color: active ? '#fff' : '#94a3b8',
+                      background: active ? 'var(--accent)' : 'var(--bg-canvas)',
+                      color: active ? 'var(--accent-fg)' : 'var(--text-secondary)',
                     }}
                   >
-                    {c.chapter} ({c.count})
+                    {c.chapter}
                   </button>
                 );
               })}
@@ -781,55 +527,55 @@ export default function VideoLecturesPage() {
           </div>
         )}
 
-        {/* Header Results Summary */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '14px 0', flexWrap: 'wrap', gap: '10px' }}>
-          <div style={{ fontSize: '0.88rem', color: '#94a3b8' }}>
+        {/* Results Meta */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '12px 0', flexWrap: 'wrap', gap: 10 }}>
+          <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
             {showHistoryOnly ? (
               <span>
-                🕒 <strong>Recently Watched Lectures</strong> ({watchHistory.length} saved on device)
+                <strong style={{ color: 'var(--text-primary)' }}>Recently Watched</strong> · {watchHistory.length} saved locally
               </span>
             ) : (
               <span>
-                Showing <strong>{lectures.length}</strong> of <strong>{totalCount}</strong> verified lectures
-                {selectedBoard && <span> for <strong>{selectedBoard}</strong></span>}
-                {selectedSubject && <span> in <strong>{selectedSubject}</strong></span>}
-                {selectedChapter && <span> • <strong>{selectedChapter}</strong></span>}
+                Showing <strong style={{ color: 'var(--text-primary)' }}>{lectures.length}</strong> of <strong style={{ color: 'var(--text-primary)' }}>{totalCount}</strong> lectures
+                {selectedBoard && <> · {selectedBoard}</>}
+                {selectedSubject && <> · {selectedSubject}</>}
+                {selectedChapter && <> · {selectedChapter}</>}
               </span>
             )}
           </div>
           {showHistoryOnly ? (
-            <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
               {watchHistory.length > 0 && (
                 <button
                   type="button"
                   onClick={clearWatchHistory}
                   style={{
-                    fontSize: '0.8rem',
-                    color: '#f87171',
-                    background: 'rgba(239, 68, 68, 0.12)',
-                    border: '1px solid rgba(239, 68, 68, 0.3)',
+                    fontSize: '0.78rem',
+                    color: 'var(--text-secondary)',
+                    background: 'var(--bg-surface)',
+                    border: '1px solid var(--border-subtle)',
                     padding: '4px 10px',
-                    borderRadius: '6px',
+                    borderRadius: 6,
                     cursor: 'pointer',
-                    fontWeight: 600,
                   }}
                 >
-                  🗑️ Clear Watch History
+                  Clear History
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => setShowHistoryOnly(false)}
                 style={{
-                  fontSize: '0.8rem',
-                  color: '#93c5fd',
+                  fontSize: '0.78rem',
+                  color: 'var(--text-primary)',
                   background: 'none',
                   border: 'none',
                   cursor: 'pointer',
                   fontWeight: 600,
+                  textDecoration: 'underline',
                 }}
               >
-                Back to All Lectures
+                Back to Catalog
               </button>
             </div>
           ) : (selectedBoard || selectedSubject || selectedChapter || selectedChannel || searchQuery) && (
@@ -844,41 +590,42 @@ export default function VideoLecturesPage() {
                 setSelectedLanguage('');
               }}
               style={{
-                fontSize: '0.8rem',
-                color: '#60a5fa',
+                fontSize: '0.78rem',
+                color: 'var(--text-primary)',
                 background: 'none',
                 border: 'none',
                 cursor: 'pointer',
                 fontWeight: 600,
+                textDecoration: 'underline',
               }}
             >
-              Clear All Filters
+              Reset All Filters
             </button>
           )}
         </div>
 
-        {/* Lectures Card Grid */}
+        {/* Lecture Cards Grid */}
         {loading && !showHistoryOnly ? (
-          <div style={{ padding: '60px', textAlign: 'center', color: '#94a3b8' }}>
-            Loading verified lectures from catalog...
+          <div style={{ padding: 56, textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.88rem' }}>
+            Loading verified lectures...
           </div>
-        ) : (showHistoryOnly ? watchHistory : lectures).length === 0 ? (
+        ) : displayedLectures.length === 0 ? (
           <div
             style={{
-              padding: '60px 20px',
+              padding: '52px 20px',
               textAlign: 'center',
-              backgroundColor: '#0f172a',
-              borderRadius: '16px',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              background: 'var(--bg-surface)',
+              borderRadius: 14,
+              border: '1px solid var(--border-subtle)',
             }}
           >
-            <div style={{ fontSize: '1.2rem', fontWeight: 600, color: '#f1f5f9', marginBottom: '8px' }}>
-              {showHistoryOnly ? 'No recently watched videos yet' : 'No video lectures found'}
+            <div style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: 8 }}>
+              {showHistoryOnly ? 'No recently watched lectures yet' : 'No matching lectures found'}
             </div>
-            <p style={{ color: '#94a3b8', fontSize: '0.9rem', maxWidth: '400px', margin: '0 auto 16px auto' }}>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.86rem', maxWidth: 420, margin: '0 auto 16px' }}>
               {showHistoryOnly
-                ? 'Videos you click and watch will automatically be saved here so you can rewatch them anytime!'
-                : 'Try searching with another keyword or resetting the board/subject filters.'}
+                ? 'Lectures you open are saved on this device for quick revision.'
+                : 'Try another keyword or reset your board and language filters.'}
             </p>
             <button
               type="button"
@@ -889,16 +636,17 @@ export default function VideoLecturesPage() {
                 setSelectedSubject('');
                 setSelectedChapter('');
                 setSelectedChannel('');
-                setSelectedLanguage('Hindi');
+                setSelectedLanguage('English');
               }}
               style={{
                 padding: '8px 16px',
-                borderRadius: '8px',
-                backgroundColor: '#3b82f6',
-                color: '#fff',
+                borderRadius: 8,
+                background: 'var(--accent)',
+                color: 'var(--accent-fg)',
                 border: 'none',
                 cursor: 'pointer',
                 fontWeight: 600,
+                fontSize: '0.82rem',
               }}
             >
               {showHistoryOnly ? 'Browse All Lectures' : 'Reset Filters'}
@@ -908,31 +656,29 @@ export default function VideoLecturesPage() {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
-              gap: '18px',
-              marginBottom: '40px',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+              gap: 16,
+              marginBottom: 40,
             }}
           >
-            {(showHistoryOnly ? watchHistory : lectures).map(lec => (
+            {displayedLectures.map(lec => (
               <article
                 key={lec.id}
                 style={{
-                  backgroundColor: '#0f172a',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
-                  borderRadius: '14px',
+                  background: 'var(--bg-surface)',
+                  border: '1px solid var(--border-subtle)',
+                  borderRadius: 12,
                   overflow: 'hidden',
                   display: 'flex',
                   flexDirection: 'column',
-                  transition: 'transform 0.2s ease, border-color 0.2s ease',
-                  boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+                  transition: 'border-color 0.16s ease, transform 0.16s ease',
                 }}
               >
-                {/* Thumbnail Container */}
                 <div
                   style={{
                     position: 'relative',
                     paddingBottom: '56.25%',
-                    backgroundColor: '#000',
+                    background: '#000',
                     cursor: 'pointer',
                   }}
                   onClick={() => handleSelectLecture(lec)}
@@ -941,19 +687,17 @@ export default function VideoLecturesPage() {
                     src={lec.thumbnail_url || `https://i.ytimg.com/vi/${lec.youtube_video_id}/hqdefault.jpg`}
                     alt={lec.original_title}
                     loading="lazy"
-                    onError={(e) => {
+                    onError={e => {
                       (e.target as HTMLImageElement).src = 'https://i.ytimg.com/vi/kKKM8Y-u7ds/hqdefault.jpg';
                     }}
                     style={{
                       position: 'absolute',
-                      top: 0,
-                      left: 0,
+                      inset: 0,
                       width: '100%',
                       height: '100%',
                       objectFit: 'cover',
                     }}
                   />
-                  {/* Play Overlay Badge */}
                   <div
                     style={{
                       position: 'absolute',
@@ -961,59 +705,59 @@ export default function VideoLecturesPage() {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      backgroundColor: 'rgba(0,0,0,0.25)',
+                      background: 'rgba(0,0,0,0.22)',
                     }}
                   >
                     <div
                       style={{
-                        width: '46px',
-                        height: '46px',
+                        width: 44,
+                        height: 44,
                         borderRadius: '50%',
-                        backgroundColor: 'rgba(59, 130, 246, 0.9)',
+                        background: 'rgba(9, 9, 11, 0.85)',
+                        border: '1px solid rgba(255,255,255,0.28)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         color: '#fff',
-                        boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
                       }}
                     >
-                      ▶
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <polygon points="7,4 20,12 7,20" />
+                      </svg>
                     </div>
                   </div>
 
-                  {/* Board / Grade Badge */}
                   {lec.board && (
                     <span
                       style={{
                         position: 'absolute',
-                        top: '8px',
-                        left: '8px',
-                        backgroundColor: 'rgba(15, 23, 42, 0.85)',
-                        color: '#38bdf8',
-                        fontSize: '0.72rem',
+                        top: 8,
+                        left: 8,
+                        background: 'rgba(9, 9, 11, 0.82)',
+                        color: '#f4f4f5',
+                        fontSize: '0.7rem',
                         fontWeight: 600,
                         padding: '2px 7px',
-                        borderRadius: '4px',
-                        border: '1px solid rgba(56, 189, 248, 0.3)',
+                        borderRadius: 4,
+                        border: '1px solid rgba(255,255,255,0.16)',
                       }}
                     >
-                      {lec.board} {lec.grade ? `• Class ${lec.grade}` : ''}
+                      {lec.board} {lec.grade ? `· Class ${lec.grade}` : ''}
                     </span>
                   )}
 
-                  {/* Duration Badge */}
                   {lec.duration_formatted && (
                     <span
                       style={{
                         position: 'absolute',
-                        bottom: '8px',
-                        right: '8px',
-                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
-                        color: '#f8fafc',
-                        fontSize: '0.75rem',
+                        bottom: 8,
+                        right: 8,
+                        background: 'rgba(9, 9, 11, 0.84)',
+                        color: '#f4f4f5',
+                        fontSize: '0.72rem',
                         fontWeight: 600,
                         padding: '2px 6px',
-                        borderRadius: '4px',
+                        borderRadius: 4,
                       }}
                     >
                       {lec.duration_formatted}
@@ -1021,34 +765,31 @@ export default function VideoLecturesPage() {
                   )}
                 </div>
 
-                {/* Content Details */}
-                <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', flex: 1 }}>
-                  {/* Channel Attribution & Language */}
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                    <span style={{ fontSize: '0.78rem', color: '#38bdf8', fontWeight: 600 }}>
+                <div style={{ padding: 14, display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
                       {lec.channel_name || 'Verified Creator'}
                     </span>
                     <span
                       style={{
-                        fontSize: '0.72rem',
-                        color: '#cbd5e1',
-                        backgroundColor: 'rgba(255, 255, 255, 0.08)',
-                        padding: '2px 6px',
-                        borderRadius: '4px',
+                        fontSize: '0.7rem',
+                        color: 'var(--text-muted)',
+                        border: '1px solid var(--border-subtle)',
+                        padding: '1px 6px',
+                        borderRadius: 4,
                       }}
                     >
                       {lec.language}
                     </span>
                   </div>
 
-                  {/* Exact YouTube Title */}
                   <h3
                     style={{
-                      fontSize: '0.94rem',
+                      fontSize: '0.92rem',
                       fontWeight: 600,
-                      color: '#f8fafc',
+                      color: 'var(--text-primary)',
                       lineHeight: 1.4,
-                      margin: '0 0 10px 0',
+                      margin: '0 0 10px',
                       display: '-webkit-box',
                       WebkitLineClamp: 2,
                       WebkitBoxOrient: 'vertical',
@@ -1061,33 +802,26 @@ export default function VideoLecturesPage() {
                     {lec.original_title}
                   </h3>
 
-                  {/* Academic Taxonomy Line */}
-                  <div style={{ marginTop: 'auto', paddingTop: '10px', borderTop: '1px solid rgba(255, 255, 255, 0.06)' }}>
-                    <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginBottom: '10px' }}>
-                      <strong style={{ color: '#e2e8f0' }}>{lec.subject}</strong> • {lec.chapter}
+                  <div style={{ marginTop: 'auto', paddingTop: 10, borderTop: '1px solid var(--border-subtle)' }}>
+                    <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginBottom: 10 }}>
+                      <strong style={{ color: 'var(--text-secondary)' }}>{lec.subject}</strong> · {lec.chapter}
                     </div>
-
-                    {/* Action Button */}
                     <button
                       type="button"
                       onClick={() => handleSelectLecture(lec)}
                       style={{
                         width: '100%',
-                        padding: '9px',
-                        borderRadius: '8px',
+                        padding: '8px 10px',
+                        borderRadius: 8,
                         border: 'none',
-                        backgroundColor: '#2563eb',
-                        color: '#ffffff',
-                        fontSize: '0.84rem',
+                        background: 'var(--accent)',
+                        color: 'var(--accent-fg)',
+                        fontSize: '0.82rem',
                         fontWeight: 600,
                         cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '6px',
                       }}
                     >
-                      ▶ Watch Lecture
+                      Watch Lecture
                     </button>
                   </div>
                 </div>
@@ -1096,7 +830,6 @@ export default function VideoLecturesPage() {
           </div>
         )}
 
-        {/* Modal Player */}
         {activeLecture && (
           <VideoPlayerModal
             lecture={activeLecture}

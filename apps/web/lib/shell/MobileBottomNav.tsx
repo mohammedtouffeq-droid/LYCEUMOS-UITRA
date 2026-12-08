@@ -15,11 +15,11 @@ export interface MobileNavItem {
 }
 
 export const DEFAULT_MOBILE_NAV_ITEMS: MobileNavItem[] = [
-  {href: '/', labelKey: 'nav.home', label: 'Home', icon: 'home'},
+  {href: '/', label: 'Home', icon: 'home'},
+  {href: '/codex', label: 'CoderX', icon: 'terminal'},
   {href: '/tutor', label: 'AI Tutor', icon: 'sparkles'},
-  {href: '/codex', label: 'Codex', icon: 'code'},
   {href: '/video-lectures', label: 'Lectures', icon: 'video'},
-  {href: '/account', labelKey: 'nav.profile', label: 'Profile', icon: 'user'},
+  {href: '/practice', label: 'Practice', icon: 'check'},
 ];
 
 export interface MobileBottomNavProps {
@@ -39,7 +39,7 @@ export function MobileBottomNav({items = DEFAULT_MOBILE_NAV_ITEMS}: MobileBottom
     <nav className="mobile-nav" aria-label={t('accessibility.primaryNavigation')}>
       {items.map(item => {
         const active = routeIsActive(path, item.href);
-        const displayLabel = item.labelKey ? t(item.labelKey) : item.label;
+        const displayLabel = item.label || (item.labelKey ? t(item.labelKey) : '');
         return (
           <Link
             key={item.href}
@@ -47,7 +47,7 @@ export function MobileBottomNav({items = DEFAULT_MOBILE_NAV_ITEMS}: MobileBottom
             className={active ? 'active' : ''}
             aria-current={active ? 'page' : undefined}
           >
-            <Icon name={item.icon} size={20} />
+            <Icon name={item.icon} size={18} />
             <small>{displayLabel}</small>
           </Link>
         );

@@ -1,366 +1,195 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import Link from 'next/link';
 import CoursePlayer from '../learnhouse/CoursePlayer';
-import ExcaliCanvas from '../whiteboard/ExcaliCanvas';
-import P2PStudyRoom from '../p2p/P2PStudyRoom';
-import CRDTLiveArena from '../crdt/CRDTLiveArena';
 import FlashcardEngine from '../flashcards/FlashcardEngine';
 
-export type StudioTab = 'course' | 'whiteboard' | 'call' | 'crdt' | 'flashcards';
+export type StudioTab = 'whiteboard' | 'course' | 'flashcards';
 
 interface UnifiedMasterStudioProps {
   initialTab?: StudioTab;
 }
 
-export default function UnifiedMasterStudio({ initialTab = 'course' }: UnifiedMasterStudioProps) {
-  const [activeTab, setActiveTab] = useState<StudioTab>(initialTab);
-  const [splitMode, setSplitMode] = useState<boolean>(false);
-  const [splitRightTab, setSplitRightTab] = useState<StudioTab>('whiteboard');
-  const [roomCode, setRoomCode] = useState('LYCEUM-STUDIO-889');
-  const [copied, setCopied] = useState(false);
+function MonochromeWhiteboard() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const drawingRef = useRef<boolean>(false);
+  const lastRef = useRef<{x: number; y: number} | null>(null);
+  const [tool, setTool] = useState<'pen' | 'eraser'>('pen');
+  const [strokeWidth, setStrokeWidth] = useState<number>(2.5);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const tabParam = params.get('tab') as StudioTab;
-      if (tabParam && ['course', 'whiteboard', 'call', 'crdt', 'flashcards'].includes(tabParam)) {
-        setActiveTab(tabParam);
-      }
-      const roomParam = params.get('room');
-      if (roomParam) {
-        setRoomCode(roomParam);
-      }
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = Math.max(600, Math.floor(rect.width));
+    canvas.height = Math.max(460, Math.floor(rect.height));
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = '#0b0b0e';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
   }, []);
 
-  const handleCopyLink = () => {
-    if (typeof window !== 'undefined') {
-      const url = `${window.location.origin}/studio?tab=${activeTab}&room=${roomCode}`;
-      navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    }
-  };
+  function getPoint(e: React.PointerEvent<HTMLCanvasElement>) {
+    const rect = canvasRef.current!.getBoundingClientRect();
+    return {x: e.clientX - rect.left, y: e.clientY - rect.top};
+  }
 
-  const renderModule = (tab: StudioTab) => {
-    switch (tab) {
-      case 'course':
-        return <CoursePlayer />;
-      case 'whiteboard':
-        return <ExcaliCanvas />;
-      case 'call':
-        return <P2PStudyRoom />;
-      case 'crdt':
-        return <CRDTLiveArena />;
-      case 'flashcards':
-        return <FlashcardEngine isEmbedded={true} />;
-      default:
-        return <CoursePlayer />;
-    }
-  };
+  function onDown(e: React.PointerEvent<HTMLCanvasElement>) {
+    drawingRef.current = true;
+    lastRef.current = getPoint(e);
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
 
-  const tabsConfig = [
-    { id: 'course' as StudioTab, label: 'Course Studio', shortLabel: 'Course', icon: '📺', badge: 'LearnHouse' },
-    { id: 'whiteboard' as StudioTab, label: 'Whiteboard', shortLabel: 'Board', icon: '🎨', badge: 'Excalidraw' },
-    { id: 'call' as StudioTab, label: 'P2P Video Call', shortLabel: 'Call', icon: '📹', badge: 'PeerJS' },
-    { id: 'crdt' as StudioTab, label: 'CRDT Live Sync', shortLabel: 'Quiz Sync', icon: '⚡', badge: 'Yjs' },
-    { id: 'flashcards' as StudioTab, label: 'SM-2 Memory', shortLabel: 'Cards', icon: '🗂️', badge: 'Anki' },
-  ];
+  function onMove(e: React.PointerEvent<HTMLCanvasElement>) {
+    if (!drawingRef.current || !lastRef.current) return;
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+    const pt = getPoint(e);
+    ctx.strokeStyle = tool === 'eraser' ? '#0b0b0e' : '#f4f4f5';
+    ctx.lineWidth = tool === 'eraser' ? strokeWidth * 6 : strokeWidth;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(lastRef.current.x, lastRef.current.y);
+    ctx.lineTo(pt.x, pt.y);
+    ctx.stroke();
+    lastRef.current = pt;
+  }
+
+  function onUp() {
+    drawingRef.current = false;
+    lastRef.current = null;
+  }
+
+  function clearCanvas() {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+    ctx.fillStyle = '#0b0b0e';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+
+  function exportPng() {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = `lyceum-whiteboard-${Date.now()}.png`;
+    a.click();
+  }
 
   return (
-    <div style={{
-      minHeight: '100vh',
-      backgroundColor: '#07090e',
-      color: '#f8fafc',
-      fontFamily: 'Inter, -apple-system, sans-serif',
-      display: 'flex',
-      flexDirection: 'column',
-      overflow: 'hidden'
-    }}>
-      {/* Top Master Studio Command Bar */}
-      <header style={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: '10px',
-        padding: '10px 16px',
-        background: '#0d121c',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-        zIndex: 50
-      }}>
-        {/* Left: Branding & Back link */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <Link href="/" style={{
-            color: '#38bdf8',
-            textDecoration: 'none',
-            fontSize: '13px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '4px'
-          }}>
-            ← OS Home
-          </Link>
-          <span style={{ color: 'rgba(255,255,255,0.2)' }}>|</span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '18px' }}>⚡</span>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <h1 style={{ margin: 0, fontSize: '15px', fontWeight: 800, color: '#f8fafc', letterSpacing: '-0.02em' }}>
-                  LyceumOS Unified Master Studio
-                </h1>
-                <span style={{
-                  fontSize: '10px',
-                  fontWeight: 700,
-                  padding: '1px 6px',
-                  borderRadius: '10px',
-                  background: 'linear-gradient(135deg, #0284c7, #8b5cf6)',
-                  color: '#fff'
-                }}>
-                  5-IN-1
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Center: Desktop Master Tabs Switcher */}
-        <nav style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '4px',
-          background: 'rgba(255, 255, 255, 0.03)',
-          padding: '4px',
-          borderRadius: '12px',
-          border: '1px solid rgba(255, 255, 255, 0.06)'
-        }} className="desktop-studio-tabs">
-          {tabsConfig.map((tab) => {
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '6px 12px',
-                  borderRadius: '8px',
-                  background: isActive ? 'linear-gradient(135deg, #0284c7, #2563eb)' : 'transparent',
-                  border: 'none',
-                  color: isActive ? '#ffffff' : '#94a3b8',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease'
-                }}
-              >
-                <span>{tab.icon}</span>
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* Right: Split Screen Toggle & Copy Invite */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          {/* Split Mode Switcher (Desktop/Tablet) */}
-          <button
-            onClick={() => setSplitMode(!splitMode)}
-            title="Toggle Split Dual View (Study & Take Notes Simultaneously)"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '6px 10px',
-              borderRadius: '8px',
-              background: splitMode ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255, 255, 255, 0.04)',
-              border: splitMode ? '1px solid #10b981' : '1px solid rgba(255, 255, 255, 0.08)',
-              color: splitMode ? '#34d399' : '#94a3b8',
-              fontSize: '12px',
-              fontWeight: 600,
-              cursor: 'pointer'
-            }}
-          >
-            <span>{splitMode ? '🪟 Dual Split: ON' : '🪟 Split View'}</span>
+    <div style={{display: 'flex', flexDirection: 'column', gap: 10, height: '100%'}}>
+      <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8}}>
+        <div style={{display: 'flex', gap: 6, alignItems: 'center'}}>
+          <button type="button" className={tool === 'pen' ? 'btn btn-primary' : 'btn btn-ghost'} style={{padding: '5px 12px', fontSize: 12}} onClick={() => setTool('pen')}>
+            Pen
           </button>
-
-          {/* Copy Universal Link */}
-          <button
-            onClick={handleCopyLink}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '6px 12px',
-              borderRadius: '8px',
-              background: copied ? '#10b981' : '#38bdf8',
-              border: 'none',
-              color: '#07090e',
-              fontSize: '12px',
-              fontWeight: 700,
-              cursor: 'pointer'
-            }}
-          >
-            <span>{copied ? '✓ Copied' : '🔗 Share Link'}</span>
+          <button type="button" className={tool === 'eraser' ? 'btn btn-primary' : 'btn btn-ghost'} style={{padding: '5px 12px', fontSize: 12}} onClick={() => setTool('eraser')}>
+            Eraser
+          </button>
+          <label style={{fontSize: 12, color: 'var(--ly-color-text-muted)', display: 'inline-flex', alignItems: 'center', gap: 6, marginLeft: 6}}>
+            Width
+            <input type="range" min={1} max={10} step={0.5} value={strokeWidth} onChange={e => setStrokeWidth(Number(e.target.value))} />
+          </label>
+        </div>
+        <div style={{display: 'flex', gap: 6}}>
+          <button type="button" className="btn btn-ghost" style={{padding: '5px 12px', fontSize: 12}} onClick={clearCanvas}>
+            Clear Board
+          </button>
+          <button type="button" className="btn btn-primary" style={{padding: '5px 12px', fontSize: 12}} onClick={exportPng}>
+            Export PNG
           </button>
         </div>
-      </header>
+      </div>
 
-      {/* Main Studio Viewport */}
-      <main style={{
-        flex: 1,
-        display: 'flex',
-        position: 'relative',
-        overflow: 'hidden'
-      }}>
-        {/* If Split Mode is active */}
-        {splitMode ? (
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
-            width: '100%',
-            height: 'calc(100vh - 60px)',
-            gap: '2px',
-            background: 'rgba(255,255,255,0.05)'
-          }}>
-            {/* Left Pane */}
-            <div style={{ height: '100%', overflowY: 'auto', background: '#07090e' }}>
-              <div style={{
-                padding: '6px 12px',
-                background: '#0d121c',
-                borderBottom: '1px solid rgba(255,255,255,0.08)',
-                fontSize: '11px',
-                fontWeight: 700,
-                color: '#38bdf8',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center'
-              }}>
-                <span>LEFT PANE: {activeTab.toUpperCase()}</span>
-                <select
-                  value={activeTab}
-                  onChange={(e) => setActiveTab(e.target.value as StudioTab)}
-                  style={{
-                    background: 'rgba(255,255,255,0.06)',
-                    color: '#fff',
-                    border: '1px solid rgba(255,255,255,0.1)',
-                    borderRadius: '4px',
-                    fontSize: '11px',
-                    padding: '2px 6px'
-                  }}
-                >
-                  {tabsConfig.map(t => <option key={t.id} value={t.id} style={{ background: '#0d121c' }}>{t.label}</option>)}
-                </select>
-              </div>
-              <div style={{ height: 'calc(100% - 32px)', overflowY: 'auto' }}>
-                {renderModule(activeTab)}
-              </div>
-            </div>
+      <canvas
+        ref={canvasRef}
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerLeave={onUp}
+        style={{
+          width: '100%',
+          height: 520,
+          borderRadius: 12,
+          border: '1px solid var(--ly-color-border-default)',
+          touchAction: 'none',
+          cursor: 'crosshair',
+          display: 'block',
+        }}
+      />
+    </div>
+  );
+}
 
-            {/* Right Pane */}
-            <div style={{ height: '100%', overflowY: 'auto', background: '#07090e' }}>
-              <div style={{
-                padding: '6px 12px',
-                background: '#0d121c',
-                borderBottom: '1px solid rgba(255,255,255,0.08)',
-                fontSize: '11px',
-                fontWeight: 700,
-                color: '#10b981',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center'
-              }}>
-                <span>RIGHT PANE: {splitRightTab.toUpperCase()}</span>
-                <select
-                  value={splitRightTab}
-                  onChange={(e) => setSplitRightTab(e.target.value as StudioTab)}
-                  style={{
-                    background: 'rgba(255,255,255,0.06)',
-                    color: '#fff',
-                    border: '1px solid rgba(255,255,255,0.1)',
-                    borderRadius: '4px',
-                    fontSize: '11px',
-                    padding: '2px 6px'
-                  }}
-                >
-                  {tabsConfig.map(t => <option key={t.id} value={t.id} style={{ background: '#0d121c' }}>{t.label}</option>)}
-                </select>
-              </div>
-              <div style={{ height: 'calc(100% - 32px)', overflowY: 'auto' }}>
-                {renderModule(splitRightTab)}
-              </div>
-            </div>
-          </div>
-        ) : (
-          /* Single Full Viewport */
-          <div style={{
-            width: '100%',
-            height: 'calc(100vh - 60px)',
-            overflowY: 'auto',
-            background: '#07090e'
-          }}>
-            {renderModule(activeTab)}
-          </div>
-        )}
-      </main>
+export default function UnifiedMasterStudio({initialTab = 'whiteboard'}: UnifiedMasterStudioProps) {
+  const [activeTab, setActiveTab] = useState<StudioTab>(initialTab);
+  const [splitMode, setSplitMode] = useState<boolean>(false);
 
-      {/* Mobile Ergonomic Bottom Navigation Bar */}
-      <footer style={{
-        display: 'none',
-        position: 'fixed',
-        bottom: 0,
-        left: 0,
-        right: 0,
-        background: '#0d121c',
-        borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-        padding: '6px 8px',
-        justifyContent: 'space-around',
-        alignItems: 'center',
-        zIndex: 100,
-        boxShadow: '0 -4px 20px rgba(0,0,0,0.5)'
-      }} className="mobile-studio-dock">
-        {tabsConfig.map((tab) => {
-          const isActive = activeTab === tab.id;
-          return (
+  const tabs: Array<{id: StudioTab; label: string}> = [
+    {id: 'whiteboard', label: 'Whiteboard Canvas'},
+    {id: 'course', label: 'Course Studio'},
+    {id: 'flashcards', label: 'SM-2 Memory'},
+  ];
+
+  function renderPanel(tab: StudioTab) {
+    if (tab === 'course') return <CoursePlayer />;
+    if (tab === 'flashcards') return <FlashcardEngine isEmbedded={true} />;
+    return <MonochromeWhiteboard />;
+  }
+
+  return (
+    <div style={{display: 'flex', flexDirection: 'column', gap: 14}}>
+      <section className="card" style={{padding: '12px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10}}>
+        <div style={{display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center'}}>
+          {tabs.map(tab => (
             <button
               key={tab.id}
+              type="button"
+              className={activeTab === tab.id ? 'btn btn-primary' : 'btn btn-ghost'}
+              style={{padding: '6px 14px', fontSize: 12.5}}
               onClick={() => setActiveTab(tab.id)}
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '2px',
-                background: 'transparent',
-                border: 'none',
-                color: isActive ? '#38bdf8' : '#64748b',
-                padding: '4px 8px',
-                cursor: 'pointer'
-              }}
             >
-              <span style={{ fontSize: '18px' }}>{tab.icon}</span>
-              <span style={{ fontSize: '10px', fontWeight: isActive ? 700 : 500 }}>{tab.shortLabel}</span>
+              {tab.label}
             </button>
-          );
-        })}
-      </footer>
+          ))}
+        </div>
 
-      {/* Global CSS for Mobile Responsiveness */}
-      <style jsx global>{`
-        @media (max-width: 768px) {
-          .desktop-studio-tabs {
-            display: none !important;
-          }
-          .mobile-studio-dock {
-            display: flex !important;
-          }
-          main {
-            padding-bottom: 56px !important;
-          }
-        }
-      `}</style>
+        <div style={{display: 'flex', gap: 8, alignItems: 'center'}}>
+          <button
+            type="button"
+            className={splitMode ? 'btn btn-primary' : 'btn btn-ghost'}
+            style={{padding: '6px 13px', fontSize: 12}}
+            onClick={() => setSplitMode(s => !s)}
+          >
+            {splitMode ? 'Split View: On' : 'Split View'}
+          </button>
+          <Link href="/codex" className="btn btn-ghost" style={{padding: '6px 13px', fontSize: 12, textDecoration: 'none'}}>
+            Open CoderX Ultra
+          </Link>
+        </div>
+      </section>
+
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: splitMode ? 'repeat(auto-fit, minmax(360px, 1fr))' : '1fr',
+          gap: 14,
+        }}
+      >
+        <section className="card" style={{padding: 18, minHeight: 560, overflow: 'hidden'}}>
+          {renderPanel(activeTab)}
+        </section>
+        {splitMode && (
+          <section className="card" style={{padding: 18, minHeight: 560, overflow: 'hidden'}}>
+            {renderPanel(activeTab === 'whiteboard' ? 'course' : 'whiteboard')}
+          </section>
+        )}
+      </div>
     </div>
   );
 }

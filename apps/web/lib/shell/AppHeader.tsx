@@ -4,7 +4,6 @@ import Link from 'next/link';
 import {type ReactNode, useRef, useState, useEffect} from 'react';
 import {useI18n} from '../../i18n';
 import ThemePicker from '../../components/ThemePicker';
-import LanguageSwitcher from '../../components/LanguageSwitcher';
 import Icon from '../../components/Icons';
 import {useShell} from './useShell';
 
@@ -15,15 +14,16 @@ export interface AppHeaderProps {
   actions?: ReactNode;
   children?: ReactNode;
   hideSidebarToggle?: boolean;
+  onOpenCommandPalette?: () => void;
 }
 
 export function AppHeader({
   title,
   eyebrow,
-  statusText,
   actions,
   children,
   hideSidebarToggle = false,
+  onOpenCommandPalette,
 }: AppHeaderProps) {
   const {t} = useI18n();
   const {sidebarOpen, setSidebarOpen, readingMode, toggleReadingMode, isMinimal} = useShell();
@@ -37,9 +37,8 @@ export function AppHeader({
     } catch {}
   }, []);
 
-  const displayEyebrow = eyebrow ?? t('app.slogan');
-  const displayTitle = title ?? t('app.name');
-  const displayStatus = statusText ?? t('shell.ready');
+  const displayEyebrow = eyebrow ?? 'LYCEUM LEARNING OS';
+  const displayTitle = title ?? 'Lyceum';
 
   return (
     <header className="topbar" role="banner">
@@ -54,7 +53,7 @@ export function AppHeader({
             aria-expanded={sidebarOpen}
             aria-controls="primary-navigation"
           >
-            <Icon name="menu" size={22} />
+            <Icon name="menu" size={20} />
           </button>
         )}
         <div>
@@ -65,132 +64,92 @@ export function AppHeader({
 
       <div className="top-actions">
         {actions}
-        <Link
-          href="/search"
+        <button
+          type="button"
           className="btn btn-ghost"
-          aria-label={t('nav.search')}
-          title={t('nav.search')}
-          style={{padding: '8px 11px', display: 'inline-flex', alignItems: 'center', gap: 6}}
+          onClick={() => onOpenCommandPalette?.()}
+          title="Quick Command Palette (Ctrl+K)"
+          style={{
+            padding: '7px 12px',
+            borderRadius: 999,
+            fontSize: 12.5,
+            fontWeight: 600,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 8,
+          }}
         >
-          <Icon name="search" size={17} />
-          <span className="desktop-only" style={{fontSize: 13}}>{t('nav.search')}</span>
-        </Link>
-        <Link
-          href="/social"
-          className="btn btn-ghost"
-          aria-label={t('nav.peopleMessages')}
-          title={t('nav.peopleMessages')}
-          style={{padding: '8px 11px', display: 'inline-flex', alignItems: 'center', gap: 6}}
-        >
-          <Icon name="message" size={17} />
-          <span className="desktop-only" style={{fontSize: 13}}>Messages</span>
-        </Link>
+          <Icon name="search" size={14} />
+          <span className="desktop-only">Quick Jump</span>
+          <kbd
+            className="desktop-only"
+            style={{
+              fontSize: 10.5,
+              padding: '1px 6px',
+              borderRadius: 5,
+              border: '1px solid var(--ly-color-border-default)',
+              opacity: 0.72,
+              fontFamily: 'var(--ly-font-family-mono)',
+            }}
+          >
+            Ctrl K
+          </kbd>
+        </button>
+
+        <ThemePicker />
+
+        {!isMinimal && (
+          <button
+            className="btn btn-ghost desktop-only"
+            type="button"
+            onClick={toggleReadingMode}
+            aria-pressed={readingMode}
+            style={{
+              padding: '7px 12px',
+              borderRadius: 999,
+              fontSize: 12.5,
+              fontWeight: 600,
+            }}
+          >
+            {readingMode ? 'Focus On' : 'Focus'}
+          </button>
+        )}
+
         {currentUsername ? (
           <Link
             href="/account"
             className="btn btn-ghost"
             style={{
-              padding: '6px 12px',
+              padding: '7px 13px',
               borderRadius: 999,
-              background: 'rgba(59, 130, 246, 0.15)',
-              border: '1px solid rgba(59, 130, 246, 0.4)',
-              color: '#93c5fd',
-              fontSize: 12,
-              fontWeight: 700,
+              fontSize: 12.5,
+              fontWeight: 600,
               display: 'inline-flex',
               alignItems: 'center',
               gap: 6,
               textDecoration: 'none',
             }}
-            title={`Logged in as @${currentUsername} - Click to manage Profile`}
           >
-            <span>🎓</span>
+            <Icon name="user" size={14} />
             <span>@{currentUsername}</span>
           </Link>
         ) : (
           <Link
             href="/login"
-            className="btn btn-brand"
+            className="btn btn-primary"
             style={{
-              padding: '6px 13px',
+              padding: '7px 15px',
               borderRadius: 999,
-              background: 'linear-gradient(135deg, #6366f1, #3b82f6)',
-              color: '#ffffff',
-              fontSize: 12,
+              fontSize: 12.5,
               fontWeight: 700,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 5,
               textDecoration: 'none',
-              boxShadow: '0 2px 8px rgba(99, 102, 241, 0.35)',
             }}
-            title="Log in or choose your Learner Username"
           >
-            <span>⚡</span>
-            <span>Log In</span>
+            Sign In
           </Link>
         )}
-        <Link
-          href="/app-info"
-          className="btn btn-ghost"
-          style={{
-            padding: '6px 12px',
-            borderRadius: 999,
-            background: 'rgba(16, 185, 129, 0.15)',
-            border: '1px solid rgba(16, 185, 129, 0.4)',
-            color: '#34d399',
-            fontSize: 12,
-            fontWeight: 600,
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 5,
-            textDecoration: 'none',
-          }}
-          title="App Info & Developer Showcase (Md Ahmed)"
-        >
-          <span>ℹ️</span>
-          <span>App Info</span>
-        </Link>
-        <Link
-          href="/patron"
-          className="btn btn-ghost desktop-only"
-          style={{
-            padding: '6px 12px',
-            borderRadius: 999,
-            background: 'rgba(99,102,241,0.12)',
-            border: '1px solid rgba(99,102,241,0.28)',
-            color: '#a5b4fc',
-            fontSize: 12,
-            fontWeight: 600,
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 5,
-            textDecoration: 'none',
-          }}
-          title="100% Free Learning · Sustained by Patrons"
-        >
-          <span>✦</span>
-          <span>100% Free / Patron</span>
-        </Link>
-        <ThemePicker />
-        <LanguageSwitcher />
-        {!isMinimal && (
-          <button
-            className="btn btn-ghost desktop-only"
-            type="button"
-            aria-pressed={readingMode}
-            onClick={toggleReadingMode}
-          >
-            {t('shell.readingMode')}
-          </button>
-        )}
-        {displayStatus && (
-          <div className="status-pill">
-            <i aria-hidden="true" /> {displayStatus}
-          </div>
-        )}
-        {children}
       </div>
+      {children}
     </header>
   );
 }

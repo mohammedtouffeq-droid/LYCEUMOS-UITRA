@@ -1,1012 +1,517 @@
 'use client';
 
-import React, {useState, useEffect, Suspense} from 'react';
-import {useSearchParams, useRouter} from 'next/navigation';
-import {api} from '../../lib/api';
-import {StatusBadge} from '../../lib/experience/StatusBadge';
-import {SectionHeader} from '../../lib/experience/SectionHeader';
-import {MetricCard} from '../../lib/experience/MetricCard';
+import React, {useEffect, useState} from 'react';
 
-interface Question {
+interface QuizQuestion {
   id: string;
+  subject: string;
   prompt: string;
-  format: 'mcq' | 'multi_select' | 'short_answer';
-  choices?: string[];
-  difficulty: string;
-  explanation?: string;
-}
-
-interface PracticeSession {
-  id: string;
-  topic: string;
-  mode: string;
-  difficulty: string;
-  count: number;
-  questions: Question[];
-  status: string;
-}
-
-interface AnswerFeedback {
-  correct: boolean;
-  correct_index?: number;
+  choices: string[];
+  correctIndex: number;
   explanation: string;
-  mistake?: any;
-  mastery_signal: number;
 }
 
-interface FinishResult {
-  session_id: string;
-  accuracy: number;
-  correct: number;
-  total: number;
-  xp?: {
-    xp_gained: number;
-    total_xp: number;
-  };
-  state: 'mastered' | 'developing' | 'repair';
-  next_review: string;
-}
+const QUESTION_BANK: Record<string, QuizQuestion[]> = {
+  Physics: [
+    {
+      id: 'p1',
+      subject: 'Physics',
+      prompt: 'A 4 kg object accelerates from rest under a constant net force of 12 N. What is its velocity after 5 seconds?',
+      choices: ['10 m/s', '15 m/s', '20 m/s', '60 m/s'],
+      correctIndex: 1,
+      explanation: 'By Newton Second Law, a = F / m = 12 / 4 = 3 m/s^2. Then v = u + at = 0 + (3)(5) = 15 m/s.',
+    },
+    {
+      id: 'p2',
+      subject: 'Physics',
+      prompt: 'Two resistors of 6 ohm and 3 ohm are connected in parallel across a 12 V battery. What is the total current drawn?',
+      choices: ['2 A', '4 A', '6 A', '9 A'],
+      correctIndex: 2,
+      explanation: 'Parallel resistance R_eq = (6 * 3) / (6 + 3) = 2 ohm. By Ohm Law, I = V / R_eq = 12 / 2 = 6 A.',
+    },
+    {
+      id: 'p3',
+      subject: 'Physics',
+      prompt: 'When light enters glass (n = 1.5) from air (n = 1.0), which property stays constant?',
+      choices: ['Wavelength', 'Speed', 'Frequency', 'Angle relative to normal'],
+      correctIndex: 2,
+      explanation: 'Frequency depends only on the light source. Speed and wavelength both decrease by factor n while frequency remains constant.',
+    },
+    {
+      id: 'p4',
+      subject: 'Physics',
+      prompt: 'A ball is thrown vertically upward at 20 m/s (take g = 10 m/s^2). What maximum height does it reach?',
+      choices: ['10 m', '20 m', '30 m', '40 m'],
+      correctIndex: 1,
+      explanation: 'Using v^2 = u^2 - 2gh with v = 0 at peak: h = u^2 / (2g) = 400 / 20 = 20 m.',
+    },
+    {
+      id: 'p5',
+      subject: 'Physics',
+      prompt: 'If the distance between two point charges is doubled, the electrostatic force between them becomes:',
+      choices: ['Half as large', 'One-fourth as large', 'Twice as large', 'Unchanged'],
+      correctIndex: 1,
+      explanation: 'By Coulomb Law, F is proportional to 1 / r^2. Doubling r reduces the force to 1 / 2^2 = 1/4 of its original value.',
+    },
+  ],
+  Mathematics: [
+    {
+      id: 'm1',
+      subject: 'Mathematics',
+      prompt: 'What is the sum of the roots of the quadratic equation 2x^2 - 7x + 3 = 0?',
+      choices: ['3/2', '7/2', '-7/2', '7'],
+      correctIndex: 1,
+      explanation: 'For ax^2 + bx + c = 0, sum of roots = -b/a = -(-7)/2 = 7/2.',
+    },
+    {
+      id: 'm2',
+      subject: 'Mathematics',
+      prompt: 'What is the derivative of f(x) = 3x^4 - 2x^2 + 5 with respect to x?',
+      choices: ['12x^3 - 4x', '12x^3 - 4x + 5', '3x^3 - 2x', '12x^4 - 4x^2'],
+      correctIndex: 0,
+      explanation: 'Applying the power rule d/dx(x^n) = nx^(n-1): 3(4x^3) - 2(2x) + 0 = 12x^3 - 4x.',
+    },
+    {
+      id: 'm3',
+      subject: 'Mathematics',
+      prompt: 'If sin(theta) = 3/5 and theta is acute, what is cos(theta)?',
+      choices: ['2/5', '3/4', '4/5', '5/4'],
+      correctIndex: 2,
+      explanation: 'Using sin^2(theta) + cos^2(theta) = 1: cos(theta) = sqrt(1 - 9/25) = sqrt(16/25) = 4/5.',
+    },
+    {
+      id: 'm4',
+      subject: 'Mathematics',
+      prompt: 'What is the 10th term of the arithmetic progression 5, 9, 13, 17, ...?',
+      choices: ['37', '41', '45', '49'],
+      correctIndex: 1,
+      explanation: 'a_n = a_1 + (n - 1)d = 5 + (9)(4) = 5 + 36 = 41.',
+    },
+    {
+      id: 'm5',
+      subject: 'Mathematics',
+      prompt: 'Evaluate the definite integral of 2x from x = 1 to x = 4.',
+      choices: ['12', '15', '16', '18'],
+      correctIndex: 1,
+      explanation: 'Antiderivative of 2x is x^2. Evaluated from 1 to 4: 4^2 - 1^2 = 16 - 1 = 15.',
+    },
+  ],
+  'Computer Science': [
+    {
+      id: 'c1',
+      subject: 'Computer Science',
+      prompt: 'What is the worst-case time complexity of Binary Search on a sorted array of N elements?',
+      choices: ['O(1)', 'O(log N)', 'O(N)', 'O(N log N)'],
+      correctIndex: 1,
+      explanation: 'Binary search halves the remaining search interval at each comparison, giving O(log N) worst-case steps.',
+    },
+    {
+      id: 'c2',
+      subject: 'Computer Science',
+      prompt: 'Which data structure follows Last-In, First-Out (LIFO) ordering?',
+      choices: ['Queue', 'Stack', 'Linked List', 'Min-Heap'],
+      correctIndex: 1,
+      explanation: 'A Stack pushes and pops elements from the same top end (LIFO), used in call stacks and undo systems.',
+    },
+    {
+      id: 'c3',
+      subject: 'Computer Science',
+      prompt: 'In HTTP, which status code indicates that authentication is required or failed?',
+      choices: ['200', '301', '401', '503'],
+      correctIndex: 2,
+      explanation: 'HTTP 401 Unauthorized signals missing or invalid authentication credentials.',
+    },
+    {
+      id: 'c4',
+      subject: 'Computer Science',
+      prompt: 'What is the average-case time complexity of inserting or looking up a key in a Hash Table?',
+      choices: ['O(1)', 'O(log N)', 'O(N)', 'O(N^2)'],
+      correctIndex: 0,
+      explanation: 'With a well-distributed hash function and bounded load factor, average lookup and insert run in O(1) constant time.',
+    },
+    {
+      id: 'c5',
+      subject: 'Computer Science',
+      prompt: 'Which sorting algorithm guarantees O(N log N) time even in the worst case?',
+      choices: ['Bubble Sort', 'Insertion Sort', 'Merge Sort', 'Selection Sort'],
+      correctIndex: 2,
+      explanation: 'Merge Sort always splits the array in half and merges in linear time, guaranteeing O(N log N) worst-case performance.',
+    },
+  ],
+  Chemistry: [
+    {
+      id: 'ch1',
+      subject: 'Chemistry',
+      prompt: 'What is the pH of a neutral aqueous solution at 25 degrees Celsius?',
+      choices: ['0', '5', '7', '14'],
+      correctIndex: 2,
+      explanation: 'At 25 C, pure water has [H+] = 10^-7 M, so pH = -log10(10^-7) = 7.',
+    },
+    {
+      id: 'ch2',
+      subject: 'Chemistry',
+      prompt: 'How many valence electrons does a neutral Carbon atom (atomic number 6) have?',
+      choices: ['2', '4', '6', '8'],
+      correctIndex: 1,
+      explanation: 'Carbon electron configuration is 1s^2 2s^2 2p^2, giving 4 electrons in its outermost shell.',
+    },
+    {
+      id: 'ch3',
+      subject: 'Chemistry',
+      prompt: 'Which type of bond forms by sharing pairs of electrons between two non-metal atoms?',
+      choices: ['Ionic bond', 'Covalent bond', 'Metallic bond', 'Hydrogen bond'],
+      correctIndex: 1,
+      explanation: 'Covalent bonds form when non-metal atoms share valence electron pairs to achieve stable octets.',
+    },
+    {
+      id: 'ch4',
+      subject: 'Chemistry',
+      prompt: 'According to Boyle Law at constant temperature, if pressure on an ideal gas doubles, its volume:',
+      choices: ['Doubles', 'Halves', 'Quadruples', 'Stays constant'],
+      correctIndex: 1,
+      explanation: 'P1 * V1 = P2 * V2 at constant T and n. Doubling P cuts V to half.',
+    },
+    {
+      id: 'ch5',
+      subject: 'Chemistry',
+      prompt: 'In the reaction Zn + CuSO4 -> ZnSO4 + Cu, which substance is oxidized?',
+      choices: ['Zn', 'CuSO4', 'SO4^2-', 'Cu'],
+      correctIndex: 0,
+      explanation: 'Zinc loses 2 electrons (Zn -> Zn^2+ + 2e-), so Zn is oxidized while Cu^2+ is reduced.',
+    },
+  ],
+  Biology: [
+    {
+      id: 'b1',
+      subject: 'Biology',
+      prompt: 'Which organelle produces the majority of ATP during aerobic cellular respiration?',
+      choices: ['Ribosome', 'Golgi apparatus', 'Mitochondrion', 'Lysosome'],
+      correctIndex: 2,
+      explanation: 'Mitochondria run the Krebs cycle and oxidative phosphorylation to synthesize most cellular ATP.',
+    },
+    {
+      id: 'b2',
+      subject: 'Biology',
+      prompt: 'In DNA base pairing, Adenine (A) always pairs with:',
+      choices: ['Cytosine (C)', 'Guanine (G)', 'Thymine (T)', 'Uracil (U)'],
+      correctIndex: 2,
+      explanation: 'In double-stranded DNA, A pairs with T via two hydrogen bonds, and G pairs with C via three.',
+    },
+    {
+      id: 'b3',
+      subject: 'Biology',
+      prompt: 'Which tissue transports water and dissolved minerals upward from roots to leaves in vascular plants?',
+      choices: ['Phloem', 'Xylem', 'Epidermis', 'Cortex'],
+      correctIndex: 1,
+      explanation: 'Xylem conducts water and minerals upward through transpiration pull; phloem transports sugars.',
+    },
+    {
+      id: 'b4',
+      subject: 'Biology',
+      prompt: 'How many daughter cells are produced from one parent cell after complete meiosis?',
+      choices: ['2 genetically identical', '2 genetically distinct', '4 genetically distinct haploid', '4 diploid'],
+      correctIndex: 2,
+      explanation: 'Meiosis undergoes two rounds of division (Meiosis I & II), yielding 4 genetically distinct haploid gametes.',
+    },
+    {
+      id: 'b5',
+      subject: 'Biology',
+      prompt: 'Which component of blood is primarily responsible for oxygen transport?',
+      choices: ['Platelets', 'Red blood cells (hemoglobin)', 'White blood cells', 'Plasma fibrinogen'],
+      correctIndex: 1,
+      explanation: 'Red blood cells contain iron-rich hemoglobin that reversibly binds oxygen in the lungs and releases it to tissues.',
+    },
+  ],
+};
 
-const CANONICAL_TOPICS = [
-  "Euclid's division lemma",
-  "Fundamental Theorem of Arithmetic",
-  "Chemical reactions and equations",
-  "Acids, bases and salts",
-  "Life processes - Nutrition & Respiration",
-  "Light - Reflection & Refraction",
-  "Electricity - Ohm's law & circuits",
-  "Human eye and colourful world",
-];
+export default function PracticePage() {
+  const subjects = Object.keys(QUESTION_BANK);
+  const [selectedSubject, setSelectedSubject] = useState<string>('Physics');
+  const [customTopic, setCustomTopic] = useState<string>('');
+  const [generating, setGenerating] = useState<boolean>(false);
+  const [questions, setQuestions] = useState<QuizQuestion[]>(QUESTION_BANK.Physics);
+  const [idx, setIdx] = useState<number>(0);
+  const [picked, setPicked] = useState<Record<string, number>>({});
+  const [finished, setFinished] = useState<boolean>(false);
+  const [examSprint, setExamSprint] = useState<boolean>(false);
+  const [secondsLeft, setSecondsLeft] = useState<number>(300);
+  const [completedTotal, setCompletedTotal] = useState<number>(0);
 
-function PracticeInner() {
-  const searchParams = useSearchParams();
-  const router = useRouter();
-
-  const [topic, setTopic] = useState<string>("Euclid's division lemma");
-  const [mode, setMode] = useState<'practice' | 'timed' | 'exam' | 'weakness' | 'mistakes' | 'spaced'>('practice');
-  const [difficulty, setDifficulty] = useState<'adaptive' | 'easy' | 'medium' | 'hard'>('adaptive');
-  const [count, setCount] = useState(5);
-
-  const [session, setSession] = useState<PracticeSession | null>(null);
-  const [userAnswers, setUserAnswers] = useState<Record<string, any>>({});
-  const [confidence, setConfidence] = useState<Record<string, number>>({});
-  const [checkedFeedback, setCheckedFeedback] = useState<Record<string, AnswerFeedback>>({});
-  const [checkingQuestionId, setCheckingQuestionId] = useState<string | null>(null);
-  const [finishResult, setFinishResult] = useState<FinishResult | null>(null);
-
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  // Sync topic from query param if available & auto-start if requested
   useEffect(() => {
-    const qTopic = searchParams.get('topic');
-    const auto = searchParams.get('autoStart') === 'true';
-    if (qTopic) {
-      const trimmed = qTopic.trim();
-      setTopic(trimmed);
-      if (auto) {
-        setBusy(true);
-        setError(null);
-        api<PracticeSession>('/api/product/practice/session', {
-          method: 'POST',
-          body: JSON.stringify({
-            topic: trimmed,
-            mode: 'practice',
-            difficulty: 'adaptive',
-            count: 5,
-          }),
-        })
-          .then((data) => {
-            if (data && Array.isArray(data.questions) && data.questions.length > 0) {
-              setSession(data);
-            }
-          })
-          .catch((err: any) => {
-            setError(err?.message || 'Unable to build auto-practice session.');
-          })
-          .finally(() => {
-            setBusy(false);
-          });
-      }
-    }
-  }, [searchParams]);
-
-  async function handleStart() {
-    if (!topic.trim()) {
-      setError('Please enter or select a topic to begin practice.');
-      return;
-    }
-    setError(null);
-    setBusy(true);
-    setFinishResult(null);
-    setCheckedFeedback({});
-    setUserAnswers({});
-    setConfidence({});
-
     try {
-      const data = await api<PracticeSession>('/api/product/practice/session', {
-        method: 'POST',
-        body: JSON.stringify({
-          topic: topic.trim(),
-          mode,
-          difficulty,
-          count: Number(count),
-        }),
-      });
-      if (data && Array.isArray(data.questions) && data.questions.length > 0) {
-        setSession(data);
-      } else {
-        throw new Error((data as any)?.detail || (data as any)?.message || 'Practice questions could not be generated. Please try another topic.');
-      }
-    } catch (err: any) {
-      if (err.message?.includes('Login required') || err.message?.includes('401')) {
-        setError('Please sign in to start adaptive practice and record your mastery progress.');
-      } else {
-        setError(err.message || 'Unable to build practice session. Please try again.');
-      }
-    } finally {
-      setBusy(false);
-    }
-  }
+      setCompletedTotal(Number(localStorage.getItem('lyceum_practice_completed') || '0'));
+    } catch {}
+  }, []);
 
-  async function handleCheckQuestion(q: Question) {
-    if (!session) return;
-    const ans = userAnswers[q.id];
-    if (ans === undefined || ans === null || (typeof ans === 'string' && !ans.trim())) {
-      setError(`Please provide an answer for Question before checking.`);
-      return;
-    }
-    setError(null);
-    setCheckingQuestionId(q.id);
-
-    try {
-      const fb = await api<AnswerFeedback>('/api/product/practice/answer', {
-        method: 'POST',
-        body: JSON.stringify({
-          session_id: session.id,
-          question_id: q.id,
-          answer: ans,
-          confidence: confidence[q.id] || 3,
-          elapsed_seconds: 15,
-        }),
-      });
-      setCheckedFeedback((prev) => ({...prev, [q.id]: fb}));
-    } catch (err: any) {
-      setError(err.message || 'Unable to verify answer.');
-    } finally {
-      setCheckingQuestionId(null);
-    }
-  }
-
-  async function handleFinishSession() {
-    if (!session) return;
-    setBusy(true);
-    setError(null);
-
-    try {
-      // First ensure any unchecked answers are recorded
-      for (const q of (session.questions || [])) {
-        if (!checkedFeedback[q.id] && userAnswers[q.id] !== undefined) {
-          try {
-            await api('/api/product/practice/answer', {
-              method: 'POST',
-              body: JSON.stringify({
-                session_id: session.id,
-                question_id: q.id,
-                answer: userAnswers[q.id] ?? null,
-                confidence: confidence[q.id] || 3,
-                elapsed_seconds: 10,
-              }),
-            });
-          } catch {}
+  useEffect(() => {
+    if (!examSprint || finished) return;
+    const t = setInterval(() => {
+      setSecondsLeft(prev => {
+        if (prev <= 1) {
+          setFinished(true);
+          return 0;
         }
-      }
-
-      const res = await api<FinishResult>(`/api/product/practice/session/${session.id}/finish`, {
-        method: 'POST',
+        return prev - 1;
       });
-      setFinishResult(res);
-      setSession(null);
-    } catch (err: any) {
-      setError(err.message || 'Unable to finalize practice session.');
-    } finally {
-      setBusy(false);
-    }
+    }, 1000);
+    return () => clearInterval(t);
+  }, [examSprint, finished]);
+
+  function startBank(subj: string) {
+    setSelectedSubject(subj);
+    setQuestions(QUESTION_BANK[subj] || QUESTION_BANK.Physics);
+    setIdx(0);
+    setPicked({});
+    setFinished(false);
+    setSecondsLeft(300);
   }
 
-  function handleSelectOption(qId: string, choiceIndex: number, isMulti: boolean) {
-    if (isMulti) {
-      const curr: number[] = userAnswers[qId] || [];
-      const updated = curr.includes(choiceIndex)
-        ? curr.filter((x) => x !== choiceIndex)
-        : [...curr, choiceIndex];
-      setUserAnswers({...userAnswers, [qId]: updated});
-    } else {
-      setUserAnswers({...userAnswers, [qId]: choiceIndex});
-    }
+  async function generateCustomQuiz(e: React.FormEvent) {
+    e.preventDefault();
+    const topic = customTopic.trim();
+    if (!topic || generating) return;
+    setGenerating(true);
+    try {
+      const headers: Record<string, string> = {'Content-Type': 'application/json'};
+      try {
+        const gk = localStorage.getItem('lyceum_gemini_api_key');
+        const gr = localStorage.getItem('lyceum_groq_api_key');
+        if (gk) headers['X-Gemini-Key'] = gk;
+        if (gr) headers['X-Groq-Key'] = gr;
+      } catch {}
+      const resp = await fetch('/api/practice/generate', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({topic, count: 5}),
+      });
+      const data = await resp.json();
+      if (Array.isArray(data.questions) && data.questions.length > 0) {
+        setSelectedSubject(`Custom: ${topic}`);
+        setQuestions(data.questions);
+        setIdx(0);
+        setPicked({});
+        setFinished(false);
+        setSecondsLeft(300);
+        setCustomTopic('');
+      }
+    } catch {}
+    setGenerating(false);
   }
+
+  function finishQuiz() {
+    setFinished(true);
+    const next = completedTotal + 1;
+    setCompletedTotal(next);
+    try {
+      localStorage.setItem('lyceum_practice_completed', String(next));
+    } catch {}
+  }
+
+  const current = questions[idx];
+  const userChoice = current ? picked[current.id] : undefined;
+  const correctCount = questions.filter(q => picked[q.id] === q.correctIndex).length;
+  const accuracy = questions.length ? Math.round((correctCount / questions.length) * 100) : 0;
+  const mins = Math.floor(secondsLeft / 60);
+  const secs = String(secondsLeft % 60).padStart(2, '0');
 
   return (
-    <div style={{maxWidth: 1100, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 24}}>
-      {/* Hero Header */}
-      <section
-        style={{
-          padding: '28px 32px',
-          borderRadius: 16,
-          background: 'radial-gradient(ellipse at 80% 20%, rgba(82,118,245,0.18) 0%, rgba(10,14,26,0.92) 100%)',
-          border: '1px solid rgba(255,255,255,0.08)',
-          boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
-        }}
-      >
-        <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10}}>
-          <span
-            style={{
-              fontSize: '0.72rem',
-              fontWeight: 800,
-              letterSpacing: '0.12em',
-              textTransform: 'uppercase',
-              color: '#818cf8',
-            }}
-          >
-            CANONICAL EVALUATION ENGINE · ADAPTIVE MASTERY
-          </span>
-          <StatusBadge intent="accent">Real BKT Tracking</StatusBadge>
+    <div style={{display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 960, margin: '0 auto'}}>
+      {/* Subject Selector + Custom Topic Generator */}
+      <section className="card" style={{padding: 18, display: 'flex', flexDirection: 'column', gap: 12}}>
+        <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10}}>
+          <div style={{display: 'flex', gap: 6, flexWrap: 'wrap'}}>
+            {subjects.map(subj => (
+              <button
+                key={subj}
+                type="button"
+                className={selectedSubject === subj ? 'btn btn-primary' : 'btn btn-ghost'}
+                style={{padding: '6px 13px', fontSize: 12}}
+                onClick={() => startBank(subj)}
+              >
+                {subj}
+              </button>
+            ))}
+          </div>
+          <div style={{display: 'flex', gap: 8, alignItems: 'center', fontSize: 12}}>
+            <button
+              type="button"
+              className={examSprint ? 'btn btn-primary' : 'btn btn-ghost'}
+              style={{padding: '6px 12px', fontSize: 12}}
+              onClick={() => {
+                setExamSprint(s => !s);
+                setSecondsLeft(300);
+              }}
+            >
+              {examSprint ? `Exam Sprint: ${mins}:${secs}` : 'Enable 5-Min Exam Timer'}
+            </button>
+            <span className="badge">Completed: {completedTotal}</span>
+          </div>
         </div>
-        <h1 style={{margin: '0 0 10px 0', fontSize: '2rem', fontWeight: 800, letterSpacing: '-0.02em', color: '#f8fafc'}}>
-          Practice for Mastery, Not Just Marks
-        </h1>
-        <p style={{margin: 0, maxWidth: 680, fontSize: '0.95rem', lineHeight: 1.6, color: '#94a3b8'}}>
-          Adaptive item difficulty, Bayesian Knowledge Tracing, and instant evidence-backed feedback.
-          Every verified attempt reinforces your personal learning trajectory.
-        </p>
+
+        <form onSubmit={generateCustomQuiz} style={{display: 'flex', gap: 8, flexWrap: 'wrap'}}>
+          <input
+            type="text"
+            className="input"
+            value={customTopic}
+            onChange={e => setCustomTopic(e.target.value)}
+            placeholder="Generate a custom 5-question quiz on ANY chapter (e.g. Thermodynamics, Python Recursion, World War II)..."
+            style={{flex: 1, minWidth: 240, padding: '9px 13px', fontSize: 13}}
+          />
+          <button type="submit" disabled={generating} className="btn btn-primary" style={{padding: '9px 16px', fontSize: 12.5}}>
+            {generating ? 'Generating...' : 'Generate Custom Quiz'}
+          </button>
+        </form>
       </section>
 
-      {/* Error alert if any */}
-      {error && (
-        <div
-          role="alert"
-          style={{
-            padding: '14px 18px',
-            borderRadius: 12,
-            background: 'rgba(239,68,68,0.12)',
-            border: '1px solid rgba(239,68,68,0.3)',
-            color: '#fca5a5',
-            fontSize: '0.9rem',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: 12,
-          }}
-        >
-          <span>{error}</span>
-          <div style={{display: 'flex', alignItems: 'center', gap: 10, marginLeft: 'auto'}}>
-            {error.toLowerCase().includes('sign in') && (
-              <a
-                href="/login"
-                className="btn btn-primary"
-                style={{padding: '6px 14px', fontSize: '0.82rem'}}
-              >
-                Sign In Now →
-              </a>
-            )}
-            <button
-              type="button"
-              onClick={() => setError(null)}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: '#fca5a5',
-                cursor: 'pointer',
-                fontWeight: 700,
-              }}
-            >
-              ✕
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* 1. Setup Cockpit (Shown when no active session and no finish screen) */}
-      {!session && !finishResult && (
-        <section
-          style={{
-            padding: 24,
-            borderRadius: 16,
-            background: 'rgba(16,22,38,0.7)',
-            border: '1px solid rgba(255,255,255,0.08)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 20,
-          }}
-        >
-          <SectionHeader
-            title="Configure Practice Session"
-            description="Select a curriculum topic and execution mode to generate tailored diagnostic questions."
-          />
-
-          {/* Quick topic picker chips */}
-          <div>
-            <span style={{fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: '#94a3b8', display: 'block', marginBottom: 8}}>
-              Recommended Canonical Topics
+      {/* Active Question OR Summary */}
+      {!finished && current ? (
+        <section className="card" style={{padding: 24, display: 'flex', flexDirection: 'column', gap: 16}}>
+          <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12, color: 'var(--ly-color-text-muted)', fontFamily: 'var(--ly-font-family-mono)'}}>
+            <span>{selectedSubject}</span>
+            <span>
+              Question {idx + 1} / {questions.length}
             </span>
-            <div style={{display: 'flex', flexWrap: 'wrap', gap: 8}}>
-              {CANONICAL_TOPICS.map((ct) => (
-                <button
-                  key={ct}
-                  type="button"
-                  onClick={() => setTopic(ct)}
-                  style={{
-                    padding: '6px 12px',
-                    borderRadius: 20,
-                    fontSize: '0.8rem',
-                    fontWeight: topic === ct ? 700 : 500,
-                    background: topic === ct ? 'rgba(99,102,241,0.25)' : 'rgba(255,255,255,0.04)',
-                    color: topic === ct ? '#c7d2fe' : '#cbd5e1',
-                    border: topic === ct ? '1px solid #6366f1' : '1px solid rgba(255,255,255,0.08)',
-                    cursor: 'pointer',
-                    transition: 'all 0.15s ease',
-                  }}
-                >
-                  {ct}
-                </button>
-              ))}
-            </div>
           </div>
 
-          {/* Input grid */}
-          <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16}}>
-            <div>
-              <label style={{display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#e2e8f0', marginBottom: 6}}>
-                Target Topic
-              </label>
-              <input
-                type="text"
-                value={topic}
-                onChange={(e) => setTopic(e.target.value)}
-                placeholder="e.g. Euclid's division lemma"
-                style={{
-                  width: '100%',
-                  padding: '10px 14px',
-                  borderRadius: 10,
-                  background: 'rgba(5,8,16,0.7)',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  color: '#fff',
-                  fontSize: '0.9rem',
-                }}
-              />
-            </div>
-
-            <div>
-              <label style={{display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#e2e8f0', marginBottom: 6}}>
-                Practice Mode
-              </label>
-              <select
-                value={mode}
-                onChange={(e) => setMode(e.target.value as any)}
-                style={{
-                  width: '100%',
-                  padding: '10px 14px',
-                  borderRadius: 10,
-                  background: 'rgba(5,8,16,0.7)',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  color: '#fff',
-                  fontSize: '0.9rem',
-                }}
-              >
-                <option value="practice">Adaptive Mastery (Standard)</option>
-                <option value="timed">Timed Challenge (90s / item)</option>
-                <option value="exam">Exam Simulation</option>
-                <option value="weakness">Weakness Remediation</option>
-                <option value="mistakes">Mistake Revision</option>
-                <option value="spaced">Spaced Review</option>
-              </select>
-            </div>
-
-            <div>
-              <label style={{display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#e2e8f0', marginBottom: 6}}>
-                Difficulty
-              </label>
-              <select
-                value={difficulty}
-                onChange={(e) => setDifficulty(e.target.value as any)}
-                style={{
-                  width: '100%',
-                  padding: '10px 14px',
-                  borderRadius: 10,
-                  background: 'rgba(5,8,16,0.7)',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  color: '#fff',
-                  fontSize: '0.9rem',
-                }}
-              >
-                <option value="adaptive">Adaptive (Auto-tunes)</option>
-                <option value="easy">Foundational (Easy)</option>
-                <option value="medium">Standard (Medium)</option>
-                <option value="hard">Advanced (Hard)</option>
-              </select>
-            </div>
-
-            <div>
-              <label style={{display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#e2e8f0', marginBottom: 6}}>
-                Question Count
-              </label>
-              <input
-                type="number"
-                min={3}
-                max={20}
-                value={count}
-                onChange={(e) => setCount(Math.max(3, Math.min(20, Number(e.target.value))))}
-                style={{
-                  width: '100%',
-                  padding: '10px 14px',
-                  borderRadius: 10,
-                  background: 'rgba(5,8,16,0.7)',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  color: '#fff',
-                  fontSize: '0.9rem',
-                }}
-              />
-            </div>
+          <div className="bar">
+            <i style={{width: `${Math.round(((idx + 1) / questions.length) * 100)}%`}} />
           </div>
 
-          <div style={{display: 'flex', justifyContent: 'flex-end', marginTop: 8}}>
-            <button
-              type="button"
-              onClick={handleStart}
-              disabled={busy || !topic.trim()}
-              style={{
-                padding: '12px 28px',
-                borderRadius: 10,
-                background: busy ? 'rgba(99,102,241,0.4)' : 'linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%)',
-                color: '#fff',
-                fontWeight: 700,
-                fontSize: '0.95rem',
-                border: 'none',
-                cursor: busy ? 'not-allowed' : 'pointer',
-                boxShadow: '0 4px 14px rgba(79,70,229,0.3)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-              }}
-            >
-              {busy ? 'Generating Diagnostic Session…' : 'Start Practice Session →'}
-            </button>
-          </div>
-        </section>
-      )}
+          <h2 style={{margin: 0, fontSize: 19, fontWeight: 700, lineHeight: 1.45, letterSpacing: '-0.015em'}}>
+            {current.prompt}
+          </h2>
 
-      {/* 2. Active Practice Session */}
-      {session && Array.isArray(session.questions) && session.questions.length > 0 && (
-        <section style={{display: 'flex', flexDirection: 'column', gap: 20}}>
-          {/* Session Banner */}
-          <div
-            style={{
-              padding: '16px 20px',
-              borderRadius: 14,
-              background: 'rgba(20,25,45,0.8)',
-              border: '1px solid rgba(99,102,241,0.25)',
-              display: 'flex',
-              flexWrap: 'wrap',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: 12,
-            }}
-          >
-            <div>
-              <span style={{fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', color: '#818cf8'}}>
-                Active Session · {session.mode.toUpperCase()}
-              </span>
-              <h2 style={{margin: '2px 0 0 0', fontSize: '1.25rem', color: '#f8fafc'}}>
-                {session.topic}
-              </h2>
-            </div>
-            <div style={{display: 'flex', alignItems: 'center', gap: 10}}>
-              <span style={{fontSize: '0.82rem', color: '#94a3b8'}}>
-                {Object.keys(checkedFeedback).length} of {(session.questions || []).length} checked
-              </span>
-              <button
-                type="button"
-                onClick={handleFinishSession}
-                disabled={busy}
-                style={{
-                  padding: '8px 18px',
-                  borderRadius: 8,
-                  background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-                  color: '#fff',
-                  fontWeight: 700,
-                  fontSize: '0.85rem',
-                  border: 'none',
-                  cursor: busy ? 'not-allowed' : 'pointer',
-                }}
-              >
-                {busy ? 'Evaluating…' : 'Finish & View Mastery →'}
-              </button>
-            </div>
-          </div>
-
-          {/* Question List */}
-          <div style={{display: 'flex', flexDirection: 'column', gap: 16}}>
-            {(session.questions || []).map((q, idx) => {
-              const fb = checkedFeedback[q.id];
-              const isChecking = checkingQuestionId === q.id;
+          <div style={{display: 'grid', gap: 10}}>
+            {current.choices.map((ch, cIdx) => {
+              const isSelected = userChoice === cIdx;
+              const isAnswered = userChoice !== undefined;
+              const isCorrect = cIdx === current.correctIndex;
+              let statusLabel = '';
+              if (isAnswered && isCorrect) statusLabel = 'CORRECT';
+              else if (isAnswered && isSelected && !isCorrect) statusLabel = 'INCORRECT';
 
               return (
-                <article
-                  key={q.id}
+                <button
+                  key={cIdx}
+                  type="button"
+                  disabled={isAnswered}
+                  onClick={() => setPicked(prev => ({...prev, [current.id]: cIdx}))}
                   style={{
-                    padding: 22,
-                    borderRadius: 14,
-                    background: fb
-                      ? fb.correct
-                        ? 'rgba(16,185,129,0.06)'
-                        : 'rgba(239,68,68,0.06)'
-                      : 'rgba(15,20,35,0.7)',
-                    border: fb
-                      ? fb.correct
-                        ? '1px solid rgba(16,185,129,0.35)'
-                        : '1px solid rgba(239,68,68,0.35)'
-                      : '1px solid rgba(255,255,255,0.08)',
                     display: 'flex',
-                    flexDirection: 'column',
-                    gap: 14,
-                    transition: 'all 0.2s ease',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 12,
+                    padding: '13px 16px',
+                    borderRadius: 12,
+                    textAlign: 'left',
+                    cursor: isAnswered ? 'default' : 'pointer',
+                    background: isSelected
+                      ? 'var(--ly-color-surface-active)'
+                      : 'var(--ly-color-surface-inset)',
+                    border:
+                      isAnswered && isCorrect
+                        ? '2px solid var(--ly-color-text-primary)'
+                        : isSelected
+                          ? '1px solid var(--ly-color-border-strong)'
+                          : '1px solid var(--ly-color-border-default)',
+                    color: 'var(--ly-color-text-primary)',
+                    fontSize: 14,
                   }}
                 >
-                  {/* Question header */}
-                  <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start'}}>
-                    <div>
-                      <span style={{fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', color: '#818cf8'}}>
-                        Question {idx + 1} · {q.format.replace('_', ' ').toUpperCase()}
-                      </span>
-                      <p style={{margin: '6px 0 0 0', fontSize: '1rem', fontWeight: 600, color: '#f8fafc', lineHeight: 1.5}}>
-                        {q.prompt}
-                      </p>
-                    </div>
-                    {fb && (
-                      <StatusBadge intent={fb.correct ? 'success' : 'danger'}>
-                        {fb.correct ? 'Correct' : 'Needs Repair'}
-                      </StatusBadge>
-                    )}
-                  </div>
-
-                  {/* Multiple Choice Options */}
-                  {q.choices && q.choices.length > 0 ? (
-                    <div style={{display: 'flex', flexDirection: 'column', gap: 8}}>
-                      {q.choices.map((choice, cIdx) => {
-                        const isMulti = q.format === 'multi_select';
-                        const isSelected = isMulti
-                          ? (userAnswers[q.id] || []).includes(cIdx)
-                          : userAnswers[q.id] === cIdx;
-
-                        const isCorrectChoice = fb && fb.correct_index === cIdx;
-                        const isWrongSelection = fb && !fb.correct && isSelected;
-
-                        let bg = 'rgba(255,255,255,0.03)';
-                        let border = '1px solid rgba(255,255,255,0.06)';
-                        let color = '#cbd5e1';
-
-                        if (fb) {
-                          if (isCorrectChoice) {
-                            bg = 'rgba(16, 185, 129, 0.14)';
-                            border = '1.5px solid #10b981';
-                            color = '#34d399';
-                          } else if (isWrongSelection) {
-                            bg = 'rgba(239, 68, 68, 0.14)';
-                            border = '1.5px solid #ef4444';
-                            color = '#f87171';
-                          } else {
-                            bg = 'rgba(255,255,255,0.01)';
-                            border = '1px solid rgba(255,255,255,0.04)';
-                            color = '#64748b';
-                          }
-                        } else if (isSelected) {
-                          bg = 'rgba(99,102,241,0.18)';
-                          border = '1px solid #6366f1';
-                          color = '#f8fafc';
-                        }
-
-                        return (
-                          <label
-                            key={cIdx}
-                            onClick={() => !fb && handleSelectOption(q.id, cIdx, isMulti)}
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                              gap: 12,
-                              padding: '12px 16px',
-                              borderRadius: 10,
-                              background: bg,
-                              border,
-                              cursor: fb ? 'default' : 'pointer',
-                              color,
-                              fontSize: '0.92rem',
-                              transition: 'all 0.15s ease',
-                            }}
-                          >
-                            <div style={{display: 'flex', alignItems: 'center', gap: 12}}>
-                              <input
-                                type={isMulti ? 'checkbox' : 'radio'}
-                                name={`question-${q.id}`}
-                                checked={isSelected}
-                                disabled={!!fb}
-                                onChange={() => {}}
-                                style={{
-                                  accentColor: fb
-                                    ? isCorrectChoice
-                                      ? '#10b981'
-                                      : isWrongSelection
-                                      ? '#ef4444'
-                                      : '#6366f1'
-                                    : '#6366f1',
-                                }}
-                              />
-                              <span style={{fontWeight: isSelected || isCorrectChoice ? 600 : 400}}>
-                                {choice}
-                              </span>
-                            </div>
-
-                            {/* Status Pills */}
-                            {fb && isCorrectChoice && (
-                              <span
-                                style={{
-                                  fontSize: '0.72rem',
-                                  fontWeight: 700,
-                                  color: '#34d399',
-                                  background: 'rgba(16,185,129,0.15)',
-                                  border: '1px solid rgba(16,185,129,0.3)',
-                                  padding: '2px 8px',
-                                  borderRadius: 6,
-                                  whiteSpace: 'nowrap',
-                                }}
-                              >
-                                ✓ {isSelected ? 'Your Answer (Correct)' : 'Correct Answer'}
-                              </span>
-                            )}
-                            {fb && isWrongSelection && (
-                              <span
-                                style={{
-                                  fontSize: '0.72rem',
-                                  fontWeight: 700,
-                                  color: '#f87171',
-                                  background: 'rgba(239,68,68,0.15)',
-                                  border: '1px solid rgba(239,68,68,0.3)',
-                                  padding: '2px 8px',
-                                  borderRadius: 6,
-                                  whiteSpace: 'nowrap',
-                                }}
-                              >
-                                ✗ Your Answer (Incorrect)
-                              </span>
-                            )}
-                          </label>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    /* Short Answer Input */
-                    <div>
-                      <textarea
-                        value={userAnswers[q.id] || ''}
-                        disabled={!!fb}
-                        onChange={(e) => setUserAnswers({...userAnswers, [q.id]: e.target.value})}
-                        placeholder="Write your explanation or formula solution here…"
-                        rows={3}
-                        style={{
-                          width: '100%',
-                          padding: '10px 14px',
-                          borderRadius: 10,
-                          background: 'rgba(5,8,16,0.7)',
-                          border: '1px solid rgba(255,255,255,0.12)',
-                          color: '#fff',
-                          fontSize: '0.9rem',
-                          fontFamily: 'inherit',
-                          resize: 'vertical',
-                        }}
-                      />
-                    </div>
-                  )}
-
-                  {/* Confidence and Check Answer Row */}
-                  {!fb && (
-                    <div
-                      style={{
-                        display: 'flex',
-                        flexWrap: 'wrap',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        gap: 12,
-                        paddingTop: 10,
-                        borderTop: '1px solid rgba(255,255,255,0.06)',
-                      }}
-                    >
-                      <div style={{display: 'flex', alignItems: 'center', gap: 10}}>
-                        <span style={{fontSize: '0.78rem', color: '#94a3b8', fontWeight: 600}}>
-                          Confidence:
-                        </span>
-                        <select
-                          value={confidence[q.id] || 3}
-                          onChange={(e) =>
-                            setConfidence({...confidence, [q.id]: Number(e.target.value)})
-                          }
-                          style={{
-                            padding: '4px 10px',
-                            borderRadius: 6,
-                            background: 'rgba(255,255,255,0.06)',
-                            border: '1px solid rgba(255,255,255,0.12)',
-                            color: '#e2e8f0',
-                            fontSize: '0.78rem',
-                          }}
-                        >
-                          <option value={1}>1 · Guess</option>
-                          <option value={2}>2 · Uncertain</option>
-                          <option value={3}>3 · Moderately Sure</option>
-                          <option value={4}>4 · High Confidence</option>
-                          <option value={5}>5 · Absolute Certainty</option>
-                        </select>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => handleCheckQuestion(q)}
-                        disabled={isChecking || userAnswers[q.id] === undefined}
-                        style={{
-                          padding: '6px 14px',
-                          borderRadius: 8,
-                          background: 'rgba(99,102,241,0.25)',
-                          color: '#c7d2fe',
-                          border: '1px solid #6366f1',
-                          fontWeight: 600,
-                          fontSize: '0.8rem',
-                          cursor: userAnswers[q.id] === undefined ? 'not-allowed' : 'pointer',
-                        }}
-                      >
-                        {isChecking ? 'Checking…' : 'Check Question →'}
-                      </button>
-                    </div>
-                  )}
-
-                  {/* Verified Explanation (If checked) */}
-                  {fb && (
-                    <div
-                      style={{
-                        padding: '12px 16px',
-                        borderRadius: 10,
-                        background: fb.correct
-                          ? 'rgba(16,185,129,0.12)'
-                          : 'rgba(239,68,68,0.12)',
-                        borderLeft: fb.correct ? '4px solid #10b981' : '4px solid #ef4444',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: 6,
-                      }}
-                    >
-                      <span
-                        style={{
-                          fontSize: '0.75rem',
-                          fontWeight: 800,
-                          textTransform: 'uppercase',
-                          color: fb.correct ? '#34d399' : '#f87171',
-                        }}
-                      >
-                        {fb.correct ? 'Verified Explanation' : 'Remediation Feedback'}
-                      </span>
-                      <p style={{margin: 0, fontSize: '0.88rem', color: '#e2e8f0', lineHeight: 1.5}}>
-                        {fb.explanation}
-                      </p>
-                    </div>
-                  )}
-                </article>
+                  <span>
+                    <strong style={{marginRight: 10, fontFamily: 'var(--ly-font-family-mono)', opacity: 0.6}}>
+                      {String.fromCharCode(65 + cIdx)}.
+                    </strong>
+                    {ch}
+                  </span>
+                  {statusLabel && <span className="badge">{statusLabel}</span>}
+                </button>
               );
             })}
           </div>
 
-          {/* Bottom Action */}
-          <div style={{display: 'flex', justifyContent: 'flex-end', marginTop: 12}}>
-            <button
-              type="button"
-              onClick={handleFinishSession}
-              disabled={busy}
+          {userChoice !== undefined && (
+            <div
               style={{
-                padding: '12px 28px',
-                borderRadius: 10,
-                background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-                color: '#fff',
-                fontWeight: 700,
-                fontSize: '0.95rem',
-                border: 'none',
-                cursor: busy ? 'not-allowed' : 'pointer',
-                boxShadow: '0 4px 14px rgba(16,185,129,0.3)',
+                padding: '14px 16px',
+                borderRadius: 12,
+                border: '1px solid var(--ly-color-border-strong)',
+                background: 'var(--ly-color-surface-inset)',
+                fontSize: 13.5,
+                lineHeight: 1.6,
               }}
             >
-              {busy ? 'Computing Mastery...' : 'Submit Session for Mastery Score →'}
-            </button>
-          </div>
-        </section>
-      )}
-
-      {/* 3. Mastery Result Cockpit */}
-      {finishResult && (
-        <section
-          style={{
-            padding: 30,
-            borderRadius: 16,
-            background: 'radial-gradient(ellipse at 50% 0%, rgba(16,185,129,0.15) 0%, rgba(10,15,28,0.95) 100%)',
-            border: '1px solid rgba(16,185,129,0.3)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 24,
-            boxShadow: '0 12px 36px rgba(0,0,0,0.5)',
-          }}
-        >
-          <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
-            <div>
-              <span
-                style={{
-                  fontSize: '0.75rem',
-                  fontWeight: 800,
-                  letterSpacing: '0.12em',
-                  textTransform: 'uppercase',
-                  color: '#34d399',
-                }}
-              >
-                EVALUATION COMPLETED · REAL BKT LOGGED
-              </span>
-              <h2 style={{margin: '6px 0 0 0', fontSize: '1.8rem', fontWeight: 800, color: '#f8fafc'}}>
-                Practice Diagnostic Summary
-              </h2>
+              <div style={{fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 4, color: 'var(--ly-color-text-muted)'}}>
+                {userChoice === current.correctIndex ? 'VERIFIED CORRECT — EXPLANATION' : 'STEP-BY-STEP EXPLANATION'}
+              </div>
+              {current.explanation}
             </div>
-            <StatusBadge
-              intent={
-                finishResult.state === 'mastered'
-                  ? 'success'
-                  : finishResult.state === 'developing'
-                  ? 'warning'
-                  : 'danger'
-              }
-            >
-              {finishResult.state.toUpperCase()}
-            </StatusBadge>
-          </div>
+          )}
 
-          {/* Metric Grid */}
-          <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16}}>
-            <MetricCard
-              label="Evaluation Accuracy"
-              value={`${finishResult.accuracy}%`}
-              note={`${finishResult.correct} of ${finishResult.total} questions verified correct`}
-            />
-            <MetricCard
-              label="XP Awarded"
-              value={`+${finishResult.xp?.xp_gained ?? 20} XP`}
-              note="Activity points credited to gamification ledger"
-            />
-            <MetricCard
-              label="Bayesian Knowledge State"
-              value={finishResult.state === 'mastered' ? 'Mastered' : finishResult.state === 'developing' ? 'Developing' : 'Remediation'}
-              note="Calculated mastery transition"
-            />
-            <MetricCard
-              label="Spaced Review Interval"
-              value={finishResult.next_review}
-              note="Scheduled for optimal long-term memory retention"
-            />
+          <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 4}}>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              disabled={idx === 0}
+              onClick={() => setIdx(i => Math.max(0, i - 1))}
+              style={{padding: '9px 16px', fontSize: 12.5}}
+            >
+              Previous
+            </button>
+            {idx < questions.length - 1 ? (
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => setIdx(i => i + 1)}
+                style={{padding: '9px 20px', fontSize: 12.5}}
+              >
+                Next Question
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={finishQuiz}
+                style={{padding: '9px 20px', fontSize: 12.5}}
+              >
+                Finish &amp; Score
+              </button>
+            )}
           </div>
-
-          {/* Action Row */}
-          <div style={{display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 8}}>
-            <button
-              type="button"
-              onClick={() => {
-                setFinishResult(null);
-                setSession(null);
-              }}
-              style={{
-                padding: '10px 20px',
-                borderRadius: 8,
-                background: 'linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%)',
-                color: '#fff',
-                fontWeight: 700,
-                fontSize: '0.9rem',
-                border: 'none',
-                cursor: 'pointer',
-              }}
-            >
-              Practice Another Topic
-            </button>
-            <button
-              type="button"
-              onClick={() => router.push('/curriculum')}
-              style={{
-                padding: '10px 20px',
-                borderRadius: 8,
-                background: 'rgba(255,255,255,0.06)',
-                color: '#e2e8f0',
-                fontWeight: 600,
-                fontSize: '0.9rem',
-                border: '1px solid rgba(255,255,255,0.12)',
-                cursor: 'pointer',
-              }}
-            >
-              Back to Global Curriculum Explorer
-            </button>
-            <button
-              type="button"
-              onClick={() => router.push('/learning-os')}
-              style={{
-                padding: '10px 20px',
-                borderRadius: 8,
-                background: 'rgba(255,255,255,0.06)',
-                color: '#e2e8f0',
-                fontWeight: 600,
-                fontSize: '0.9rem',
-                border: '1px solid rgba(255,255,255,0.12)',
-                cursor: 'pointer',
-              }}
-            >
-              View Learning Graph OS
+        </section>
+      ) : (
+        <section className="card" style={{padding: 28, display: 'flex', flexDirection: 'column', gap: 16}}>
+          <div style={{fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)'}}>
+            SESSION REPORT · {selectedSubject}
+          </div>
+          <h2 style={{margin: 0, fontSize: 32, fontWeight: 700, letterSpacing: '-0.03em'}}>
+            {accuracy}% Accuracy ({correctCount} / {questions.length})
+          </h2>
+          <div style={{display: 'flex', flexDirection: 'column', gap: 10}}>
+            {questions.map((q, i) => {
+              const ok = picked[q.id] === q.correctIndex;
+              return (
+                <div key={q.id} style={{padding: '12px 14px', borderRadius: 12, border: '1px solid var(--ly-color-border-default)', background: 'var(--ly-color-surface-inset)'}}>
+                  <div style={{display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 13, fontWeight: 600}}>
+                    <span>
+                      {i + 1}. {q.prompt}
+                    </span>
+                    <span className="badge">{ok ? 'PASS' : 'REVIEW'}</span>
+                  </div>
+                  <div style={{fontSize: 12.5, color: 'var(--ly-color-text-secondary)', marginTop: 6}}>
+                    Answer: <strong>{q.choices[q.correctIndex]}</strong> — {q.explanation}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div>
+            <button type="button" className="btn btn-primary" style={{padding: '10px 20px', fontSize: 13}} onClick={() => startBank(subjects.includes(selectedSubject) ? selectedSubject : 'Physics')}>
+              Retry Practice Session
             </button>
           </div>
         </section>
       )}
-
-      {/* Feature capabilities info */}
-      <section style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16}}>
-        <article
-          style={{
-            padding: 18,
-            borderRadius: 12,
-            background: 'rgba(15,20,35,0.6)',
-            border: '1px solid rgba(255,255,255,0.06)',
-          }}
-        >
-          <h3 style={{margin: '0 0 6px 0', fontSize: '0.95rem', color: '#f8fafc'}}>Timed & Exam Modes</h3>
-          <p style={{margin: 0, fontSize: '0.82rem', color: '#94a3b8', lineHeight: 1.5}}>
-            Exam mode simulates real CBSE/Cambridge board conditions with strictly enforced durations and structured step marking.
-          </p>
-        </article>
-        <article
-          style={{
-            padding: 18,
-            borderRadius: 12,
-            background: 'rgba(15,20,35,0.6)',
-            border: '1px solid rgba(255,255,255,0.06)',
-          }}
-        >
-          <h3 style={{margin: '0 0 6px 0', fontSize: '0.95rem', color: '#f8fafc'}}>Weakness Remediation</h3>
-          <p style={{margin: 0, fontSize: '0.82rem', color: '#94a3b8', lineHeight: 1.5}}>
-            Identifies conceptual gaps in prerequisite chains and generates focused drills until foundational mastery is restored.
-          </p>
-        </article>
-        <article
-          style={{
-            padding: 18,
-            borderRadius: 12,
-            background: 'rgba(15,20,35,0.6)',
-            border: '1px solid rgba(255,255,255,0.06)',
-          }}
-        >
-          <h3 style={{margin: '0 0 6px 0', fontSize: '0.95rem', color: '#f8fafc'}}>Spaced Memory Scheduling</h3>
-          <p style={{margin: 0, fontSize: '0.82rem', color: '#94a3b8', lineHeight: 1.5}}>
-            Every completed practice trial updates your forgetting curve interval, scheduling proactive reviews before retention decays.
-          </p>
-        </article>
-      </section>
     </div>
-  );
-}
-
-export default function Practice() {
-  return (
-    <Suspense
-      fallback={
-        <div style={{padding: 40, textAlign: 'center', color: '#94a3b8'}}>
-          Loading Practice Engine…
-        </div>
-      }
-    >
-      <PracticeInner />
-    </Suspense>
   );
 }
