@@ -95,7 +95,15 @@ export default function HomePage() {
   const [greeting, setGreeting] = useState<string>('Welcome back');
   const [goals, setGoals] = useState<StudyGoal[]>(DEFAULT_GOALS);
   const [newGoal, setNewGoal] = useState<string>('');
-  const [mastery, setMastery] = useState<MasteryState>(() => loadMasteryState());
+  const [mastery, setMastery] = useState<MasteryState>({
+    heatmap: {},
+    subjects: {},
+    events: [],
+    focusMinutes: 0,
+    coderRuns: 0,
+    lecturesWatched: 0,
+    simulationsRun: 0,
+  });
   const [dueCards, setDueCards] = useState<number>(0);
   const [quizzesSolved, setQuizzesSolved] = useState<number>(0);
 
