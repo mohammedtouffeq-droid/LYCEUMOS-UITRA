@@ -442,7 +442,9 @@ export default function SchoolTeacherAdminPage() {
         <div className="card" style={{ padding: 16 }}>
           <div style={{ fontSize: 10.5, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>SYLLABUS PACING</div>
           <div style={{ fontSize: 28, fontWeight: 700, fontFamily: 'var(--ly-font-family-mono)', marginTop: 4 }}>{activeSec.syllabusCoveredPct}%</div>
-          <div style={{ fontSize: 11.5, color: 'var(--ly-color-text-muted)' }}>{boardInfo.officialExam.slice(0, 26)}</div>
+          <div style={{ fontSize: 11.5, color: 'var(--ly-color-text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={boardInfo.officialExam}>
+            {boardInfo.officialExam}
+          </div>
         </div>
       </section>
 
