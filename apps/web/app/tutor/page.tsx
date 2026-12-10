@@ -592,7 +592,8 @@ export default function TutorPage() {
 
                 {feynmanResult.model_summary && (
                   <div style={{ fontSize: 13, lineHeight: 1.6, color: 'var(--ly-color-text-secondary)', borderTop: '1px solid var(--ly-color-border-default)', paddingTop: 10 }}>
-                    <strong style={{ color: 'var(--ly-color-text-primary)' }}>Concise Synthesis:</strong> {feynmanResult.model_summary}
+                    <strong style={{ color: 'var(--ly-color-text-primary)', display: 'block', marginBottom: 4 }}>Concise Synthesis:</strong>
+                    <RichAcademicMarkdown content={feynmanResult.model_summary} />
                   </div>
                 )}
 
