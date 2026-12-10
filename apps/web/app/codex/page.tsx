@@ -2,6 +2,12 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CODERX_TEMPLATES, type CoderXTemplate } from '../../lib/coderxTemplates';
+import {
+  CODERX_CHALLENGES,
+  gradeChallengeCode,
+  type CodingChallenge,
+  type ChallengeRunResult,
+} from '../../lib/coderxChallenges';
 import { MonochromeCodeEditor } from '../../components/codex/MonochromeCodeEditor';
 import { logStudyActivity } from '../../lib/masteryStore';
 
@@ -141,7 +147,11 @@ export default function CoderXUltraPage() {
   const [activeFile, setActiveFile] = useState<string>(defaultTpl.entryFile);
   const [activeTemplateId, setActiveTemplateId] = useState<string>(defaultTpl.id);
 
-  const [rightTab, setRightTab] = useState<'preview' | 'console' | 'ai' | 'audit'>('preview');
+  const [rightTab, setRightTab] = useState<'preview' | 'quests' | 'console' | 'ai' | 'audit'>('preview');
+  const [activeChallenge, setActiveChallenge] = useState<CodingChallenge>(CODERX_CHALLENGES[0]);
+  const [challengeResult, setChallengeResult] = useState<ChallengeRunResult | null>(null);
+  const [showHint, setShowHint] = useState<boolean>(false);
+  const [solvedIds, setSolvedIds] = useState<string[]>([]);
   const [viewport, setViewport] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [autoRun, setAutoRun] = useState<boolean>(true);
   const [fontSize, setFontSize] = useState<number>(13);
@@ -181,9 +191,14 @@ export default function CoderXUltraPage() {
     ]);
   }, []);
 
-  // Load saved workspace
+  // Load saved workspace & solved challenges
   useEffect(() => {
     try {
+      const solvedRaw = localStorage.getItem('lyceum_codex_solved_v29');
+      if (solvedRaw) {
+        const parsedSolved = JSON.parse(solvedRaw);
+        if (Array.isArray(parsedSolved)) setSolvedIds(parsedSolved);
+      }
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
@@ -348,6 +363,37 @@ export default function CoderXUltraPage() {
     }, 650);
     return () => clearTimeout(timer);
   }, [files, autoRun, activeFile]);
+
+  function loadChallenge(ch: CodingChallenge) {
+    takeSnapshot(`Before Quest: ${ch.title}`, files);
+    setActiveChallenge(ch);
+    setChallengeResult(null);
+    setShowHint(false);
+    setFiles({ 'challenge.js': ch.starterCode });
+    setActiveFile('challenge.js');
+    setRightTab('quests');
+    pushLog('sys', `Loaded Coding Quest: ${ch.title} (+${ch.xp} XP)`);
+  }
+
+  function runChallengeTests() {
+    const code = files['challenge.js'] ?? files[activeFile] ?? '';
+    const res = gradeChallengeCode(activeChallenge, code);
+    setChallengeResult(res);
+    setRightTab('quests');
+    if (res.allPassed) {
+      pushLog('sys', `QUEST PASSED: ${activeChallenge.title} (${res.passedCount}/${res.totalCount} tests) +${activeChallenge.xp} XP!`);
+      logStudyActivity('CoderX', `Solved Coding Quest: ${activeChallenge.title}`, 3);
+      if (!solvedIds.includes(activeChallenge.id)) {
+        const next = [...solvedIds, activeChallenge.id];
+        setSolvedIds(next);
+        try {
+          localStorage.setItem('lyceum_codex_solved_v29', JSON.stringify(next));
+        } catch {}
+      }
+    } else {
+      pushLog('warn', `Quest ${activeChallenge.title}: ${res.passedCount}/${res.totalCount} tests passed.`);
+    }
+  }
 
   function loadTemplate(tpl: CoderXTemplate) {
     takeSnapshot(`Before ${tpl.name}`, files);
@@ -807,13 +853,14 @@ export default function CoderXUltraPage() {
               flexWrap: 'wrap',
             }}
           >
-            <div style={{ display: 'flex', gap: 4 }}>
+            <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
               {(
                 [
                   ['preview', 'Live Preview'],
+                  ['quests', `Quests (${solvedIds.length}/${CODERX_CHALLENGES.length})`],
                   ['console', `Console (${consoleLogs.length})`],
                   ['ai', 'AI Co-Architect'],
-                  ['audit', `Security Audit (${staticIssues.length})`],
+                  ['audit', `Audit (${staticIssues.length})`],
                 ] as const
               ).map(([tab, label]) => (
                 <button
@@ -876,6 +923,95 @@ export default function CoderXUltraPage() {
                   background: '#09090b',
                 }}
               />
+            </div>
+          )}
+
+          {rightTab === 'quests' && (
+            <div style={{ flex: 1, overflowY: 'auto', padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
+                  GUIDED CODING QUESTS · LIVE AUTO-GRADER
+                </div>
+                <span className="badge" style={{ fontFamily: 'var(--ly-font-family-mono)', fontSize: 11 }}>
+                  Solved {solvedIds.length}/{CODERX_CHALLENGES.length}
+                </span>
+              </div>
+
+              <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+                {CODERX_CHALLENGES.map(ch => {
+                  const isCur = activeChallenge.id === ch.id;
+                  const isSolved = solvedIds.includes(ch.id);
+                  return (
+                    <button
+                      key={ch.id}
+                      type="button"
+                      className={isCur ? 'btn btn-primary' : 'btn btn-ghost'}
+                      style={{ padding: '4px 10px', fontSize: 11.5 }}
+                      onClick={() => loadChallenge(ch)}
+                    >
+                      {isSolved ? '[DONE] ' : ''}{ch.title}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div style={{ padding: 14, borderRadius: 11, border: '1px solid var(--ly-color-border-default)', background: 'var(--ly-color-surface-inset)', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <strong style={{ fontSize: 15 }}>{activeChallenge.title}</strong>
+                  <span style={{ fontSize: 11, fontFamily: 'var(--ly-font-family-mono)', color: 'var(--ly-color-text-muted)' }}>
+                    {activeChallenge.difficulty} · {activeChallenge.topic} · +{activeChallenge.xp} XP
+                  </span>
+                </div>
+                <p style={{ margin: 0, fontSize: 13, color: 'var(--ly-color-text-secondary)', lineHeight: 1.55 }}>
+                  {activeChallenge.description}
+                </p>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
+                  <button type="button" className="btn btn-primary" style={{ padding: '7px 14px', fontSize: 12 }} onClick={runChallengeTests}>
+                    Run Automated Tests
+                  </button>
+                  <button type="button" className="btn btn-ghost" style={{ padding: '7px 12px', fontSize: 12 }} onClick={() => loadChallenge(activeChallenge)}>
+                    Load Starter Code
+                  </button>
+                  <button type="button" className="btn btn-ghost" style={{ padding: '7px 12px', fontSize: 12 }} onClick={() => setShowHint(h => !h)}>
+                    {showHint ? 'Hide Hint' : 'Show Hint'}
+                  </button>
+                </div>
+                {showHint && (
+                  <div style={{ padding: '9px 11px', borderRadius: 8, border: '1px solid var(--ly-color-border-default)', fontSize: 12.5, color: 'var(--ly-color-text-secondary)' }}>
+                    <strong>Hint:</strong> {activeChallenge.hint}
+                  </div>
+                )}
+              </div>
+
+              {challengeResult && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <div style={{ fontSize: 12, fontWeight: 700, fontFamily: 'var(--ly-font-family-mono)' }}>
+                    RESULT: {challengeResult.passedCount} / {challengeResult.totalCount} TESTS PASSED {challengeResult.allPassed ? `· +${activeChallenge.xp} XP EARNED` : ''}
+                  </div>
+                  {challengeResult.cases.map((tc, idx) => (
+                    <div
+                      key={idx}
+                      style={{
+                        padding: '8px 10px',
+                        borderRadius: 8,
+                        border: tc.passed ? '1px solid var(--ly-color-border-strong)' : '1px solid var(--ly-color-border-default)',
+                        background: 'var(--ly-color-surface-inset)',
+                        fontFamily: 'var(--ly-font-family-mono)',
+                        fontSize: 11.5,
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
+                        <span>{tc.label}</span>
+                        <span>{tc.passed ? 'PASS' : 'FAIL'}</span>
+                      </div>
+                      <div style={{ opacity: 0.72, marginTop: 3 }}>
+                        Expected: {tc.expected} · Actual: {tc.actual}
+                        {tc.error ? ` (${tc.error})` : ''}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 

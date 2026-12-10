@@ -695,6 +695,94 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
     });
   }
 
+  if (pathStr === 'tutor/feynman' || pathStr.endsWith('/tutor/feynman')) {
+    const topic = String(bodyJson?.topic || 'Newton Laws of Motion').trim();
+    const explanation = String(bodyJson?.explanation || '').trim();
+    const geminiKey = request.headers.get('x-gemini-key');
+    const groqKey = request.headers.get('x-groq-key');
+
+    if (explanation.length < 15) {
+      return NextResponse.json({
+        score: 12,
+        verdict: 'Too Brief',
+        strengths: ['You started framing the topic.'],
+        gaps: ['Write at least 2-3 clear sentences explaining the core mechanism, formula or rule, and one concrete example.'],
+        model_summary: `Aim to explain ${topic} as if teaching a curious classmate using plain cause-and-effect language.`,
+        provider: 'Lyceum Feynman Evaluator',
+        status: 'success',
+      });
+    }
+
+    const llm = await callRealLLM({
+      geminiKey,
+      groqKey,
+      jsonMode: true,
+      maxTokens: 1200,
+      systemPrompt:
+        'You are a Richard Feynman mastery evaluator. Grade the student explanation strictly on accuracy, clarity, and conceptual depth. Return ONLY valid JSON: {"score": integer 0-100, "verdict": "First-Principles Mastery" | "Solid Intuition" | "Developing Clarity" | "Misconception Caught", "strengths": [strings], "gaps": [strings], "model_summary": "crisp 2-sentence textbook synthesis"}. Never use emojis.',
+      prompt: `Topic: ${topic}\nStudent Explanation:\n${explanation}`,
+    });
+
+    if (llm) {
+      const parsed = extractJsonObject<any>(llm.text);
+      if (parsed && typeof parsed.score === 'number') {
+        return NextResponse.json({
+          score: Math.min(100, Math.max(0, Math.round(parsed.score))),
+          verdict: stripPictographicEmojis(String(parsed.verdict || 'Evaluated')),
+          strengths: Array.isArray(parsed.strengths) ? parsed.strengths.map((s: any) => stripPictographicEmojis(String(s))) : [],
+          gaps: Array.isArray(parsed.gaps) ? parsed.gaps.map((s: any) => stripPictographicEmojis(String(s))) : [],
+          model_summary: stripPictographicEmojis(String(parsed.model_summary || '')),
+          provider: llm.provider,
+          status: 'success',
+        });
+      }
+    }
+
+    // Intelligent deterministic Feynman rubric evaluator
+    const lower = explanation.toLowerCase();
+    const words = explanation.split(/\s+/).filter(Boolean);
+    const hasCausal = /\b(because|therefore|causes|results|means|when|if|since|proportional|rate|change)\b/i.test(explanation);
+    const hasExampleOrMath = /[=+\-*/^]|example|instance|suppose|imagine|\d+/i.test(explanation);
+    const topicTerms = topic.toLowerCase().split(/\W+/).filter(w => w.length > 3);
+    const termHits = topicTerms.filter(t => lower.includes(t)).length;
+
+    let score = 48;
+    if (words.length >= 25) score += 14;
+    if (words.length >= 45) score += 8;
+    if (hasCausal) score += 14;
+    if (hasExampleOrMath) score += 12;
+    if (termHits > 0) score += Math.min(10, termHits * 4);
+    score = Math.min(96, Math.max(25, score));
+
+    const strengths: string[] = [];
+    const gaps: string[] = [];
+    if (words.length >= 25) strengths.push('Clear, substantive explanation length demonstrating real recall effort.');
+    if (hasCausal) strengths.push('Strong cause-and-effect reasoning ("because / when / rate of change") rather than rote memorization.');
+    else gaps.push('Explain WHY the mechanism works (connect cause -> mechanism -> measurable outcome).');
+    if (hasExampleOrMath) strengths.push('Anchored the intuition with a concrete example or mathematical relationship.');
+    else gaps.push('Add one concrete numerical example or governing equation to make your explanation airtight.');
+    if (strengths.length === 0) strengths.push('Good initial framing of the core concept.');
+    if (gaps.length === 0) gaps.push('State one boundary condition or edge case where the principle breaks down or simplifies.');
+
+    const deepRef = matchDeepAcademicAnswer(topic, 'Professor', 'Standard');
+    const summaryLine = deepRef.answer
+      .split('\n')
+      .filter(l => l.trim() && !l.trim().startsWith('#') && !l.trim().startsWith('|') && !l.trim().startsWith('```'))
+      .slice(0, 2)
+      .join(' ')
+      .slice(0, 280);
+
+    return NextResponse.json({
+      score,
+      verdict: score >= 85 ? 'First-Principles Mastery' : score >= 70 ? 'Solid Intuition' : 'Developing Clarity',
+      strengths,
+      gaps,
+      model_summary: stripPictographicEmojis(summaryLine || `Core mastery of ${topic} links exact definition, governing law, and boundary conditions.`),
+      provider: 'Lyceum Feynman Evaluator',
+      status: 'success',
+    });
+  }
+
   if (pathStr === 'tutor/chat' || pathStr.endsWith('/tutor/chat') || pathStr.includes('ai-tutor')) {
     const prompt = String(bodyJson?.prompt || bodyJson?.question || bodyJson?.message || searchParams.get('q') || 'Academic concept').trim();
     const subject = bodyJson?.subject;
@@ -1082,6 +1170,8 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
     pathStr.includes('codex/execute') ||
     pathStr === 'tutor/chat' ||
     pathStr.endsWith('/tutor/chat') ||
+    pathStr === 'tutor/feynman' ||
+    pathStr.endsWith('/tutor/feynman') ||
     pathStr === 'practice/generate' ||
     pathStr.endsWith('/practice/generate')
   ) {

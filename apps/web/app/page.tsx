@@ -9,6 +9,7 @@ import {
   getHeatmapDays,
   getSmartNextAction,
   loadMasteryState,
+  todayKey,
   type MasteryState,
 } from '../lib/masteryStore';
 
@@ -18,66 +19,89 @@ interface StudyGoal {
   done: boolean;
 }
 
+interface ActiveRoadmapPreview {
+  title: string;
+  duration: string;
+  done: number;
+  total: number;
+  nextStepTitle?: string;
+  nextStepHref?: string;
+}
+
+const DAILY_QUOTES = [
+  { text: 'What I cannot create, I do not understand.', author: 'Richard Feynman' },
+  { text: 'Nothing in life is to be feared, it is only to be understood.', author: 'Marie Curie' },
+  { text: 'An equation for me has no meaning unless it expresses a thought of precision.', author: 'Srinivasa Ramanujan' },
+  { text: 'We can only see a short distance ahead, but we can see plenty there that needs to be done.', author: 'Alan Turing' },
+  { text: 'Simplicity is the ultimate sophistication.', author: 'Leonardo da Vinci' },
+];
+
 const DEFAULT_GOALS: StudyGoal[] = [
-  { id: 'g1', text: 'Run an interactive simulation in STEM Visual Labs', done: false },
-  { id: 'g2', text: 'Build or debug code inside CoderX Ultra 2.0', done: false },
-  { id: 'g3', text: 'Complete one Adaptive Practice or Mock Exam session', done: false },
+  { id: 'g1', text: 'Complete 1 milestone on my Study Roadmap', done: false },
+  { id: 'g2', text: 'Pass 1 auto-graded Coding Quest in CoderX Ultra', done: false },
+  { id: 'g3', text: 'Prove intuition in Feynman Teach-Back or Practice Exam', done: false },
 ];
 
 const STUDIOS = [
   {
+    href: '/roadmap',
+    tag: '01 · STRATEGY',
+    title: 'Personal Study Roadmap',
+    desc: 'Turn any board chapter, competitive exam, or coding skill into an executable day-by-day mastery path.',
+  },
+  {
     href: '/codex',
-    tag: 'ENGINEERING IDE',
+    tag: '02 · ENGINEERING',
     title: 'CoderX Ultra 2.0',
-    desc: 'Syntax-highlighted IDE, 10 templates, CPython WebAssembly, AI Diff Review, and live preview.',
+    desc: 'Syntax-highlighted IDE, 8 auto-graded Coding Quests, CPython WebAssembly, AI Diff Review & 10 templates.',
   },
   {
     href: '/labs',
-    tag: '60FPS SIMULATIONS',
+    tag: '03 · FIRST PRINCIPLES',
     title: 'STEM Visual Labs',
-    desc: 'Interactive Calculus limits, Fourier epicycles, Projectile motion, Waves, Orbits & Logic Gates.',
+    desc: 'Touch 60fps Calculus limits, Fourier epicycles, Projectile motion, Waves, Orbits & Binary Full Adders.',
   },
   {
     href: '/tutor',
-    tag: 'AI MENTOR',
-    title: 'AI Academic Tutor 2.0',
-    desc: 'Multi-thread study chat with formatted math, code handoff to CoderX, and 1-click Flashcards.',
+    tag: '04 · AI MENTOR',
+    title: 'AI Tutor & Feynman Mode',
+    desc: 'Multi-thread study mentor with formatted equations, CoderX code handoff, and Feynman Teach-Back grading.',
   },
   {
     href: '/practice',
-    tag: 'EXAM ENGINE',
+    tag: '05 · ASSESSMENT',
     title: 'Practice & Mock Exams',
-    desc: 'Timed exam mode with question palette, topic diagnostic reports, and AI custom quizzes.',
+    desc: 'Timed 15-question mock exams with question palette, topic diagnostic breakdown, and mistake-to-flashcard.',
   },
   {
     href: '/video-lectures',
-    tag: 'CINEMA CATALOG',
+    tag: '06 · CINEMA',
     title: 'Video Lectures Cinema',
-    desc: '1,489 verified multilingual lectures with split-screen timestamped notes & AI takeaways.',
+    desc: '1,489 verified multilingual lectures with split-screen timestamped notes and AI key takeaways.',
   },
   {
     href: '/flashcards',
-    tag: 'ACTIVE RECALL',
+    tag: '07 · RETENTION',
     title: 'SM-2 Flashcards',
-    desc: 'Spaced-repetition memory engine synced with mistakes from Practice and AI Tutor.',
+    desc: 'Spaced-repetition active recall deck synced automatically with Practice mistakes and Tutor notes.',
   },
   {
     href: '/study-timer',
-    tag: 'DEEP WORK',
+    tag: '08 · DEEP WORK',
     title: 'Focus Timer & Notes',
-    desc: 'Pomodoro sessions with chime telemetry and side-by-side Markdown study vault.',
+    desc: 'Distraction-free Pomodoro sprints paired with persistent Markdown revision notes.',
   },
   {
     href: '/studio',
-    tag: 'VECTOR CANVAS',
-    title: 'Whiteboard Studio',
-    desc: 'Vector shapes, arrows, text, Undo/Redo, SVG & PNG export + Course Player.',
+    tag: '09 · DIAGRAMS',
+    title: 'Vector Whiteboard Studio',
+    desc: 'Architectural canvas with arrows, shapes, text, Undo/Redo, and crisp SVG + PNG export.',
   },
   {
     href: '/settings',
-    tag: 'SYSTEM',
-    title: 'Themes & API Vault',
-    desc: 'Switch 6 monochrome themes and connect free personal Gemini or Groq API keys.',
+    tag: '10 · SANCTUARY',
+    title: 'Themes, Wallpapers & Keys',
+    desc: '6 monochrome themes, 8 calm study atmospheres, intensity control, and free Gemini/Groq BYOK vault.',
   },
 ];
 
@@ -85,14 +109,23 @@ function getGreetingPrefix(): string {
   const h = new Date().getHours();
   if (h >= 5 && h < 12) return 'Good morning';
   if (h >= 12 && h < 17) return 'Good afternoon';
-  if (h >= 21 || h < 5) return 'Good night';
+  if (h >= 21 || h < 5) return 'Quiet night';
   return 'Good evening';
+}
+
+function getScholarRank(xp: number): { rank: string; nextXp: number; level: number } {
+  if (xp >= 1500) return { rank: 'Luminary', nextXp: 3000, level: 5 };
+  if (xp >= 800) return { rank: 'Polymath', nextXp: 1500, level: 4 };
+  if (xp >= 350) return { rank: 'Architect', nextXp: 800, level: 3 };
+  if (xp >= 100) return { rank: 'Apprentice', nextXp: 350, level: 2 };
+  return { rank: 'Initiate', nextXp: 100, level: 1 };
 }
 
 export default function HomePage() {
   const { theme, setTheme, wallpaper, setWallpaper } = useTheme();
   const [name, setName] = useState<string>('Scholar');
   const [greeting, setGreeting] = useState<string>('Welcome back');
+  const [quoteIdx, setQuoteIdx] = useState<number>(0);
   const [goals, setGoals] = useState<StudyGoal[]>(DEFAULT_GOALS);
   const [newGoal, setNewGoal] = useState<string>('');
   const [mastery, setMastery] = useState<MasteryState>({
@@ -106,9 +139,12 @@ export default function HomePage() {
   });
   const [dueCards, setDueCards] = useState<number>(0);
   const [quizzesSolved, setQuizzesSolved] = useState<number>(0);
+  const [questsSolved, setQuestsSolved] = useState<number>(0);
+  const [activeRoadmap, setActiveRoadmap] = useState<ActiveRoadmapPreview | null>(null);
 
   useEffect(() => {
     setGreeting(getGreetingPrefix());
+    setQuoteIdx(new Date().getDate() % DAILY_QUOTES.length);
     setMastery(loadMasteryState());
     setDueCards(getDueFlashcardCount());
     try {
@@ -116,10 +152,33 @@ export default function HomePage() {
       if (savedName) setName(savedName.replace(/^@/, ''));
       setQuizzesSolved(Number(localStorage.getItem('lyceum_practice_completed') || '0'));
 
+      const solvedRaw = localStorage.getItem('lyceum_codex_solved_v29');
+      if (solvedRaw) {
+        const arr = JSON.parse(solvedRaw);
+        if (Array.isArray(arr)) setQuestsSolved(arr.length);
+      }
+
       const savedGoals = localStorage.getItem('lyceum_daily_goals_v26');
       if (savedGoals) {
         const parsed = JSON.parse(savedGoals);
         if (Array.isArray(parsed) && parsed.length > 0) setGoals(parsed);
+      }
+
+      const rmRaw = localStorage.getItem('lyceum_active_roadmap_v29');
+      if (rmRaw) {
+        const rm = JSON.parse(rmRaw);
+        if (rm?.title && Array.isArray(rm?.steps)) {
+          const done = rm.steps.filter((s: any) => s.done).length;
+          const next = rm.steps.find((s: any) => !s.done);
+          setActiveRoadmap({
+            title: rm.title,
+            duration: rm.duration || 'Mastery Track',
+            done,
+            total: rm.steps.length,
+            nextStepTitle: next?.title,
+            nextStepHref: next?.actionHref || '/roadmap',
+          });
+        }
       }
     } catch {}
   }, []);
@@ -143,7 +202,42 @@ export default function HomePage() {
   const heatmapDays = useMemo(() => getHeatmapDays(mastery.heatmap, 84), [mastery.heatmap]);
   const nextAction = useMemo(() => getSmartNextAction(mastery), [mastery]);
   const subjectList = useMemo(() => Object.values(mastery.subjects), [mastery.subjects]);
+
+  const totalUnits = useMemo(
+    () => Object.values(mastery.heatmap).reduce((a, b) => a + b, 0),
+    [mastery.heatmap]
+  );
+  const scholarXp = totalUnits * 20 + questsSolved * 60 + quizzesSolved * 40;
+  const rankInfo = getScholarRank(scholarXp);
+
+  const todayUnits = mastery.heatmap[todayKey()] || 0;
+  const dailyGoalPct = Math.min(100, Math.round((todayUnits / 6) * 100));
+  const ringCircumference = 2 * Math.PI * 38;
+  const ringOffset = ringCircumference * (1 - dailyGoalPct / 100);
+
   const completedGoals = goals.filter(g => g.done).length;
+  const dailyQuote = DAILY_QUOTES[quoteIdx] || DAILY_QUOTES[0];
+
+  const missions = [
+    {
+      title: 'Explore a 60fps STEM Visual Simulation',
+      xp: '+40 XP',
+      done: mastery.simulationsRun > 0,
+      href: '/labs',
+    },
+    {
+      title: 'Pass an Auto-Graded Coding Quest in CoderX',
+      xp: '+60 XP',
+      done: questsSolved > 0 || mastery.coderRuns > 0,
+      href: '/codex',
+    },
+    {
+      title: 'Complete a Practice Quiz or Feynman Teach-Back',
+      xp: '+50 XP',
+      done: quizzesSolved > 0 || subjectList.length > 0,
+      href: '/tutor?mode=feynman',
+    },
+  ];
 
   const heatOpacity = (level: 0 | 1 | 2 | 3 | 4) => {
     if (level === 0) return 0.08;
@@ -155,93 +249,263 @@ export default function HomePage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      {/* Top Executive Cockpit Hero + Smart Next Best Action */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.55fr) minmax(280px, 1fr)', gap: 16 }}>
-        <section className="card" style={{ padding: '26px 26px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 18 }}>
-          <div>
-            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
-              LYCEUM OS · WORLD-CLASS UNIFIED LEARNING WORKSPACE
-            </div>
-            <h2 style={{ fontSize: 'clamp(24px, 3vw, 34px)', fontWeight: 700, letterSpacing: '-0.03em', margin: '8px 0 8px', lineHeight: 1.15 }}>
-              {greeting}, {name}
-            </h2>
-            <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: 'var(--ly-color-text-secondary)', maxWidth: 600 }}>
-              Code in CoderX Ultra 2.0, explore 60fps STEM simulations, solve proofs with AI Tutor, watch cinema lectures with split notes, and track real mastery across one connected OS.
-            </p>
-            <div style={{ display: 'flex', gap: 8, marginTop: 18, flexWrap: 'wrap' }}>
-              <Link href="/codex" className="btn btn-primary" style={{ padding: '9px 18px', fontSize: 13 }}>
-                Open CoderX Ultra 2.0
-              </Link>
-              <Link href="/labs" className="btn btn-ghost" style={{ padding: '9px 16px', fontSize: 13 }}>
-                STEM Visual Labs
-              </Link>
-              <Link href="/tutor" className="btn btn-ghost" style={{ padding: '9px 16px', fontSize: 13 }}>
-                AI Tutor 2.0
-              </Link>
-            </div>
+      {/* Editorial Scholar Sanctuary Hero + Geometric Focus Ring */}
+      <section
+        className="card"
+        style={{
+          padding: '28px 28px',
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0, 1.65fr) minmax(240px, 0.9fr)',
+          gap: 24,
+          alignItems: 'center',
+        }}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <span className="badge" style={{ fontFamily: 'var(--ly-font-family-mono)', fontSize: 10.5, letterSpacing: '0.1em' }}>
+              RANK {rankInfo.level} · {rankInfo.rank.toUpperCase()}
+            </span>
+            <span style={{ fontSize: 11.5, color: 'var(--ly-color-text-muted)', fontFamily: 'var(--ly-font-family-mono)' }}>
+              {scholarXp} XP · {streak} DAY STREAK
+            </span>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(90px, 1fr))', gap: 8 }}>
-            {[
-              ['Streak', `${streak}d`],
-              ['Quizzes', String(quizzesSolved)],
-              ['CoderX Runs', String(mastery.coderRuns)],
-              ['Due Cards', String(dueCards)],
-            ].map(([label, val]) => (
-              <div
-                key={label}
+          <div>
+            <h2
+              className="ly-editorial"
+              style={{
+                fontSize: 'clamp(32px, 4.2vw, 48px)',
+                margin: '0 0 6px',
+                lineHeight: 1.06,
+              }}
+            >
+              {greeting}, {name}. Ready to master something real?
+            </h2>
+            <p
+              style={{
+                margin: 0,
+                fontSize: 13.5,
+                fontStyle: 'italic',
+                color: 'var(--ly-color-text-secondary)',
+                lineHeight: 1.55,
+              }}
+            >
+              &ldquo;{dailyQuote.text}&rdquo; — {dailyQuote.author}
+            </p>
+          </div>
+
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
+            <Link href="/roadmap" className="btn btn-primary" style={{ padding: '10px 18px', fontSize: 13 }}>
+              Start Study Roadmap
+            </Link>
+            <Link href="/codex" className="btn btn-ghost" style={{ padding: '10px 16px', fontSize: 13 }}>
+              CoderX Quests
+            </Link>
+            <Link href="/labs" className="btn btn-ghost" style={{ padding: '10px 16px', fontSize: 13 }}>
+              60fps STEM Labs
+            </Link>
+            <Link href="/tutor?mode=feynman" className="btn btn-ghost" style={{ padding: '10px 16px', fontSize: 13 }}>
+              Feynman Teach-Back
+            </Link>
+          </div>
+        </div>
+
+        {/* Minimalist Geometric Daily Focus Ring + Next Action */}
+        <div
+          style={{
+            padding: 18,
+            borderRadius: 14,
+            border: '1px solid var(--ly-color-border-default)',
+            background: 'var(--ly-color-surface-inset)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 16,
+          }}
+        >
+          <svg width="92" height="92" viewBox="0 0 92 92" style={{ flexShrink: 0 }}>
+            <circle cx="46" cy="46" r="38" fill="none" stroke="var(--ly-color-border-default)" strokeWidth="6" />
+            <circle
+              cx="46"
+              cy="46"
+              r="38"
+              fill="none"
+              stroke="var(--ly-color-primary-base)"
+              strokeWidth="6"
+              strokeLinecap="round"
+              strokeDasharray={ringCircumference}
+              strokeDashoffset={ringOffset}
+              transform="rotate(-90 46 46)"
+              style={{ transition: 'stroke-dashoffset 0.5s ease' }}
+            />
+            <text
+              x="46"
+              y="45"
+              textAnchor="middle"
+              fill="var(--ly-color-text-primary)"
+              fontSize="16"
+              fontWeight="700"
+              fontFamily="var(--ly-font-family-mono)"
+            >
+              {dailyGoalPct}%
+            </text>
+            <text
+              x="46"
+              y="60"
+              textAnchor="middle"
+              fill="var(--ly-color-text-muted)"
+              fontSize="8.5"
+              letterSpacing="1"
+              fontFamily="var(--ly-font-family-mono)"
+            >
+              TODAY
+            </text>
+          </svg>
+
+          <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 5 }}>
+            <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', color: 'var(--ly-color-text-muted)', textTransform: 'uppercase' }}>
+              {nextAction.eyebrow}
+            </div>
+            <div style={{ fontSize: 14.5, fontWeight: 700, lineHeight: 1.25 }}>{nextAction.title}</div>
+            <Link href={nextAction.href} style={{ fontSize: 12, fontWeight: 600, textDecoration: 'underline', marginTop: 2 }}>
+              {nextAction.cta} →
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Active Roadmap + Daily 3-Quest Missions */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: 16 }}>
+        {/* Active Personal Roadmap Pulse */}
+        <section className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 14 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
+              ACTIVE STUDY ROADMAP
+            </span>
+            <Link href="/roadmap" style={{ fontSize: 11.5, color: 'var(--ly-color-text-secondary)', textDecoration: 'underline' }}>
+              Customize Path
+            </Link>
+          </div>
+
+          {activeRoadmap ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div>
+                <div style={{ fontSize: 18, fontWeight: 700 }}>{activeRoadmap.title}</div>
+                <div style={{ fontSize: 12, color: 'var(--ly-color-text-muted)', marginTop: 2 }}>
+                  {activeRoadmap.duration} · {activeRoadmap.done}/{activeRoadmap.total} milestones complete
+                </div>
+              </div>
+              <div style={{ height: 5, borderRadius: 999, background: 'var(--ly-color-surface-inset)', overflow: 'hidden' }}>
+                <div
+                  style={{
+                    width: `${Math.round((activeRoadmap.done / Math.max(1, activeRoadmap.total)) * 100)}%`,
+                    height: '100%',
+                    background: 'var(--ly-color-primary-base)',
+                  }}
+                />
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', paddingTop: 4 }}>
+                <span style={{ fontSize: 12.5, color: 'var(--ly-color-text-secondary)' }}>
+                  Next: <strong style={{ color: 'var(--ly-color-text-primary)' }}>{activeRoadmap.nextStepTitle || 'All milestones complete!'}</strong>
+                </span>
+                <Link href={activeRoadmap.nextStepHref || '/roadmap'} className="btn btn-primary" style={{ padding: '7px 14px', fontSize: 12 }}>
+                  Continue →
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ly-color-text-secondary)', lineHeight: 1.55 }}>
+                Pick a flagship track (Physics Board/JEE, Python &amp; DSA, Calculus Visual Mastery, Chemistry) or type any chapter to generate your step-by-step plan.
+              </p>
+              <Link href="/roadmap" className="btn btn-primary" style={{ padding: '8px 16px', fontSize: 12.5, alignSelf: 'flex-start' }}>
+                Generate My Study Roadmap
+              </Link>
+            </div>
+          )}
+        </section>
+
+        {/* Daily 3-Quest Study Missions */}
+        <section className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
+              DAILY MASTERY MISSIONS
+            </span>
+            <span style={{ fontSize: 11.5, fontFamily: 'var(--ly-font-family-mono)', color: 'var(--ly-color-text-muted)' }}>
+              {dueCards > 0 ? `${dueCards} flashcards due` : 'Tip: Turn on Focus Audio above'}
+            </span>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {missions.map(m => (
+              <Link
+                key={m.title}
+                href={m.href}
                 style={{
                   padding: '10px 12px',
                   borderRadius: 10,
-                  border: '1px solid var(--ly-color-border-default)',
+                  border: m.done ? '1px solid var(--ly-color-border-strong)' : '1px solid var(--ly-color-border-default)',
                   background: 'var(--ly-color-surface-inset)',
+                  textDecoration: 'none',
+                  color: 'var(--ly-color-text-primary)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                  opacity: m.done ? 0.65 : 1,
                 }}
               >
-                <div style={{ fontSize: 10.5, color: 'var(--ly-color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.07em' }}>{label}</div>
-                <div style={{ fontSize: 20, fontWeight: 700, marginTop: 3, fontFamily: 'var(--ly-font-family-mono)' }}>{val}</div>
-              </div>
+                <span style={{ fontSize: 13, fontWeight: 600, textDecoration: m.done ? 'line-through' : 'none' }}>
+                  {m.title}
+                </span>
+                <span className="badge" style={{ fontFamily: 'var(--ly-font-family-mono)', fontSize: 10.5 }}>
+                  {m.done ? 'DONE' : m.xp}
+                </span>
+              </Link>
             ))}
-          </div>
-        </section>
-
-        {/* Smart AI Next Best Action Card */}
-        <section className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 14 }}>
-          <div>
-            <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
-              NEXT BEST ACTION · {nextAction.eyebrow}
-            </div>
-            <h3 style={{ fontSize: 20, fontWeight: 700, margin: '8px 0 8px', lineHeight: 1.25 }}>
-              {nextAction.title}
-            </h3>
-            <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.6, color: 'var(--ly-color-text-secondary)' }}>
-              {nextAction.reason}
-            </p>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <Link href={nextAction.href} className="btn btn-primary" style={{ padding: '10px 16px', fontSize: 13, textAlign: 'center' }}>
-              {nextAction.cta}
-            </Link>
-            <div style={{ fontSize: 11.5, color: 'var(--ly-color-text-muted)', textAlign: 'center' }}>
-              Press Ctrl+K anywhere to jump across studios or themes
-            </div>
           </div>
         </section>
       </div>
 
-      {/* 12-Week Study Activity Heatmap + Subject Mastery Graph */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16 }}>
+      {/* 10 Integrated Flagship Studios Grid */}
+      <section>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+          <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
+            FLAGSHIP STUDIOS ({STUDIOS.length} CONNECTED WORKSPACES)
+          </div>
+          <span style={{ fontSize: 12, color: 'var(--ly-color-text-muted)' }}>Press Ctrl+K anywhere to jump</span>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: 12 }}>
+          {STUDIOS.map(st => (
+            <Link
+              key={st.href}
+              href={st.href}
+              className="action-card"
+              style={{ padding: 18, borderRadius: 14, display: 'flex', flexDirection: 'column', gap: 7, textDecoration: 'none' }}
+            >
+              <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', color: 'var(--ly-color-text-muted)', fontFamily: 'var(--ly-font-family-mono)' }}>
+                {st.tag}
+              </span>
+              <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--ly-color-text-primary)', letterSpacing: '-0.015em' }}>
+                {st.title}
+              </span>
+              <span style={{ fontSize: 13, lineHeight: 1.5, color: 'var(--ly-color-text-secondary)' }}>
+                {st.desc}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* 12-Week Study Momentum Heatmap + Live Subject Mastery */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: 16 }}>
         <section className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div>
-              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
-                12-WEEK STUDY ACTIVITY HEATMAP
-              </div>
-              <div style={{ fontSize: 12.5, color: 'var(--ly-color-text-secondary)', marginTop: 2 }}>
-                Every code run, quiz answer, simulation, flashcard, lecture, and focus sprint logged live.
-              </div>
+            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
+              12-WEEK STUDY MOMENTUM HEATMAP
             </div>
-            <span style={{ fontFamily: 'var(--ly-font-family-mono)', fontSize: 12, color: 'var(--ly-color-text-muted)' }}>
-              {mastery.focusMinutes}m focus
+            <span style={{ fontFamily: 'var(--ly-font-family-mono)', fontSize: 11.5, color: 'var(--ly-color-text-muted)' }}>
+              {mastery.focusMinutes}m focus · {mastery.coderRuns} runs
             </span>
           </div>
 
@@ -271,96 +535,27 @@ export default function HomePage() {
           </div>
 
           {mastery.events.length > 0 && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-              <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.09em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
-                RECENT ACTIVITY
-              </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               {mastery.events.slice(0, 3).map(ev => (
-                <div key={ev.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--ly-color-text-secondary)', gap: 8 }}>
-                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    <strong style={{ color: 'var(--ly-color-text-primary)' }}>{ev.studio}:</strong> {ev.summary}
-                  </span>
+                <div key={ev.id} style={{ fontSize: 12, color: 'var(--ly-color-text-secondary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <strong style={{ color: 'var(--ly-color-text-primary)' }}>{ev.studio}:</strong> {ev.summary}
                 </div>
               ))}
             </div>
           )}
         </section>
 
-        {/* Live Subject Mastery Bars */}
+        {/* Personal Goals + Subject Mastery */}
         <section className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
-              LIVE SUBJECT MASTERY GRAPH
+              TODAY&apos;S GOALS ({completedGoals}/{goals.length})
             </div>
-            <Link href="/practice" style={{ fontSize: 12, color: 'var(--ly-color-text-secondary)', textDecoration: 'underline' }}>
-              Take Exam
-            </Link>
-          </div>
-
-          {subjectList.length === 0 ? (
-            <div style={{ padding: 18, borderRadius: 10, border: '1px solid var(--ly-color-border-default)', background: 'var(--ly-color-surface-inset)', fontSize: 13, color: 'var(--ly-color-text-secondary)', lineHeight: 1.6 }}>
-              No diagnostic scores recorded yet. Answer questions in <strong>Practice &amp; Mock Exams</strong> to populate your real-time mastery graph and weak-topic repair loop.
-            </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {subjectList.slice(0, 5).map(sm => {
-                const pct = Math.round((sm.correct / Math.max(1, sm.attempted)) * 100);
-                return (
-                  <div key={sm.subject} style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5 }}>
-                      <span style={{ fontWeight: 600 }}>{sm.subject}</span>
-                      <span style={{ fontFamily: 'var(--ly-font-family-mono)', color: 'var(--ly-color-text-muted)' }}>
-                        {pct}% ({sm.correct}/{sm.attempted})
-                      </span>
-                    </div>
-                    <div style={{ height: 6, borderRadius: 999, background: 'var(--ly-color-surface-inset)', overflow: 'hidden' }}>
-                      <div style={{ width: `${pct}%`, height: '100%', background: 'var(--ly-color-primary-base)' }} />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </section>
-      </div>
-
-      {/* Flagship Studios Bento Grid (9 Modules) */}
-      <section>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-          <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
-            FLAGSHIP STUDIOS ({STUDIOS.length} INTEGRATED MODULES)
-          </div>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 }}>
-          {STUDIOS.map(st => (
-            <Link
-              key={st.href}
-              href={st.href}
-              className="action-card"
-              style={{ padding: 18, borderRadius: 14, display: 'flex', flexDirection: 'column', gap: 7, textDecoration: 'none' }}
-            >
-              <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', color: 'var(--ly-color-text-muted)', fontFamily: 'var(--ly-font-family-mono)' }}>
-                {st.tag}
-              </span>
-              <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--ly-color-text-primary)', letterSpacing: '-0.015em' }}>
-                {st.title}
-              </span>
-              <span style={{ fontSize: 13, lineHeight: 1.5, color: 'var(--ly-color-text-secondary)' }}>
-                {st.desc}
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Bottom Row: Daily Goals + 6-Theme Architectural Strip */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
-        <section className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
-              TODAY&apos;S STUDY GOALS ({completedGoals}/{goals.length})
-            </div>
+            {subjectList.length > 0 && (
+              <Link href="/practice" style={{ fontSize: 11.5, color: 'var(--ly-color-text-secondary)', textDecoration: 'underline' }}>
+                {subjectList.length} Subjects Tracked
+              </Link>
+            )}
           </div>
 
           <form onSubmit={addGoal} style={{ display: 'flex', gap: 8 }}>
@@ -369,7 +564,7 @@ export default function HomePage() {
               style={{ flex: 1, padding: '8px 12px', fontSize: 13, borderRadius: 9 }}
               value={newGoal}
               onChange={e => setNewGoal(e.target.value)}
-              placeholder="Add a focused goal for today..."
+              placeholder="Write one focused promise for today..."
             />
             <button type="submit" className="btn btn-primary" style={{ padding: '8px 14px', fontSize: 12 }}>
               Add
@@ -385,13 +580,13 @@ export default function HomePage() {
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   gap: 10,
-                  padding: '9px 12px',
+                  padding: '8px 11px',
                   borderRadius: 9,
                   border: '1px solid var(--ly-color-border-default)',
                   background: 'var(--ly-color-surface-inset)',
                 }}
               >
-                <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', flex: 1, fontSize: 13, textDecoration: g.done ? 'line-through' : 'none', opacity: g.done ? 0.55 : 1 }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 9, cursor: 'pointer', flex: 1, fontSize: 13, textDecoration: g.done ? 'line-through' : 'none', opacity: g.done ? 0.55 : 1 }}>
                   <input
                     type="checkbox"
                     checked={g.done}
@@ -411,87 +606,86 @@ export default function HomePage() {
             ))}
           </div>
         </section>
-
-        <section className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
-              STUDY FOCUS WALLPAPERS (8 CALM ATMOSPHERES)
-            </div>
-            <Link href="/settings" style={{ fontSize: 11.5, color: 'var(--ly-color-text-secondary)', textDecoration: 'underline' }}>
-              Intensity
-            </Link>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
-            {WALLPAPERS.map(wp => {
-              const active = wallpaper === wp.id;
-              return (
-                <button
-                  key={wp.id}
-                  type="button"
-                  onClick={() => setWallpaper(wp.id as WallpaperId)}
-                  style={{
-                    padding: 5,
-                    borderRadius: 9,
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                    background: active ? 'var(--ly-color-surface-active)' : 'var(--ly-color-surface-inset)',
-                    border: active ? '2px solid var(--ly-color-text-primary)' : '1px solid var(--ly-color-border-default)',
-                    color: 'var(--ly-color-text-primary)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 4,
-                  }}
-                >
-                  <div
-                    style={{
-                      height: 38,
-                      borderRadius: 6,
-                      background: wp.image ? `${wp.previewBg} url(${wp.image}) center/cover no-repeat` : wp.previewBg,
-                      border: '1px solid rgba(128,128,128,0.2)',
-                    }}
-                  />
-                  <div style={{ fontSize: 10.5, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {wp.name}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)', paddingTop: 4 }}>
-            ARCHITECTURAL MONOCHROME THEMES (6 PRESETS)
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
-            {THEMES.map(th => {
-              const active = theme === th.id;
-              return (
-                <button
-                  key={th.id}
-                  type="button"
-                  onClick={() => setTheme(th.id as ThemeId)}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 7,
-                    padding: '7px 9px',
-                    borderRadius: 9,
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                    background: active ? 'var(--ly-color-surface-active)' : 'var(--ly-color-surface-inset)',
-                    border: active ? '1px solid var(--ly-color-border-strong)' : '1px solid var(--ly-color-border-default)',
-                    color: 'var(--ly-color-text-primary)',
-                  }}
-                >
-                  <span style={{ width: 16, height: 16, borderRadius: 5, background: th.previewBg, border: `1px solid ${th.previewCard}`, flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <span style={{ width: 6, height: 6, borderRadius: '50%', background: th.previewFg }} />
-                  </span>
-                  <span style={{ fontSize: 11.5, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{th.name}</span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
       </div>
+
+      {/* Study Focus Wallpapers (8) + Monochrome Themes (6) Strip */}
+      <section className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
+            STUDY FOCUS WALLPAPERS (8 CALM ATMOSPHERES) &amp; 6 MONOCHROME THEMES
+          </div>
+          <Link href="/settings" style={{ fontSize: 11.5, color: 'var(--ly-color-text-secondary)', textDecoration: 'underline' }}>
+            Adjust Intensity &amp; API Keys
+          </Link>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(118px, 1fr))', gap: 8 }}>
+          {WALLPAPERS.map(wp => {
+            const active = wallpaper === wp.id;
+            return (
+              <button
+                key={wp.id}
+                type="button"
+                onClick={() => setWallpaper(wp.id as WallpaperId)}
+                style={{
+                  padding: 5,
+                  borderRadius: 9,
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                  background: active ? 'var(--ly-color-surface-active)' : 'var(--ly-color-surface-inset)',
+                  border: active ? '2px solid var(--ly-color-text-primary)' : '1px solid var(--ly-color-border-default)',
+                  color: 'var(--ly-color-text-primary)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 4,
+                }}
+              >
+                <div
+                  style={{
+                    height: 44,
+                    borderRadius: 6,
+                    background: wp.image ? `${wp.previewBg} url(${wp.image}) center/cover no-repeat` : wp.previewBg,
+                    border: '1px solid rgba(128,128,128,0.2)',
+                  }}
+                />
+                <div style={{ fontSize: 10.5, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {wp.name}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 6 }}>
+          {THEMES.map(th => {
+            const active = theme === th.id;
+            return (
+              <button
+                key={th.id}
+                type="button"
+                onClick={() => setTheme(th.id as ThemeId)}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  padding: '7px 10px',
+                  borderRadius: 9,
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                  background: active ? 'var(--ly-color-surface-active)' : 'var(--ly-color-surface-inset)',
+                  border: active ? '1px solid var(--ly-color-border-strong)' : '1px solid var(--ly-color-border-default)',
+                  color: 'var(--ly-color-text-primary)',
+                }}
+              >
+                <span style={{ width: 16, height: 16, borderRadius: 5, background: th.previewBg, border: `1px solid ${th.previewCard}`, flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: th.previewFg }} />
+                </span>
+                <span style={{ fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{th.name}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }

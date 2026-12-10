@@ -4,6 +4,7 @@ import Link from 'next/link';
 import {type ReactNode, useRef, useState, useEffect} from 'react';
 import {useI18n} from '../../i18n';
 import ThemePicker from '../../components/ThemePicker';
+import FocusSoundscapes from '../../components/FocusSoundscapes';
 import Icon from '../../components/Icons';
 import {useShell} from './useShell';
 
@@ -96,6 +97,7 @@ export function AppHeader({
           </kbd>
         </button>
 
+        <FocusSoundscapes />
         <ThemePicker />
 
         {!isMinimal && (

@@ -29,6 +29,7 @@ export const DEFAULT_NAV_GROUPS: NavigationGroup[] = [
     labelOverride: 'Core Workspace',
     items: [
       {href: '/', labelKey: 'nav.dashboard', labelOverride: 'Command Home', icon: 'home'},
+      {href: '/roadmap', labelKey: 'nav.studio', labelOverride: 'Study Roadmap', icon: 'book'},
       {href: '/codex', labelKey: 'nav.codex', labelOverride: 'CoderX Ultra', icon: 'terminal'},
       {href: '/tutor', labelKey: 'nav.aiTutor', labelOverride: 'AI Tutor', icon: 'sparkles'},
     ],

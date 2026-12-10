@@ -3481,3 +3481,48 @@ html[data-lyceum-wallpaper="on"] .action-card {
   background: color-mix(in srgb, var(--ly-color-surface-default) 84%, transparent) !important;
   backdrop-filter: blur(14px) !important;
 }
+
+/* ==========================================================================
+   LYCEUM OS v29 — EDITORIAL TYPOGRAPHY & FOCUS AUDIO EQUALIZER
+   ========================================================================== */
+:root {
+  --ly-font-family-sans: var(--font-sans), "Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+  --ly-font-family-serif: var(--font-serif), "Instrument Serif", Georgia, serif;
+  --ly-font-family-mono: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+}
+body {
+  font-family: var(--ly-font-family-sans) !important;
+}
+.ly-editorial {
+  font-family: var(--ly-font-family-serif) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.015em !important;
+}
+.ly-eq-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+.ly-eq-bars i {
+  display: block;
+  width: 2px;
+  height: 4px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.6;
+}
+.ly-eq-bars.playing i {
+  opacity: 1;
+  animation: lyEqPulse 0.9s ease-in-out infinite;
+}
+.ly-eq-bars.playing i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.ly-eq-bars.playing i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes lyEqPulse {
+  0%, 100% { height: 3px; }
+  50% { height: 12px; }
+}

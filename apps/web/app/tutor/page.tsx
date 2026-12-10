@@ -64,7 +64,32 @@ function createFreshThread(): TutorThread {
   };
 }
 
+const FEYNMAN_CONCEPTS = [
+  'Newton Second Law & Kinetic Friction',
+  'Derivatives as Instantaneous Rate of Change',
+  'Binary Search & O(log N) Complexity',
+  'Second Law of Thermodynamics & Entropy',
+  'DNA Transcription & Translation',
+  'Fourier Series & Harmonic Waves',
+];
+
+interface FeynmanEvaluation {
+  score: number;
+  verdict: string;
+  strengths: string[];
+  gaps: string[];
+  model_summary: string;
+  provider?: string;
+}
+
 export default function TutorPage() {
+  const [tutorMode, setTutorMode] = useState<'chat' | 'feynman'>('chat');
+  const [feynmanTopic, setFeynmanTopic] = useState<string>(FEYNMAN_CONCEPTS[0]);
+  const [feynmanText, setFeynmanText] = useState<string>('');
+  const [feynmanBusy, setFeynmanBusy] = useState<boolean>(false);
+  const [feynmanResult, setFeynmanResult] = useState<FeynmanEvaluation | null>(null);
+  const [feynmanSaved, setFeynmanSaved] = useState<boolean>(false);
+
   const [threads, setThreads] = useState<TutorThread[]>([]);
   const [activeId, setActiveId] = useState<string>('');
   const [input, setInput] = useState('');
@@ -110,11 +135,19 @@ export default function TutorPage() {
   const activeThread = threads.find(t => t.id === activeId) || threads[0];
   const messages = activeThread?.messages || [];
 
-  // Auto-run query param /tutor?q=... (from STEM Visual Labs or Lectures)
+  // Auto-run query param /tutor?q=... or /tutor?mode=feynman&topic=...
   useEffect(() => {
     if (autoQueryHandledRef.current || !activeThread) return;
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
+    const modeParam = params.get('mode');
+    const topicParam = params.get('topic');
+    if (modeParam === 'feynman') {
+      autoQueryHandledRef.current = true;
+      setTutorMode('feynman');
+      if (topicParam && topicParam.trim()) setFeynmanTopic(topicParam.trim());
+      return;
+    }
     const q = params.get('q');
     if (q && q.trim()) {
       autoQueryHandledRef.current = true;
@@ -122,6 +155,31 @@ export default function TutorPage() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeThread?.id]);
+
+  async function runFeynmanEval(e: React.FormEvent) {
+    e.preventDefault();
+    if (!feynmanText.trim() || feynmanBusy) return;
+    setFeynmanBusy(true);
+    setFeynmanSaved(false);
+    try {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      try {
+        const gk = localStorage.getItem('lyceum_gemini_api_key');
+        const gr = localStorage.getItem('lyceum_groq_api_key');
+        if (gk) headers['X-Gemini-Key'] = gk;
+        if (gr) headers['X-Groq-Key'] = gr;
+      } catch {}
+      const resp = await fetch('/api/tutor/feynman', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ topic: feynmanTopic, explanation: feynmanText }),
+      });
+      const data = await resp.json();
+      setFeynmanResult(data);
+      logStudyActivity('AI Tutor', `Feynman Teach-Back (${data.score || 0}/100): ${feynmanTopic.slice(0, 32)}`, 3);
+    } catch {}
+    setFeynmanBusy(false);
+  }
 
   // Only scroll when conversation advances (prevents header jump on initial load)
   useEffect(() => {
@@ -405,26 +463,172 @@ export default function TutorPage() {
           </div>
 
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-            <select aria-label="Persona" value={persona} onChange={e => setPersona(e.target.value as any)} className="select" style={{ padding: '5px 10px', fontSize: 12, borderRadius: 999 }}>
-              <option value="Professor">Style: Professor</option>
-              <option value="Socratic">Style: Socratic</option>
-              <option value="Exam Coach">Style: Exam Coach</option>
-              <option value="Scientist">Style: Research Scientist</option>
-            </select>
-            <select aria-label="Language" value={language} onChange={e => setLanguage(e.target.value)} className="select" style={{ padding: '5px 10px', fontSize: 12, borderRadius: 999 }}>
-              {['English', 'Hindi', 'Hinglish', 'Urdu', 'Arabic', 'Telugu', 'Tamil', 'Spanish'].map(l => (
-                <option key={l} value={l}>
-                  {l}
-                </option>
-              ))}
-            </select>
-            <select aria-label="Level" value={level} onChange={e => setLevel(e.target.value)} className="select" style={{ padding: '5px 10px', fontSize: 12, borderRadius: 999 }}>
-              <option value="Simple">Simple</option>
-              <option value="Standard">Standard</option>
-              <option value="Olympiad">Olympiad / JEE</option>
-            </select>
+            <button
+              type="button"
+              className={tutorMode === 'chat' ? 'btn btn-primary' : 'btn btn-ghost'}
+              style={{ padding: '5px 11px', fontSize: 12 }}
+              onClick={() => setTutorMode('chat')}
+            >
+              Learn Chat
+            </button>
+            <button
+              type="button"
+              className={tutorMode === 'feynman' ? 'btn btn-primary' : 'btn btn-ghost'}
+              style={{ padding: '5px 11px', fontSize: 12 }}
+              onClick={() => setTutorMode('feynman')}
+            >
+              Feynman Teach-Back
+            </button>
+            {tutorMode === 'chat' && (
+              <>
+                <select aria-label="Persona" value={persona} onChange={e => setPersona(e.target.value as any)} className="select" style={{ padding: '5px 10px', fontSize: 12, borderRadius: 999 }}>
+                  <option value="Professor">Style: Professor</option>
+                  <option value="Socratic">Style: Socratic</option>
+                  <option value="Exam Coach">Style: Exam Coach</option>
+                  <option value="Scientist">Style: Research Scientist</option>
+                </select>
+                <select aria-label="Language" value={language} onChange={e => setLanguage(e.target.value)} className="select" style={{ padding: '5px 10px', fontSize: 12, borderRadius: 999 }}>
+                  {['English', 'Hindi', 'Hinglish', 'Urdu', 'Arabic', 'Telugu', 'Tamil', 'Spanish'].map(l => (
+                    <option key={l} value={l}>
+                      {l}
+                    </option>
+                  ))}
+                </select>
+                <select aria-label="Level" value={level} onChange={e => setLevel(e.target.value)} className="select" style={{ padding: '5px 10px', fontSize: 12, borderRadius: 999 }}>
+                  <option value="Simple">Simple</option>
+                  <option value="Standard">Standard</option>
+                  <option value="Olympiad">Olympiad / JEE</option>
+                </select>
+              </>
+            )}
           </div>
         </section>
+
+        {tutorMode === 'feynman' ? (
+          <section className="card" style={{ flex: 1, overflowY: 'auto', padding: 22, display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div>
+              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
+                THE FEYNMAN TECHNIQUE · TEACH TO ACHIEVE 100% MASTERY
+              </div>
+              <h2 className="ly-editorial" style={{ fontSize: 28, margin: '4px 0 4px', lineHeight: 1.15 }}>
+                Explain a concept in plain words. We grade your intuition.
+              </h2>
+              <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ly-color-text-secondary)' }}>
+                Pick a topic or type your own, explain how and why it works without peeking at notes, and uncover hidden conceptual gaps instantly.
+              </p>
+            </div>
+
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              {FEYNMAN_CONCEPTS.map(c => (
+                <button
+                  key={c}
+                  type="button"
+                  className={feynmanTopic === c ? 'btn btn-primary' : 'btn btn-ghost'}
+                  style={{ padding: '5px 11px', fontSize: 11.5 }}
+                  onClick={() => {
+                    setFeynmanTopic(c);
+                    setFeynmanResult(null);
+                  }}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+
+            <form onSubmit={runFeynmanEval} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <input
+                className="input"
+                value={feynmanTopic}
+                onChange={e => setFeynmanTopic(e.target.value)}
+                placeholder="Concept to teach..."
+                style={{ padding: '9px 12px', fontSize: 13.5, borderRadius: 9 }}
+              />
+              <textarea
+                className="textarea"
+                rows={5}
+                value={feynmanText}
+                onChange={e => setFeynmanText(e.target.value)}
+                placeholder={`Teach "${feynmanTopic}" in your own words — explain why it works, give a formula or concrete example...`}
+                style={{ padding: 12, fontSize: 13.5, lineHeight: 1.6, borderRadius: 10, resize: 'vertical' }}
+              />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+                <span style={{ fontSize: 12, color: 'var(--ly-color-text-muted)' }}>
+                  {feynmanText.trim() ? `${feynmanText.trim().split(/\s+/).length} words written` : 'Write 2-4 crisp sentences for best feedback'}
+                </span>
+                <button type="submit" className="btn btn-primary" disabled={feynmanBusy} style={{ padding: '9px 18px', fontSize: 13 }}>
+                  {feynmanBusy ? 'Evaluating Intuition...' : 'Evaluate My Understanding'}
+                </button>
+              </div>
+            </form>
+
+            {feynmanResult && (
+              <div style={{ padding: 18, borderRadius: 12, border: '1px solid var(--ly-color-border-strong)', background: 'var(--ly-color-surface-inset)', display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                  <div>
+                    <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
+                      FEYNMAN INTUITION SCORE · {feynmanResult.provider || 'LYCEUM'}
+                    </div>
+                    <div style={{ fontSize: 22, fontWeight: 700, marginTop: 2 }}>{feynmanResult.verdict}</div>
+                  </div>
+                  <div style={{ fontSize: 34, fontWeight: 800, fontFamily: 'var(--ly-font-family-mono)' }}>
+                    {feynmanResult.score}/100
+                  </div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
+                  <div style={{ padding: 12, borderRadius: 9, border: '1px solid var(--ly-color-border-default)', background: 'var(--ly-color-surface-default)' }}>
+                    <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>Verified Strengths</div>
+                    <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.55, color: 'var(--ly-color-text-secondary)' }}>
+                      {feynmanResult.strengths.map((s, i) => <li key={i}>{s}</li>)}
+                    </ul>
+                  </div>
+                  <div style={{ padding: 12, borderRadius: 9, border: '1px solid var(--ly-color-border-default)', background: 'var(--ly-color-surface-default)' }}>
+                    <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>Gaps to Sharpen</div>
+                    <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.55, color: 'var(--ly-color-text-secondary)' }}>
+                      {feynmanResult.gaps.map((g, i) => <li key={i}>{g}</li>)}
+                    </ul>
+                  </div>
+                </div>
+
+                {feynmanResult.model_summary && (
+                  <div style={{ fontSize: 13, lineHeight: 1.6, color: 'var(--ly-color-text-secondary)', borderTop: '1px solid var(--ly-color-border-default)', paddingTop: 10 }}>
+                    <strong style={{ color: 'var(--ly-color-text-primary)' }}>Concise Synthesis:</strong> {feynmanResult.model_summary}
+                  </div>
+                )}
+
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    style={{ padding: '6px 13px', fontSize: 12 }}
+                    onClick={() => {
+                      const ok = addFlashcardToDeck(
+                        'Feynman Mastery',
+                        `Explain from first principles: ${feynmanTopic}`,
+                        `${feynmanResult.model_summary}\n\nKey gap to remember: ${feynmanResult.gaps[0] || ''}`
+                      );
+                      if (ok) setFeynmanSaved(true);
+                    }}
+                  >
+                    {feynmanSaved ? 'Saved to Flashcards' : 'Save Concept Gap to Flashcards'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    style={{ padding: '6px 13px', fontSize: 12 }}
+                    onClick={() => {
+                      setTutorMode('chat');
+                      sendMessage(`Help me close my conceptual gap in ${feynmanTopic}: ${feynmanResult.gaps[0] || ''}`);
+                    }}
+                  >
+                    Deep-Dive Gap in Chat
+                  </button>
+                </div>
+              </div>
+            )}
+          </section>
+        ) : (
+        <>
 
         {/* Conversation Feed */}
         <section
@@ -591,6 +795,8 @@ export default function TutorPage() {
             </button>
           </div>
         </form>
+        </>
+        )}
       </div>
     </div>
   );
