@@ -1652,13 +1652,16 @@ ${briefLines.join('\n')}
             ]
           : [],
         modelSolution: `### Full-Marks Model Solution (${boardStandard})
-1. **Resolve Forces Along & Perpendicular to Incline:**
-   - Parallel component down the plane: $F_{\\parallel} = m g \\sin 30^\\circ = 4 \\times 9.8 \\times 0.5 = 19.6\\text{ N}$
-   - Normal reaction perpendicular to plane: $N = m g \\cos 30^\\circ = 4 \\times 9.8 \\times 0.866 = 33.95\\text{ N}$
-2. **Kinetic Friction Force:**
-   - $f_k = \\mu_k N = 0.2 \\times 33.95 = 6.79\\text{ N}$ (up the plane)
-3. **Net Acceleration ($F_{\\text{net}} = m a$):**
-   - $a = \\frac{F_{\\parallel} - f_k}{m} = \\frac{19.6 - 6.79}{4} = g(\\sin 30^\\circ - \\mu_k \\cos 30^\\circ) = \\mathbf{3.20\\text{ m/s}^2}$`,
+
+#### Step 1 · Resolve Forces Along & Perpendicular to Incline
+- Parallel component down the plane: $F_{\\parallel} = m g \\sin 30^\\circ = 4 \\times 9.8 \\times 0.5 = 19.6\\text{ N}$
+- Normal reaction perpendicular to plane: $N = m g \\cos 30^\\circ = 4 \\times 9.8 \\times 0.866 = 33.95\\text{ N}$
+
+#### Step 2 · Kinetic Friction Force
+- Opposing force up the incline: $f_k = \\mu_k N = 0.2 \\times 33.95 = 6.79\\text{ N}$
+
+#### Step 3 · Net Acceleration ($F_{\\text{net}} = m a$)
+- Final result: $a = \\frac{F_{\\parallel} - f_k}{m} = \\frac{19.6 - 6.79}{4} = g(\\sin 30^\\circ - \\mu_k \\cos 30^\\circ) =$ **3.20 m/s²**`,
       });
     }
 
@@ -1725,13 +1728,20 @@ ${briefLines.join('\n')}
               'Explicitly state the physical domain 0 < x < sqrt(108) so examiners know x = -6 was rejected mathematically.',
             ],
         modelSolution: `### Full-Marks Model Solution (${boardStandard})
-1. **Constraint & Domain:** $x^2 + 4xh = 108 \\implies h = \\frac{108 - x^2}{4x}$, with $0 < x < \\sqrt{108}$.
-2. **Objective Function:** $V(x) = x^2 h = 27x - \\frac{1}{4}x^3$.
-3. **Critical Point:** $V'(x) = 27 - \\frac{3}{4}x^2 = 0 \\implies x^2 = 36 \\implies x = 6\\text{ cm}$.
-4. **Rigorous Absolute Maximum Justification:**
-   - $V''(x) = -\\frac{3}{2}x < 0$ for **all** $x \\in (0, \\sqrt{108})$.
-   - Since $V(x)$ is strictly concave down on the entire open domain, $x = 6\\text{ cm}$ yields the **unique absolute maximum**.
-5. **Final Dimensions:** Base $6\\text{ cm} \\times 6\\text{ cm}$, height $h = 3\\text{ cm}$, $V_{\\max} = \\mathbf{108\\text{ cm}^3}$.`,
+
+#### Step 1 · Constraint & Domain
+- $x^2 + 4xh = 108 \\implies h = \\frac{108 - x^2}{4x}$, with physical domain $0 < x < \\sqrt{108}$.
+
+#### Step 2 · Objective Function & Critical Point
+- Volume: $V(x) = x^2 h = 27x - \\frac{1}{4}x^3$
+- First derivative: $V'(x) = 27 - \\frac{3}{4}x^2 = 0 \\implies x^2 = 36 \\implies x = 6\\text{ cm}$
+
+#### Step 3 · Rigorous Absolute Maximum Justification
+- Second derivative: $V''(x) = -\\frac{3}{2}x < 0$ for all $x \\in (0, \\sqrt{108})$.
+- Because $V(x)$ is strictly concave down across the entire open domain, $x = 6\\text{ cm}$ yields the **unique absolute maximum**.
+
+#### Step 4 · Final Dimensions
+- Base **6 cm × 6 cm**, height **h = 3 cm**, maximum volume **$V_{\\max} = 108\\text{ cm}^3$**.`,
       });
     }
 
@@ -1796,11 +1806,16 @@ ${briefLines.join('\n')}
             : []),
         ],
         modelSolution: `### Full-Marks Model Solution (${boardStandard})
-1. **Rate Law:** $\\text{Rate} = k[\\text{CH}_3\\text{CH(Br)CH}_2\\text{CH}_3][\\text{OH}^-]$ (bimolecular, second-order overall).
-2. **Concerted Mechanism (1 Step):**
-   - Hydroxide ($\\text{OH}^-$) performs a **backside nucleophilic attack** $180^\\circ$ opposite the $\\text{C}-\\text{Br}$ bond.
-   - The reaction passes through a single pentacoordinate **trigonal bipyramidal transition state** (with partial $\\text{HO}\\cdots\\text{C}\\cdots\\text{Br}$ bonds) — **no carbocation intermediate**.
-3. **Stereochemistry:** Complete **Walden inversion** transforms $(R)\\text{-2-bromobutane}$ exclusively into **$(S)\\text{-2-butanol}$**.`,
+
+#### Step 1 · Second-Order Rate Law
+- $\\text{Rate} = k[\\text{CH}_3\\text{CH(Br)CH}_2\\text{CH}_3][\\text{OH}^-]$ (bimolecular, second-order overall).
+
+#### Step 2 · Concerted Backside Attack (1-Step Mechanism)
+- Hydroxide ($\\text{OH}^-$) attacks $180^\\circ$ opposite the $\\text{C}-\\text{Br}$ bond in a single concerted step.
+- Passes through one pentacoordinate **trigonal bipyramidal transition state** ($\\text{HO}\\cdots\\text{C}\\cdots\\text{Br}$) — **no carbocation intermediate**.
+
+#### Step 3 · Stereochemical Inversion
+- Complete **Walden inversion** converts $(R)\\text{-2-bromobutane}$ exclusively into **(S)-2-butanol**.`,
       });
     }
 
