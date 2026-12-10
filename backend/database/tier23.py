@@ -1,7 +1,7 @@
 from __future__ import annotations
 import json
 from datetime import datetime, timezone
-from sqlalchemy import Table, Column, Integer, String, Text, Float, Boolean, ForeignKey, Index, select, insert, update
+from sqlalchemy import Table, Column, Integer, String, Text, Float, Boolean, ForeignKey, Index, select, insert, update, true
 from .core import metadata, engine
 
 def tier23_now(): return datetime.now(timezone.utc).isoformat()
@@ -25,7 +25,7 @@ reverse_pomodoros=Table('tier23_reverse_pomodoros',metadata,
 ghost_duels=Table('tier23_ghost_duels',metadata,
  Column('id',Integer,primary_key=True),Column('owner_id',String,ForeignKey('users.user_id'),nullable=False),Column('friend_id',String,ForeignKey('users.user_id')),Column('topic',String(255),nullable=False),Column('attempt_snapshot_json',Text,nullable=False),Column('status',String(30),nullable=False,server_default='active'),Column('created_at',String,nullable=False))
 sr_widgets=Table('tier23_sr_widgets',metadata,
- Column('id',Integer,primary_key=True),Column('user_id',String,ForeignKey('users.user_id'),nullable=False),Column('item_id',String(255),nullable=False),Column('prompt',Text,nullable=False),Column('answer',Text,nullable=False),Column('due_at',String,nullable=False),Column('enabled',Boolean,nullable=False,server_default='1'),Column('created_at',String,nullable=False))
+ Column('id',Integer,primary_key=True),Column('user_id',String,ForeignKey('users.user_id'),nullable=False),Column('item_id',String(255),nullable=False),Column('prompt',Text,nullable=False),Column('answer',Text,nullable=False),Column('due_at',String,nullable=False),Column('enabled',Boolean,nullable=False,server_default=true()),Column('created_at',String,nullable=False))
 comic_jobs=Table('tier23_comic_jobs',metadata,
  Column('id',Integer,primary_key=True),Column('user_id',String,ForeignKey('users.user_id'),nullable=False),Column('topic',String(255),nullable=False),Column('attempts',Integer,nullable=False,server_default='0'),Column('prompt_json',Text,nullable=False),Column('status',String(30),nullable=False),Column('artifact_url',String(500)),Column('created_at',String,nullable=False),Column('completed_at',String))
 confusion_events=Table('tier23_confusion_events',metadata,

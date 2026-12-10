@@ -29,22 +29,22 @@ export function MobilePrerequisiteChain({
       style={[
         styles.container,
         {
-          backgroundColor: theme.colors.surface,
-          borderColor: theme.colors.borderSubtle,
+          backgroundColor: theme.colors.surface.default,
+          borderColor: theme.colors.border.subtle,
         },
       ]}
     >
       <View style={styles.header}>
         <View>
           <Text
-            style={[styles.eyebrow, { color: theme.colors.primary }]}
+            style={[styles.eyebrow, { color: theme.colors.primary.base }]}
             allowFontScaling={true}
             maxFontSizeMultiplier={1.8}
           >
             Prerequisite Flow
           </Text>
           <Text
-            style={[styles.title, { color: theme.colors.textPrimary }]}
+            style={[styles.title, { color: theme.colors.text.primary }]}
             allowFontScaling={true}
             maxFontSizeMultiplier={1.8}
           >
@@ -64,7 +64,7 @@ export function MobilePrerequisiteChain({
       </View>
 
       {directPrerequisites.length === 0 ? (
-        <Text style={[styles.emptyText, { color: theme.colors.textSecondary }]}>
+        <Text style={[styles.emptyText, { color: theme.colors.text.secondary }]}>
           Foundational node with no preceding prerequisites.
         </Text>
       ) : (
@@ -82,17 +82,17 @@ export function MobilePrerequisiteChain({
               ]}
             >
               <View style={styles.stepInfo}>
-                <Text style={[styles.stepNum, { color: theme.colors.textTertiary }]}>
+                <Text style={[styles.stepNum, { color: theme.colors.text.muted }]}>
                   Step {index + 1}
                 </Text>
                 <Text
-                  style={[styles.stepTitle, { color: theme.colors.textPrimary }]}
+                  style={[styles.stepTitle, { color: theme.colors.text.primary }]}
                   allowFontScaling={true}
                   maxFontSizeMultiplier={1.8}
                 >
                   {prereq.title}
                 </Text>
-                <Text style={[styles.stepMeta, { color: theme.colors.textTertiary }]}>
+                <Text style={[styles.stepMeta, { color: theme.colors.text.muted }]}>
                   Mastery: {prereq.mastery !== null && prereq.mastery !== undefined ? `${prereq.mastery}%` : 'Unseen'}
                 </Text>
               </View>

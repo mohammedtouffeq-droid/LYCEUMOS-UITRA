@@ -53,7 +53,7 @@ export function MobileSemanticLearningGraph({
     <View style={styles.container}>
       <View style={styles.header}>
         <Text
-          style={[styles.headerTitle, { color: theme.colors.textSecondary }]}
+          style={[styles.headerTitle, { color: theme.colors.text.secondary }]}
           allowFontScaling={true}
           maxFontSizeMultiplier={1.8}
           accessibilityRole="header"
@@ -74,8 +74,8 @@ export function MobileSemanticLearningGraph({
             style={[
               styles.nodeCard,
               {
-                backgroundColor: theme.colors.surface,
-                borderColor: isSelected ? theme.colors.primary : theme.colors.borderSubtle,
+                backgroundColor: theme.colors.surface.default,
+                borderColor: isSelected ? theme.colors.primary.base : theme.colors.border.subtle,
               },
             ]}
           >
@@ -94,14 +94,14 @@ export function MobileSemanticLearningGraph({
                   />
                   <View>
                     <Text
-                      style={[styles.nodeTitle, { color: theme.colors.textPrimary }]}
+                      style={[styles.nodeTitle, { color: theme.colors.text.primary }]}
                       allowFontScaling={true}
                       maxFontSizeMultiplier={1.8}
                     >
                       {node.title}
                     </Text>
                     <Text
-                      style={[styles.nodeMeta, { color: theme.colors.textTertiary }]}
+                      style={[styles.nodeMeta, { color: theme.colors.text.muted }]}
                       allowFontScaling={true}
                       maxFontSizeMultiplier={1.8}
                     >
@@ -125,7 +125,7 @@ export function MobileSemanticLearningGraph({
                       accessibilityRole="button"
                       accessibilityLabel={`${isExpanded ? 'Collapse' : 'Expand'} prerequisites`}
                     >
-                      <Text style={[styles.expandText, { color: theme.colors.primary }]}>
+                      <Text style={[styles.expandText, { color: theme.colors.primary.base }]}>
                         {isExpanded ? '▲' : '▼'}
                       </Text>
                     </Pressable>
@@ -135,11 +135,11 @@ export function MobileSemanticLearningGraph({
             </Pressable>
 
             {isExpanded && hasPrereqs && (
-              <View style={[styles.prereqList, { borderLeftColor: theme.colors.borderSubtle }]}>
+              <View style={[styles.prereqList, { borderLeftColor: theme.colors.border.subtle }]}>
                 {prereqs.directPrerequisites.map((prereq) => (
                   <View key={prereq.id} style={styles.prereqItem}>
                     <Text
-                      style={[styles.prereqTitle, { color: theme.colors.textSecondary }]}
+                      style={[styles.prereqTitle, { color: theme.colors.text.secondary }]}
                       allowFontScaling={true}
                       maxFontSizeMultiplier={1.8}
                     >

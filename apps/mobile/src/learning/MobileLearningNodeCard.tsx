@@ -22,14 +22,14 @@ export function MobileLearningNodeCard({
 }: MobileLearningNodeCardProps) {
   const { theme } = useTheme();
 
-  const getBadgeStatus = (status: string) => {
+  const getBadgeIntent = (status: string): 'success' | 'warning' | 'accent' | 'future' => {
     switch (status) {
       case 'mastered':
-        return 'complete';
+        return 'success';
       case 'developing':
-        return 'in_progress';
+        return 'warning';
       case 'gap':
-        return 'active';
+        return 'accent';
       default:
         return 'future';
     }
@@ -40,8 +40,8 @@ export function MobileLearningNodeCard({
       style={[
         styles.card,
         {
-          backgroundColor: theme.colors.surface,
-          borderColor: theme.colors.borderSubtle,
+          backgroundColor: theme.colors.surface.default,
+          borderColor: theme.colors.border.subtle,
         },
       ]}
       onPress={onPress}
@@ -51,17 +51,17 @@ export function MobileLearningNodeCard({
     >
       <View style={styles.topRow}>
         <Text
-          style={[styles.eyebrow, { color: theme.colors.primary }]}
+          style={[styles.eyebrow, { color: theme.colors.primary.base }]}
           allowFontScaling={true}
           maxFontSizeMultiplier={1.8}
         >
           {node.domain} · {node.kind}
         </Text>
-        <MobileStatusBadge status={getBadgeStatus(node.status)} label={node.status} />
+        <MobileStatusBadge intent={getBadgeIntent(node.status)} label={node.status} />
       </View>
 
       <Text
-        style={[styles.title, { color: theme.colors.textPrimary }]}
+        style={[styles.title, { color: theme.colors.text.primary }]}
         allowFontScaling={true}
         maxFontSizeMultiplier={1.8}
       >
@@ -70,7 +70,7 @@ export function MobileLearningNodeCard({
 
       {node.description && (
         <Text
-          style={[styles.description, { color: theme.colors.textSecondary }]}
+          style={[styles.description, { color: theme.colors.text.secondary }]}
           allowFontScaling={true}
           maxFontSizeMultiplier={1.8}
           numberOfLines={2}
@@ -81,7 +81,7 @@ export function MobileLearningNodeCard({
 
       <View style={[styles.bottomRow, { borderTopColor: 'rgba(255,255,255,0.06)' }]}>
         <Text
-          style={[styles.metaText, { color: theme.colors.textTertiary }]}
+          style={[styles.metaText, { color: theme.colors.text.muted }]}
           allowFontScaling={true}
           maxFontSizeMultiplier={1.8}
         >
@@ -89,7 +89,7 @@ export function MobileLearningNodeCard({
           {blockingCount > 0 && ` (${blockingCount} blocking)`}
         </Text>
         <Text
-          style={[styles.masteryText, { color: theme.colors.textPrimary }]}
+          style={[styles.masteryText, { color: theme.colors.text.primary }]}
           allowFontScaling={true}
           maxFontSizeMultiplier={1.8}
         >

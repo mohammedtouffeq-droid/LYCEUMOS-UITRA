@@ -6,7 +6,7 @@ import hashlib, hmac, json, os, re, secrets
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Any, Optional
-from sqlalchemy import Table, Column, Integer, String, Text, Float, Boolean, ForeignKey, Index, select, insert, update, delete, and_, or_, func
+from sqlalchemy import Table, Column, Integer, String, Text, Float, Boolean, ForeignKey, Index, select, insert, update, delete, and_, or_, func, true, false
 from .core import metadata, engine
 from .schema_core import users
 
@@ -32,12 +32,12 @@ cohort_members = Table('cohort_members', metadata,
 )
 cohort_actions = Table('cohort_actions', metadata,
     Column('id', Integer, primary_key=True), Column('cohort_id', Integer, ForeignKey('cohorts.id'), nullable=False), Column('action_type', String(60), nullable=False), Column('config_json', Text, nullable=False, server_default='{}'),
-    Column('enabled', Boolean, nullable=False, server_default='1'), Column('created_at', String, nullable=False),
+    Column('enabled', Boolean, nullable=False, server_default=true()), Column('created_at', String, nullable=False),
 )
 feature_flags = Table('feature_flags', metadata,
-    Column('id', Integer, primary_key=True), Column('key', String(120), unique=True, nullable=False), Column('description', Text), Column('enabled', Boolean, nullable=False, server_default='0'),
+    Column('id', Integer, primary_key=True), Column('key', String(120), unique=True, nullable=False), Column('description', Text), Column('enabled', Boolean, nullable=False, server_default=false()),
     Column('environment', String(40), nullable=False, server_default='all'), Column('percentage', Float, nullable=False, server_default='0'), Column('rules_json', Text, nullable=False, server_default='[]'),
-    Column('cohort_ids_json', Text, nullable=False, server_default='[]'), Column('starts_at', String), Column('ends_at', String), Column('kill_switch', Boolean, nullable=False, server_default='0'),
+    Column('cohort_ids_json', Text, nullable=False, server_default='[]'), Column('starts_at', String), Column('ends_at', String), Column('kill_switch', Boolean, nullable=False, server_default=false()),
     Column('fallback_key', String(120)), Column('created_by', String, ForeignKey('users.user_id')), Column('created_at', String, nullable=False), Column('updated_at', String, nullable=False),
 )
 flag_evaluations = Table('flag_evaluations', metadata,

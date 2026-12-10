@@ -1,71 +1,57 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('Live Vercel Forensic Breakdown Audit', () => {
-
-  test('1. Landing & Dashboard Navigation', async ({ page }) => {
+test.describe('Lyceum OS Studio Breakdown Audit', () => {
+  test('1. Command Home & Brand Navigation', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page).toHaveTitle(/Lyceum/i);
-    const brand = page.locator('#lyceum-brand');
-    await expect(brand).toBeVisible();
-    console.log('[PASS] Dashboard loaded and branded successfully.');
+    await expect(page.locator('body')).toContainText(/Lyceum/i);
   });
 
   test('2. Auth & Login Portal', async ({ page }) => {
     await page.goto('/login', { waitUntil: 'domcontentloaded' });
     const heading = page.locator('h1, h2, form, button').first();
     await expect(heading).toBeVisible();
-    console.log('[PASS] Login portal accessible.');
   });
 
-  test('3. Video Lectures (0/0 Check & Catalog)', async ({ page }) => {
+  test('3. Video Lectures Catalog (/video-lectures)', async ({ page }) => {
     await page.goto('/video-lectures', { waitUntil: 'networkidle' });
-    // Check if video cards or lecture grid render
     const bodyText = await page.innerText('body');
-    console.log('[INFO] Video page text snippet:', bodyText.substring(0, 300).replace(/\n/g, ' '));
-    const hasZeroZero = bodyText.includes('0 / 0') || bodyText.includes('0/0');
-    console.log(`[CHECK] 0/0 Empty State Present: ${hasZeroZero}`);
+    expect(bodyText.length).toBeGreaterThan(150);
+    expect(bodyText).not.toContain('0 / 0');
   });
 
-  test('4. Concept Engine 86 Models (/visual-engine)', async ({ page }) => {
-    await page.goto('/visual-engine', { waitUntil: 'networkidle' });
-    const content = await page.innerText('body');
-    const has86 = content.includes('86') || content.includes('Concept') || content.includes('Model');
-    console.log(`[CHECK] Concept Engine 86 claims visible: ${has86}`);
-    const canvas = page.locator('canvas');
-    const canvasCount = await canvas.count();
-    console.log(`[INFO] Canvases rendered on Concept Engine: ${canvasCount}`);
+  test('4. 60fps STEM Visual Labs (/labs)', async ({ page }) => {
+    await page.goto('/labs', { waitUntil: 'domcontentloaded' });
+    const canvas = page.locator('canvas').first();
+    await expect(canvas).toBeVisible({ timeout: 10000 });
   });
 
-  test('5. Autonomous Codex Studio (/codex)', async ({ page }) => {
-    await page.goto('/codex', { waitUntil: 'networkidle' });
-    const inputOrTextarea = page.locator('textarea, input[type="text"]').first();
-    const isVisible = await inputOrTextarea.isVisible().catch(() => false);
-    console.log(`[CHECK] Codex Studio prompt input visible: ${isVisible}`);
+  test('5. CoderX Ultra 2.0 IDE (/codex)', async ({ page }) => {
+    await page.goto('/codex', { waitUntil: 'domcontentloaded' });
+    const editorArea = page.locator('textarea, pre, code').first();
+    await expect(editorArea).toBeVisible({ timeout: 10000 });
   });
 
-  test('6. AI Tutor (/tutor)', async ({ page }) => {
-    await page.goto('/tutor', { waitUntil: 'networkidle' });
+  test('6. AI Tutor 2.0 (/tutor)', async ({ page }) => {
+    await page.goto('/tutor', { waitUntil: 'domcontentloaded' });
     const chatInput = page.locator('textarea, input[placeholder*="Ask"], input[placeholder*="tutor"]').first();
-    const isChatInput = await chatInput.isVisible().catch(() => false);
-    console.log(`[CHECK] AI Tutor chat input visible: ${isChatInput}`);
+    await expect(chatInput).toBeVisible({ timeout: 10000 });
   });
 
-  test('7. Adaptive Practice (/practice)', async ({ page }) => {
-    await page.goto('/practice', { waitUntil: 'networkidle' });
+  test('7. Adaptive Practice & Mock Exams (/practice)', async ({ page }) => {
+    await page.goto('/practice', { waitUntil: 'domcontentloaded' });
     const content = await page.innerText('body');
-    console.log('[INFO] Practice page rendered with length:', content.length);
+    expect(content.length).toBeGreaterThan(100);
   });
 
-  test('8. Social & People (/social)', async ({ page }) => {
-    await page.goto('/social', { waitUntil: 'networkidle' });
+  test('8. Vector Whiteboard Studio (/studio)', async ({ page }) => {
+    await page.goto('/studio', { waitUntil: 'domcontentloaded' });
     const content = await page.innerText('body');
-    console.log('[INFO] Social page rendered with length:', content.length);
+    expect(content.length).toBeGreaterThan(80);
   });
 
-  test('9. Settings & Control Center (/settings)', async ({ page }) => {
-    await page.goto('/settings', { waitUntil: 'networkidle' });
-    const content = await page.innerText('body');
-    console.log('[INFO] Settings page rendered with length:', content.length);
+  test('9. Settings & Sanctuary Controls (/settings)', async ({ page }) => {
+    await page.goto('/settings', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('body')).toContainText(/6 ARCHITECTURAL THEMES/i);
   });
-
 });

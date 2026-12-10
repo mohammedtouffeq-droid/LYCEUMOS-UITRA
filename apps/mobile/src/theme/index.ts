@@ -1,4 +1,4 @@
 export * from './tokens';
 export * from './themes';
-export * from './ThemeContext';
+export { ThemeContext, ThemeProvider, type ThemeContextValue } from './ThemeContext';
 export * from './useTheme';

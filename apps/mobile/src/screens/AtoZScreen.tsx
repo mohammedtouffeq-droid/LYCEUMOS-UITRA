@@ -5,7 +5,7 @@ import {api} from '../lib/api';
 type Mountain={id:number;title:string;slug:string;features?:string[];route:string};
 export default function AtoZScreen(){
  const [mountains,setMountains]=useState<Mountain[]>([]); const [audit,setAudit]=useState<any>(null); const [busy,setBusy]=useState(false);
- async function load(){setBusy(true);try{const [m,a]=await Promise.all([api<any>('/api/completion/manifest'),api<any>('/api/product/audit/flows')]);setMountains(m.mountains);setAudit(a)}finally{setBusy(false)}}
+ async function load(){setBusy(true);try{const [m,a]=await Promise.all([api('/api/completion/manifest'),api('/api/product/audit/flows')]);setMountains(m.mountains);setAudit(a)}finally{setBusy(false)}}
  useEffect(()=>{load()},[]);
  return <ScrollView style={s.bg} contentContainerStyle={s.pad}>
   <Text style={s.h1}>Lyceum A → Z</Text>

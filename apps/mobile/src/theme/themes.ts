@@ -11,6 +11,7 @@ export interface ThemeColors {
   bg: {
     canvas: string;
     subtle: string;
+    surface: string;
   };
   surface: {
     default: string;
@@ -25,6 +26,12 @@ export interface ThemeColors {
     muted: string;
     inverse: string;
     brand: string;
+    accent: string;
+  };
+  badge: {
+    bg: string;
+    border: string;
+    text: string;
   };
   border: {
     default: string;
@@ -102,6 +109,7 @@ export const cinematicTheme: LyceumMobileTheme = {
     bg: {
       canvas: '#010205',
       subtle: '#060913',
+      surface: '#090d15',
     },
     surface: {
       default: '#090d15',
@@ -116,6 +124,12 @@ export const cinematicTheme: LyceumMobileTheme = {
       muted: '#8896ad',
       inverse: '#03060d',
       brand: '#91a7ff',
+      accent: '#91a7ff',
+    },
+    badge: {
+      bg: 'rgba(145, 167, 255, 0.14)',
+      border: 'rgba(145, 167, 255, 0.3)',
+      text: '#c2d0ff',
     },
     border: {
       default: 'rgba(255, 255, 255, 0.09)',
@@ -187,6 +201,7 @@ export const lightTheme: LyceumMobileTheme = {
     bg: {
       canvas: '#f5f7fb',
       subtle: '#e8edf5',
+      surface: '#ffffff',
     },
     surface: {
       default: '#ffffff',
@@ -201,6 +216,12 @@ export const lightTheme: LyceumMobileTheme = {
       muted: '#6e7a8d',
       inverse: '#f7f9ff',
       brand: '#3b5cd6',
+      accent: '#3b5cd6',
+    },
+    badge: {
+      bg: 'rgba(59, 92, 214, 0.1)',
+      border: 'rgba(59, 92, 214, 0.25)',
+      text: '#3b5cd6',
     },
     border: {
       default: '#e2e7ef',
@@ -272,6 +293,7 @@ export const darkTheme: LyceumMobileTheme = {
     bg: {
       canvas: '#07080a',
       subtle: '#0f1116',
+      surface: '#12141a',
     },
     surface: {
       default: '#12141a',
@@ -286,6 +308,12 @@ export const darkTheme: LyceumMobileTheme = {
       muted: '#828c9c',
       inverse: '#07080a',
       brand: '#a5afbf',
+      accent: '#d0d7e3',
+    },
+    badge: {
+      bg: 'rgba(165, 175, 191, 0.14)',
+      border: 'rgba(165, 175, 191, 0.28)',
+      text: '#d0d7e3',
     },
     border: {
       default: '#1f232b',
@@ -355,7 +383,7 @@ export const blueOrbitTheme: LyceumMobileTheme = {
   name: 'Blue Orbit',
   colors: {
     ...cinematicTheme.colors,
-    bg: {canvas: '#020711', subtle: '#040e20'},
+    bg: {canvas: '#020711', subtle: '#040e20', surface: '#050e1c'},
     surface: {...cinematicTheme.colors.surface, default: '#050e1c', elevated: '#07162d'},
     primary: {...cinematicTheme.colors.primary, base: '#68a6ff', hover: '#8ec0ff'},
     nav: {...cinematicTheme.colors.nav, bg: '#030915', active: '#68a6ff'},
@@ -368,7 +396,7 @@ export const auroraTheme: LyceumMobileTheme = {
   name: 'Aurora',
   colors: {
     ...cinematicTheme.colors,
-    bg: {canvas: '#010706', subtle: '#02110e'},
+    bg: {canvas: '#010706', subtle: '#02110e', surface: '#041110'},
     surface: {...cinematicTheme.colors.surface, default: '#041110', elevated: '#061a18'},
     primary: {...cinematicTheme.colors.primary, base: '#71e4c4', hover: '#93ebd2'},
     nav: {...cinematicTheme.colors.nav, bg: '#010908', active: '#71e4c4'},
@@ -385,3 +413,6 @@ export const MOBILE_THEMES: Record<string, LyceumMobileTheme> = {
   'blue-orbit': blueOrbitTheme,
   aurora: auroraTheme,
 };
+
+export const THEMES = MOBILE_THEMES;
+export type ThemeId = keyof typeof MOBILE_THEMES;

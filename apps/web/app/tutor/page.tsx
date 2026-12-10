@@ -105,6 +105,15 @@ export default function TutorPage() {
   const endRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const autoQueryHandledRef = useRef<boolean>(false);
+  const abortRef = useRef<AbortController | null>(null);
+
+  function stop() {
+    if (abortRef.current) {
+      abortRef.current.abort();
+      abortRef.current = null;
+    }
+    setBusy(false);
+  }
 
   // Load persisted threads
   useEffect(() => {
@@ -235,7 +244,16 @@ export default function TutorPage() {
 
   async function sendMessage(customText?: string) {
     const prompt = (customText || input).trim();
-    if ((!prompt && !attachedImg) || busy || !activeThread) return;
+    if ((!prompt && !attachedImg) || !activeThread) return;
+
+    // Interrupt any in-flight generation cleanly when a new message is submitted
+    if (abortRef.current) {
+      abortRef.current.abort();
+      abortRef.current = null;
+    }
+
+    const controller = new AbortController();
+    abortRef.current = controller;
 
     const targetThreadId = activeThread.id;
     const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -279,11 +297,16 @@ export default function TutorPage() {
         .slice(-8)
         .map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text }));
 
-      const resp = await fetch('/api/tutor/chat', {
+      // Support optional SSE streaming endpoint (/api/ai-tutor/stream) or primary /api/tutor/chat
+      const useStreamEndpoint = typeof window !== 'undefined' && localStorage.getItem('lyceum_tutor_stream') === '1';
+      const endpoint = useStreamEndpoint ? '/api/ai-tutor/stream' : '/api/tutor/chat';
+      const resp = await fetch(endpoint, {
         method: 'POST',
         headers,
+        signal: controller.signal,
         body: JSON.stringify({
           prompt: userText,
+          message: userText,
           persona,
           language,
           level,
@@ -291,7 +314,34 @@ export default function TutorPage() {
           history: historyPayload,
         }),
       });
-      const data = await resp.json();
+      const contentType = resp.headers.get('content-type') || '';
+      let data: any = {};
+      if (contentType.includes('text/event-stream') && resp.body) {
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder();
+        let accumulated = '';
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const chunk = decoder.decode(value, { stream: true });
+          for (const line of chunk.split('\n')) {
+            if (!line.startsWith('data:')) continue;
+            const raw = line.slice(5).trim();
+            if (!raw || raw === '[DONE]') continue;
+            try {
+              const evt = JSON.parse(raw);
+              if (evt.token) accumulated += evt.token;
+              else if (evt.delta) accumulated += evt.delta;
+              else if (evt.text) accumulated = evt.text;
+            } catch {
+              accumulated += raw;
+            }
+          }
+        }
+        data = { reply: accumulated || 'Completed streaming response.', provider: 'Lyceum Stream Engine' };
+      } else {
+        data = await resp.json();
+      }
       const replyText = String(data.reply || data.answer || data.message || 'Unable to generate response. Please try again.');
 
       const aiMsg: ChatMsg = {
@@ -314,6 +364,7 @@ export default function TutorPage() {
       );
       logStudyActivity('AI Tutor', `Studied: ${userText.slice(0, 40)}`, 1);
     } catch (err: any) {
+      if (err?.name === 'AbortError') return;
       const errMsg: ChatMsg = {
         id: `e_${Date.now()}`,
         role: 'ai',
@@ -325,7 +376,10 @@ export default function TutorPage() {
         prev.map(th => (th.id === targetThreadId ? { ...th, messages: [...th.messages, errMsg] } : th))
       );
     } finally {
-      setBusy(false);
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+        setBusy(false);
+      }
     }
   }
 
@@ -738,8 +792,11 @@ export default function TutorPage() {
           })}
 
           {busy && (
-            <div style={{ fontSize: 12.5, color: 'var(--ly-color-text-muted)', padding: '6px 12px', fontFamily: 'var(--ly-font-family-mono)' }}>
-              Reasoning step-by-step...
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12.5, color: 'var(--ly-color-text-muted)', padding: '6px 12px', fontFamily: 'var(--ly-font-family-mono)' }}>
+              <span>Thinking…</span>
+              <button type="button" className="btn btn-ghost" style={{ padding: '3px 9px', fontSize: 11 }} onClick={() => stop()}>
+                Stop
+              </button>
             </div>
           )}
           <div ref={endRef} />
@@ -791,9 +848,15 @@ export default function TutorPage() {
               onChange={e => setInput(e.target.value)}
               placeholder="Ask any STEM derivation, algorithm, board exam problem, or upload homework..."
             />
-            <button type="submit" className="btn btn-primary" disabled={busy} style={{ padding: '9px 18px', fontSize: 13 }}>
-              {busy ? 'Thinking...' : 'Send'}
-            </button>
+            {busy ? (
+              <button type="button" className="btn btn-ghost" onClick={() => stop()} style={{ padding: '9px 16px', fontSize: 13 }}>
+                Stop
+              </button>
+            ) : (
+              <button type="submit" className="btn btn-primary" style={{ padding: '9px 18px', fontSize: 13 }}>
+                Send
+              </button>
+            )}
           </div>
         </form>
         </>

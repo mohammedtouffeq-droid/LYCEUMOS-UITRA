@@ -17,7 +17,10 @@ import re
 from dataclasses import asdict, dataclass
 from typing import Any
 
-import cv2
+try:
+    import cv2
+except Exception:  # pragma: no cover
+    cv2 = None
 import numpy as np
 from PIL import Image, ImageOps, UnidentifiedImageError
 

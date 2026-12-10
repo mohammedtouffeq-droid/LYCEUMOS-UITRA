@@ -1,24 +1,36 @@
 import { test, expect } from '@playwright/test';
 
 const publicRoutes = [
-  '/', '/login', '/curriculum', '/learn', '/practice', '/tutor', '/resources',
-  '/support', '/verification', '/reality-check', '/vision', '/camera-canvas',
-  '/voice-teacher', '/voice-visual-canvas', '/future', '/labs', '/advanced',
-  '/learning-core', '/learning-os', '/learning-graph', '/learning-intelligence', '/learning-journey',
-  '/micro-goals', '/study-tools', '/study-rooms', '/social', '/multilingual-teacher',
-  '/exam-sprint', '/completion',
+  '/',
+  '/roadmap',
+  '/codex',
+  '/labs',
+  '/tutor',
+  '/practice',
+  '/video-lectures',
+  '/flashcards',
+  '/study-timer',
+  '/studio',
+  '/settings',
+  '/account',
+  '/login',
+  '/curriculum',
+  '/learn',
+  '/resources',
+  '/visual-engine',
 ];
 
-test('landing page renders', async ({ page }) => {
-  const response = await page.goto('/');
+test('landing page renders Lyceum OS Scholar Sanctuary', async ({ page }) => {
+  const response = await page.goto('/', { waitUntil: 'domcontentloaded' });
   expect(response?.ok()).toBeTruthy();
-  await expect(page.locator('body')).toContainText(/Lyceum|EduCore/i);
+  await expect(page.locator('body')).toContainText(/Lyceum/i);
+  await expect(page.getByRole('link', { name: /Personal Study Roadmap|Roadmap/i }).first()).toBeVisible();
 });
 
-test('public application routes do not return server errors', async ({ page }) => {
+test('core and legacy application routes do not return server errors', async ({ page }) => {
   for (const route of publicRoutes) {
     const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
     expect(response, route).not.toBeNull();
-    expect((response?.status() ?? 500), route).toBeLessThan(500);
+    expect(response?.status() ?? 500, route).toBeLessThan(500);
   }
 });

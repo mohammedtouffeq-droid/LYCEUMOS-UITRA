@@ -19,6 +19,7 @@ export interface ThemeContextValue {
   tokens: typeof mobileTokens;
   themeId: string;
   setThemeId: (id: string) => void;
+  setTheme: (id: string) => void;
   isDark: boolean;
 }
 
@@ -27,6 +28,7 @@ export const ThemeContext = createContext<ThemeContextValue>({
   tokens: mobileTokens,
   themeId: 'midnight',
   setThemeId: () => {},
+  setTheme: () => {},
   isDark: true,
 });
 
@@ -76,10 +78,15 @@ export function ThemeProvider({children}: {children: ReactNode}) {
       tokens: mobileTokens,
       themeId,
       setThemeId,
+      setTheme: setThemeId,
       isDark: activeTheme.isDark,
     }),
     [activeTheme, themeId]
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
+
+export function useTheme(): ThemeContextValue {
+  return React.useContext(ThemeContext);
 }

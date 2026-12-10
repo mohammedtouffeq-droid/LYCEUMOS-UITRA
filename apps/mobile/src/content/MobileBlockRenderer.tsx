@@ -661,7 +661,7 @@ function MobileCheckInQuestionBlock({
         },
       ]}
       accessible={true}
-      accessibilityRole="region"
+      accessibilityRole="summary"
       accessibilityLabel={`Formative Check-In Question: ${prompt}`}
     >
       <View style={styles.badgeRow}>

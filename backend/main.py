@@ -137,10 +137,7 @@ async def lifespan(app: FastAPI):
         except Exception as e:
             logger.warning(f"Video catalog auto-seed check skipped: {e}")
 
-    if graceful_cloud:
-        _threading.Thread(target=_bg_seed_videos, daemon=True, name="lyceum-video-seed").start()
-    else:
-        _bg_seed_videos()
+    _threading.Thread(target=_bg_seed_videos, daemon=True, name="lyceum-video-seed").start()
 
     if auth.JWT_SECRET == "dev-secret-change-this-before-deploy" or len(auth.JWT_SECRET) < 32:
         if graceful_cloud:
