@@ -139,6 +139,7 @@ export default function GraphingLabPage() {
   const [integralA, setIntegralA] = useState(-2);
   const [integralB, setIntegralB] = useState(2);
   const [showCritical, setShowCritical] = useState(true);
+  const [showDerivativeCurve, setShowDerivativeCurve] = useState(false);
 
   // Live hover crosshair
   const [hoverX, setHoverX] = useState<number | null>(null);
@@ -351,6 +352,38 @@ export default function GraphingLabPage() {
       ctx.restore();
     });
 
+    // 4b. Optional Live Derivative Curve f1'(x) Overlay (PRO)
+    if (showDerivativeCurve && primaryFn) {
+      ctx.save();
+      ctx.strokeStyle = ink;
+      ctx.globalAlpha = 0.48;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath();
+      let dDown = false;
+      let prevDpy = 0;
+      for (let i = 0; i <= sampleCount; i++) {
+        const x = xMin + ((xMax - xMin) * i) / sampleCount;
+        const dy = numDerivative(primaryFn, x);
+        if (!Number.isFinite(dy) || Math.abs(dy) > 1e4) {
+          dDown = false;
+          continue;
+        }
+        const px = toPxX(x);
+        const py = toPxY(dy);
+        if (dDown && Math.abs(py - prevDpy) > height * 0.9) dDown = false;
+        if (!dDown) {
+          ctx.moveTo(px, py);
+          dDown = true;
+        } else {
+          ctx.lineTo(px, py);
+        }
+        prevDpy = py;
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // 5. Tangent Line Overlay at tangentX
     if (showTangent && tangentInfo) {
       ctx.save();
@@ -432,7 +465,7 @@ export default function GraphingLabPage() {
     }
 
     ctx.restore();
-  }, [compiled, primaryFn, xMin, xMax, yMin, yMax, showTangent, tangentInfo, showIntegral, integralA, integralB, showCritical, criticalPoints, hoverX]);
+  }, [compiled, primaryFn, xMin, xMax, yMin, yMax, showTangent, tangentInfo, showIntegral, integralA, integralB, showCritical, criticalPoints, hoverX, showDerivativeCurve]);
 
   function zoom(factor: number) {
     const cx = (xMin + xMax) / 2;
@@ -776,6 +809,10 @@ export default function GraphingLabPage() {
             {/* Roots & Extrema */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}>
+                <span>Plot Derivative Curve f1&apos;(x)</span>
+                <input type="checkbox" checked={showDerivativeCurve} onChange={e => setShowDerivativeCurve(e.target.checked)} />
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}>
                 <span>Auto-Detect Roots &amp; Extrema</span>
                 <input type="checkbox" checked={showCritical} onChange={e => setShowCritical(e.target.checked)} />
               </label>
@@ -844,6 +881,38 @@ export default function GraphingLabPage() {
             <span>Hollow circles = x-intercepts (roots). Solid dots = local maxima / minima. Shaded region = Riemann/Simpson definite integral.</span>
             <span style={{ fontFamily: 'var(--ly-font-family-mono)' }}>100% LOCAL · ZERO EVAL</span>
           </div>
+
+          {/* PRO Live Numerical Value Table */}
+          {primaryFn && (
+            <div style={{ overflowX: 'auto', paddingTop: 6, borderTop: '1px solid var(--ly-color-border-subtle)' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: 'var(--ly-font-family-mono)', fontSize: 11.5 }}>
+                <thead>
+                  <tr style={{ color: 'var(--ly-color-text-muted)', textAlign: 'right' }}>
+                    <th style={{ textAlign: 'left', padding: '4px 6px' }}>x</th>
+                    {[-3, -2, -1, 0, 1, 2, 3].map(xv => (
+                      <th key={xv} style={{ padding: '4px 6px' }}>{xv}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr style={{ borderTop: '1px solid var(--ly-color-border-subtle)', textAlign: 'right' }}>
+                    <td style={{ textAlign: 'left', padding: '4px 6px', fontWeight: 700 }}>f1(x)</td>
+                    {[-3, -2, -1, 0, 1, 2, 3].map(xv => {
+                      const val = primaryFn(xv);
+                      return <td key={xv} style={{ padding: '4px 6px' }}>{Number.isFinite(val) ? val.toFixed(2) : 'undef'}</td>;
+                    })}
+                  </tr>
+                  <tr style={{ borderTop: '1px solid var(--ly-color-border-subtle)', textAlign: 'right', color: 'var(--ly-color-text-secondary)' }}>
+                    <td style={{ textAlign: 'left', padding: '4px 6px', fontWeight: 700 }}>f1&apos;(x)</td>
+                    {[-3, -2, -1, 0, 1, 2, 3].map(xv => {
+                      const val = numDerivative(primaryFn, xv);
+                      return <td key={xv} style={{ padding: '4px 6px' }}>{Number.isFinite(val) ? val.toFixed(2) : 'undef'}</td>;
+                    })}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
       </div>
     </div>

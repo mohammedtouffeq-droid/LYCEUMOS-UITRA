@@ -138,6 +138,9 @@ export default function BlurtingAndBlindMapPage() {
 
   // --- Mode 2: Blind-Map Knowledge Graph State ---
   const [graphId, setGraphId] = useState(GRAPH_PRESETS[0].id);
+  const [customNodesByGraph, setCustomNodesByGraph] = useState<Record<string, GraphNode[]>>({});
+  const [newNodeLabel, setNewNodeLabel] = useState('');
+  const [newNodeDef, setNewNodeDef] = useState('');
   const [blindMode, setBlindMode] = useState(false);
   const [selectedNodeId, setSelectedNodeId] = useState<string>(GRAPH_PRESETS[0].nodes[0].id);
   const [recalledIds, setRecalledIds] = useState<string[]>([]);
@@ -150,10 +153,19 @@ export default function BlurtingAndBlindMapPage() {
     return () => clearInterval(id);
   }, [timerActive]);
 
-  const activeGraph = useMemo(
-    () => GRAPH_PRESETS.find(g => g.id === graphId) || GRAPH_PRESETS[0],
-    [graphId]
-  );
+  const activeGraph = useMemo(() => {
+    const base = GRAPH_PRESETS.find(g => g.id === graphId) || GRAPH_PRESETS[0];
+    const extras = customNodesByGraph[base.id] || [];
+    if (extras.length === 0) return base;
+    return {
+      ...base,
+      nodes: [...base.nodes, ...extras],
+      edges: [
+        ...base.edges,
+        ...extras.map(ex => ({ from: base.nodes[0].id, to: ex.id, relation: 'custom link' })),
+      ],
+    };
+  }, [graphId, customNodesByGraph]);
   const selectedNode = activeGraph.nodes.find(n => n.id === selectedNodeId) || activeGraph.nodes[0];
 
   function selectBlurtPreset(src: BlurtSource) {
@@ -670,6 +682,39 @@ export default function BlurtingAndBlindMapPage() {
                     .map(e => e.relation)
                     .join(' · ')}
                 </div>
+
+                {/* PRO Custom Node Builder */}
+                <form
+                  onSubmit={e => {
+                    e.preventDefault();
+                    if (!newNodeLabel.trim()) return;
+                    const existingExtras = customNodesByGraph[activeGraph.id] || [];
+                    const node: GraphNode = {
+                      id: `cn_${Date.now()}`,
+                      label: newNodeLabel.trim().slice(0, 26),
+                      keywords: newNodeLabel.trim().toLowerCase().split(/\s+/).filter(w => w.length >= 3),
+                      x: 150 + ((existingExtras.length * 145) % 290),
+                      y: 350,
+                      definition: newNodeDef.trim() || 'Custom learner-authored concept node linked to this knowledge schema.',
+                    };
+                    setCustomNodesByGraph(prev => ({
+                      ...prev,
+                      [activeGraph.id]: [...(prev[activeGraph.id] || []), node].slice(0, 3),
+                    }));
+                    setNewNodeLabel('');
+                    setNewNodeDef('');
+                  }}
+                  style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 10, borderTop: '1px solid var(--ly-color-border-subtle)' }}
+                >
+                  <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', color: 'var(--ly-color-text-muted)' }}>
+                    + ADD CUSTOM CONCEPT NODE TO GRAPH
+                  </div>
+                  <input className="input" value={newNodeLabel} onChange={e => setNewNodeLabel(e.target.value)} placeholder="Concept label (e.g. Gibbs Free Energy)" style={{ padding: '6px 9px', fontSize: 12 }} />
+                  <input className="input" value={newNodeDef} onChange={e => setNewNodeDef(e.target.value)} placeholder="Short definition / formula..." style={{ padding: '6px 9px', fontSize: 12 }} />
+                  <button type="submit" className="btn btn-ghost" style={{ padding: '6px 10px', fontSize: 11.5 }}>
+                    Add Node to Schema
+                  </button>
+                </form>
               </>
             ) : (
               <form onSubmit={verifyNodeGuess} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

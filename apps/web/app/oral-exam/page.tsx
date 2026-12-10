@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { addFlashcardToDeck, logStudyActivity, recordPracticeResult } from '../../lib/masteryStore';
+import { downloadTextFile } from '../../lib/workspaceBackup';
 
 interface DefenseTurn {
   role: 'professor' | 'student';
@@ -269,6 +270,25 @@ export default function OralExamPage() {
               onClick={() => setVoiceAutoSpeak(v => !v)}
             >
               Professor Voice: {voiceAutoSpeak ? 'ON' : 'MUTED'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              style={{ padding: '8px 13px', fontSize: 12 }}
+              onClick={() => {
+                const md = [
+                  `# Lyceum Oral Defense Viva Transcript (${examMode})`,
+                  `Subject: ${subject} · Topic: ${topic}`,
+                  latestScoredTurn?.scores
+                    ? `Final Band: ${latestScoredTurn.scores.overall}/100 (Clarity ${latestScoredTurn.scores.clarity}%, Depth ${latestScoredTurn.scores.depth}%, Evidence ${latestScoredTurn.scores.evidence}%, Coherence ${latestScoredTurn.scores.coherence}%)`
+                    : '',
+                  '',
+                  ...turns.map(t => `### ${t.role === 'professor' ? 'Examiner Panel' : 'Candidate Defense'}\n${t.critique ? `> Critique: ${t.critique}\n\n` : ''}${t.text}`),
+                ].join('\n\n');
+                downloadTextFile(`lyceum-oral-viva-${subject.toLowerCase()}.md`, md, 'text/markdown;charset=utf-8');
+              }}
+            >
+              Export Transcript (.md)
             </button>
             <button
               type="button"

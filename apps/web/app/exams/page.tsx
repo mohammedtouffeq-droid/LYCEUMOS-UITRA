@@ -10,6 +10,7 @@ import {
 } from '../../lib/globalExamPapers';
 import { RichAcademicMarkdown } from '../../lib/richMarkdown';
 import { addFlashcardToDeck, logStudyActivity } from '../../lib/masteryStore';
+import { downloadTextFile } from '../../lib/workspaceBackup';
 
 const SUBJECTS = ['Physics', 'Mathematics', 'Chemistry', 'Biology', 'Computer Science'];
 
@@ -237,6 +238,23 @@ export default function GlobalExamsPage() {
             >
               Print / Save PDF
             </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              style={{ padding: '9px 14px', fontSize: 12 }}
+              onClick={() =>
+                downloadTextFile(
+                  `lyceum-exam-${paper.country.toLowerCase().replace(/\s+/g, '-')}-${subject.toLowerCase()}.json`,
+                  JSON.stringify({ format: 'lyceum-offline-exam-v1', paper }, null, 2),
+                  'application/json'
+                )
+              }
+            >
+              Offline Pack (.json)
+            </button>
+            <Link href="/scanner" className="btn btn-ghost" style={{ padding: '9px 14px', fontSize: 12, textDecoration: 'none' }}>
+              Scan Handwritten Answer
+            </Link>
           </div>
         </div>
 

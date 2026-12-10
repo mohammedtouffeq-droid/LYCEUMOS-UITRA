@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { RichAcademicMarkdown } from '../../lib/richMarkdown';
 import { addFlashcardToDeck, logStudyActivity } from '../../lib/masteryStore';
+import { downloadTextFile } from '../../lib/workspaceBackup';
 
 interface SourceDoc {
   id: string;
@@ -453,7 +454,23 @@ export default function SourceNotebookPage() {
                     </button>
                   ))}
                 </div>
-                <span className="badge">{bundle.provider}</span>
+                <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    style={{ padding: '5px 10px', fontSize: 11 }}
+                    onClick={() =>
+                      downloadTextFile(
+                        `lyceum-brief-${activeSource.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 28)}.md`,
+                        bundle.brief,
+                        'text/markdown;charset=utf-8'
+                      )
+                    }
+                  >
+                    Export Brief (.md)
+                  </button>
+                  <span className="badge">{bundle.provider}</span>
+                </div>
               </div>
 
               {tab === 'brief' && <RichAcademicMarkdown content={bundle.brief} />}

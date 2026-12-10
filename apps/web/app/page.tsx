@@ -352,15 +352,28 @@ export default function HomePage() {
             <Link href="/roadmap" className="btn btn-primary" style={{ padding: '10px 18px', fontSize: 13 }}>
               Start Study Roadmap
             </Link>
-            <Link href="/codex" className="btn btn-ghost" style={{ padding: '10px 16px', fontSize: 13 }}>
-              CoderX Quests
+            <Link href="/academy" className="btn btn-ghost" style={{ padding: '10px 15px', fontSize: 13 }}>
+              Open Faculty ($0)
             </Link>
-            <Link href="/labs" className="btn btn-ghost" style={{ padding: '10px 16px', fontSize: 13 }}>
-              60fps STEM Labs
+            <Link href="/blurting" className="btn btn-ghost" style={{ padding: '10px 15px', fontSize: 13 }}>
+              Blurt &amp; Blind-Map
             </Link>
-            <Link href="/tutor?mode=feynman" className="btn btn-ghost" style={{ padding: '10px 16px', fontSize: 13 }}>
-              Feynman Teach-Back
+            <Link href="/oral-exam" className="btn btn-ghost" style={{ padding: '10px 15px', fontSize: 13 }}>
+              Oral Viva Panel
             </Link>
+            <Link href="/scanner" className="btn btn-ghost" style={{ padding: '10px 15px', fontSize: 13 }}>
+              Exam Scanner
+            </Link>
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', fontSize: 11, fontFamily: 'var(--ly-font-family-mono)', color: 'var(--ly-color-text-muted)' }}>
+            <span>PRO COGNITIVE LOOP:</span>
+            <Link href="/curriculum" style={{ color: 'inherit' }}>1. Encode (Syllabus)</Link>
+            <span>-&gt;</span>
+            <Link href="/notebook" style={{ color: 'inherit' }}>2. Synthesize (Audio/Map)</Link>
+            <span>-&gt;</span>
+            <Link href="/blurting" style={{ color: 'inherit' }}>3. Retrieve (Blurt)</Link>
+            <span>-&gt;</span>
+            <Link href="/oral-exam" style={{ color: 'inherit' }}>4. Defend (Viva)</Link>
           </div>
         </div>
 

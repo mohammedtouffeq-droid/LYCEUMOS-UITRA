@@ -176,4 +176,26 @@ test.describe('Lyceum OS Full Interactive Journey (Unmocked Next.js Runtime)', (
     await expect(page.getByTestId('oral-overall-score')).toBeVisible({ timeout: 15000 });
     await expect(page.locator('body')).toContainText(/Examiner Critique:/i);
   });
+
+  test('17. PRO Global Command Palette (Ctrl+K) & SM-2 Anti-Burnout Flashcards work cleanly', async ({ page }) => {
+    await page.goto('/flashcards', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('body')).toContainText(/SM-2 SPACED REPETITION PRO/i);
+    await page.getByRole('button', { name: /Anti-Burnout Shield/i }).click();
+    await expect(page.locator('body')).toContainText(/Anti-Burnout Shield active/i);
+
+    await page.getByRole('button', { name: /Quick Jump/i }).click();
+    const cmdInput = page.getByTestId('pro-command-input');
+    await expect(cmdInput).toBeVisible();
+    await cmdInput.fill('Graphing');
+    await expect(page.locator('body')).toContainText(/Graphing & Calculus Lab/i);
+    await page.keyboard.press('Escape');
+  });
+
+  test('18. PRO Universal Search & Resources Library index studios and world curriculum boards', async ({ page }) => {
+    await page.goto('/search', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('body')).toContainText(/UNIVERSAL PRO SEARCH/i);
+    await expect(page.locator('body')).toContainText(/GLOBAL CURRICULUM BOARDS/i);
+    await page.goto('/resources', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('body')).toContainText(/LYCEUM PRO LEARNING LIBRARY/i);
+  });
 });

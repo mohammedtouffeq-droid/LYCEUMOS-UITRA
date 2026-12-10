@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { RichAcademicMarkdown } from '../../lib/richMarkdown';
 import { addFlashcardToDeck, logStudyActivity, recordPracticeResult } from '../../lib/masteryStore';
+import { downloadTextFile } from '../../lib/workspaceBackup';
 
 interface RubricStep {
   stepNumber: number;
@@ -457,9 +458,38 @@ export default function ExamScannerPage() {
               2. EXAMINER STEP-MARKING REPORT
             </div>
             {report && (
-              <span style={{ fontSize: 11, fontFamily: 'var(--ly-font-family-mono)', color: 'var(--ly-color-text-muted)' }}>
-                {report.provider}
-              </span>
+              <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  style={{ padding: '4px 10px', fontSize: 11 }}
+                  onClick={() => {
+                    const md = [
+                      `# Lyceum Exam Rubric Report (${report.boardStandard})`,
+                      `Score: ${report.awardedMarks}/${report.maxMarks} (${report.percentage}%) · ${report.verdict}`,
+                      '',
+                      '## Step-by-Step Allocation',
+                      ...report.steps.map(s => `- Step ${s.stepNumber} [${s.status}] ${s.awarded}/${s.max} M — ${s.label}: ${s.diagnosis}`),
+                      '',
+                      report.modelSolution,
+                    ].join('\n');
+                    downloadTextFile(`lyceum-scan-${report.subject.toLowerCase()}.md`, md, 'text/markdown;charset=utf-8');
+                  }}
+                >
+                  Export Report (.md)
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  style={{ padding: '4px 10px', fontSize: 11 }}
+                  onClick={() => typeof window !== 'undefined' && window.print()}
+                >
+                  Print
+                </button>
+                <span style={{ fontSize: 11, fontFamily: 'var(--ly-font-family-mono)', color: 'var(--ly-color-text-muted)' }}>
+                  {report.provider}
+                </span>
+              </div>
             )}
           </div>
 

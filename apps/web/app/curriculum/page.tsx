@@ -10,6 +10,7 @@ import {
   type ChapterBreakdown,
 } from '../../lib/globalSyllabusAtlas';
 import { RichAcademicMarkdown } from '../../lib/richMarkdown';
+import { downloadTextFile } from '../../lib/workspaceBackup';
 import { addFlashcardToDeck, logStudyActivity } from '../../lib/masteryStore';
 
 const COMPLETED_CHAPTERS_KEY = 'lyceum_global_syllabus_completed_v30';
@@ -212,6 +213,20 @@ export default function GlobalSyllabusPage() {
                 {boardCompletedCount}/{boardTotalCount}
               </div>
             </div>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              style={{ padding: '10px 14px', fontSize: 12, alignSelf: 'center' }}
+              onClick={() => {
+                downloadTextFile(
+                  `lyceum-syllabus-${activeBoard.id}.json`,
+                  JSON.stringify({ format: 'lyceum-offline-syllabus-pack-v1', board: activeBoard }, null, 2),
+                  'application/json'
+                );
+              }}
+            >
+              Download Offline Board Pack (.json)
+            </button>
           </div>
         </div>
 

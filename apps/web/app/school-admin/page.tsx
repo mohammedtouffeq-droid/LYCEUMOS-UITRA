@@ -364,6 +364,33 @@ export default function SchoolTeacherAdminPage() {
             <button type="button" className="btn btn-ghost" style={{ padding: '9px 14px', fontSize: 12 }} onClick={exportGradebookCsv}>
               Export Gradebook CSV
             </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              style={{ padding: '9px 14px', fontSize: 12 }}
+              onClick={() =>
+                persist(
+                  sections.map(sec =>
+                    sec.id === activeSec.id
+                      ? { ...sec, students: sec.students.map(st => ({ ...st, attendance: 'Present' as const })) }
+                      : sec
+                  )
+                )
+              }
+            >
+              Mark All Present
+            </button>
+            <Link href="/parent" className="btn btn-ghost" style={{ padding: '9px 14px', fontSize: 12, textDecoration: 'none' }}>
+              Parent Digest View
+            </Link>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              style={{ padding: '9px 14px', fontSize: 12 }}
+              onClick={() => typeof window !== 'undefined' && window.print()}
+            >
+              Print Report
+            </button>
           </div>
         </div>
 

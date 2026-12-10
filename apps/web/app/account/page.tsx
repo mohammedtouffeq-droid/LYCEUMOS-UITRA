@@ -12,7 +12,17 @@ export default function AccountPage() {
   const [savedMsg, setSavedMsg] = useState('');
   const [signedIn, setSignedIn] = useState(false);
 
-  const [stats, setStats] = useState({ streak: 0, coderRuns: 0, focusMinutes: 0, lectures: 0, subjects: 0 });
+  const [stats, setStats] = useState({
+    streak: 0,
+    coderRuns: 0,
+    focusMinutes: 0,
+    lectures: 0,
+    subjects: 0,
+    chapters: 0,
+    scans: 0,
+    academyLessons: 0,
+    xp: 0,
+  });
 
   useEffect(() => {
     try {
@@ -30,12 +40,28 @@ export default function AccountPage() {
     } catch {}
 
     const m = loadMasteryState();
+    let chapters = 0;
+    let scans = 0;
+    let academyLessons = 0;
+    try {
+      const c = JSON.parse(localStorage.getItem('lyceum_global_syllabus_completed_v30') || '[]');
+      if (Array.isArray(c)) chapters = c.length;
+      const sc = JSON.parse(localStorage.getItem('lyceum_exam_scanner_history_v31') || '[]');
+      if (Array.isArray(sc)) scans = sc.length;
+      const ac = JSON.parse(localStorage.getItem('lyceum_open_faculty_progress_v32') || '[]');
+      if (Array.isArray(ac)) academyLessons = ac.length;
+    } catch {}
+    const xp = m.events.length * 25 + m.focusMinutes * 2 + chapters * 40 + academyLessons * 50;
     setStats({
       streak: computeCurrentStreak(m.heatmap),
       coderRuns: m.coderRuns,
       focusMinutes: m.focusMinutes,
       lectures: m.lecturesWatched,
       subjects: Object.keys(m.subjects).length,
+      chapters,
+      scans,
+      academyLessons,
+      xp,
     });
   }, []);
 
@@ -117,6 +143,14 @@ export default function AccountPage() {
         </div>
 
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            style={{ padding: '7px 14px', fontSize: 12 }}
+            onClick={() => typeof window !== 'undefined' && window.print()}
+          >
+            Print Official Transcript
+          </button>
           <button type="button" className="btn btn-ghost" style={{ padding: '7px 14px', fontSize: 12 }} onClick={exportPortfolio}>
             Export Portfolio (.json)
           </button>
@@ -135,10 +169,13 @@ export default function AccountPage() {
       {/* Live Telemetry Summary */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10 }}>
         {[
+          ['Scholar XP', String(stats.xp)],
           ['Active Streak', `${stats.streak} days`],
           ['Focus Time', `${stats.focusMinutes} min`],
+          ['Global Chapters', String(stats.chapters)],
+          ['Academy Lessons', String(stats.academyLessons)],
+          ['Exams Scanned', String(stats.scans)],
           ['CoderX Runs', String(stats.coderRuns)],
-          ['Lectures Watched', String(stats.lectures)],
           ['Tracked Subjects', String(stats.subjects)],
         ].map(([label, val]) => (
           <div key={label} className="card" style={{ padding: 14 }}>

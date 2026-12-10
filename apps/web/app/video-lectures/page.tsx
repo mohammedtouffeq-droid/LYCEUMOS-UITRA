@@ -1,8 +1,10 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import Icon from '../../components/Icons';
 import { VideoPlayerModal, type VideoLectureItem } from '../../lib/video-lectures/VideoPlayerModal';
+import { downloadTextFile } from '../../lib/workspaceBackup';
 
 const QUICK_CHIPS = [
   { label: 'English STEM', action: 'lang', value: 'English', subject: '' },
@@ -226,6 +228,47 @@ export default function VideoLecturesPage() {
             <span>Recently Watched</span>
             <span style={{ opacity: 0.75, fontSize: '0.74rem' }}>({watchHistory.length})</span>
           </button>
+          <Link
+            href="/academy"
+            style={{
+              padding: '7px 14px',
+              borderRadius: 999,
+              border: '1px solid var(--border-subtle)',
+              background: 'var(--bg-canvas)',
+              color: 'var(--text-primary)',
+              fontSize: '0.8rem',
+              fontWeight: 600,
+              textDecoration: 'none',
+            }}
+          >
+            Open Faculty Courses
+          </Link>
+          {watchHistory.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                const md = [
+                  '# Lyceum Watched Video Lectures Log',
+                  ...watchHistory.map(
+                    (h, idx) => `${idx + 1}. **${h.original_title}** (${h.subject} · ${h.language}) — https://youtu.be/${h.youtube_video_id}`
+                  ),
+                ].join('\n');
+                downloadTextFile('lyceum-watched-lectures.md', md, 'text/markdown;charset=utf-8');
+              }}
+              style={{
+                padding: '7px 12px',
+                borderRadius: 999,
+                border: '1px solid var(--border-subtle)',
+                background: 'var(--bg-canvas)',
+                color: 'var(--text-primary)',
+                fontSize: '0.78rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              Export Log (.md)
+            </button>
+          )}
         </div>
       </section>
 

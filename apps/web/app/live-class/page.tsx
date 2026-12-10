@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { logStudyActivity } from '../../lib/masteryStore';
+import { downloadTextFile } from '../../lib/workspaceBackup';
 
 interface ScheduledClass {
   id: string;
@@ -454,6 +455,27 @@ export default function LiveClassroomsPage() {
             </button>
             <button type="button" className="btn btn-ghost" style={{ padding: '6px 11px', fontSize: 11.5 }} onClick={copyInviteLink}>
               {copiedLink ? 'Link Copied' : 'Copy Invite Link'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              style={{ padding: '6px 11px', fontSize: 11.5 }}
+              onClick={() => {
+                const lines = [
+                  `LYCEUM LIVE CLASSROOM TRANSCRIPT`,
+                  `Class: ${activeTitle} (${activeRoomCode})`,
+                  `Duration: ${formatClock(elapsedSec)}`,
+                  `Participants: ${demoPeers.map(p => `${p.name} [${p.tag}]`).join(', ')}`,
+                  '',
+                  '--- CHAT LOG ---',
+                  ...chatMessages.map(m => `[${m.time}] ${m.sender} (${m.role}): ${m.text}`),
+                  '',
+                  captionText ? `--- LIVE CAPTIONS ---\n${captionText}` : '',
+                ].join('\n');
+                downloadTextFile(`lyceum-live-${activeRoomCode}.txt`, lines, 'text/plain;charset=utf-8');
+              }}
+            >
+              Export Transcript (.txt)
             </button>
             <button type="button" className="btn btn-ghost" style={{ padding: '6px 11px', fontSize: 11.5 }} onClick={leaveRoom}>
               Leave Class

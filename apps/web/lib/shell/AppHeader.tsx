@@ -7,6 +7,7 @@ import ThemePicker from '../../components/ThemePicker';
 import FocusSoundscapes from '../../components/FocusSoundscapes';
 import Icon from '../../components/Icons';
 import {useShell} from './useShell';
+import {computeCurrentStreak, getDueFlashcardCount, loadMasteryState} from '../masteryStore';
 
 export interface AppHeaderProps {
   title?: string;
@@ -27,14 +28,19 @@ export function AppHeader({
   onOpenCommandPalette,
 }: AppHeaderProps) {
   const {t} = useI18n();
-  const {sidebarOpen, setSidebarOpen, readingMode, toggleReadingMode, isMinimal} = useShell();
+  const {sidebarOpen, setSidebarOpen, readingMode, toggleReadingMode, isMinimal, setLayoutMode} = useShell();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [currentUsername, setCurrentUsername] = useState<string | null>(null);
+  const [liveStreak, setLiveStreak] = useState<number>(0);
+  const [liveDue, setLiveDue] = useState<number>(0);
 
   useEffect(() => {
     try {
       const stored = localStorage.getItem('lyceum_username');
       if (stored) setCurrentUsername(stored);
+      const m = loadMasteryState();
+      setLiveStreak(computeCurrentStreak(m.heatmap));
+      setLiveDue(getDueFlashcardCount());
     } catch {}
   }, []);
 
@@ -97,8 +103,39 @@ export function AppHeader({
           </kbd>
         </button>
 
+        <Link
+          href="/flashcards"
+          className="btn btn-ghost desktop-only"
+          title="Live Study Streak & SM-2 Due Cards"
+          style={{
+            padding: '7px 11px',
+            borderRadius: 999,
+            fontSize: 11.5,
+            fontWeight: 700,
+            fontFamily: 'var(--ly-font-family-mono)',
+            textDecoration: 'none',
+          }}
+        >
+          {liveStreak}D · {liveDue} DUE
+        </Link>
+
         <FocusSoundscapes />
         <ThemePicker />
+
+        <button
+          className={isMinimal ? 'btn btn-primary desktop-only' : 'btn btn-ghost desktop-only'}
+          type="button"
+          onClick={() => setLayoutMode(prev => (prev === 'minimal' ? 'default' : 'minimal'))}
+          title="Toggle Zen Fullscreen Mode (Hide Sidebar)"
+          style={{
+            padding: '7px 12px',
+            borderRadius: 999,
+            fontSize: 12,
+            fontWeight: 600,
+          }}
+        >
+          {isMinimal ? 'Exit Zen' : 'Zen'}
+        </button>
 
         {!isMinimal && (
           <button

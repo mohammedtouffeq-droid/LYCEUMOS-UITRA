@@ -640,8 +640,24 @@ export default function OpenFacultyAcademyPage() {
                 <Link href="/live-class" className="btn btn-ghost" style={{ padding: '7px 12px', fontSize: 11.5 }}>
                   Host Live Seminar
                 </Link>
+                {coursePct === 100 && (
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    style={{ padding: '7px 12px', fontSize: 11.5 }}
+                    onClick={() => typeof window !== 'undefined' && window.print()}
+                  >
+                    Print Mastery Certificate
+                  </button>
+                )}
               </div>
             </div>
+
+            {coursePct === 100 && (
+              <div style={{ padding: '10px 14px', borderRadius: 10, border: '1.5px solid var(--ly-color-text-primary)', background: 'var(--ly-color-surface-active)', fontSize: 12.5 }}>
+                <strong>OPEN FACULTY CERTIFICATE UNLOCKED:</strong> Verified 100% completion across all {activeCourse.lessons.length} mastery checkpoints in &ldquo;{activeCourse.title}&rdquo;.
+              </div>
+            )}
 
             {/* Course Mastery Bar */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>

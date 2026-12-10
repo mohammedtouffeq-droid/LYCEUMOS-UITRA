@@ -230,6 +230,7 @@ export default function ParentPortalPage() {
   const [newNote, setNewNote] = useState('');
   const [noteRole, setNoteRole] = useState<'Parent / Guardian' | 'Teacher'>('Parent / Guardian');
   const [checklist, setChecklist] = useState(DEFAULT_CHECKLIST);
+  const [copiedDigest, setCopiedDigest] = useState(false);
 
   useEffect(() => {
     const state = loadMasteryState();
@@ -338,14 +339,31 @@ export default function ParentPortalPage() {
               {pack.subtitle}
             </p>
           </div>
-          <button
-            type="button"
-            className="btn btn-primary"
-            style={{ padding: '9px 14px', fontSize: 12 }}
-            onClick={() => typeof window !== 'undefined' && window.print()}
-          >
-            {pack.printBtn}
-          </button>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              style={{ padding: '9px 14px', fontSize: 12 }}
+              onClick={() => {
+                const txt = `${pack.digestTitle}\n\n${pack.digestBody(streak, focusMins, completedChapters, strongestSubject, supportSubject)}`;
+                try {
+                  navigator.clipboard?.writeText(txt);
+                  setCopiedDigest(true);
+                  setTimeout(() => setCopiedDigest(false), 2200);
+                } catch {}
+              }}
+            >
+              {copiedDigest ? 'Copied Digest!' : 'Copy Digest (WhatsApp / SMS)'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              style={{ padding: '9px 14px', fontSize: 12 }}
+              onClick={() => typeof window !== 'undefined' && window.print()}
+            >
+              {pack.printBtn}
+            </button>
+          </div>
         </div>
 
         {/* 6-Language Instant Selector */}

@@ -477,9 +477,41 @@ export default function TutorPage() {
             })}
           </div>
 
-          <button type="button" className="btn btn-ghost" style={{ padding: '7px 10px', fontSize: 11.5 }} onClick={exportThreadMarkdown}>
-            Export Study Guide (.md)
-          </button>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <button type="button" className="btn btn-ghost" style={{ padding: '7px 10px', fontSize: 11.5 }} onClick={exportThreadMarkdown}>
+              Export Study Guide (.md)
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              style={{ padding: '7px 10px', fontSize: 11.5 }}
+              onClick={() => {
+                if (!activeThread || activeThread.messages.length === 0) return;
+                try {
+                  const key = 'lyceum_source_notebook_v31';
+                  const existing = JSON.parse(localStorage.getItem(key) || '[]');
+                  const body = activeThread.messages
+                    .map((m, idx) => `[S${idx + 1}] (${m.role.toUpperCase()}) ${m.text}`)
+                    .join('\n\n');
+                  const doc = {
+                    id: `src-tutor-${Date.now()}`,
+                    title: `Tutor Thread: ${activeThread.title}`,
+                    subject: 'AI Tutor Synthesis',
+                    content: body.slice(0, 18000),
+                    wordCount: body.split(/\s+/).filter(Boolean).length,
+                    addedAt: 'From AI Tutor',
+                  };
+                  localStorage.setItem(key, JSON.stringify([doc, ...(Array.isArray(existing) ? existing : [])].slice(0, 20)));
+                } catch {}
+                window.location.href = '/notebook';
+              }}
+            >
+              Turn Thread into Podcast/Quiz
+            </button>
+            <a href="/oral-exam" className="btn btn-ghost" style={{ padding: '7px 10px', fontSize: 11.5, textDecoration: 'none', textAlign: 'center' }}>
+              Defend in Voice Viva
+            </a>
+          </div>
         </aside>
       )}
 

@@ -596,7 +596,10 @@ export default function CoderXUltraPage() {
               CODERX ULTRA 2.0 · SYNTAX IDE, LIVE SANDBOX, CPYTHON WASM &amp; AI DIFF
             </div>
             <div style={{ fontSize: 12.5, color: 'var(--ly-color-text-secondary)', marginTop: 2 }}>
-              10 interactive engineering templates, monochrome syntax highlighting, Find &amp; Replace, Diff Review, and in-browser Python 3.
+              10 interactive engineering templates, monochrome syntax highlighting, Find &amp; Replace, Diff Review, and in-browser Python 3.{' '}
+              <span style={{ fontFamily: 'var(--ly-font-family-mono)', fontSize: 11.5, opacity: 0.85 }}>
+                [{Object.keys(files).length} files · {activeCode.split('\n').length} lines · {staticIssues.length} lint]
+              </span>
             </div>
           </div>
 
@@ -636,6 +639,19 @@ export default function CoderXUltraPage() {
 
             <button type="button" className="btn btn-primary" style={{ padding: '6px 14px', fontSize: 12 }} onClick={() => runWorkspace()}>
               Run (Ctrl+Enter)
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              style={{ padding: '6px 11px', fontSize: 12 }}
+              onClick={() => {
+                try {
+                  navigator.clipboard?.writeText(activeCode);
+                  pushLog('sys', `Copied ${activeFile} (${activeCode.split('\n').length} lines) to clipboard.`);
+                } catch {}
+              }}
+            >
+              Copy Code
             </button>
             <button type="button" className="btn btn-ghost" style={{ padding: '6px 11px', fontSize: 12 }} onClick={downloadStandaloneHtml}>
               Export HTML

@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { logStudyActivity } from '../../lib/masteryStore';
+import { downloadTextFile } from '../../lib/workspaceBackup';
 
 export interface RoadmapStep {
   id: string;
@@ -361,6 +362,24 @@ export default function StudyRoadmapPage() {
   const doneCount = roadmap.steps.filter(s => s.done).length;
   const pct = roadmap.steps.length ? Math.round((doneCount / roadmap.steps.length) * 100) : 0;
   const totalMins = roadmap.steps.reduce((acc, s) => acc + s.estMinutes, 0);
+  const estDays = Math.max(1, Number((roadmap.duration.match(/\d+/) || ['14'])[0]));
+  const dailyPaceMins = Math.max(15, Math.ceil(totalMins / estDays));
+
+  function exportRoadmapMarkdown() {
+    const md = [
+      `# ${roadmap.title}`,
+      `**Timeframe:** ${roadmap.duration} · **Estimated Total:** ${totalMins} min (~${dailyPaceMins} min/day)`,
+      '',
+      roadmap.subtitle,
+      '',
+      '## Mastery Milestones',
+      ...roadmap.steps.map(
+        (s, idx) => `- [${s.done ? 'x' : ' '}] **${idx + 1}. ${s.title}** (${s.phase} · ~${s.estMinutes} min) — ${s.objective}`
+      ),
+    ].join('\n');
+    downloadTextFile(`${roadmap.id}-roadmap.md`, md, 'text/markdown;charset=utf-8');
+    setSavedNotice('Exported executable Markdown study checklist.');
+  }
 
   return (
     <div style={{ maxWidth: 1040, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 18 }}>
@@ -434,9 +453,22 @@ export default function StudyRoadmapPage() {
               <span>{roadmap.duration.toUpperCase()}</span>
               <span>·</span>
               <span>~{totalMins} MIN TOTAL</span>
+              <span>·</span>
+              <span>PACE ~{dailyPaceMins} MIN/DAY</span>
             </div>
             <h3 style={{ fontSize: 22, fontWeight: 700, margin: '6px 0 4px' }}>{roadmap.title}</h3>
             <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ly-color-text-secondary)', lineHeight: 1.55 }}>{roadmap.subtitle}</p>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
+              <button type="button" className="btn btn-ghost" style={{ padding: '5px 11px', fontSize: 11.5 }} onClick={exportRoadmapMarkdown}>
+                Export Checklist (.md)
+              </button>
+              <Link href="/blurting" className="btn btn-ghost" style={{ padding: '5px 11px', fontSize: 11.5, textDecoration: 'none' }}>
+                Blurt Recall Test
+              </Link>
+              <Link href="/oral-exam" className="btn btn-ghost" style={{ padding: '5px 11px', fontSize: 11.5, textDecoration: 'none' }}>
+                Oral Defense Check
+              </Link>
+            </div>
           </div>
           <div style={{ textAlign: 'right', minWidth: 130 }}>
             <div style={{ fontSize: 28, fontWeight: 700, fontFamily: 'var(--ly-font-family-mono)' }}>{pct}%</div>

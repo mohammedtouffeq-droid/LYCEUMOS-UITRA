@@ -10,6 +10,7 @@ import {
   type WallpaperIntensity,
 } from '../../lib/theme';
 import {useShell} from '../../lib/shell';
+import {exportFullWorkspaceBackup, importFullWorkspaceBackup} from '../../lib/workspaceBackup';
 
 export default function SettingsPage() {
   const {theme, setTheme, wallpaper, setWallpaper, wallpaperIntensity, setWallpaperIntensity} = useTheme();
@@ -18,6 +19,7 @@ export default function SettingsPage() {
   const [geminiKey, setGeminiKey] = useState<string>('');
   const [groqKey, setGroqKey] = useState<string>('');
   const [savedNotice, setSavedNotice] = useState<string>('');
+  const [backupNotice, setBackupNotice] = useState<string>('');
 
   useEffect(() => {
     try {
@@ -258,6 +260,63 @@ export default function SettingsPage() {
           </div>
         )}
       </form>
+
+      {/* PRO Zero-Cost Data Ownership: Full Workspace Backup & Restore + Keyboard Map */}
+      <section className="card" style={{padding: 22, display: 'flex', flexDirection: 'column', gap: 14}}>
+        <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10}}>
+          <div>
+            <div style={{fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)'}}>
+              DATA OWNERSHIP · FULL WORKSPACE BACKUP &amp; RESTORE ($0 LOCAL)
+            </div>
+            <p style={{margin: '5px 0 0', fontSize: 13, color: 'var(--ly-color-text-secondary)'}}>
+              Export every mastery record, SM-2 flashcard, Open Faculty course, blurt note, and syllabus checkmark into one portable JSON file — move devices anytime with zero cloud lock-in.
+            </p>
+          </div>
+          <div style={{display: 'flex', gap: 8, flexWrap: 'wrap'}}>
+            <button
+              type="button"
+              className="btn btn-primary"
+              style={{padding: '8px 14px', fontSize: 12}}
+              onClick={() => {
+                const n = exportFullWorkspaceBackup();
+                setBackupNotice(`Exported ${n} Lyceum workspace tables cleanly into JSON backup.`);
+              }}
+            >
+              Export Full Backup (.json)
+            </button>
+            <label className="btn btn-ghost" style={{padding: '8px 14px', fontSize: 12, cursor: 'pointer'}}>
+              Restore Backup (.json)
+              <input
+                type="file"
+                accept=".json"
+                style={{display: 'none'}}
+                onChange={e => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  const r = new FileReader();
+                  r.onload = () => {
+                    const res = importFullWorkspaceBackup(String(r.result || ''));
+                    setBackupNotice(res.message);
+                  };
+                  r.readAsText(file);
+                  e.target.value = '';
+                }}
+              />
+            </label>
+          </div>
+        </div>
+        {backupNotice && (
+          <div style={{fontSize: 12.5, fontFamily: 'var(--ly-font-family-mono)', padding: '8px 11px', borderRadius: 8, border: '1px solid var(--ly-color-border-default)'}}>
+            {backupNotice}
+          </div>
+        )}
+        <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 8, paddingTop: 10, borderTop: '1px solid var(--ly-color-border-subtle)', fontSize: 12}}>
+          <div><code>Ctrl+K</code> — Global Command Palette</div>
+          <div><code>Zen Button</code> — Hide Sidebar Fullscreen</div>
+          <div><code>Space / 1-4</code> — SM-2 Flashcard Speed Review</div>
+          <div><code>Drag / Wheel</code> — Pan &amp; Zoom Graphing Canvas</div>
+        </div>
+      </section>
     </div>
   );
 }

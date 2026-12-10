@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { logStudyActivity } from '../../lib/masteryStore';
+import { downloadTextFile } from '../../lib/workspaceBackup';
 
 type SimId = 'calculus' | 'fourier' | 'projectile' | 'waves' | 'orbit' | 'logic';
 
@@ -893,6 +894,39 @@ export default function StemVisualLabsPage() {
               </div>
             </>
           )}
+
+          {/* PRO Lab Observation Exporter & Cross-Studio Bridge */}
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', paddingTop: 10, borderTop: '1px solid var(--ly-color-border-subtle)' }}>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              style={{ padding: '7px 11px', fontSize: 11.5 }}
+              onClick={() => {
+                const summary = [
+                  `# Lyceum STEM Visual Lab Observation (${sim.toUpperCase()})`,
+                  `Timestamp: ${new Date().toISOString()}`,
+                  sim === 'calculus'
+                    ? `Function: ${calcFn} | x0=${calcX0.toFixed(2)} | f(x0)=${calcY0.toFixed(3)} | Secant=${calcSecantSlope.toFixed(4)} | Exact f'=${calcExactSlope.toFixed(4)} | Riemann [0,3]=${riemannArea.toFixed(4)}`
+                    : sim === 'projectile'
+                      ? `v0=${projV0} m/s | angle=${projAngle} deg | g=${projG} | T=${projT.toFixed(2)}s | H=${projH.toFixed(2)}m | R=${projR.toFixed(2)}m`
+                      : sim === 'fourier'
+                        ? `Wave=${fourierWave} | Harmonics N=${fourierN} | Speed=${fourierSpeed}x`
+                        : sim === 'waves'
+                          ? `f1=${waveF1} Hz | f2=${waveF2} Hz | Phase=${wavePhase} deg | Beat=${Math.abs(waveF1 - waveF2).toFixed(2)} Hz`
+                          : sim === 'orbit'
+                            ? `Gravity G=${orbitG} | Launch Speed=${orbitSpeed}`
+                            : `Digital Logic Gate: ${gateType}`,
+                ].join('\n');
+                downloadTextFile(`lyceum-lab-${sim}-report.md`, summary, 'text/markdown;charset=utf-8');
+                logStudyActivity('STEM Labs', `Exported ${sim} lab observation sheet`, 1);
+              }}
+            >
+              Export Lab Report (.md)
+            </button>
+            <Link href="/graphing" className="btn btn-primary" style={{ padding: '7px 11px', fontSize: 11.5, textDecoration: 'none' }}>
+              Open Graphing &amp; Calculus Lab
+            </Link>
+          </div>
         </section>
       </div>
     </div>

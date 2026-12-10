@@ -341,6 +341,16 @@ function ArchitecturalVectorWhiteboard() {
     URL.revokeObjectURL(url);
   }
 
+  function insertAxesTemplate() {
+    const template: VecElement[] = [
+      { id: `ax_${Date.now()}_1`, tool: 'arrow', color: ink, width: 2, x1: 120, y1: 360, x2: 120, y2: 70 },
+      { id: `ax_${Date.now()}_2`, tool: 'arrow', color: ink, width: 2, x1: 120, y1: 360, x2: 640, y2: 360 },
+      { id: `ax_${Date.now()}_3`, tool: 'text', color: ink, width: 3, x1: 132, y1: 86, text: 'y (Output / Force)' },
+      { id: `ax_${Date.now()}_4`, tool: 'text', color: ink, width: 3, x1: 540, y1: 386, text: 'x (Time / Input)' },
+    ];
+    commitElements([...elements, ...template]);
+  }
+
   function togglePaper() {
     const nextDark = !paperDark;
     setPaperDark(nextDark);
@@ -385,6 +395,15 @@ function ArchitecturalVectorWhiteboard() {
               {label}
             </button>
           ))}
+          <button
+            type="button"
+            className="btn btn-ghost"
+            style={{ padding: '5px 10px', fontSize: 11.5 }}
+            onClick={insertAxesTemplate}
+            title="Insert crisp X/Y STEM coordinate axes onto canvas"
+          >
+            + STEM Axes
+          </button>
         </div>
 
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>

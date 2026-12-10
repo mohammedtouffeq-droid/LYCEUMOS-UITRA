@@ -16,10 +16,10 @@ export interface MobileNavItem {
 
 export const DEFAULT_MOBILE_NAV_ITEMS: MobileNavItem[] = [
   {href: '/', label: 'Home', icon: 'home'},
-  {href: '/codex', label: 'CoderX', icon: 'terminal'},
+  {href: '/curriculum', label: 'Syllabus', icon: 'book'},
+  {href: '/academy', label: 'Academy', icon: 'cap'},
+  {href: '/blurting', label: 'Blurt', icon: 'layers'},
   {href: '/tutor', label: 'AI Tutor', icon: 'sparkles'},
-  {href: '/video-lectures', label: 'Lectures', icon: 'video'},
-  {href: '/practice', label: 'Practice', icon: 'check'},
 ];
 
 export interface MobileBottomNavProps {

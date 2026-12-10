@@ -204,6 +204,23 @@ export default function PracticePage() {
             </button>
             <button
               type="button"
+              className={selectedSubject === 'Interleaved Sprint' ? 'btn btn-primary' : 'btn btn-ghost'}
+              style={{ padding: '5px 12px', fontSize: 12 }}
+              onClick={() => {
+                const all = getAllPracticeQuestions();
+                const shuffled = [...all].sort(() => Math.random() - 0.5).slice(0, 12);
+                setSelectedSubject('Interleaved Sprint');
+                setMode('practice');
+                setQuestions(shuffled);
+                setIdx(0);
+                setPicked({});
+                setFinished(false);
+              }}
+            >
+              Interleaved Mix (12-Q)
+            </button>
+            <button
+              type="button"
               className={mode === 'exam' ? 'btn btn-primary' : 'btn btn-ghost'}
               style={{ padding: '5px 12px', fontSize: 12 }}
               onClick={() => startBank('Full STEM Mock', difficultyFilter, 'exam')}

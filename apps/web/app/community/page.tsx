@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { loadMasteryState, logStudyActivity } from '../../lib/masteryStore';
+import { downloadTextFile } from '../../lib/workspaceBackup';
 
 interface PeerProfile {
   id: string;
@@ -328,6 +329,26 @@ export default function CommunityGroupsChartsPage() {
             </button>
             <button type="button" className={tab === 'schools' ? 'btn btn-primary' : 'btn btn-ghost'} style={{ padding: '8px 14px', fontSize: 12.5 }} onClick={() => setTab('schools')}>
               Friends &amp; School Hubs
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              style={{ padding: '8px 12px', fontSize: 12 }}
+              onClick={() => {
+                const md = [
+                  `# Lyceum Study Group & Peer Benchmark Report`,
+                  `Scholar: ${myName} (${myXp} XP) vs ${comparePeer.name} (${comparePeer.examAvgPct}% avg · ${comparePeer.streakDays}d streak)`,
+                  '',
+                  '## Subject Mastery Comparison',
+                  ...SUBJECT_KEYS.map(s => `- **${s}:** ${myName} ${myMastery[s]}% vs ${comparePeer.name} ${comparePeer.subjectMastery[s]}%`),
+                  '',
+                  `## Active Group: ${activeGroup.name} (${activeGroup.inviteCode})`,
+                  ...activeGroup.messages.map(m => `- [${m.time}] **${m.sender}:** ${m.text}`),
+                ].join('\n');
+                downloadTextFile('lyceum-peer-benchmark.md', md, 'text/markdown;charset=utf-8');
+              }}
+            >
+              Export Report (.md)
             </button>
           </div>
         </div>

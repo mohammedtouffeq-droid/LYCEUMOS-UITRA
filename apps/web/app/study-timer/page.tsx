@@ -1,6 +1,7 @@
 'use client';
 
 import React, {useEffect, useRef, useState} from 'react';
+import Link from 'next/link';
 import {recordFocusMinutes} from '../../lib/masteryStore';
 
 interface StudyNote {
@@ -44,6 +45,8 @@ export default function FocusTimerNotesPage() {
   const [running, setRunning] = useState<boolean>(false);
   const [sessions, setSessions] = useState<number>(0);
   const [customMin, setCustomMin] = useState<string>('15');
+  const [sessionGoal, setSessionGoal] = useState<string>('Master 1 textbook chapter + 1 closed-book blurt');
+  const [pushMsg, setPushMsg] = useState<string>('');
   const [statusMsg, setStatusMsg] = useState<string>('Ready for deep work.');
 
   const [notes, setNotes] = useState<StudyNote[]>([
@@ -82,7 +85,7 @@ export default function FocusTimerNotesPage() {
           if (!completedFlagRef.current) {
             completedFlagRef.current = true;
             playSoftChime();
-            recordFocusMinutes(Math.max(1, Math.round(totalSec / 60)), 'Deep Focus Block');
+            recordFocusMinutes(Math.max(1, Math.round(totalSec / 60)), sessionGoal || 'Deep Focus Block');
             setSessions(s => {
               const next = s + 1;
               try {
@@ -153,7 +156,14 @@ export default function FocusTimerNotesPage() {
           <span className="badge">Sessions Done: {sessions}</span>
         </div>
 
-        <div style={{textAlign: 'center', padding: '18px 0'}}>
+        <div style={{textAlign: 'center', padding: '12px 0'}}>
+          <input
+            className="input"
+            value={sessionGoal}
+            onChange={e => setSessionGoal(e.target.value)}
+            placeholder="Define your single measurable focus objective..."
+            style={{marginBottom: 14, textAlign: 'center', fontSize: 12.5, padding: '8px 12px'}}
+          />
           <div style={{fontSize: 'clamp(52px, 8vw, 72px)', fontWeight: 700, letterSpacing: '-0.04em', fontFamily: 'var(--ly-font-family-mono)', lineHeight: 1}}>
             {mm}:{ss}
           </div>
@@ -281,25 +291,56 @@ export default function FocusTimerNotesPage() {
               placeholder="Write formulas, lecture summaries, or exam checklists here — saved automatically..."
               style={{flex: 1, minHeight: 280, padding: 12, fontFamily: 'var(--ly-font-family-mono)', fontSize: 13, lineHeight: 1.6}}
             />
-            <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11.5, color: 'var(--ly-color-text-muted)'}}>
-              <span>Auto-saved locally · Last edit: {activeNote.updatedAt}</span>
-              <button
-                type="button"
-                className="btn btn-ghost"
-                style={{padding: '4px 10px', fontSize: 11.5}}
-                onClick={() => {
-                  const blob = new Blob([`# ${activeNote.title}\n\n${activeNote.body}`], {type: 'text/markdown;charset=utf-8'});
-                  const url = URL.createObjectURL(blob);
-                  const a = document.createElement('a');
-                  a.href = url;
-                  a.download = `${(activeNote.title || 'note').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.md`;
-                  a.click();
-                  URL.revokeObjectURL(url);
-                }}
-              >
-                Export .md
-              </button>
+            <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11.5, color: 'var(--ly-color-text-muted)', flexWrap: 'wrap', gap: 8}}>
+              <span>
+                {activeNote.body.trim() ? activeNote.body.trim().split(/\s+/).length : 0} words · Last edit: {activeNote.updatedAt}
+              </span>
+              <div style={{display: 'flex', gap: 6, flexWrap: 'wrap'}}>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  style={{padding: '4px 10px', fontSize: 11.5}}
+                  onClick={() => {
+                    try {
+                      const key = 'lyceum_source_notebook_v31';
+                      const existing = JSON.parse(localStorage.getItem(key) || '[]');
+                      const doc = {
+                        id: `src-note-${Date.now()}`,
+                        title: activeNote.title || 'Focus Sprint Note',
+                        subject: 'Focus Notes',
+                        content: activeNote.body || activeNote.title,
+                        wordCount: (activeNote.body || '').split(/\s+/).filter(Boolean).length,
+                        addedAt: 'From Focus Studio',
+                      };
+                      localStorage.setItem(key, JSON.stringify([doc, ...(Array.isArray(existing) ? existing : [])].slice(0, 20)));
+                      setPushMsg('Sent note to Source Notebook! Open /notebook to generate podcast & quiz.');
+                    } catch {}
+                  }}
+                >
+                  Send to Source Notebook
+                </button>
+                <Link href="/blurting" className="btn btn-ghost" style={{padding: '4px 10px', fontSize: 11.5, textDecoration: 'none'}}>
+                  Blurt Test
+                </Link>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  style={{padding: '4px 10px', fontSize: 11.5}}
+                  onClick={() => {
+                    const blob = new Blob([`# ${activeNote.title}\n\n${activeNote.body}`], {type: 'text/markdown;charset=utf-8'});
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `${(activeNote.title || 'note').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.md`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }}
+                >
+                  Export .md
+                </button>
+              </div>
             </div>
+            {pushMsg && <div style={{fontSize: 12, color: 'var(--ly-color-text-secondary)'}}>{pushMsg}</div>}
           </>
         )}
       </section>

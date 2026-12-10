@@ -1,8 +1,178 @@
 'use client';
-import {useState} from 'react';
-import {api} from '../../lib/api';
-export default function SearchPage(){
- const [q,setQ]=useState(''); const [type,setType]=useState(''); const [subject,setSubject]=useState(''); const [language,setLanguage]=useState(''); const [level,setLevel]=useState(''); const [results,setResults]=useState<any[]>([]); const [total,setTotal]=useState(0); const [busy,setBusy]=useState(false); const [message,setMessage]=useState('');
- const run=async()=>{if(!q.trim())return;setBusy(true);setMessage('');try{const r:any=await api(`/api/search?q=${encodeURIComponent(q.trim())}${type?`&entity_type=${encodeURIComponent(type)}`:''}${subject?`&subject=${encodeURIComponent(subject)}`:''}${language?`&language=${encodeURIComponent(language)}`:''}${level?`&level=${encodeURIComponent(level)}`:''}`);setResults(r.results||[]);setTotal(r.total||0)}catch(e:any){setMessage(e.message||'Search failed.')}finally{setBusy(false)}};
- return <main><section className="hero"><span className="badge">UNIVERSAL SEARCH</span><h2>Find learning content across Lyceum</h2><p>Permission-aware ranking across courses, lessons/notes, resources, assignments and flashcards.</p></section><section className="card"><div className="grid grid-3"><input className="input" value={q} onChange={e=>setQ(e.target.value)} onKeyDown={e=>e.key==='Enter'&&run()} placeholder="Search concepts, courses, notes…"/><select className="select" value={type} onChange={e=>setType(e.target.value)}><option value="">All types</option><option value="course">Courses</option><option value="note">Notes / lessons</option><option value="resource">Resources</option><option value="assignment">Assignments</option><option value="flashcard">Flashcards</option></select><input className="input" value={subject} onChange={e=>setSubject(e.target.value)} placeholder="Subject filter"/><select className="select" value={language} onChange={e=>setLanguage(e.target.value)}><option value="">All languages</option><option value="en">English</option><option value="hi">Hindi</option><option value="ur">Urdu</option></select><input className="input" value={level} onChange={e=>setLevel(e.target.value)} placeholder="Level filter"/></div><button className="btn btn-brand" onClick={run} disabled={busy||!q.trim()}>{busy?'Searching…':'Search'}</button>{message&&<div className="resource notice" style={{marginTop:12}}>{message}</div>}</section><section className="section"><div className="section-head"><h3>{total} result{total===1?'':'s'}</h3></div>{results.map((r:any)=><article className="card" key={`${r.entity_type}-${r.entity_id}`}><div className="badge">{r.entity_type}</div><h3>{r.title}</h3><p className="muted">{r.snippet}</p><small className="muted">Relevance {r.relevance}</small></article>)}</section></main>
+
+import React, { useMemo, useState } from 'react';
+import Link from 'next/link';
+import { WORLD_SYLLABUS_ATLAS } from '../../lib/globalSyllabusAtlas';
+import { DEFAULT_NAV_GROUPS } from '../../lib/shell/AppSidebar';
+
+export default function UniversalSearchPage() {
+  const [query, setQuery] = useState('');
+  const [scope, setScope] = useState<'all' | 'studios' | 'boards' | 'api'>('all');
+  const [apiResults, setApiResults] = useState<any[]>([]);
+  const [busy, setBusy] = useState(false);
+
+  const allStudios = useMemo(
+    () =>
+      DEFAULT_NAV_GROUPS.flatMap(g =>
+        g.items.map(item => ({
+          title: item.labelOverride || item.href,
+          group: g.labelOverride || g.id,
+          href: item.href,
+        }))
+      ),
+    []
+  );
+
+  const q = query.trim().toLowerCase();
+
+  const matchingStudios = useMemo(
+    () => (q ? allStudios.filter(s => `${s.title} ${s.group} ${s.href}`.toLowerCase().includes(q)) : allStudios),
+    [allStudios, q]
+  );
+
+  const matchingBoards = useMemo(
+    () =>
+      q
+        ? WORLD_SYLLABUS_ATLAS.filter(b =>
+            `${b.country} ${b.boardName} ${b.region} ${b.officialExam}`.toLowerCase().includes(q)
+          )
+        : WORLD_SYLLABUS_ATLAS.slice(0, 8),
+    [q]
+  );
+
+  async function runLectureApiSearch(e?: React.FormEvent) {
+    if (e) e.preventDefault();
+    if (!query.trim()) return;
+    setBusy(true);
+    try {
+      const resp = await fetch(`/api/search?q=${encodeURIComponent(query.trim())}`);
+      const data = await resp.json();
+      setApiResults(Array.isArray(data?.results) ? data.results : []);
+    } catch {
+      setApiResults([]);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <section className="card" style={{ padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
+          UNIVERSAL PRO SEARCH · STUDIOS, 33 WORLD BOARDS &amp; 1,489 LECTURES
+        </div>
+        <h1 className="ly-serif" style={{ fontSize: 30, fontWeight: 500, margin: 0, lineHeight: 1.15 }}>
+          Search Anything Across Lyceum OS Instantly.
+        </h1>
+        <form onSubmit={runLectureApiSearch} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <input
+            className="input"
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+            placeholder="Search any country board (CBSE, IB, A-Level, AP), studio (Blurting, Graphing, Oral), or STEM topic..."
+            style={{ flex: 1, minWidth: 260 }}
+          />
+          <button type="submit" className="btn btn-primary" disabled={busy} style={{ padding: '9px 16px', fontSize: 12.5 }}>
+            {busy ? 'Searching Catalog...' : 'Deep Search Lectures'}
+          </button>
+        </form>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          {(
+            [
+              ['all', 'All Matches'],
+              ['studios', `Studios (${matchingStudios.length})`],
+              ['boards', `World Boards (${matchingBoards.length})`],
+              ['api', `Catalog Lectures (${apiResults.length})`],
+            ] as const
+          ).map(([k, lbl]) => (
+            <button
+              key={k}
+              type="button"
+              className={scope === k ? 'btn btn-primary' : 'btn btn-ghost'}
+              style={{ padding: '5px 11px', fontSize: 11.5 }}
+              onClick={() => setScope(k)}
+            >
+              {lbl}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {(scope === 'all' || scope === 'studios') && (
+        <section className="card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.12em', color: 'var(--ly-color-text-muted)' }}>
+            MATCHING PRO STUDIOS ({matchingStudios.length})
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 8 }}>
+            {matchingStudios.map(s => (
+              <Link
+                key={s.href}
+                href={s.href}
+                style={{
+                  padding: '10px 12px',
+                  borderRadius: 9,
+                  border: '1px solid var(--ly-color-border-subtle)',
+                  textDecoration: 'none',
+                  color: 'var(--ly-color-text-primary)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 3,
+                }}
+              >
+                <span style={{ fontSize: 10, fontFamily: 'var(--ly-font-family-mono)', color: 'var(--ly-color-text-muted)' }}>
+                  {s.group.toUpperCase()}
+                </span>
+                <strong style={{ fontSize: 13 }}>{s.title}</strong>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {(scope === 'all' || scope === 'boards') && (
+        <section className="card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.12em', color: 'var(--ly-color-text-muted)' }}>
+            GLOBAL CURRICULUM BOARDS ({matchingBoards.length})
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 8 }}>
+            {matchingBoards.slice(0, 12).map(b => (
+              <Link
+                key={b.id}
+                href="/curriculum"
+                style={{
+                  padding: '10px 12px',
+                  borderRadius: 9,
+                  border: '1px solid var(--ly-color-border-subtle)',
+                  textDecoration: 'none',
+                  color: 'var(--ly-color-text-primary)',
+                }}
+              >
+                <div style={{ fontSize: 10.5, fontFamily: 'var(--ly-font-family-mono)', color: 'var(--ly-color-text-muted)' }}>
+                  {b.country.toUpperCase()} · {b.region}
+                </div>
+                <strong style={{ fontSize: 13 }}>{b.boardName}</strong>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {(scope === 'all' || scope === 'api') && apiResults.length > 0 && (
+        <section className="card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.12em', color: 'var(--ly-color-text-muted)' }}>
+            INDEXED CATALOG MATCHES ({apiResults.length})
+          </div>
+          {apiResults.slice(0, 10).map((r: any, idx: number) => (
+            <div key={idx} style={{ padding: '10px 12px', borderRadius: 9, border: '1px solid var(--ly-color-border-subtle)' }}>
+              <div style={{ fontSize: 10.5, fontFamily: 'var(--ly-font-family-mono)', color: 'var(--ly-color-text-muted)' }}>
+                {String(r.entity_type || 'RESOURCE').toUpperCase()}
+              </div>
+              <strong style={{ fontSize: 13.5 }}>{r.title}</strong>
+              {r.snippet && <p style={{ margin: '4px 0 0', fontSize: 12.5, color: 'var(--ly-color-text-secondary)' }}>{r.snippet}</p>}
+            </div>
+          ))}
+        </section>
+      )}
+    </div>
+  );
 }

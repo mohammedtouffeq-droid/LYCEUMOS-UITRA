@@ -4,6 +4,8 @@ import {usePathname, useRouter} from 'next/navigation';
 import {type ReactNode, useEffect, useRef, useState} from 'react';
 import {useI18n} from '../i18n';
 import {useTheme, THEMES, WALLPAPERS, type ThemeId, type WallpaperId} from '../lib/theme';
+import {exportFullWorkspaceBackup} from '../lib/workspaceBackup';
+import {computeCurrentStreak, getDueFlashcardCount, loadMasteryState} from '../lib/masteryStore';
 import SpaceBackground from './SpaceBackground';
 import {SkipToContent} from '../lib/accessibility';
 import {
@@ -36,7 +38,7 @@ export type {NavigationItem, NavigationGroup};
 interface CommandEntry {
   id: string;
   label: string;
-  group: 'Studio' | 'Theme' | 'Wallpaper';
+  group: 'Studio' | 'Action' | 'Theme' | 'Wallpaper';
   hint: string;
   action: () => void;
 }
@@ -46,9 +48,12 @@ function ShellContent({children}: {children: ReactNode}) {
   const router = useRouter();
   const {t} = useI18n();
   const {setTheme, setWallpaper} = useTheme();
-  const {readingMode, layoutMode} = useShell();
+  const {readingMode, toggleReadingMode, layoutMode, setLayoutMode} = useShell();
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdQuery, setCmdQuery] = useState('');
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const [streakDays, setStreakDays] = useState(0);
+  const [dueCount, setDueCount] = useState(0);
   const cmdInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -67,6 +72,12 @@ function ShellContent({children}: {children: ReactNode}) {
   useEffect(() => {
     if (cmdOpen) {
       setCmdQuery('');
+      setSelectedIdx(0);
+      try {
+        const st = loadMasteryState();
+        setStreakDays(computeCurrentStreak(st.heatmap));
+        setDueCount(getDueFlashcardCount());
+      } catch {}
       setTimeout(() => cmdInputRef.current?.focus(), 30);
     }
   }, [cmdOpen]);
@@ -88,6 +99,46 @@ function ShellContent({children}: {children: ReactNode}) {
         router.push(item.href);
       },
     })),
+    {
+      id: 'act-zen',
+      label: layoutMode === 'minimal' ? 'Exit Zen Fullscreen Mode (Show Sidebar)' : 'Activate Zen Fullscreen Mode (Hide Sidebar)',
+      group: 'Action',
+      hint: 'Distraction-free monochrome workspace on current studio',
+      action: () => {
+        setLayoutMode(prev => (prev === 'minimal' ? 'default' : 'minimal'));
+        setCmdOpen(false);
+      },
+    },
+    {
+      id: 'act-reading',
+      label: readingMode ? 'Disable Reading Focus Spacing' : 'Enable Reading Focus Spacing',
+      group: 'Action',
+      hint: 'Generous line height for long textbook chapters',
+      action: () => {
+        toggleReadingMode();
+        setCmdOpen(false);
+      },
+    },
+    {
+      id: 'act-backup',
+      label: 'Export Full Lyceum Workspace Backup (.json)',
+      group: 'Action',
+      hint: 'Download all mastery, flashcards, courses & notes ($0 local ownership)',
+      action: () => {
+        exportFullWorkspaceBackup();
+        setCmdOpen(false);
+      },
+    },
+    {
+      id: 'act-print',
+      label: 'Print / Save Current Studio Report as PDF',
+      group: 'Action',
+      hint: 'Clean editorial print output',
+      action: () => {
+        setCmdOpen(false);
+        setTimeout(() => window.print(), 120);
+      },
+    },
     ...THEMES.map(th => ({
       id: `theme-${th.id}`,
       label: `Theme: ${th.name}`,
@@ -112,8 +163,12 @@ function ShellContent({children}: {children: ReactNode}) {
 
   const q = cmdQuery.trim().toLowerCase();
   const filteredCommands = q
-    ? commands.filter(c => c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q))
+    ? commands.filter(c => c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q) || c.group.toLowerCase().includes(q))
     : commands;
+
+  useEffect(() => {
+    setSelectedIdx(0);
+  }, [cmdQuery]);
 
   const shellClasses = [
     'app-shell',
@@ -168,15 +223,22 @@ function ShellContent({children}: {children: ReactNode}) {
             <div className="ly-cmd-head">
               <input
                 ref={cmdInputRef}
+                data-testid="pro-command-input"
                 type="text"
                 value={cmdQuery}
                 onChange={e => setCmdQuery(e.target.value)}
                 onKeyDown={e => {
-                  if (e.key === 'Enter' && filteredCommands[0]) {
-                    filteredCommands[0].action();
+                  if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    setSelectedIdx(i => (i + 1) % Math.max(1, filteredCommands.length));
+                  } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    setSelectedIdx(i => (i - 1 + Math.max(1, filteredCommands.length)) % Math.max(1, filteredCommands.length));
+                  } else if (e.key === 'Enter' && filteredCommands[selectedIdx]) {
+                    filteredCommands[selectedIdx].action();
                   }
                 }}
-                placeholder="Jump to CoderX, AI Tutor, Lectures, Practice, or switch theme..."
+                placeholder="Jump to Open Faculty, Blurting, Oral Exam, Graphing, Scanner, CoderX, or run action..."
                 className="ly-cmd-input"
               />
               <button
@@ -189,11 +251,17 @@ function ShellContent({children}: {children: ReactNode}) {
               </button>
             </div>
             <div className="ly-cmd-list">
-              {filteredCommands.map(cmd => (
+              {filteredCommands.map((cmd, idx) => (
                 <button
                   key={cmd.id}
                   type="button"
                   className="ly-cmd-item"
+                  style={
+                    idx === selectedIdx
+                      ? {background: 'var(--ly-color-surface-active)', borderColor: 'var(--ly-color-text-primary)'}
+                      : undefined
+                  }
+                  onMouseEnter={() => setSelectedIdx(idx)}
                   onClick={cmd.action}
                 >
                   <div>
@@ -205,9 +273,23 @@ function ShellContent({children}: {children: ReactNode}) {
               ))}
               {filteredCommands.length === 0 && (
                 <div style={{padding: 20, textAlign: 'center', fontSize: 13, color: 'var(--ly-color-text-muted)'}}>
-                  No matching studio or theme.
+                  No matching studio, action, or theme.
                 </div>
               )}
+            </div>
+            <div
+              style={{
+                padding: '8px 14px',
+                borderTop: '1px solid var(--ly-color-border-subtle)',
+                display: 'flex',
+                justifyContent: 'space-between',
+                fontSize: 11,
+                fontFamily: 'var(--ly-font-family-mono)',
+                color: 'var(--ly-color-text-muted)',
+              }}
+            >
+              <span>UP/DOWN Navigate · ENTER Launch · ESC Close</span>
+              <span>STREAK {streakDays}d · {dueCount} CARDS DUE</span>
             </div>
           </div>
         </div>
