@@ -31,6 +31,8 @@ export const DEFAULT_NAV_GROUPS: NavigationGroup[] = [
       {href: '/', labelKey: 'nav.dashboard', labelOverride: 'Command Home', icon: 'home'},
       {href: '/curriculum', labelKey: 'nav.curriculum', labelOverride: 'World Syllabus & Books', icon: 'book'},
       {href: '/exams', labelKey: 'nav.practice', labelOverride: 'Past & Predicted Exams', icon: 'award'},
+      {href: '/notebook', labelKey: 'nav.studio', labelOverride: 'Source Notebook & Audio', icon: 'mic'},
+      {href: '/scanner', labelKey: 'nav.practice', labelOverride: 'Exam Paper Scanner', icon: 'eye'},
       {href: '/roadmap', labelKey: 'nav.studio', labelOverride: 'Study Roadmap', icon: 'compass'},
       {href: '/tutor', labelKey: 'nav.aiTutor', labelOverride: 'AI Tutor', icon: 'sparkles'},
       {href: '/codex', labelKey: 'nav.codex', labelOverride: 'CoderX Ultra', icon: 'terminal'},
@@ -41,7 +43,8 @@ export const DEFAULT_NAV_GROUPS: NavigationGroup[] = [
     labelKey: 'nav.groupExplore',
     labelOverride: 'Learning Studios',
     items: [
-      {href: '/labs', labelKey: 'nav.studio', labelOverride: 'STEM Visual Labs', icon: 'network'},
+      {href: '/graphing', labelKey: 'nav.studio', labelOverride: 'Graphing & Calculus Lab', icon: 'network'},
+      {href: '/labs', labelKey: 'nav.studio', labelOverride: 'STEM Visual Labs', icon: 'compass'},
       {href: '/video-lectures', labelKey: 'nav.videoLectures', labelOverride: 'Video Lectures', icon: 'video'},
       {href: '/practice', labelKey: 'nav.practice', labelOverride: 'Practice Arena', icon: 'check'},
       {href: '/flashcards', labelKey: 'nav.flashcards', labelOverride: 'Flashcards', icon: 'layers'},
@@ -57,6 +60,7 @@ export const DEFAULT_NAV_GROUPS: NavigationGroup[] = [
       {href: '/live-class', labelKey: 'nav.studyRooms', labelOverride: 'Live Classrooms', icon: 'video'},
       {href: '/community', labelKey: 'nav.social', labelOverride: 'Friends & Study Groups', icon: 'users'},
       {href: '/school-admin', labelKey: 'nav.teacher', labelOverride: 'School & Teacher Admin', icon: 'cap'},
+      {href: '/parent', labelKey: 'nav.parent', labelOverride: 'Parent & Family Portal', icon: 'heart'},
     ],
   },
   {

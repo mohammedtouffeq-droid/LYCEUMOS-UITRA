@@ -32,7 +32,11 @@ export interface ActivityEvent {
     | 'Live Classroom'
     | 'Study Group'
     | 'Peer Chart'
-    | 'School Admin';
+    | 'School Admin'
+    | 'Source Notebook'
+    | 'Exam Scanner'
+    | 'Graphing Lab'
+    | 'Parent Hub';
   summary: string;
   timestamp: string;
 }

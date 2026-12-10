@@ -109,4 +109,41 @@ test.describe('Lyceum OS Full Interactive Journey (Unmocked Next.js Runtime)', (
     await page.getByRole('button', { name: /Assignments & Gradebook/i }).click();
     await expect(page.locator('body')).toContainText(/LIVE INLINE GRADEBOOK/i);
   });
+
+  test('10. Source-Grounded Notebook synthesizes cited briefs, two-host audio & flashcards', async ({ page }) => {
+    await page.goto('/notebook', { waitUntil: 'networkidle' });
+    await expect(page.locator('body')).toContainText(/SOURCE-GROUNDED NOTEBOOK/i);
+    const synthBtn = page.getByRole('button', { name: /Generate Brief, Podcast, Cards & Quiz/i });
+    await expect(synthBtn).toBeVisible();
+    await synthBtn.click();
+    await expect(page.locator('body')).toContainText(/\[S1\]|Thermodynamics|Entropy/i, { timeout: 15000 });
+    await page.getByRole('button', { name: /Two-Host Audio Podcast/i }).click();
+    await expect(page.locator('body')).toContainText(/HOST A|SCHOLAR B/i);
+  });
+
+  test('11. Handwritten Exam Scanner grades board scripts with step-by-step rubric', async ({ page }) => {
+    await page.goto('/scanner', { waitUntil: 'networkidle' });
+    await expect(page.locator('body')).toContainText(/HANDWRITTEN EXAM & PAPER SCANNER/i);
+    const gradeBtn = page.getByRole('button', { name: /Grade Submission Against Board Rubric/i });
+    await expect(gradeBtn).toBeVisible();
+    await gradeBtn.click();
+    await expect(page.locator('body')).toContainText(/STEP-BY-STEP MARK ALLOCATION/i, { timeout: 15000 });
+    await expect(page.locator('body')).toContainText(/cos\(30\)|Normal reaction|3\.5 \/ 5|MARKS AWARDED/i);
+  });
+
+  test('12. 60fps Scientific Graphing & Calculus Lab renders canvas and computes definite integrals', async ({ page }) => {
+    await page.goto('/graphing', { waitUntil: 'networkidle' });
+    await expect(page.locator('body')).toContainText(/SCIENTIFIC GRAPHING & CALCULUS LAB/i);
+    await expect(page.getByTestId('graphing-canvas')).toBeVisible();
+    await expect(page.getByTestId('integral-readout')).toContainText(/Integral \[-2, 2\] =/i);
+  });
+
+  test('13. Multilingual Parent Portal switches executive weekly digest across 6 languages', async ({ page }) => {
+    await page.goto('/parent', { waitUntil: 'networkidle' });
+    await expect(page.locator('body')).toContainText(/MULTILINGUAL PARENT & FAMILY TRANSPARENCY HUB/i);
+    await page.getByTestId('parent-lang-es').click();
+    await expect(page.getByTestId('parent-digest-body')).toContainText(/estudiante|enfoque profundo/i);
+    await page.getByTestId('parent-lang-hi').click();
+    await expect(page.getByTestId('parent-digest-body')).toContainText(/विद्यार्थी|डीप फोकस/i);
+  });
 });

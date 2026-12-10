@@ -115,6 +115,30 @@ const STUDIOS = [
     title: 'Vector Whiteboard Studio',
     desc: 'Architectural canvas with arrows, shapes, text, Undo/Redo, and crisp SVG + PNG export.',
   },
+  {
+    href: '/notebook',
+    tag: '13 · AUDIO & NOTES',
+    title: 'Source Notebook & Podcast',
+    desc: 'Upload class notes to generate cited study briefs, two-host audio overviews, SM-2 flashcards & active-recall quizzes.',
+  },
+  {
+    href: '/scanner',
+    tag: '14 · STEP MARKING',
+    title: 'Handwritten Exam Scanner',
+    desc: 'Snap or paste handwritten exam answers for instant CBSE, A-Level, AP & IB step-marking diagnosis and full-marks rewrites.',
+  },
+  {
+    href: '/graphing',
+    tag: '15 · CALCULUS ENGINE',
+    title: 'Scientific Graphing Lab',
+    desc: 'Plot up to 5 equations live at 60fps with tangent lines, Simpson definite integrals, roots/extrema detection & PNG export.',
+  },
+  {
+    href: '/parent',
+    tag: '16 · FAMILY HUB',
+    title: 'Multilingual Parent Portal',
+    desc: 'Jargon-free weekly progress digests in 6 world languages with 12-week study streaks, subject signals & printable reports.',
+  },
 ];
 
 function getGreetingPrefix(): string {
