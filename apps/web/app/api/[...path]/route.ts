@@ -1878,6 +1878,224 @@ ${briefLines.join('\n')}
     });
   }
 
+  // Cognitive Blurting Blank-Page Recall Grader (v32)
+  if (pathStr === 'cognitive/blurt-grade' || pathStr.endsWith('/cognitive/blurt-grade')) {
+    const title = String(bodyJson?.title || 'Study Chapter').trim();
+    const subject = String(bodyJson?.subject || 'STEM').trim();
+    const referenceText = String(bodyJson?.referenceText || '').trim();
+    const studentBlurt = String(bodyJson?.studentBlurt || '').trim();
+
+    const userGemini = request.headers.get('x-gemini-key') || undefined;
+    const userGroq = request.headers.get('x-groq-key') || undefined;
+
+    const refPassages = referenceText
+      .split(/\n+/)
+      .map(l => l.trim())
+      .filter(l => l.length > 15)
+      .slice(0, 10)
+      .map((line, i) => {
+        const hasTag = /^\[S\d+\]/i.test(line);
+        const tag = hasTag ? line.match(/^(\[S\d+\])/i)![1].toUpperCase() : `[S${i + 1}]`;
+        const clean = line.replace(/^\[S\d+\]\s*/i, '').trim();
+        return { tag, text: clean };
+      });
+
+    try {
+      const ai = await callRealLLM({
+        systemPrompt:
+          'You are Lyceum Cognitive Science Blurt Grader. Compare the student closed-book recall against the reference passages strictly. Zero emojis. Return valid JSON ONLY with keys: coveragePct (0-100), verdict (string), verified (array of {tag, concept, note}), vague (array of {tag, concept, advice}), forgotten (array of {tag, concept, sourceExcerpt}).',
+        prompt: `Topic: ${title} (${subject})\n\nReference Passages:\n${refPassages.map(p => `${p.tag} ${p.text}`).join('\n')}\n\nStudent Closed-Book Blurt:\n${studentBlurt}`,
+        geminiKey: userGemini,
+        groqKey: userGroq,
+        jsonMode: true,
+        maxTokens: 1400,
+      });
+      if (ai?.text) {
+        const cleaned = ai.text.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+        const parsed = JSON.parse(cleaned);
+        if (parsed && Array.isArray(parsed.verified) && Array.isArray(parsed.forgotten)) {
+          return NextResponse.json({
+            status: 'ok',
+            provider: ai.provider,
+            coveragePct: Math.max(0, Math.min(100, Number(parsed.coveragePct ?? 0))),
+            verdict: stripPictographicEmojis(String(parsed.verdict || 'RECALL AUDITED')),
+            verified: parsed.verified.map((x: any) => ({
+              tag: stripPictographicEmojis(String(x?.tag || '[S1]')),
+              concept: stripPictographicEmojis(String(x?.concept || '')),
+              note: stripPictographicEmojis(String(x?.note || '')),
+            })),
+            vague: Array.isArray(parsed.vague)
+              ? parsed.vague.map((x: any) => ({
+                  tag: stripPictographicEmojis(String(x?.tag || '[S1]')),
+                  concept: stripPictographicEmojis(String(x?.concept || '')),
+                  advice: stripPictographicEmojis(String(x?.advice || '')),
+                }))
+              : [],
+            forgotten: parsed.forgotten.map((x: any) => ({
+              tag: stripPictographicEmojis(String(x?.tag || '[S1]')),
+              concept: stripPictographicEmojis(String(x?.concept || '')),
+              sourceExcerpt: stripPictographicEmojis(String(x?.sourceExcerpt || '')),
+            })),
+          });
+        }
+      }
+    } catch {}
+
+    const STOPWORDS = new Set([
+      'that', 'this', 'with', 'from', 'into', 'when', 'where', 'which', 'their', 'there', 'about', 'after',
+      'before', 'through', 'between', 'during', 'without', 'using', 'used', 'such', 'also', 'both', 'each',
+      'than', 'then', 'they', 'them', 'have', 'been', 'being', 'were', 'will', 'only', 'over', 'under',
+      'states', 'occurs', 'makes', 'shows', 'forms', 'causing', 'called', 'into', 'across', 'inside',
+    ]);
+    const blurtLower = studentBlurt.toLowerCase();
+
+    const verified: Array<{ tag: string; concept: string; note: string }> = [];
+    const vague: Array<{ tag: string; concept: string; advice: string }> = [];
+    const forgotten: Array<{ tag: string; concept: string; sourceExcerpt: string }> = [];
+
+    refPassages.forEach(p => {
+      const tokens = Array.from(
+        new Set(
+          p.text
+            .toLowerCase()
+            .replace(/[^a-z0-9+\s]/g, ' ')
+            .split(/\s+/)
+            .filter(w => w.length >= 4 && !STOPWORDS.has(w))
+        )
+      );
+      const conceptLead = p.text.split(/[,.:(]/)[0].trim().slice(0, 58) || `Concept ${p.tag}`;
+      const matched = tokens.filter(tok => blurtLower.includes(tok));
+      const missing = tokens.filter(tok => !blurtLower.includes(tok));
+      const ratio = tokens.length > 0 ? matched.length / tokens.length : 0;
+
+      if (ratio >= 0.34) {
+        verified.push({
+          tag: p.tag,
+          concept: conceptLead,
+          note: `Recalled key anchor terms (${matched.slice(0, 5).join(', ')}).`,
+        });
+      } else if (ratio >= 0.14) {
+        vague.push({
+          tag: p.tag,
+          concept: conceptLead,
+          advice: `Partially recalled (${matched.slice(0, 3).join(', ')}), but sharpen exact details: ${missing.slice(0, 5).join(', ')}. Reference: ${p.text}`,
+        });
+      } else {
+        forgotten.push({
+          tag: p.tag,
+          concept: conceptLead,
+          sourceExcerpt: p.text,
+        });
+      }
+    });
+
+    const total = Math.max(1, refPassages.length);
+    const coveragePct = Math.round(((verified.length * 100 + vague.length * 50) / total));
+    const verdict =
+      coveragePct >= 82
+        ? 'MASTERY LOCKED — HIGH RETRIEVAL'
+        : coveragePct >= 55
+          ? 'SOLID FOUNDATION — REPAIR MISSED GAPS'
+          : 'HIGH-LEVERAGE BLIND SPOTS DETECTED';
+
+    return NextResponse.json({
+      status: 'ok',
+      provider: 'Lyceum Cognitive Recall Diff Engine',
+      coveragePct,
+      verdict,
+      verified,
+      vague,
+      forgotten,
+    });
+  }
+
+  // Voice-First Socratic Oral Defense & Viva Examiner (v32)
+  if (pathStr === 'cognitive/oral-examiner' || pathStr.endsWith('/cognitive/oral-examiner')) {
+    const examMode = String(bodyJson?.examMode || 'University Viva Defense').trim();
+    const subject = String(bodyJson?.subject || 'STEM').trim();
+    const topic = String(bodyJson?.topic || 'Core Concept').trim();
+    const questionAsked = String(bodyJson?.questionAsked || '').trim();
+    const studentAnswer = String(bodyJson?.studentAnswer || '').trim();
+    const roundNumber = Math.max(1, Number(bodyJson?.roundNumber ?? 1));
+
+    const userGemini = request.headers.get('x-gemini-key') || undefined;
+    const userGroq = request.headers.get('x-groq-key') || undefined;
+
+    try {
+      const ai = await callRealLLM({
+        systemPrompt:
+          'You are a strict yet constructive Socratic Oral Defense Panelist. Evaluate the candidate verbal answer rigorously, catch any hand-waving or unstated assumptions, and pose one sharp follow-up question. Zero emojis. Return valid JSON ONLY with keys: critique (string), followUpQuestion (string), scores ({clarity: 0-100, depth: 0-100, evidence: 0-100, coherence: 0-100, overall: 0-100}), weakPoint (string).',
+        prompt: `Mode: ${examMode}\nSubject: ${subject}\nTopic: ${topic}\nRound: ${roundNumber}\nQuestion Asked: ${questionAsked}\nCandidate Defense: ${studentAnswer}`,
+        geminiKey: userGemini,
+        groqKey: userGroq,
+        jsonMode: true,
+        maxTokens: 900,
+      });
+      if (ai?.text) {
+        const cleaned = ai.text.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+        const parsed = JSON.parse(cleaned);
+        if (parsed && parsed.followUpQuestion && parsed.scores) {
+          return NextResponse.json({
+            status: 'ok',
+            provider: ai.provider,
+            critique: stripPictographicEmojis(String(parsed.critique || '')),
+            followUpQuestion: stripPictographicEmojis(String(parsed.followUpQuestion || '')),
+            scores: {
+              clarity: Math.max(0, Math.min(100, Number(parsed.scores.clarity ?? 78))),
+              depth: Math.max(0, Math.min(100, Number(parsed.scores.depth ?? 76))),
+              evidence: Math.max(0, Math.min(100, Number(parsed.scores.evidence ?? 75))),
+              coherence: Math.max(0, Math.min(100, Number(parsed.scores.coherence ?? 79))),
+              overall: Math.max(0, Math.min(100, Number(parsed.scores.overall ?? 77))),
+            },
+            weakPoint: stripPictographicEmojis(String(parsed.weakPoint || '')),
+          });
+        }
+      }
+    } catch {}
+
+    const words = studentAnswer.split(/\s+/).filter(Boolean);
+    const wordCount = words.length;
+    const lower = studentAnswer.toLowerCase();
+    const hasReasoning = /(because|therefore|since|whereas|however|consequently|leads to|causes|so that|while)/i.test(lower);
+    const hasQuantitative = /([=+\-*/^%]|\bo\(|zero|infinity|quadratic|rate|energy|force|law|pam|nhej|hdr|gradient|thermal|friction|demand|entropy)/i.test(lower);
+    const hasBoundary = /(only when|except|breaks down|limit|trap|irreversibl|bottleneck|error-prone|depends on|unless)/i.test(lower);
+
+    const clarity = Math.min(96, 54 + Math.min(26, Math.round(wordCount * 0.65)) + (hasReasoning ? 12 : 0));
+    const depth = Math.min(95, 50 + (hasQuantitative ? 22 : 6) + (hasBoundary ? 16 : 4) + Math.min(10, Math.round(wordCount * 0.2)));
+    const evidence = Math.min(95, 48 + (hasQuantitative ? 26 : 8) + Math.min(16, Math.round(wordCount * 0.35)));
+    const coherence = Math.min(96, 56 + (hasReasoning ? 20 : 6) + (wordCount >= 22 ? 14 : 4));
+    const overall = Math.round((clarity + depth + evidence + coherence) / 4);
+
+    const critique =
+      overall >= 82
+        ? `Strong verbal defense (${wordCount} words): you articulated causal logic and concrete mechanisms clearly without superficial buzzwords.`
+        : overall >= 66
+          ? `Solid conceptual outline (${wordCount} words), but an oral examiner will push for sharper quantitative relationships and explicit boundary conditions.`
+          : `Too brief or general (${wordCount} words): avoid summarizing conclusions without stating the underlying law, equation, or causal mechanism.`;
+
+    const followUps = [
+      `Round ${roundNumber + 1} Probe (Boundary Case): Under what extreme physical, mathematical, or institutional regime does the core assumption in your answer on "${topic}" break down completely — and what equation or mechanism takes over?`,
+      `Round ${roundNumber + 1} Probe (Counter-Argument): Suppose a skeptical examiner on this ${examMode} panel argues the exact opposite outcome. What single decisive experiment, calculation, or counter-example would you cite to refute them?`,
+      `Round ${roundNumber + 1} Probe (Real-World Synthesis): How would you quantify the sensitivity of this system if the primary constraint doubled unexpectedly? State both the direction of change and its limiting consequence.`,
+    ];
+    const followUpQuestion = followUps[(roundNumber - 1) % followUps.length];
+
+    const weakPoint = !hasBoundary
+      ? `Explicitly defend limiting/boundary cases for "${topic}" (state when the standard rule fails).`
+      : !hasQuantitative
+        ? `Anchor your verbal defense of "${topic}" with exact symbolic laws, complexity bounds, or numerical scaling.`
+        : `Prepare a crisp 30-second counter-example rebuttal for "${topic}" under panel cross-examination.`;
+
+    return NextResponse.json({
+      status: 'ok',
+      provider: 'Lyceum Socratic Viva Engine',
+      critique,
+      followUpQuestion,
+      scores: { clarity, depth, evidence, coherence, overall },
+      weakPoint,
+    });
+  }
+
   // Universal Fallback
   return NextResponse.json({
     status: 'ok',
@@ -1913,6 +2131,10 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
     pathStr.endsWith('/notebook/qa') ||
     pathStr === 'scanner/grade' ||
     pathStr.endsWith('/scanner/grade') ||
+    pathStr === 'cognitive/blurt-grade' ||
+    pathStr.endsWith('/cognitive/blurt-grade') ||
+    pathStr === 'cognitive/oral-examiner' ||
+    pathStr.endsWith('/cognitive/oral-examiner') ||
     pathStr === 'practice/generate' ||
     pathStr.endsWith('/practice/generate')
   ) {

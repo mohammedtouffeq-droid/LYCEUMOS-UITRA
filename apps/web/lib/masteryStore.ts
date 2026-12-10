@@ -36,7 +36,10 @@ export interface ActivityEvent {
     | 'Source Notebook'
     | 'Exam Scanner'
     | 'Graphing Lab'
-    | 'Parent Hub';
+    | 'Parent Hub'
+    | 'Open Faculty'
+    | 'Blurting Lab'
+    | 'Oral Examiner';
   summary: string;
   timestamp: string;
 }

@@ -30,9 +30,12 @@ export const DEFAULT_NAV_GROUPS: NavigationGroup[] = [
     items: [
       {href: '/', labelKey: 'nav.dashboard', labelOverride: 'Command Home', icon: 'home'},
       {href: '/curriculum', labelKey: 'nav.curriculum', labelOverride: 'World Syllabus & Books', icon: 'book'},
+      {href: '/academy', labelKey: 'nav.courses', labelOverride: 'Open Faculty Academy', icon: 'cap'},
       {href: '/exams', labelKey: 'nav.practice', labelOverride: 'Past & Predicted Exams', icon: 'award'},
       {href: '/notebook', labelKey: 'nav.studio', labelOverride: 'Source Notebook & Audio', icon: 'mic'},
       {href: '/scanner', labelKey: 'nav.practice', labelOverride: 'Exam Paper Scanner', icon: 'eye'},
+      {href: '/blurting', labelKey: 'nav.flashcards', labelOverride: 'Blurting & Blind-Maps', icon: 'layers'},
+      {href: '/oral-exam', labelKey: 'nav.aiTutor', labelOverride: 'Socratic Oral Examiner', icon: 'message'},
       {href: '/roadmap', labelKey: 'nav.studio', labelOverride: 'Study Roadmap', icon: 'compass'},
       {href: '/tutor', labelKey: 'nav.aiTutor', labelOverride: 'AI Tutor', icon: 'sparkles'},
       {href: '/codex', labelKey: 'nav.codex', labelOverride: 'CoderX Ultra', icon: 'terminal'},

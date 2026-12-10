@@ -139,6 +139,24 @@ const STUDIOS = [
     title: 'Multilingual Parent Portal',
     desc: 'Jargon-free weekly progress digests in 6 world languages with 12-week study streaks, subject signals & printable reports.',
   },
+  {
+    href: '/academy',
+    tag: '17 · $0 OPEN FACULTY',
+    title: 'Open Faculty & Master Courses',
+    desc: 'World-class independent teachers publish free video courses & portable .lyceum.json packs with 0% platform cut.',
+  },
+  {
+    href: '/blurting',
+    tag: '18 · COGNITIVE SCIENCE',
+    title: 'Blurting & Blind-Map Graphs',
+    desc: 'Closed-book blank-page recall grader with forgotten-gap SM-2 export plus interactive Blind-Map knowledge graphs.',
+  },
+  {
+    href: '/oral-exam',
+    tag: '19 · VIVA DEFENSE',
+    title: 'Voice Socratic Oral Examiner',
+    desc: 'Live microphone & spoken cross-examination panel grading Clarity, Depth, Evidence, and Coherence in real time.',
+  },
 ];
 
 function getGreetingPrefix(): string {
