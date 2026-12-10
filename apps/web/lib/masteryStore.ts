@@ -16,7 +16,23 @@ export interface SubjectMastery {
 
 export interface ActivityEvent {
   id: string;
-  studio: 'CoderX' | 'AI Tutor' | 'Practice' | 'Flashcards' | 'Lectures' | 'STEM Labs' | 'Focus' | 'Whiteboard';
+  studio:
+    | 'CoderX'
+    | 'AI Tutor'
+    | 'Practice'
+    | 'Flashcards'
+    | 'Lectures'
+    | 'STEM Labs'
+    | 'Focus'
+    | 'Whiteboard'
+    | 'Global Syllabus'
+    | 'Textbook Breakdown'
+    | 'Exam Paper'
+    | 'Exam Predictor'
+    | 'Live Classroom'
+    | 'Study Group'
+    | 'Peer Chart'
+    | 'School Admin';
   summary: string;
   timestamp: string;
 }

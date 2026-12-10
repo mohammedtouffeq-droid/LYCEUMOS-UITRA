@@ -29,9 +29,11 @@ export const DEFAULT_NAV_GROUPS: NavigationGroup[] = [
     labelOverride: 'Core Workspace',
     items: [
       {href: '/', labelKey: 'nav.dashboard', labelOverride: 'Command Home', icon: 'home'},
-      {href: '/roadmap', labelKey: 'nav.studio', labelOverride: 'Study Roadmap', icon: 'book'},
-      {href: '/codex', labelKey: 'nav.codex', labelOverride: 'CoderX Ultra', icon: 'terminal'},
+      {href: '/curriculum', labelKey: 'nav.curriculum', labelOverride: 'World Syllabus & Books', icon: 'book'},
+      {href: '/exams', labelKey: 'nav.practice', labelOverride: 'Past & Predicted Exams', icon: 'award'},
+      {href: '/roadmap', labelKey: 'nav.studio', labelOverride: 'Study Roadmap', icon: 'compass'},
       {href: '/tutor', labelKey: 'nav.aiTutor', labelOverride: 'AI Tutor', icon: 'sparkles'},
+      {href: '/codex', labelKey: 'nav.codex', labelOverride: 'CoderX Ultra', icon: 'terminal'},
     ],
   },
   {
@@ -39,12 +41,22 @@ export const DEFAULT_NAV_GROUPS: NavigationGroup[] = [
     labelKey: 'nav.groupExplore',
     labelOverride: 'Learning Studios',
     items: [
-      {href: '/labs', labelKey: 'nav.studio', labelOverride: 'STEM Visual Labs', icon: 'compass'},
+      {href: '/labs', labelKey: 'nav.studio', labelOverride: 'STEM Visual Labs', icon: 'network'},
       {href: '/video-lectures', labelKey: 'nav.videoLectures', labelOverride: 'Video Lectures', icon: 'video'},
-      {href: '/practice', labelKey: 'nav.practice', labelOverride: 'Practice & Exams', icon: 'check'},
+      {href: '/practice', labelKey: 'nav.practice', labelOverride: 'Practice Arena', icon: 'check'},
       {href: '/flashcards', labelKey: 'nav.flashcards', labelOverride: 'Flashcards', icon: 'layers'},
       {href: '/study-timer', labelKey: 'nav.studyTimer', labelOverride: 'Focus & Notes', icon: 'clock'},
       {href: '/studio', labelKey: 'nav.studio', labelOverride: 'Whiteboard Studio', icon: 'square'},
+    ],
+  },
+  {
+    id: 'schools',
+    labelKey: 'nav.groupConnect',
+    labelOverride: 'Live & Schools',
+    items: [
+      {href: '/live-class', labelKey: 'nav.studyRooms', labelOverride: 'Live Classrooms', icon: 'video'},
+      {href: '/community', labelKey: 'nav.social', labelOverride: 'Friends & Study Groups', icon: 'users'},
+      {href: '/school-admin', labelKey: 'nav.teacher', labelOverride: 'School & Teacher Admin', icon: 'cap'},
     ],
   },
   {

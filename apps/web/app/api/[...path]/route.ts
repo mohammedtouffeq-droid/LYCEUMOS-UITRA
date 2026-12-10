@@ -1147,6 +1147,167 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
     });
   }
 
+  // Global World Syllabus & Official Textbook Chapter Breakdown (v30)
+  if (pathStr === 'syllabus/breakdown' || pathStr.endsWith('/syllabus/breakdown')) {
+    const country = String(bodyJson?.country || 'Global').trim();
+    const board = String(bodyJson?.board || 'National Curriculum').trim();
+    const subject = String(bodyJson?.subject || 'STEM').trim();
+    const bookTitle = String(bodyJson?.bookTitle || 'Official Textbook').trim();
+    const chapterTitle = String(bodyJson?.chapterTitle || 'Core Chapter').trim();
+    const teacherMode = Boolean(bodyJson?.teacherMode);
+
+    const userGemini = request.headers.get('x-gemini-key') || undefined;
+    const userGroq = request.headers.get('x-groq-key') || undefined;
+
+    const systemPrompt = teacherMode
+      ? 'You are an elite curriculum architect and master teacher. Produce a clean, zero-emoji Markdown 45-minute Lesson Plan, Board-Aligned Homework Sheet, and Marking Rubric tailored to the exact country, board, and chapter. Use headings, bullet lists, and clear equations.'
+      : 'You are an elite international textbook scholar. Produce a deep, zero-emoji Markdown Textbook Chapter Breakdown tailored to the exact country, board, book, and chapter: (1) Syllabus Scope & Exam Weightage, (2) First-Principles Concept Breakdown, (3) Essential Formulas & Laws, (4) Step-by-Step Worked Board Problem, (5) High-Probability Exam Questions & Traps.';
+
+    const userPrompt = `Country: ${country}\nOfficial Board: ${board}\nSubject: ${subject}\nTextbook / Document: ${bookTitle}\nChapter / Objective: ${chapterTitle}`;
+
+    try {
+      const ai = await callRealLLM({
+        systemPrompt,
+        prompt: userPrompt,
+        geminiKey: userGemini,
+        groqKey: userGroq,
+        maxTokens: 1400,
+      });
+      if (ai?.text && ai.text.trim().length > 80) {
+        return NextResponse.json({
+          status: 'ok',
+          provider: ai.provider,
+          breakdown: stripPictographicEmojis(ai.text),
+        });
+      }
+    } catch {}
+
+    const deterministic = teacherMode
+      ? `## 45-Minute Lesson Plan: ${chapterTitle}
+**Country & Board:** ${country} · ${board} (${subject})
+
+### 1. Learning Objectives (0–5 min)
+- State the governing laws and core definitions of **${chapterTitle}** according to **${board}** syllabus outcomes.
+- Connect the concept to an observable real-world phenomenon before introducing symbolic equations.
+
+### 2. Core Derivation & Worked Demonstration (5–25 min)
+- Build the governing equation step by step on the Live Classroom Whiteboard, pausing after each algebraic transformation.
+- Solve one standard board-level numerical problem emphasizing unit verification and boundary conditions.
+- Highlight the top two examiner traps students lose step-marking credit on.
+
+### 3. Guided Practice & Live Classroom Poll (25–38 min)
+- Push a 2-question MCQ check via Lyceum Live Polls to diagnose misconceptions in real time.
+- Pair students in School Groups to solve one applied multi-step problem.
+
+### 4. Board-Aligned Homework & Grading Rubric (38–45 min)
+- **Q1 (2 Marks):** State core principle and SI units (1 mark definition + 1 mark units).
+- **Q2 (4 Marks):** Derive the key relation and solve a two-part numerical (1 mark formula, 2 marks substitution/steps, 1 mark boxed answer with units).
+- **Q3 (6 Marks):** Case-study analysis connecting **${chapterTitle}** to an experimental setup.`
+      : `## Official Textbook Chapter Breakdown: ${chapterTitle}
+**Curriculum:** ${country} · ${board} · **Book:** ${bookTitle} (${subject})
+
+### 1. Syllabus Scope & Exam Alignment
+- **Chapter Focus:** ${chapterTitle} forms a high-leverage pillar of the **${board}** ${subject} examination specification.
+- **Assessment Pattern:** Appears regularly across Objective MCQs (concept recall & dimensional checks), Short Analytical derivations (2–4 marks), and Long Numerical / Case-Study synthesis (5–8 marks).
+
+### 2. First-Principles Concept Map
+- **Foundational Definitions:** Establish precise physical, mathematical, or theoretical quantities, standard notation, and valid assumptions before memorizing derived equations.
+- **Governing Relationships:** Identify how independent inputs govern system behavior, limiting cases (zero, infinity, equilibrium), and conservation/invariance laws.
+- **Graphical & Analytical Intuition:** Translate word statements into labeled diagrams, free-body/flow charts, and coordinate graphs.
+
+### 3. Step-by-Step Exam Solving Protocol
+1. **Extract Givens & Standardize Units:** Convert all quantities into consistent SI / board-standard units before substituting.
+2. **Declare the Governing Law Explicitly:** Examiners award explicit step-marking credit for stating the theorem, identity, or law first.
+3. **Solve Symbolically Before Plugging Numbers:** Simplifying algebraically catches sign errors and cancels redundant factors.
+4. **Verify Limiting Cases & Box the Final Answer:** Check sign, magnitude, and units.
+
+### 4. High-Probability Upcoming Exam Questions
+- **Concept Check (2 Marks):** Explain a boundary or limiting case of ${chapterTitle} and why naive intuition fails.
+- **Structured Derivation (4 Marks):** Derive the primary relationship from first principles and state two validity conditions.
+- **Applied Synthesis (6 Marks):** Multi-step real-world problem combining ${chapterTitle} with adjacent syllabus units.
+
+*Tip: Connect a free Gemini or Groq key in Settings for bespoke line-by-line problem sets on any regional edition.*`;
+
+    return NextResponse.json({
+      status: 'ok',
+      provider: 'Lyceum Global Curriculum Engine',
+      breakdown: deterministic,
+    });
+  }
+
+  // Global Past & Upcoming 2026-2027 Predicted Exam Paper Generator (v30)
+  if (pathStr === 'exams/generate' || pathStr.endsWith('/exams/generate')) {
+    const country = String(bodyJson?.country || 'Global').trim();
+    const board = String(bodyJson?.board || 'National Board').trim();
+    const officialExam = String(bodyJson?.officialExam || 'Board Examination').trim();
+    const subject = String(bodyJson?.subject || 'Physics').trim();
+    const yearLabel = String(bodyJson?.yearLabel || '2027 Predicted').trim();
+    const focusTopic = String(bodyJson?.focusTopic || 'Full Syllabus').trim();
+
+    const userGemini = request.headers.get('x-gemini-key') || undefined;
+    const userGroq = request.headers.get('x-groq-key') || undefined;
+
+    try {
+      const ai = await callRealLLM({
+        systemPrompt:
+          'You are a Chief National Board Examiner. Generate a complete, rigorous, zero-emoji Markdown exam paper with Section A (4 MCQs), Section B (2 Short Analytical questions), Section C (1 Long Case-Study Derivation), and a separate Official Step-Marking Answer Key at the bottom.',
+        prompt: `Generate a ${yearLabel} examination paper for:\nCountry: ${country}\nBoard: ${board} (${officialExam})\nSubject: ${subject}\nFocus Chapters: ${focusTopic}`,
+        geminiKey: userGemini,
+        groqKey: userGroq,
+        maxTokens: 1600,
+      });
+      if (ai?.text && ai.text.trim().length > 100) {
+        return NextResponse.json({
+          status: 'ok',
+          provider: ai.provider,
+          paper: stripPictographicEmojis(ai.text),
+        });
+      }
+    } catch {}
+
+    const paperMd = `## ${country} · ${officialExam} — ${subject} (${yearLabel})
+**Board:** ${board} · **Focus:** ${focusTopic} · **Time Allowed:** 60 Minutes · **Maximum Marks:** 30
+
+---
+
+### Section A · Objective Concept Checks (4 x 2 = 8 Marks)
+1. **Dimensional & Limiting Consistency:** Which physical or mathematical invariant remains unchanged under an ideal isolated transformation in **${focusTopic}**?
+   - A) Total conserved system invariant  |  B) Arbitrary coordinate origin  |  C) Non-conservative loss term  |  D) Discontinuous boundary impulse
+2. **Rate-of-Change Sensitivity:** When the primary control parameter in **${focusTopic}** doubles while all other variables stay fixed, how does the quadratic response quantity scale?
+   - A) Halves (0.5x)  |  B) Remains constant (1x)  |  C) Doubles (2x)  |  D) Quadruples (4x)
+3. **Examiner Graph Interpretation:** The slope of the tangent line on a state-evolution plot for **${focusTopic}** represents:
+   - A) Instantaneous rate of change  |  B) Cumulative area integral  |  C) Constant offset error  |  D) Dimensionless ratio
+4. **Validity Condition:** Which assumption is strictly required for standard linear approximations in **${focusTopic}**?
+   - A) Small perturbations near equilibrium  |  B) Infinite dissipation  |  C) Zero initial state  |  D) Discontinuous step inputs
+
+---
+
+### Section B · Short Analytical Problems (2 x 5 = 10 Marks)
+5. **First-Principles Derivation (5 Marks):** Starting from the fundamental law of **${focusTopic}** in the **${board}** syllabus, derive the governing relationship and clearly state two conditions under which the equation breaks down.
+6. **Comparative Analysis (5 Marks):** Contrast two competing mechanisms or regimes within **${focusTopic}**. Include one labeled equation, unit analysis, and one real-world engineering or scientific application.
+
+---
+
+### Section C · Long Synthesis & Case Study (1 x 12 = 12 Marks)
+7. **Board Distinction Problem (12 Marks):** A multi-stage system governed by **${focusTopic}** transitions from initial state S_1 to equilibrium state S_2:
+   - **(a) [4 Marks]** Formulate the exact governing equations and boundary conditions.
+   - **(b) [4 Marks]** Compute the intermediate critical value and sketch/describe the system curve.
+   - **(c) [4 Marks]** Evaluate how introducing a 20% real-world loss or perturbation shifts the final equilibrium.
+
+---
+
+### Official Examiner Step-Marking Key
+- **Section A Answers:** **1. A** (conservation law) · **2. D** (quadratic scaling: 2^2 = 4x) · **3. A** (derivative = tangent slope) · **4. A** (linearization near equilibrium).
+- **Section B Rubric:** 2 marks governing law + notation, 2 marks logical derivation steps, 1 mark explicit validity conditions & units.
+- **Section C Rubric:** Award partial step credit independently across parts (a), (b), and (c); box final answers with units.`;
+
+    return NextResponse.json({
+      status: 'ok',
+      provider: 'Lyceum Global Exam Blueprint Engine',
+      paper: paperMd,
+    });
+  }
+
   // Universal Fallback
   return NextResponse.json({
     status: 'ok',
@@ -1172,6 +1333,10 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
     pathStr.endsWith('/tutor/chat') ||
     pathStr === 'tutor/feynman' ||
     pathStr.endsWith('/tutor/feynman') ||
+    pathStr === 'syllabus/breakdown' ||
+    pathStr.endsWith('/syllabus/breakdown') ||
+    pathStr === 'exams/generate' ||
+    pathStr.endsWith('/exams/generate') ||
     pathStr === 'practice/generate' ||
     pathStr.endsWith('/practice/generate')
   ) {
