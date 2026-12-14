@@ -3473,13 +3473,24 @@ input[type="range"] {
 
 /* Frosted matte surfaces when a calm study wallpaper is active */
 html[data-lyceum-wallpaper="on"] .sidebar {
-  background: color-mix(in srgb, var(--ly-color-bg-subtle) 82%, transparent) !important;
-  backdrop-filter: blur(18px) !important;
+  background: color-mix(in srgb, var(--ly-color-bg-subtle) 62%, transparent) !important;
+  backdrop-filter: blur(20px) saturate(110%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(110%) !important;
 }
 html[data-lyceum-wallpaper="on"] .card,
-html[data-lyceum-wallpaper="on"] .action-card {
-  background: color-mix(in srgb, var(--ly-color-surface-default) 84%, transparent) !important;
-  backdrop-filter: blur(14px) !important;
+html[data-lyceum-wallpaper="on"] .action-card,
+html[data-lyceum-wallpaper="on"] .topic,
+html[data-lyceum-wallpaper="on"] .resource,
+html[data-lyceum-wallpaper="on"] .state,
+html[data-lyceum-wallpaper="on"] .rich-empty,
+html[data-lyceum-wallpaper="on"] .hero {
+  background: color-mix(in srgb, var(--ly-color-surface-default) 58%, transparent) !important;
+  backdrop-filter: blur(16px) saturate(110%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(110%) !important;
+}
+html[data-lyceum-wallpaper="on"] .mobile-nav {
+  background: color-mix(in srgb, var(--ly-color-bg-subtle) 70%, transparent) !important;
+  backdrop-filter: blur(18px) !important;
 }
 
 /* ==========================================================================

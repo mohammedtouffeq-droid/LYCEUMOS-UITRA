@@ -11,6 +11,7 @@ import {
 } from '../../lib/theme';
 import {useShell} from '../../lib/shell';
 import {exportFullWorkspaceBackup, importFullWorkspaceBackup} from '../../lib/workspaceBackup';
+import {WP_DIM_KEY, WP_DIM_EVENT} from '../../components/SpaceBackground';
 
 export default function SettingsPage() {
   const {theme, setTheme, wallpaper, setWallpaper, wallpaperIntensity, setWallpaperIntensity} = useTheme();
@@ -20,6 +21,23 @@ export default function SettingsPage() {
   const [groqKey, setGroqKey] = useState<string>('');
   const [savedNotice, setSavedNotice] = useState<string>('');
   const [backupNotice, setBackupNotice] = useState<string>('');
+  const [wpDim, setWpDim] = useState<number>(-1);
+
+  function applyDim(v: number) {
+    setWpDim(v);
+    try {
+      localStorage.setItem(WP_DIM_KEY, String(v));
+      window.dispatchEvent(new Event(WP_DIM_EVENT));
+    } catch {}
+  }
+
+  function resetDim() {
+    setWpDim(-1);
+    try {
+      localStorage.removeItem(WP_DIM_KEY);
+      window.dispatchEvent(new Event(WP_DIM_EVENT));
+    } catch {}
+  }
 
   useEffect(() => {
     try {
@@ -123,7 +141,23 @@ export default function SettingsPage() {
             </p>
           </div>
           {wallpaper !== 'none' && (
-            <div style={{display: 'flex', gap: 4, alignItems: 'center'}}>
+            <div style={{display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap'}}>
+              <label style={{display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5}}>
+                <span>Dim</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={0.8}
+                  step={0.02}
+                  aria-label="Wallpaper dim strength"
+                  value={wpDim < 0 ? 0.3 : wpDim}
+                  onChange={e => applyDim(Number(e.target.value))}
+                  style={{width: 110}}
+                />
+                <button type="button" className="btn btn-ghost" style={{padding: '3px 8px', fontSize: 10.5}} onClick={resetDim}>
+                  Auto
+                </button>
+              </label>
               {(['subtle', 'balanced', 'immersive'] as WallpaperIntensity[]).map(lvl => (
                 <button
                   key={lvl}

@@ -1,24 +1,58 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTheme, WALLPAPERS } from '../lib/theme';
+
+export const WP_DIM_KEY = 'lyceum_wallpaper_dim_v33';
+export const WP_DIM_EVENT = 'lyceum-wallpaper-dim';
 
 export default function SpaceBackground() {
   const { wallpaper, wallpaperIntensity, isLight } = useTheme();
   const cfg = WALLPAPERS.find(w => w.id === wallpaper) || WALLPAPERS[0];
+  const [userDim, setUserDim] = useState<number | null>(null);
+  const [imgFailed, setImgFailed] = useState(false);
 
+  useEffect(() => {
+    function read() {
+      try {
+        const raw = localStorage.getItem(WP_DIM_KEY);
+        setUserDim(raw === null ? null : Math.max(0, Math.min(0.85, Number(raw))));
+      } catch {}
+    }
+    read();
+    window.addEventListener(WP_DIM_EVENT, read);
+    return () => window.removeEventListener(WP_DIM_EVENT, read);
+  }, []);
+
+  useEffect(() => {
+    setImgFailed(false);
+    if (!cfg.image || typeof window === 'undefined') return;
+    const probe = new Image();
+    probe.onerror = () => setImgFailed(true);
+    probe.src = cfg.image;
+  }, [cfg.image]);
+
+  // PRO: photo is shown at (near) full strength; legibility comes from frosted cards + a soft edge vignette,
+  // never from burying the picture under a heavy dark veil.
   const photoOpacity =
     wallpaperIntensity === 'subtle'
       ? isLight
-        ? 0.14
-        : 0.24
+        ? 0.32
+        : 0.5
       : wallpaperIntensity === 'immersive'
       ? isLight
-        ? 0.34
-        : 0.56
+        ? 0.78
+        : 1
       : isLight
-      ? 0.22
-      : 0.38;
+      ? 0.55
+      : 0.85;
+
+  const defaultDim = wallpaperIntensity === 'subtle' ? 0.55 : wallpaperIntensity === 'immersive' ? 0.22 : 0.36;
+  const dim = userDim ?? defaultDim;
+
+  // Some source photos are very dark (library mean luma ~17/255); lift them so they are actually visible.
+  const BRIGHT_BOOST: Record<string, number> = { library: 2.6, observatory: 2.2, rain: 1.6, alpine: 1.15, zen: 1 };
+  const boost = BRIGHT_BOOST[wallpaper] ?? 1;
 
   const starOpacity =
     wallpaperIntensity === 'subtle' ? 0.38 : wallpaperIntensity === 'immersive' ? 0.85 : 0.62;
@@ -52,10 +86,15 @@ export default function SpaceBackground() {
             backgroundPosition: 'center',
             backgroundRepeat: 'no-repeat',
             opacity: photoOpacity,
-            filter: isLight ? 'grayscale(0.95) brightness(1.35) contrast(0.9)' : 'grayscale(0.35) contrast(1.04)',
+            filter: isLight
+              ? `grayscale(0.7) brightness(${(1.25 * Math.min(boost, 1.6)).toFixed(2)}) contrast(0.95)`
+              : `grayscale(0.2) contrast(1.06) brightness(${(1.04 * boost).toFixed(2)})`,
             transition: 'opacity 0.4s ease, background-image 0.4s ease',
           }}
         />
+      )}
+      {cfg.image && imgFailed && (
+        <div style={{ position: 'absolute', inset: 0, background: cfg.previewBg, opacity: 0.9 }} />
       )}
 
       {/* 3. Architectural Fibonacci Blueprint Drafting Surface */}
@@ -96,8 +135,8 @@ export default function SpaceBackground() {
             position: 'absolute',
             inset: 0,
             background: isLight
-              ? 'radial-gradient(ellipse 85% 65% at 50% 35%, rgba(250,250,250,0.45), rgba(250,250,250,0.82))'
-              : 'radial-gradient(ellipse 85% 65% at 50% 35%, rgba(9,9,11,0.28), rgba(9,9,11,0.72))',
+              ? `radial-gradient(ellipse 90% 75% at 50% 40%, rgba(250,250,250,${(dim * 0.25).toFixed(3)}), rgba(250,250,250,${Math.min(0.9, dim * 1.15).toFixed(3)}))`
+              : `radial-gradient(ellipse 90% 75% at 50% 40%, rgba(9,9,11,${(dim * 0.2).toFixed(3)}), rgba(9,9,11,${Math.min(0.9, dim * 1.15).toFixed(3)}))`,
           }}
         />
       )}
