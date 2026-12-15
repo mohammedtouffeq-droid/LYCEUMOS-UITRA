@@ -1,37 +1,15 @@
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
-import { Plus_Jakarta_Sans, Instrument_Serif, JetBrains_Mono } from 'next/font/google';
 import Shell from '../components/Shell';
 import OfflineSyncBootstrap from '../components/OfflineSyncBootstrap';
 import { I18nProvider } from '../i18n';
 import { ThemeProvider } from '../lib/theme';
 import { LiveRegionProvider } from '../lib/accessibility';
 
-const fontSans = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-sans',
-  display: 'swap',
-});
-
-const fontSerif = Instrument_Serif({
-  subsets: ['latin'],
-  weight: ['400'],
-  style: ['normal', 'italic'],
-  variable: '--font-serif',
-  display: 'swap',
-});
-
-const fontMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-mono',
-  display: 'swap',
-});
-
 export const metadata: Metadata = {
-  title: 'Lyceum OS — The Global Unified Learning Sanctuary',
-  description: 'Lyceum OS — Master STEM, Computer Science, and Competitive Exams with CoderX Ultra, 60fps STEM Visual Labs, AI Tutor, Study Roadmaps, and Focus Soundscapes.',
+  title: 'Lyceum OS — Global Study Rooms, Video Doubts & Unified Learning Sanctuary',
+  description:
+    'Lyceum OS — Real-time multi-user Study Rooms, 60-second Video Doubt Clinics, Institute Batches, CoderX Ultra, 60fps STEM Labs, and Global Curricula.',
 };
 
 export const viewport: Viewport = {
@@ -44,6 +22,16 @@ export const viewport: Viewport = {
 
 const swBootstrapScript = `
 if (typeof window !== "undefined") {
+  window.addEventListener("load", function() {
+    setTimeout(function() {
+      try {
+        var gf = document.createElement("link");
+        gf.rel = "stylesheet";
+        gf.href = "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap";
+        document.head.appendChild(gf);
+      } catch (e) {}
+    }, 600);
+  });
   if ("caches" in window) {
     caches.keys().then(function(keys) {
       keys.forEach(function(k) {
@@ -67,7 +55,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       data-lyceum-theme="midnight"
-      className={`${fontSans.variable} ${fontSerif.variable} ${fontMono.variable}`}
     >
       <body>
         <I18nProvider>

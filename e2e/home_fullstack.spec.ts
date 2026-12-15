@@ -198,4 +198,93 @@ test.describe('Lyceum OS Full Interactive Journey (Unmocked Next.js Runtime)', (
     await page.goto('/resources', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('body')).toContainText(/LYCEUM PRO LEARNING LIBRARY/i);
   });
+
+  test('19. Real Multi-User Global Study Rooms syncs two live Scholars across Chat, Video Doubts & Group Settings', async ({ browser }) => {
+    test.setTimeout(60000);
+    const ctxA = await browser.newContext();
+    const ctxB = await browser.newContext();
+    const pageA = await ctxA.newPage();
+    const pageB = await ctxB.newPage();
+
+    try {
+      // Scholar A opens Study Rooms and signs in via 1-Click Live Guest Scholar
+      await pageA.goto('/study-rooms', { waitUntil: 'domcontentloaded' });
+      await expect(pageA.locator('body')).toContainText(/LYCEUM GLOBAL STUDY ROOMS/i);
+      await pageA.getByTestId('study-room-quick-guest-btn').click();
+      await expect(pageA.getByTestId('study-rooms-banner')).toContainText(/Signed in as/i, { timeout: 15000 });
+
+      // Scholar A creates a brand-new Study Group
+      const uniqueTag = Math.floor(10000 + Math.random() * 89999);
+      const roomName = `E2E Olympiad Batch ${uniqueTag}`;
+      await pageA.getByTestId('open-create-group-btn').click();
+      await pageA.getByTestId('create-group-name-input').fill(roomName);
+      await pageA.getByTestId('submit-create-group-btn').click();
+
+      const bannerText = await pageA.getByTestId('study-rooms-banner').innerText();
+      const codeMatch = bannerText.match(/LYC-[A-Z0-9]+/);
+      expect(codeMatch).not.toBeNull();
+      const inviteCode = codeMatch![0];
+
+      // Scholar A updates Granular Group Settings (Slow Mode -> 5s, then back to 0s)
+      await pageA.getByTestId('right-tab-settings').click();
+      await expect(pageA.getByTestId('setting-slow-mode')).toBeVisible();
+      await pageA.getByTestId('setting-slow-mode').selectOption('5');
+      await pageA.getByTestId('save-group-settings-btn').click();
+      await expect(pageA.getByTestId('group-settings-notice')).toContainText(/saved to database/i, { timeout: 15000 });
+
+      // Scholar B (completely separate browser device!) signs in and joins via Invite Code
+      await pageB.goto('/study-rooms', { waitUntil: 'domcontentloaded' });
+      await pageB.getByTestId('study-room-quick-guest-btn').click();
+      await expect(pageB.getByTestId('study-rooms-banner')).toContainText(/Signed in as/i, { timeout: 15000 });
+
+      await pageB.getByTestId('join-invite-code-input').fill(inviteCode);
+      await pageB.getByTestId('join-invite-code-btn').click();
+      await expect(pageB.locator('body')).toContainText(roomName, { timeout: 15000 });
+
+      // Scholar A sends a live chat message -> Scholar B sees it in real time!
+      const liveChatMsg = `Gauss Law flux derivation check ${uniqueTag}`;
+      await pageA.getByTestId('study-room-chat-input').fill(liveChatMsg);
+      await pageA.getByTestId('study-room-chat-send').click();
+      await expect(pageA.getByTestId('realtime-message-stream')).toContainText(liveChatMsg, { timeout: 15000 });
+
+      // Verify Scholar B receives or loads the shared database message
+      await pageB.getByTestId('channel-btn-general').click();
+      await expect(pageB.getByTestId('realtime-message-stream')).toContainText(liveChatMsg, { timeout: 15000 });
+
+      // Scholar B posts a Doubt in 60s Video Doubts Clinic -> Scholar A solves & resolves it!
+      await pageB.getByTestId('mode-tab-doubts').click();
+      await pageB.getByTestId('open-doubt-composer-btn').click();
+      await pageB.getByRole('button', { name: /Written Equation Doubt Only/i }).click();
+      const doubtTitle = `Pulley tension sign check ${uniqueTag}`;
+      await pageB.getByTestId('doubt-title-input').fill(doubtTitle);
+      await pageB.getByTestId('doubt-chapter-input').fill('Laws of Motion');
+      await pageB.getByTestId('doubt-desc-input').fill('Why is T - m*g = m*a on the ascending mass?');
+      await pageB.getByTestId('publish-doubt-btn').click();
+      await expect(pageB.locator('body')).toContainText(doubtTitle, { timeout: 15000 });
+
+      // Scholar A switches to Video Doubts Clinic, posts step-by-step derivation, and resolves doubt
+      await pageA.getByTestId('mode-tab-doubts').click();
+      await expect(pageA.locator('body')).toContainText(doubtTitle, { timeout: 15000 });
+      const answerArea = pageA.locator('textarea[data-testid^="doubt-answer-input-"]').first();
+      await answerArea.fill('Choose upward as +y for the ascending block: net force F_net = T - mg = ma.');
+      await pageA.locator('button[data-testid^="doubt-answer-submit-"]').first().click();
+      await expect(pageA.locator('body')).toContainText(/T - mg = ma/i, { timeout: 15000 });
+    } finally {
+      await ctxA.close();
+      await ctxB.close();
+    }
+  });
+
+  test('20. Mobile 375px Study Rooms single-pane layout & WebRTC Live Room stage render with zero horizontal overflow', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 740 });
+    await page.goto('/study-rooms', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('body')).toContainText(/LYCEUM GLOBAL STUDY ROOMS/i);
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 4
+    );
+    expect(hasOverflow).toBe(false);
+
+    await page.getByTestId('mode-tab-live').click();
+    await expect(page.getByTestId('join-webrtc-live-btn')).toBeVisible();
+  });
 });

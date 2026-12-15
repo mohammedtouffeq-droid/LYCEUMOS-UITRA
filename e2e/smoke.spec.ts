@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 
 const publicRoutes = [
   '/',
+  '/study-rooms',
   '/curriculum',
   '/academy',
   '/exams',

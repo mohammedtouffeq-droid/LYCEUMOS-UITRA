@@ -60,8 +60,9 @@ export const DEFAULT_NAV_GROUPS: NavigationGroup[] = [
     labelKey: 'nav.groupConnect',
     labelOverride: 'Live & Schools',
     items: [
+      {href: '/study-rooms', labelKey: 'nav.studyRooms', labelOverride: 'Global Study Rooms', icon: 'users'},
       {href: '/live-class', labelKey: 'nav.studyRooms', labelOverride: 'Live Classrooms', icon: 'video'},
-      {href: '/community', labelKey: 'nav.social', labelOverride: 'Friends & Study Groups', icon: 'users'},
+      {href: '/community', labelKey: 'nav.social', labelOverride: 'Peer Progress Charts', icon: 'network'},
       {href: '/school-admin', labelKey: 'nav.teacher', labelOverride: 'School & Teacher Admin', icon: 'cap'},
       {href: '/parent', labelKey: 'nav.parent', labelOverride: 'Parent & Family Portal', icon: 'heart'},
     ],

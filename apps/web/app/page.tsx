@@ -44,6 +44,12 @@ const DEFAULT_GOALS: StudyGoal[] = [
 
 const STUDIOS = [
   {
+    href: '/study-rooms',
+    tag: '00 · LIVE MULTI-USER',
+    title: 'Global Study Rooms & 60s Video Doubts',
+    desc: 'Real-time multi-channel study batches, 60-second camera/screen doubt clinics, institute governance, granular group settings & WebRTC live rooms.',
+  },
+  {
     href: '/curriculum',
     tag: '01 · WORLD ATLAS',
     title: 'Global Syllabus & Books',

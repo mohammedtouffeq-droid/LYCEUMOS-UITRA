@@ -3,14 +3,26 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { computeCurrentStreak, loadMasteryState } from '../../lib/masteryStore';
+import {
+  deleteMyScholarAccount,
+  fetchCurrentScholar,
+  signOutScholar,
+  updateMyPrivacyAndProfile,
+  type ScholarProfile,
+} from '../../lib/supabaseStudyRooms';
 
 export default function AccountPage() {
+  const [scholar, setScholar] = useState<ScholarProfile | null>(null);
   const [name, setName] = useState('Scholar');
   const [username, setUsername] = useState('scholar_pioneer');
   const [track, setTrack] = useState('STEM · Computer Science & Engineering');
   const [goalExam, setGoalExam] = useState('Board Exams / JEE / Olympiad');
+  const [bio, setBio] = useState('');
+  const [isMinor, setIsMinor] = useState(true);
+  const [allowNonFriendDms, setAllowNonFriendDms] = useState(false);
   const [savedMsg, setSavedMsg] = useState('');
   const [signedIn, setSignedIn] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const [stats, setStats] = useState({
     streak: 0,
@@ -39,6 +51,19 @@ export default function AccountPage() {
       if (gx) setGoalExam(gx);
     } catch {}
 
+    fetchCurrentScholar().then(me => {
+      if (me) {
+        setScholar(me);
+        setSignedIn(true);
+        setName(me.display_name);
+        setUsername(me.username);
+        if (me.country_board) setTrack(me.country_board);
+        setBio(me.bio || '');
+        setIsMinor(Boolean(me.is_minor));
+        setAllowNonFriendDms(Boolean(me.allow_non_friend_dms));
+      }
+    });
+
     const m = loadMasteryState();
     let chapters = 0;
     let scans = 0;
@@ -65,22 +90,45 @@ export default function AccountPage() {
     });
   }, []);
 
-  function saveProfile(e: React.FormEvent) {
+  async function saveProfile(e: React.FormEvent) {
     e.preventDefault();
     try {
       localStorage.setItem('lyceum_display_name', name.trim() || 'Scholar');
       localStorage.setItem('lyceum_username', username.trim().replace(/^@/, '') || 'scholar');
       localStorage.setItem('lyceum_academic_track', track.trim());
       localStorage.setItem('lyceum_goal_exam', goalExam.trim());
-      setSavedMsg('Scholar profile saved locally.');
-      setTimeout(() => setSavedMsg(''), 2200);
-    } catch {}
+      if (scholar) {
+        const updated = await updateMyPrivacyAndProfile({
+          display_name: name.trim() || scholar.display_name,
+          country_board: track.trim(),
+          bio: bio.trim(),
+          is_minor: isMinor,
+          allow_non_friend_dms: isMinor ? false : allowNonFriendDms,
+        });
+        if (updated) setScholar(updated);
+        setSavedMsg('Cloud Scholar Profile & Privacy Shield synced.');
+      } else {
+        setSavedMsg('Scholar profile saved locally.');
+      }
+      setTimeout(() => setSavedMsg(''), 2600);
+    } catch (err: any) {
+      setSavedMsg(err?.message || 'Could not update cloud profile.');
+    }
   }
 
   function exportPortfolio() {
     const payload = {
       exportedAt: new Date().toISOString(),
-      scholar: { name, username, track, goalExam },
+      scholar: {
+        id: scholar?.id || null,
+        name,
+        username,
+        role: scholar?.account_role || 'student',
+        track,
+        goalExam,
+        isMinor,
+        allowNonFriendDms: isMinor ? false : allowNonFriendDms,
+      },
       mastery: loadMasteryState(),
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -93,24 +141,34 @@ export default function AccountPage() {
   }
 
   function signOut() {
-    try {
-      localStorage.removeItem('lyceum_token');
-      localStorage.removeItem('lyceum_username');
-      localStorage.removeItem('lyceum_user');
-    } catch {}
+    signOutScholar();
+    setScholar(null);
     setSignedIn(false);
     setSavedMsg('Signed out cleanly.');
   }
 
-  const initials = name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map(w => w[0].toUpperCase())
-    .join('') || 'LY';
+  async function handleDeleteAccount() {
+    try {
+      await deleteMyScholarAccount();
+      setScholar(null);
+      setSignedIn(false);
+      setConfirmDelete(false);
+      setSavedMsg('Your cloud Scholar account and sessions have been permanently deleted.');
+    } catch (err: any) {
+      setSavedMsg(err?.message || 'Unable to delete account.');
+    }
+  }
+
+  const initials =
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map(w => w[0].toUpperCase())
+      .join('') || 'LY';
 
   return (
-    <div style={{ maxWidth: 820, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 18 }}>
+    <div style={{ maxWidth: 840, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 18 }}>
       {/* Scholar Identity Banner */}
       <section className="card" style={{ padding: 24, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
@@ -132,8 +190,13 @@ export default function AccountPage() {
             {initials}
           </div>
           <div>
-            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
-              LYCEUM SCHOLAR IDENTITY
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
+                LYCEUM SCHOLAR IDENTITY
+              </span>
+              <span className="badge" style={{ fontSize: 9.5, textTransform: 'uppercase' }}>
+                {scholar ? `CLOUD VERIFIED · ${scholar.account_role}` : 'LOCAL GUEST'}
+              </span>
             </div>
             <h2 style={{ fontSize: 22, fontWeight: 700, margin: '3px 0 2px' }}>{name}</h2>
             <div style={{ fontSize: 12.5, color: 'var(--ly-color-text-secondary)', fontFamily: 'var(--ly-font-family-mono)' }}>
@@ -143,9 +206,12 @@ export default function AccountPage() {
         </div>
 
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <Link href="/study-rooms" className="btn btn-primary" style={{ padding: '7px 14px', fontSize: 12, textDecoration: 'none' }}>
+            Open Study Rooms
+          </Link>
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-ghost"
             style={{ padding: '7px 14px', fontSize: 12 }}
             onClick={() => typeof window !== 'undefined' && window.print()}
           >
@@ -185,10 +251,10 @@ export default function AccountPage() {
         ))}
       </div>
 
-      {/* Scholar Profile Editor */}
+      {/* Scholar Profile & Minor Safety Shield Editor */}
       <form onSubmit={saveProfile} className="card" style={{ padding: 22, display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
-          PROFILE &amp; ACADEMIC TARGETS
+          PROFILE, ACADEMIC TARGETS &amp; STUDY ROOM SAFETY SHIELD
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12 }}>
@@ -198,10 +264,10 @@ export default function AccountPage() {
           </label>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5 }}>
             <span>Handle</span>
-            <input className="input" value={username} onChange={e => setUsername(e.target.value)} style={{ padding: '9px 12px', borderRadius: 9 }} />
+            <input className="input" value={username} onChange={e => setUsername(e.target.value)} disabled={Boolean(scholar)} style={{ padding: '9px 12px', borderRadius: 9 }} />
           </label>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5 }}>
-            <span>Primary Academic Track</span>
+            <span>Country / Board &amp; Academic Track</span>
             <input className="input" value={track} onChange={e => setTrack(e.target.value)} style={{ padding: '9px 12px', borderRadius: 9 }} />
           </label>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5 }}>
@@ -210,18 +276,97 @@ export default function AccountPage() {
           </label>
         </div>
 
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5 }}>
+          <span>Academic Bio (Visible in Study Rooms)</span>
+          <input
+            className="input"
+            value={bio}
+            onChange={e => setBio(e.target.value)}
+            placeholder="e.g. Grade 11 JEE & Olympiad Physics Scholar"
+            style={{ padding: '9px 12px', borderRadius: 9 }}
+          />
+        </label>
+
+        {/* Minor & DM Safety Controls */}
+        <div
+          style={{
+            padding: 14,
+            borderRadius: 10,
+            background: 'var(--ly-color-surface-inset)',
+            border: '1px solid var(--ly-color-border-subtle)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 10,
+          }}
+        >
+          <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
+            STUDENT PRIVACY &amp; DIRECT MESSAGE CONTROLS
+          </div>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12.5, cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={isMinor}
+              onChange={e => {
+                setIsMinor(e.target.checked);
+                if (e.target.checked) setAllowNonFriendDms(false);
+              }}
+            />
+            <span>
+              <strong>Under-18 Minor Protection Mode:</strong> Automatically disables unsolicited Direct Messages from non-friends and enables strict group content protection.
+            </span>
+          </label>
+
+          <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12.5, opacity: isMinor ? 0.55 : 1, cursor: isMinor ? 'not-allowed' : 'pointer' }}>
+            <input
+              type="checkbox"
+              disabled={isMinor}
+              checked={!isMinor && allowNonFriendDms}
+              onChange={e => setAllowNonFriendDms(e.target.checked)}
+            />
+            <span>Allow Direct Messages from verified Study Room classmates outside my Friend Circle (18+ accounts only).</span>
+          </label>
+        </div>
+
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
           <span style={{ fontSize: 12.5, color: 'var(--ly-color-text-secondary)' }}>{savedMsg}</span>
           <div style={{ display: 'flex', gap: 8 }}>
             <Link href="/settings" className="btn btn-ghost" style={{ padding: '8px 14px', fontSize: 12.5 }}>
-              Themes &amp; API Keys
+              Themes &amp; Wallpapers
             </Link>
             <button type="submit" className="btn btn-primary" style={{ padding: '8px 18px', fontSize: 12.5 }}>
-              Save Profile
+              Save Profile &amp; Safety Settings
             </button>
           </div>
         </div>
       </form>
+
+      {/* Account Deletion Compliance Card */}
+      {scholar && (
+        <section className="card" style={{ padding: 18, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+          <div>
+            <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
+              DATA SOVEREIGNTY &amp; ACCOUNT DELETION
+            </div>
+            <div style={{ fontSize: 12.5, color: 'var(--ly-color-text-secondary)', marginTop: 3 }}>
+              Permanently remove your cloud Scholar profile, credentials, and active sessions from Lyceum Study Rooms.
+            </div>
+          </div>
+          {!confirmDelete ? (
+            <button type="button" className="btn btn-ghost" style={{ padding: '7px 14px', fontSize: 12 }} onClick={() => setConfirmDelete(true)}>
+              Delete Cloud Account
+            </button>
+          ) : (
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button type="button" className="btn btn-primary" style={{ padding: '7px 14px', fontSize: 12 }} onClick={handleDeleteAccount}>
+                Confirm Permanent Deletion
+              </button>
+              <button type="button" className="btn btn-ghost" style={{ padding: '7px 12px', fontSize: 12 }} onClick={() => setConfirmDelete(false)}>
+                Cancel
+              </button>
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }

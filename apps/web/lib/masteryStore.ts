@@ -39,7 +39,11 @@ export interface ActivityEvent {
     | 'Parent Hub'
     | 'Open Faculty'
     | 'Blurting Lab'
-    | 'Oral Examiner';
+    | 'Oral Examiner'
+    | 'Study Rooms'
+    | 'Video Doubts'
+    | 'Doubt Clinic'
+    | 'Live Study Room';
   summary: string;
   timestamp: string;
 }

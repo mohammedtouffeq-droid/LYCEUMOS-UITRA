@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { logStudyActivity } from '../../lib/masteryStore';
 import { downloadTextFile } from '../../lib/workspaceBackup';
 
@@ -871,6 +872,13 @@ export default function LiveClassroomsPage() {
             </p>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <Link
+              href="/study-rooms"
+              className="btn btn-ghost"
+              style={{ padding: '10px 16px', fontSize: 13, textDecoration: 'none' }}
+            >
+              Open Multi-User WebRTC Study Rooms
+            </Link>
             <button
               type="button"
               className="btn btn-primary"

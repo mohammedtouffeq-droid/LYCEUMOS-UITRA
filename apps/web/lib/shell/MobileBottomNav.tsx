@@ -16,9 +16,9 @@ export interface MobileNavItem {
 
 export const DEFAULT_MOBILE_NAV_ITEMS: MobileNavItem[] = [
   {href: '/', label: 'Home', icon: 'home'},
+  {href: '/study-rooms', label: 'Rooms', icon: 'users'},
   {href: '/curriculum', label: 'Syllabus', icon: 'book'},
   {href: '/academy', label: 'Academy', icon: 'cap'},
-  {href: '/blurting', label: 'Blurt', icon: 'layers'},
   {href: '/tutor', label: 'AI Tutor', icon: 'sparkles'},
 ];
 

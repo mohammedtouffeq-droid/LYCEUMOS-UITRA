@@ -1,645 +1,1263 @@
 'use client';
 
-import React, { useEffect, useState, useRef } from 'react';
-import { useRouter } from 'next/navigation';
-import { api } from '../../lib/api';
-import Icon from '../../components/Icons';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import {
+  connectStudyRoomRealtime,
+  createChannel,
+  createStudyGroup,
+  deleteRoomMessage,
+  ensureQuickGuestScholar,
+  fetchCurrentScholar,
+  joinGroupByCodeOrId,
+  listChannelMessages,
+  listChannels,
+  listGroupMembers,
+  listInstitutes,
+  listStudyGroups,
+  sendChannelMessage,
+  submitReport,
+  toggleMessagePin,
+  toggleMessageReaction,
+  type GroupChannelRecord,
+  type GroupMemberRecord,
+  type GroupRole,
+  type InstituteRecord,
+  type OnlinePresencePeer,
+  type ReactionRecord,
+  type RoomMessageRecord,
+  type ScholarProfile,
+  type StudyGroupRecord,
+} from '../../lib/supabaseStudyRooms';
+import GroupSettingsAndModeration from '../../components/study-rooms/GroupSettingsAndModeration';
+import VideoDoubtStudio from '../../components/study-rooms/VideoDoubtStudio';
+import WebRTCLiveRoom from '../../components/study-rooms/WebRTCLiveRoom';
+import { logStudyActivity } from '../../lib/masteryStore';
 
-interface StudyRoom {
-  id: number;
-  topic: string;
-  title: string;
-  member_count: number;
-  created_by: string;
-  joined: boolean;
-  created_at?: string;
-}
+const REACTION_CODES: Array<ReactionRecord['reaction_code']> = ['+1', 'SOLVED', 'INSIGHT', 'VERIFY', 'THANKS'];
 
-interface RoomMessage {
-  id: number;
-  room_id: number;
-  user_id: string;
-  sender_name?: string;
-  message: string;
-  created_at: string;
-}
+export default function StudyRoomsHubPage() {
+  const [me, setMe] = useState<ScholarProfile | null>(null);
+  const [institutes, setInstitutes] = useState<InstituteRecord[]>([]);
+  const [selectedInstituteId, setSelectedInstituteId] = useState<string>('all');
+  const [groups, setGroups] = useState<StudyGroupRecord[]>([]);
+  const [activeGroupId, setActiveGroupId] = useState<string>('');
+  const [channels, setChannels] = useState<GroupChannelRecord[]>([]);
+  const [activeChannelId, setActiveChannelId] = useState<string>('');
+  const [members, setMembers] = useState<GroupMemberRecord[]>([]);
+  const [messages, setMessages] = useState<RoomMessageRecord[]>([]);
+  const [reactions, setReactions] = useState<ReactionRecord[]>([]);
 
-export default function StudyRoomsPage() {
-  const router = useRouter();
-  const [rooms, setRooms] = useState<StudyRoom[]>([]);
-  const [topicFilter, setTopicFilter] = useState('');
-  const [selectedRoom, setSelectedRoom] = useState<StudyRoom | null>(null);
-  const [messages, setMessages] = useState<RoomMessage[]>([]);
-  const [messageText, setMessageText] = useState('');
+  // Center Mode & Responsive Mobile Pane Switcher
+  const [centerMode, setCenterMode] = useState<'chat' | 'doubts' | 'live'>('chat');
+  const [rightTab, setRightTab] = useState<'presence' | 'settings'>('presence');
+  const [mobilePane, setMobilePane] = useState<'rooms' | 'workspace' | 'governance'>('workspace');
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
+
+  // Realtime State
+  const [onlinePeers, setOnlinePeers] = useState<OnlinePresencePeer[]>([]);
+  const [typingName, setTypingName] = useState<string>('');
+  const [doubtRefreshSignal, setDoubtRefreshSignal] = useState(0);
+
+  // Chat Composer, Threads & Search
+  const [draft, setDraft] = useState('');
+  const [replyTo, setReplyTo] = useState<RoomMessageRecord | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showPinnedOnly, setShowPinnedOnly] = useState(false);
+
+  // Group Join / Create / Add Channel Modals
+  const [inviteCodeInput, setInviteCodeInput] = useState('');
+  const [showCreateGroup, setShowCreateGroup] = useState(false);
+  const [newGroupName, setNewGroupName] = useState('');
+  const [newGroupSubject, setNewGroupSubject] = useState('Physics & Mathematics');
+  const [newGroupBoard, setNewGroupBoard] = useState('India · CBSE / JEE / Global');
+  const [newGroupDesc, setNewGroupDesc] = useState('');
+  const [newGroupKind, setNewGroupKind] = useState<StudyGroupRecord['kind']>('study_circle');
+  const [newGroupVis, setNewGroupVis] = useState<StudyGroupRecord['visibility']>('public');
+  const [newGroupInstId, setNewGroupInstId] = useState<string>('');
+  const [newChannelName, setNewChannelName] = useState('');
+  const [showAddChannel, setShowAddChannel] = useState(false);
+
   const [busy, setBusy] = useState(false);
-  const [loadingRooms, setLoadingRooms] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
+  const [bannerMsg, setBannerMsg] = useState('');
+  const [copiedCode, setCopiedCode] = useState(false);
 
-  // Quick Action Modal states
-  const [modalType, setModalType] = useState<'new_meeting' | 'join_code' | 'schedule' | null>(null);
-  const [newTopic, setNewTopic] = useState('Physics · Thermodynamics');
-  const [newTitle, setNewTitle] = useState('Evening Board Exam Sprint');
-  const [joinCodeInput, setJoinCodeInput] = useState('');
-  const [generatedMeeting, setGeneratedMeeting] = useState<{ code: string; url: string } | null>(null);
-  const [linkCopied, setLinkCopied] = useState(false);
+  const rtRef = useRef<ReturnType<typeof connectStudyRoomRealtime> | null>(null);
+  const typingTimerRef = useRef<any>(null);
+  const chatEndRef = useRef<HTMLDivElement | null>(null);
 
-  function openNewMeeting() {
-    const code = 'room-' + Math.floor(1000 + Math.random() * 9000);
-    const host = typeof window !== 'undefined' ? window.location.origin : 'https://lyceumos-uitra-5vnp.vercel.app';
-    setGeneratedMeeting({ code, url: `${host}/call/${code}` });
-    setLinkCopied(false);
-    setModalType('new_meeting');
-  }
-
-  // Hardware Pre-Check State (Camera / Mic)
-  const [previewStream, setPreviewStream] = useState<MediaStream | null>(null);
-  const [testingMedia, setTestingMedia] = useState(false);
-  const [micActive, setMicActive] = useState(true);
-  const [cameraActive, setCameraActive] = useState(true);
-  const previewVideoRef = useRef<HTMLVideoElement | null>(null);
-  const messagesEndRef = useRef<HTMLDivElement | null>(null);
-
-  async function loadRooms() {
-    setLoadingRooms(true);
-    setErr(null);
-    try {
-      const data = await api<{ rooms: StudyRoom[] }>(
-        `/api/study-rooms?topic=${encodeURIComponent(topicFilter.trim())}`
-      );
-      setRooms(data.rooms || []);
-      if (selectedRoom) {
-        const updated = (data.rooms || []).find((r) => r.id === selectedRoom.id);
-        if (updated) setSelectedRoom(updated);
+  useEffect(() => {
+    function checkWidth() {
+      if (typeof window !== 'undefined') {
+        setIsMobileViewport(window.innerWidth <= 980);
       }
-    } catch (e: any) {
-      setErr(e.message || 'Unable to retrieve active study rooms.');
-    } finally {
-      setLoadingRooms(false);
+    }
+    checkWidth();
+    window.addEventListener('resize', checkWidth);
+    return () => window.removeEventListener('resize', checkWidth);
+  }, []);
+
+  async function bootstrapWorkspace() {
+    try {
+      const [scholar, instList, grpList] = await Promise.all([
+        fetchCurrentScholar(),
+        listInstitutes(),
+        listStudyGroups(),
+      ]);
+      if (scholar) setMe(scholar);
+      setInstitutes(instList);
+      setGroups(prev => (prev.length > grpList.length ? prev : grpList));
+      setActiveGroupId(prev => prev || (grpList[0]?.id ?? ''));
+    } catch (err: any) {
+      setBannerMsg(err?.message || 'Connecting to Lyceum Global Study Rooms...');
     }
   }
 
   useEffect(() => {
-    loadRooms();
-  }, [topicFilter]);
+    bootstrapWorkspace();
+  }, []);
 
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+  const activeGroup = useMemo(
+    () => groups.find(g => g.id === activeGroupId) || groups[0] || null,
+    [groups, activeGroupId]
+  );
 
-  // Clean up preview stream when unmounting
-  useEffect(() => {
-    return () => {
-      if (previewStream) {
-        previewStream.getTracks().forEach((t) => t.stop());
-      }
-    };
-  }, [previewStream]);
+  const filteredGroups = useMemo(() => {
+    if (selectedInstituteId === 'all') return groups;
+    return groups.filter(g => g.institute_id === selectedInstituteId);
+  }, [groups, selectedInstituteId]);
 
-  async function toggleHardwareCheck() {
-    if (testingMedia) {
-      if (previewStream) {
-        previewStream.getTracks().forEach((t) => t.stop());
-        setPreviewStream(null);
-      }
-      setTestingMedia(false);
-      return;
-    }
+  const activeChannel = useMemo(
+    () => channels.find(c => c.id === activeChannelId) || channels[0] || null,
+    [channels, activeChannelId]
+  );
 
-    try {
-      setTestingMedia(true);
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: true,
-        video: { width: { ideal: 640 }, height: { ideal: 360 } },
-      });
-      setPreviewStream(stream);
-      if (previewVideoRef.current) {
-        previewVideoRef.current.srcObject = stream;
-      }
-    } catch {
-      setErr('Microphone or Camera permission denied. Check your browser settings.');
-      setTestingMedia(false);
+  const myMembership = useMemo(
+    () => (me ? members.find(m => m.scholar_id === me.id) || null : null),
+    [me, members]
+  );
+
+  const myRole: GroupRole | null = useMemo(() => {
+    if (!me || !activeGroup) return null;
+    if (activeGroup.owner_id === me.id) return 'owner';
+    return myMembership?.role || null;
+  }, [me, activeGroup, myMembership]);
+
+  async function refreshActiveGroupData(groupId: string) {
+    const [chList, memList] = await Promise.all([listChannels(groupId), listGroupMembers(groupId)]);
+    setChannels(chList);
+    setMembers(memList);
+    if (chList.length > 0) {
+      const keep = chList.find(c => c.id === activeChannelId);
+      const targetId = keep ? keep.id : chList[0].id;
+      setActiveChannelId(targetId);
+      const { messages: msgs, reactions: rx } = await listChannelMessages(targetId);
+      setMessages(msgs);
+      setReactions(rx);
+    } else {
+      setMessages([]);
+      setReactions([]);
     }
   }
 
-  async function handleCreateInstantMeeting(e?: React.FormEvent) {
-    if (e) e.preventDefault();
-    if (!newTopic.trim() || !newTitle.trim()) {
-      setErr('Please specify both a curriculum topic and meeting title.');
-      return;
-    }
-    setBusy(true);
-    setErr(null);
-    try {
-      // 1. Create WebRTC class call
-      const callRes = await api<{ call_id: string; title: string }>('/api/calls/classes', {
-        method: 'POST',
-        body: JSON.stringify({ title: `${newTopic.trim()}: ${newTitle.trim()}` }),
-      });
+  useEffect(() => {
+    if (!activeGroup) return;
+    refreshActiveGroupData(activeGroup.id);
+  }, [activeGroup?.id]);
 
-      // 2. Also register room in persistent study rooms
-      const roomRes = await api<{ room_id: number; message: string }>('/api/study-rooms', {
-        method: 'POST',
-        body: JSON.stringify({ topic: newTopic.trim(), title: newTitle.trim() }),
-      });
+  useEffect(() => {
+    if (!activeChannel) return;
+    listChannelMessages(activeChannel.id).then(({ messages: msgs, reactions: rx }) => {
+      setMessages(msgs);
+      setReactions(rx);
+    });
+  }, [activeChannel?.id]);
 
-      if (roomRes?.room_id) {
-        await api(`/api/study-rooms/${roomRes.room_id}/messages`, {
-          method: 'POST',
-          body: JSON.stringify({ message: `🎥 Live Classroom meeting started: /call/${callRes.call_id}` }),
+  // Connect Supabase Realtime Broadcast + Presence for the active Study Room
+  useEffect(() => {
+    if (!activeGroup) return;
+    rtRef.current?.disconnect();
+    const conn = connectStudyRoomRealtime(activeGroup.id, me, {
+      onNewMessage: incoming => {
+        setMessages(prev => {
+          if (incoming.channel_id !== activeChannelId) return prev;
+          if (prev.some(m => m.id === incoming.id)) return prev;
+          return [...prev, incoming];
         });
-      }
+      },
+      onRefreshChannel: () => {
+        if (activeChannelId) {
+          listChannelMessages(activeChannelId).then(({ messages: msgs, reactions: rx }) => {
+            setMessages(msgs);
+            setReactions(rx);
+          });
+        }
+      },
+      onRefreshDoubts: () => {
+        setDoubtRefreshSignal(s => s + 1);
+      },
+      onRefreshGroup: () => {
+        listStudyGroups().then(setGroups);
+        listGroupMembers(activeGroup.id).then(setMembers);
+      },
+      onTyping: who => {
+        setTypingName(who);
+        if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+        typingTimerRef.current = setTimeout(() => setTypingName(''), 2400);
+      },
+      onPresenceSync: peers => {
+        setOnlinePeers(peers);
+      },
+    });
+    rtRef.current = conn;
+    return () => {
+      conn.disconnect();
+    };
+  }, [activeGroup?.id, activeChannelId, me?.id]);
 
-      setModalType(null);
-      router.push(`/call/${callRes.call_id}`);
-    } catch (e: any) {
-      setErr(e.message || 'Failed to start instant meeting.');
-    } finally {
-      setBusy(false);
-    }
+  async function ensureAuthenticatedOrGuest(): Promise<ScholarProfile | null> {
+    if (me) return me;
+    const guest = await ensureQuickGuestScholar();
+    setMe(guest);
+    return guest;
   }
 
-  async function handleJoinByCode(e?: React.FormEvent) {
-    if (e) e.preventDefault();
-    const raw = joinCodeInput.trim();
-    if (!raw) return;
-    const match = raw.match(/([a-zA-Z0-9_-]{8,})/);
-    const code = match ? match[1] : raw;
-    setModalType(null);
-    router.push(`/call/${encodeURIComponent(code)}`);
-  }
-
-  async function handleSelectRoom(room: StudyRoom) {
-    setSelectedRoom(room);
-    setErr(null);
-    try {
-      await api(`/api/study-rooms/${room.id}/join`, { method: 'POST' });
-      const msgRes = await api<{ messages: RoomMessage[] }>(`/api/study-rooms/${room.id}/messages`);
-      setMessages(msgRes.messages || []);
-    } catch (e: any) {
-      setErr(e.message || 'Unable to load room messages.');
-    }
-  }
-
-  async function handleSendMessage(e?: React.FormEvent) {
-    if (e) e.preventDefault();
-    if (!selectedRoom || !messageText.trim()) return;
-    const text = messageText.trim();
-    setMessageText('');
-    setErr(null);
-    try {
-      await api(`/api/study-rooms/${selectedRoom.id}/messages`, {
-        method: 'POST',
-        body: JSON.stringify({ message: text }),
-      });
-      const msgRes = await api<{ messages: RoomMessage[] }>(`/api/study-rooms/${selectedRoom.id}/messages`);
-      setMessages(msgRes.messages || []);
-    } catch (e: any) {
-      setErr(e.message || 'Unable to deliver message.');
-    }
-  }
-
-  async function handleStartCallFromSelectedRoom() {
-    if (!selectedRoom) return;
+  async function handleSendMessage(e: React.FormEvent) {
+    e.preventDefault();
+    if (!draft.trim() || !activeGroup || !activeChannel) return;
     setBusy(true);
-    setErr(null);
+    setBannerMsg('');
     try {
-      const res = await api<{ call_id: string; title: string }>('/api/calls/classes', {
-        method: 'POST',
-        body: JSON.stringify({ title: `${selectedRoom.topic}: ${selectedRoom.title}` }),
+      const scholar = me || (await ensureAuthenticatedOrGuest());
+      if (!scholar) throw new Error('Sign in required.');
+      const sent = await sendChannelMessage({
+        group: activeGroup,
+        channel: activeChannel,
+        body: draft,
+        parentId: replyTo?.id || null,
+        myMembership,
       });
-      await api(`/api/study-rooms/${selectedRoom.id}/messages`, {
-        method: 'POST',
-        body: JSON.stringify({ message: `🎥 Live Classroom started! Join: /call/${res.call_id}` }),
-      });
-      router.push(`/call/${res.call_id}`);
-    } catch (e: any) {
-      setErr(e.message || 'Could not launch live call.');
+      setMessages(prev => (prev.some(m => m.id === sent.id) ? prev : [...prev, sent]));
+      rtRef.current?.broadcastMessage(sent);
+      setDraft('');
+      setReplyTo(null);
+      if (!myMembership) {
+        listGroupMembers(activeGroup.id).then(setMembers);
+      }
+      logStudyActivity('Study Rooms', `Posted in #${activeChannel.name}`, 1);
+      setTimeout(() => chatEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 60);
+    } catch (err: any) {
+      setBannerMsg(err?.message || 'Could not send message.');
     } finally {
       setBusy(false);
     }
   }
+
+  async function handleCreateGroup(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newGroupName.trim()) return;
+    setBusy(true);
+    setBannerMsg('');
+    try {
+      await ensureAuthenticatedOrGuest();
+      const created = await createStudyGroup({
+        name: newGroupName,
+        description: newGroupDesc || `${newGroupSubject} collaborative batch & video doubt room.`,
+        subject: newGroupSubject,
+        board: newGroupBoard,
+        kind: newGroupKind,
+        visibility: newGroupVis,
+        instituteId: newGroupInstId || null,
+      });
+      setGroups(prev => [...prev, created]);
+      setActiveGroupId(created.id);
+      setNewGroupName('');
+      setNewGroupDesc('');
+      setShowCreateGroup(false);
+      setMobilePane('workspace');
+      setBannerMsg(`Created Study Group "${created.name}" · Invite Code: ${created.invite_code}`);
+    } catch (err: any) {
+      setBannerMsg(err?.message || 'Unable to create group.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleJoinByCode(e: React.FormEvent) {
+    e.preventDefault();
+    if (!inviteCodeInput.trim()) return;
+    setBusy(true);
+    setBannerMsg('');
+    try {
+      await ensureAuthenticatedOrGuest();
+      const { group, status } = await joinGroupByCodeOrId(inviteCodeInput);
+      setGroups(prev => (prev.some(g => g.id === group.id) ? prev : [...prev, group]));
+      setActiveGroupId(group.id);
+      setInviteCodeInput('');
+      await refreshActiveGroupData(group.id);
+      setMobilePane('workspace');
+      setBannerMsg(
+        status === 'pending'
+          ? `Join request sent to "${group.name}" — awaiting Teacher/Admin approval.`
+          : `Joined "${group.name}" (${group.invite_code}).`
+      );
+    } catch (err: any) {
+      setBannerMsg(err?.message || 'Invite code not found.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleCreateChannel(e: React.FormEvent) {
+    e.preventDefault();
+    if (!activeGroup || !newChannelName.trim()) return;
+    setBusy(true);
+    try {
+      const ch = await createChannel(activeGroup.id, newChannelName, 'chat');
+      setChannels(prev => [...prev, ch]);
+      setActiveChannelId(ch.id);
+      setNewChannelName('');
+      setShowAddChannel(false);
+      rtRef.current?.broadcastGroupUpdate();
+    } catch (err: any) {
+      setBannerMsg(err?.message || 'Only Group Owners & Admins can add channels.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleToggleReaction(messageId: string, code: ReactionRecord['reaction_code']) {
+    try {
+      const scholar = me || (await ensureAuthenticatedOrGuest());
+      if (!scholar) return;
+      const hasMine = reactions.some(
+        r => r.message_id === messageId && r.scholar_id === scholar.id && r.reaction_code === code
+      );
+      await toggleMessageReaction(messageId, code, hasMine);
+      if (activeChannel) {
+        const { messages: msgs, reactions: rx } = await listChannelMessages(activeChannel.id);
+        setMessages(msgs);
+        setReactions(rx);
+        rtRef.current?.channel.send({ type: 'broadcast', event: 'channel_refresh', payload: {} }).catch(() => {});
+      }
+    } catch (err: any) {
+      setBannerMsg(err?.message || 'Could not react to message.');
+    }
+  }
+
+  const pinnedMessages = useMemo(() => messages.filter(m => m.is_pinned), [messages]);
+  const visibleMessages = useMemo(() => {
+    let list = showPinnedOnly ? pinnedMessages : messages;
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      list = list.filter(
+        m => m.body.toLowerCase().includes(q) || m.sender_name.toLowerCase().includes(q)
+      );
+    }
+    return list;
+  }, [messages, pinnedMessages, showPinnedOnly, searchQuery]);
+
+  const canStartLive = useMemo(() => {
+    if (!activeGroup) return false;
+    const rule = activeGroup.settings?.who_can_start_live || 'teachers_and_mods';
+    if (rule === 'everyone') return true;
+    if (rule === 'teachers_and_mods') return ['owner', 'admin', 'teacher', 'moderator'].includes(myRole || '');
+    return ['owner', 'admin'].includes(myRole || '');
+  }, [activeGroup, myRole]);
+
+  const canModerateMessages = ['owner', 'admin', 'teacher', 'moderator'].includes(myRole || '');
 
   return (
-    <div className="study-hub-container">
-      {/* 1. Header with Status & NASA Background Touch */}
-      <header className="study-hub-header">
-        <div className="hub-header-copy">
-          <div className="hub-badge">
-            <span className="hub-pulse" />
-            <span>ACADEMIC CLASSROOM & PEER STUDY ROOMS</span>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      {/* Top Scholar Identity & Global Study Rooms Bar */}
+      <section
+        className="card"
+        style={{
+          padding: '14px 18px',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: 12,
+        }}
+      >
+        <div>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+            <span
+              style={{
+                fontSize: 10.5,
+                fontWeight: 700,
+                letterSpacing: '0.14em',
+                textTransform: 'uppercase',
+                color: 'var(--ly-color-text-muted)',
+              }}
+            >
+              LYCEUM GLOBAL STUDY ROOMS · REALTIME CLOUD
+            </span>
+            <span className="badge" style={{ fontSize: 9.5, fontFamily: 'var(--ly-font-family-mono)' }}>
+              {onlinePeers.length || 1} LIVE ONLINE
+            </span>
+            {activeGroup?.settings?.minor_safe_filter && (
+              <span className="badge" style={{ fontSize: 9.5 }}>
+                MINOR-SAFE SHIELD
+              </span>
+            )}
           </div>
-          <h1>Live Collaborative Learning Hub</h1>
-          <p>
-            Connect instantly with peers and teachers. High-definition WebRTC video classrooms,
-            topic lounges across 23 curricula, and zero third-party tracking.
-          </p>
-        </div>
-
-        <div className="hub-header-actions">
-          <button
-            type="button"
-            className={`btn-hardware-check ${testingMedia ? 'active' : ''}`}
-            onClick={toggleHardwareCheck}
+          <h1
+            className="ly-serif"
+            style={{ fontSize: 25, fontWeight: 500, margin: '3px 0 0', letterSpacing: '-0.02em' }}
           >
-            <Icon name="mic" size={16} />
-            <span>{testingMedia ? 'Close Hardware Check' : 'Test Mic & Camera'}</span>
-          </button>
+            {activeGroup ? activeGroup.name : 'Global Study Rooms, Video Doubts & Institute Batches'}
+          </h1>
         </div>
-      </header>
 
-      {/* 2. Hardware Pre-Check Chamber (Zoom-Style Camera/Mic Preview) */}
-      {testingMedia && (
-        <section className="hardware-check-chamber">
-          <div className="preview-video-box">
-            <video ref={previewVideoRef} autoPlay playsInline muted className="preview-video-element" />
-            <div className="preview-overlay-tags">
-              <span>{cameraActive ? 'Camera Active' : 'Camera Muted'}</span>
-              <span>{micActive ? 'Mic Listening' : 'Mic Muted'}</span>
-            </div>
-          </div>
-          <div className="preview-controls-box">
-            <h3>Pre-Flight Hardware Check</h3>
-            <p>Verify your video feed and microphone before entering an academic classroom.</p>
-            <div className="hardware-meter-row">
-              <span className="meter-label">Audio Level</span>
-              <div className="audio-meter-bar">
-                <div className="audio-meter-fill" style={{ width: micActive ? '75%' : '0%' }} />
-              </div>
-            </div>
-            <div className="preview-btn-row">
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          {me ? (
+            <Link
+              href="/account"
+              className="btn btn-ghost"
+              style={{ padding: '7px 12px', fontSize: 12, textDecoration: 'none' }}
+            >
+              {me.display_name} (@{me.username} · {myRole || me.account_role})
+            </Link>
+          ) : (
+            <>
               <button
                 type="button"
-                className="btn-brand-ghost"
-                onClick={() => {
-                  if (previewStream) {
-                    const videoTrack = previewStream.getVideoTracks()[0];
-                    if (videoTrack) {
-                      videoTrack.enabled = !videoTrack.enabled;
-                      setCameraActive(videoTrack.enabled);
-                    }
+                data-testid="study-room-quick-guest-btn"
+                className="btn btn-ghost"
+                style={{ padding: '7px 12px', fontSize: 12 }}
+                onClick={async () => {
+                  setBusy(true);
+                  try {
+                    const g = await ensureQuickGuestScholar();
+                    setMe(g);
+                    setBannerMsg(`Signed in as ${g.display_name} (@${g.username}). You can post & record doubts live!`);
+                  } finally {
+                    setBusy(false);
                   }
                 }}
               >
-                {cameraActive ? 'Turn Camera Off' : 'Turn Camera On'}
+                1-Click Live Guest Scholar
               </button>
-              <button
-                type="button"
-                className="btn-brand-ghost"
-                onClick={() => {
-                  if (previewStream) {
-                    const audioTrack = previewStream.getAudioTracks()[0];
-                    if (audioTrack) {
-                      audioTrack.enabled = !audioTrack.enabled;
-                      setMicActive(audioTrack.enabled);
-                    }
-                  }
-                }}
+              <Link
+                href="/login?next=/study-rooms"
+                className="btn btn-primary"
+                style={{ padding: '7px 14px', fontSize: 12, textDecoration: 'none' }}
               >
-                {micActive ? 'Mute Microphone' : 'Unmute Microphone'}
-              </button>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Error banner */}
-      {err && (
-        <div className="study-error-banner" role="alert">
-          <span>{err}</span>
-          <button type="button" onClick={() => setErr(null)}>✕</button>
+                Sign In / Create Account
+              </Link>
+            </>
+          )}
         </div>
-      )}
-
-      {/* 3. Zoom-Style Primary Action Tiles */}
-      <section className="zoom-actions-grid" aria-label="Meeting Commands">
-        <button
-          type="button"
-          className="zoom-tile tile-new-meeting"
-          onClick={openNewMeeting}
-        >
-          <div className="tile-icon-circle orange">
-            <Icon name="rocket" size={24} />
-          </div>
-          <span className="tile-title">New Meeting</span>
-          <span className="tile-subtitle">Instant WebRTC Classroom</span>
-        </button>
-
-        <button
-          type="button"
-          className="zoom-tile tile-join"
-          onClick={() => setModalType('join_code')}
-        >
-          <div className="tile-icon-circle blue">
-            <Icon name="users" size={24} />
-          </div>
-          <span className="tile-title">Join Meeting</span>
-          <span className="tile-subtitle">Enter with ID or Link</span>
-        </button>
-
-        <button
-          type="button"
-          className="zoom-tile tile-schedule"
-          onClick={() => setModalType('schedule')}
-        >
-          <div className="tile-icon-circle indigo">
-            <Icon name="book" size={24} />
-          </div>
-          <span className="tile-title">Schedule Room</span>
-          <span className="tile-subtitle">Curriculum Study Session</span>
-        </button>
-
-        <button
-          type="button"
-          className="zoom-tile tile-canvas"
-          onClick={() => router.push('/camera-canvas')}
-        >
-          <div className="tile-icon-circle emerald">
-            <Icon name="layers" size={24} />
-          </div>
-          <span className="tile-title">Interactive Canvas</span>
-          <span className="tile-subtitle">Whiteboard & Math Scratch</span>
-        </button>
       </section>
 
-      {/* 4. Active Rooms Workspace & In-Room Chat Split */}
-      <div className="study-workspace-grid">
-        {/* Left Pane: Active Rooms List */}
-        <section className="rooms-list-pane">
-          <div className="pane-head">
-            <div className="pane-title-group">
-              <h2>Active Study Rooms</h2>
-              <span className="count-pill">{rooms.length}</span>
-            </div>
-            <input
-              type="text"
-              className="topic-search-input"
-              placeholder="Filter by curriculum topic (e.g. Physics, Calculus)…"
-              value={topicFilter}
-              onChange={(e) => setTopicFilter(e.target.value)}
-            />
-          </div>
+      {bannerMsg && (
+        <div
+          data-testid="study-rooms-banner"
+          className="card"
+          style={{
+            padding: '10px 14px',
+            fontSize: 12.5,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 10,
+            border: '1px solid var(--ly-color-border-strong)',
+          }}
+        >
+          <span>{bannerMsg}</span>
+          <button type="button" className="btn btn-ghost" style={{ padding: '3px 8px', fontSize: 11 }} onClick={() => setBannerMsg('')}>
+            Dismiss
+          </button>
+        </div>
+      )}
 
-          {loadingRooms ? (
-            <div className="pane-loading">Searching active classrooms…</div>
-          ) : rooms.length === 0 ? (
-            <div className="pane-empty">
-              <p>No active study rooms found for &quot;{topicFilter}&quot;.</p>
-              <button
-                type="button"
-                className="btn-brand-primary"
-                onClick={openNewMeeting}
+      {/* Mobile Single-Pane Switcher (Shown on <= 980px) */}
+      {isMobileViewport && (
+        <div className="card" style={{ padding: 6, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
+          {(
+            [
+              ['rooms', `Rooms (${groups.length})`],
+              ['workspace', centerMode === 'doubts' ? 'Video Doubts' : centerMode === 'live' ? 'Live Room' : 'Chat'],
+              ['governance', 'Settings & Members'],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              className={mobilePane === id ? 'btn btn-primary' : 'btn btn-ghost'}
+              style={{ padding: '8px 6px', fontSize: 11.5 }}
+              onClick={() => setMobilePane(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* 3-PANE LAPTOP WORKSPACE / SINGLE-PANE MOBILE WORKSPACE */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: isMobileViewport
+            ? 'minmax(0, 1fr)'
+            : 'minmax(250px, 285px) minmax(0, 1fr) minmax(270px, 320px)',
+          gap: 12,
+          alignItems: 'start',
+        }}
+      >
+        {/* PANE 1 (LEFT): INSTITUTES, STUDY GROUPS, INVITE JOIN & CHANNELS */}
+        {(!isMobileViewport || mobilePane === 'rooms') && (
+          <aside style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {/* Institute Filter + Create Group */}
+            <div className="card" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 9 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
+                  INSTITUTES &amp; BATCHES
+                </span>
+                <button
+                  type="button"
+                  data-testid="open-create-group-btn"
+                  className="btn btn-primary"
+                  style={{ padding: '4px 9px', fontSize: 11 }}
+                  onClick={() => setShowCreateGroup(v => !v)}
+                >
+                  {showCreateGroup ? 'Close' : '+ New Room'}
+                </button>
+              </div>
+
+              <select
+                className="select"
+                style={{ fontSize: 12 }}
+                value={selectedInstituteId}
+                onChange={e => setSelectedInstituteId(e.target.value)}
               >
-                Create First Study Room
-              </button>
+                <option value="all">All Institutes &amp; Open Rooms ({groups.length})</option>
+                {institutes.map(inst => (
+                  <option key={inst.id} value={inst.id}>
+                    {inst.name}
+                  </option>
+                ))}
+              </select>
+
+              {/* Join via Invite Code */}
+              <form onSubmit={handleJoinByCode} style={{ display: 'flex', gap: 5 }}>
+                <input
+                  className="input"
+                  data-testid="join-invite-code-input"
+                  style={{ flex: 1, fontSize: 11.5, padding: '6px 9px', fontFamily: 'var(--ly-font-family-mono)' }}
+                  value={inviteCodeInput}
+                  onChange={e => setInviteCodeInput(e.target.value)}
+                  placeholder="Enter code (e.g. LYC-PHYS01)"
+                />
+                <button
+                  type="submit"
+                  data-testid="join-invite-code-btn"
+                  className="btn btn-ghost"
+                  disabled={busy}
+                  style={{ padding: '6px 10px', fontSize: 11.5 }}
+                >
+                  Join
+                </button>
+              </form>
             </div>
-          ) : (
-            <div className="rooms-scroll-list">
-              {rooms.map((r) => {
-                const isSelected = selectedRoom?.id === r.id;
+
+            {/* Create Study Group Form */}
+            {showCreateGroup && (
+              <form
+                onSubmit={handleCreateGroup}
+                className="card"
+                style={{
+                  padding: 12,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 8,
+                  border: '1.5px solid var(--ly-color-border-strong)',
+                }}
+              >
+                <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
+                  CREATE STUDY GROUP / BATCH
+                </div>
+                <input
+                  className="input"
+                  data-testid="create-group-name-input"
+                  style={{ fontSize: 12, padding: '7px 9px' }}
+                  value={newGroupName}
+                  onChange={e => setNewGroupName(e.target.value)}
+                  placeholder="Room or Batch Name"
+                  required
+                />
+                <input
+                  className="input"
+                  style={{ fontSize: 12, padding: '7px 9px' }}
+                  value={newGroupSubject}
+                  onChange={e => setNewGroupSubject(e.target.value)}
+                  placeholder="Subject (e.g. Organic Chemistry)"
+                />
+                <input
+                  className="input"
+                  style={{ fontSize: 12, padding: '7px 9px' }}
+                  value={newGroupBoard}
+                  onChange={e => setNewGroupBoard(e.target.value)}
+                  placeholder="Board / Exam (e.g. JEE / IB / AP)"
+                />
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+                  <select className="select" style={{ fontSize: 11.5 }} value={newGroupKind} onChange={e => setNewGroupKind(e.target.value as any)}>
+                    <option value="study_circle">Friend Circle</option>
+                    <option value="class_section">School Class</option>
+                    <option value="institute_batch">Institute Batch</option>
+                    <option value="open_room">Global Open Room</option>
+                  </select>
+                  <select className="select" style={{ fontSize: 11.5 }} value={newGroupVis} onChange={e => setNewGroupVis(e.target.value as any)}>
+                    <option value="public">Public Open</option>
+                    <option value="invite_only">Invite Code Only</option>
+                    <option value="approval_required">Approval Required</option>
+                  </select>
+                </div>
+                <select className="select" style={{ fontSize: 11.5 }} value={newGroupInstId} onChange={e => setNewGroupInstId(e.target.value)}>
+                  <option value="">Independent Group (No Institute)</option>
+                  {institutes.map(inst => (
+                    <option key={inst.id} value={inst.id}>
+                      Institute: {inst.name}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="submit"
+                  data-testid="submit-create-group-btn"
+                  className="btn btn-primary"
+                  disabled={busy}
+                  style={{ padding: '8px 12px', fontSize: 12 }}
+                >
+                  {busy ? 'Creating...' : 'Create Study Room'}
+                </button>
+              </form>
+            )}
+
+            {/* Study Rooms List */}
+            <div className="card" style={{ padding: 10, display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 330, overflowY: 'auto' }}>
+              <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)', padding: '2px 4px' }}>
+                STUDY ROOMS ({filteredGroups.length})
+              </div>
+              {filteredGroups.map(g => {
+                const isSelected = activeGroup?.id === g.id;
                 return (
-                  <div
-                    key={r.id}
-                    className={`study-room-card ${isSelected ? 'selected' : ''}`}
-                    onClick={() => handleSelectRoom(r)}
+                  <button
+                    key={g.id}
+                    type="button"
+                    data-testid={`study-group-item-${g.invite_code}`}
+                    onClick={() => {
+                      setActiveGroupId(g.id);
+                      if (isMobileViewport) setMobilePane('workspace');
+                    }}
+                    style={{
+                      textAlign: 'left',
+                      padding: '9px 10px',
+                      borderRadius: 9,
+                      cursor: 'pointer',
+                      background: isSelected ? 'var(--ly-color-surface-active)' : 'transparent',
+                      border: isSelected ? '1.5px solid var(--ly-color-text-primary)' : '1px solid var(--ly-color-border-subtle)',
+                      color: 'var(--ly-color-text-primary)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 3,
+                    }}
                   >
-                    <div className="room-card-head">
-                      <span className="room-topic-badge">{r.topic}</span>
-                      <span className="room-members-pill">
-                        <span className="green-dot" />
-                        {r.member_count} active
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
+                      <span className="badge" style={{ fontSize: 9, fontFamily: 'var(--ly-font-family-mono)' }}>
+                        {g.invite_code}
+                      </span>
+                      <span style={{ fontSize: 10, color: 'var(--ly-color-text-muted)' }}>
+                        {g.visibility === 'public' ? 'OPEN' : g.visibility.toUpperCase()}
                       </span>
                     </div>
-                    <h3 className="room-card-title">{r.title}</h3>
-                    <div className="room-card-footer">
-                      <small>Host: {r.created_by}</small>
-                      <button
-                        type="button"
-                        className="room-quick-join-btn"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleSelectRoom(r);
-                        }}
-                      >
-                        Enter Room →
-                      </button>
-                    </div>
-                  </div>
+                    <strong style={{ fontSize: 12.5, lineHeight: 1.3 }}>{g.name}</strong>
+                    <span style={{ fontSize: 11, color: 'var(--ly-color-text-muted)' }}>
+                      {g.subject} · {g.board}
+                    </span>
+                  </button>
                 );
               })}
             </div>
-          )}
-        </section>
 
-        {/* Right Pane: Selected Room Lounge & Video Launcher */}
-        <section className="room-lounge-pane">
-          {selectedRoom ? (
-            <div className="lounge-container">
-              <div className="lounge-header">
-                <div>
-                  <span className="lounge-topic">{selectedRoom.topic}</span>
-                  <h2>{selectedRoom.title}</h2>
-                  <small>Room #{selectedRoom.id} · {selectedRoom.member_count} member(s)</small>
+            {/* Active Group Channels */}
+            {activeGroup && (
+              <div className="card" style={{ padding: 10, display: 'flex', flexDirection: 'column', gap: 5 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '2px 4px' }}>
+                  <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
+                    ROOM CHANNELS
+                  </span>
+                  {(myRole === 'owner' || myRole === 'admin') && (
+                    <button
+                      type="button"
+                      className="btn btn-ghost"
+                      style={{ padding: '2px 7px', fontSize: 10.5 }}
+                      onClick={() => setShowAddChannel(v => !v)}
+                    >
+                      + Channel
+                    </button>
+                  )}
                 </div>
+
+                {showAddChannel && (
+                  <form onSubmit={handleCreateChannel} style={{ display: 'flex', gap: 5, marginBottom: 4 }}>
+                    <input
+                      className="input"
+                      style={{ flex: 1, fontSize: 11.5, padding: '5px 8px' }}
+                      value={newChannelName}
+                      onChange={e => setNewChannelName(e.target.value)}
+                      placeholder="e.g. organic-doubts"
+                    />
+                    <button type="submit" className="btn btn-primary" style={{ padding: '5px 9px', fontSize: 11 }}>
+                      Add
+                    </button>
+                  </form>
+                )}
+
+                {channels.map(ch => {
+                  const active = activeChannel?.id === ch.id && centerMode === 'chat';
+                  return (
+                    <button
+                      key={ch.id}
+                      type="button"
+                      data-testid={`channel-btn-${ch.slug}`}
+                      onClick={() => {
+                        setActiveChannelId(ch.id);
+                        setCenterMode('chat');
+                        if (isMobileViewport) setMobilePane('workspace');
+                      }}
+                      style={{
+                        textAlign: 'left',
+                        padding: '7px 10px',
+                        borderRadius: 8,
+                        border: 'none',
+                        cursor: 'pointer',
+                        background: active ? 'var(--ly-color-surface-active)' : 'transparent',
+                        color: 'var(--ly-color-text-primary)',
+                        fontWeight: active ? 700 : 500,
+                        fontSize: 12.5,
+                        fontFamily: 'var(--ly-font-family-mono)',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <span># {ch.name}</span>
+                      {ch.kind === 'announcements' && (
+                        <span style={{ fontSize: 9.5, color: 'var(--ly-color-text-muted)' }}>STAFF</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </aside>
+        )}
+
+        {/* PANE 2 (CENTER): REALTIME MULTI-CHANNEL CHAT | 60S VIDEO DOUBTS | WEBRTC LIVE ROOM */}
+        {(!isMobileViewport || mobilePane === 'workspace') && activeGroup && (
+          <main style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
+            {/* Workspace Mode Switcher */}
+            <div
+              className="card"
+              style={{
+                padding: '10px 14px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 8,
+              }}
+            >
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 <button
                   type="button"
-                  className="btn-launch-video"
-                  disabled={busy}
-                  onClick={handleStartCallFromSelectedRoom}
+                  data-testid="mode-tab-chat"
+                  className={centerMode === 'chat' ? 'btn btn-primary' : 'btn btn-ghost'}
+                  style={{ padding: '7px 13px', fontSize: 12 }}
+                  onClick={() => setCenterMode('chat')}
                 >
-                  <Icon name="rocket" size={16} />
-                  <span>{busy ? 'Launching…' : 'Start Live Video Call'}</span>
+                  Realtime Chat {activeChannel ? `(#${activeChannel.name})` : ''}
+                </button>
+                <button
+                  type="button"
+                  data-testid="mode-tab-doubts"
+                  className={centerMode === 'doubts' ? 'btn btn-primary' : 'btn btn-ghost'}
+                  style={{ padding: '7px 13px', fontSize: 12 }}
+                  onClick={() => setCenterMode('doubts')}
+                >
+                  60s Video Doubts Clinic
+                </button>
+                <button
+                  type="button"
+                  data-testid="mode-tab-live"
+                  className={centerMode === 'live' ? 'btn btn-primary' : 'btn btn-ghost'}
+                  style={{ padding: '7px 13px', fontSize: 12 }}
+                  onClick={() => setCenterMode('live')}
+                >
+                  Live WebRTC Room
                 </button>
               </div>
 
-              {/* Chat / Discussion Feed */}
-              <div className="lounge-messages-feed">
-                {messages.length === 0 ? (
-                  <div className="feed-empty">
-                    <span>No messages yet. Send a note or launch the video call!</span>
-                  </div>
-                ) : (
-                  messages.map((m) => (
-                    <div key={m.id} className="message-bubble-row">
-                      <div className="message-bubble">
-                        <div className="message-sender">
-                          <strong>{m.sender_name || m.user_id}</strong>
-                          <small>{new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>
-                        </div>
-                        <p>{m.message}</p>
-                      </div>
-                    </div>
-                  ))
-                )}
-                <div ref={messagesEndRef} />
-              </div>
-
-              {/* Message Input */}
-              <form onSubmit={handleSendMessage} className="lounge-input-form">
-                <input
-                  type="text"
-                  className="lounge-input"
-                  placeholder="Share a thought, equation, or study note with this room…"
-                  value={messageText}
-                  onChange={(e) => setMessageText(e.target.value)}
-                />
-                <button type="submit" className="btn-brand-primary" disabled={!messageText.trim()}>
-                  Send
+              <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  style={{ padding: '6px 10px', fontSize: 11.5, fontFamily: 'var(--ly-font-family-mono)' }}
+                  onClick={() => {
+                    navigator.clipboard?.writeText(activeGroup.invite_code);
+                    setCopiedCode(true);
+                    setTimeout(() => setCopiedCode(false), 1800);
+                  }}
+                >
+                  {copiedCode ? 'Copied!' : `Code: ${activeGroup.invite_code}`}
                 </button>
-              </form>
-            </div>
-          ) : (
-            <div className="lounge-placeholder">
-              <div className="placeholder-icon">
-                <Icon name="users" size={36} />
               </div>
-              <h3>Select a Study Room</h3>
-              <p>Choose an active room from the left to view participants, join the chat, or launch a live WebRTC classroom.</p>
-              <button
-                type="button"
-                className="btn-brand-primary"
-                onClick={openNewMeeting}
-              >
-                + Start Instant Classroom
-              </button>
-            </div>
-          )}
-        </section>
-      </div>
-
-      {/* 5. Modals for New Meeting / Join Code / Schedule */}
-      {modalType && (
-        <div className="study-modal-backdrop" onClick={() => setModalType(null)}>
-          <div className="study-modal-card" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h3>
-                {modalType === 'new_meeting' && 'Start Instant Video Meeting'}
-                {modalType === 'join_code' && 'Join with Meeting Code'}
-                {modalType === 'schedule' && 'Schedule Academic Session'}
-              </h3>
-              <button type="button" className="modal-close" onClick={() => setModalType(null)}>
-                ✕
-              </button>
             </div>
 
-            {modalType === 'new_meeting' && (
-              <div className="modal-form">
-                {generatedMeeting && (
-                  <div style={{display:'flex',flexDirection:'column',gap:14,marginBottom:16}}>
-                    <div style={{background:'rgba(56,189,248,0.08)',border:'1px solid rgba(56,189,248,0.25)',borderRadius:12,padding:'16px 14px',textAlign:'center'}}>
-                      <span style={{fontSize:11,textTransform:'uppercase',letterSpacing:'0.06em',color:'#38bdf8',fontWeight:700}}>
-                        Instant WebRTC Meeting Generated
+            {/* MODE A: REALTIME MULTI-CHANNEL CHAT */}
+            {centerMode === 'chat' && (
+              <section className="card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12, minHeight: 540 }}>
+                {/* Search & Pinned Filter Bar */}
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 8,
+                    flexWrap: 'wrap',
+                    paddingBottom: 10,
+                    borderBottom: '1px solid var(--ly-color-border-subtle)',
+                  }}
+                >
+                  <input
+                    className="input"
+                    style={{ flex: 1, minWidth: 180, fontSize: 12, padding: '6px 10px' }}
+                    value={searchQuery}
+                    onChange={e => setSearchQuery(e.target.value)}
+                    placeholder={`Search messages in #${activeChannel?.name || 'general'}...`}
+                  />
+                  <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                    {Number(activeGroup.settings?.slow_mode_seconds || 0) > 0 && (
+                      <span className="badge" style={{ fontSize: 10, fontFamily: 'var(--ly-font-family-mono)' }}>
+                        SLOW MODE {activeGroup.settings.slow_mode_seconds}S
                       </span>
-                      <div style={{fontSize:32,fontWeight:800,letterSpacing:'0.08em',color:'#ffffff',marginTop:4,fontFamily:'monospace'}}>
-                        {generatedMeeting.code}
-                      </div>
-                      <small style={{color:'#94a3b8',fontSize:12,display:'block',marginTop:4}}>
-                        Anyone with this code or link can join your live classroom instantly.
-                      </small>
-                    </div>
+                    )}
+                    <button
+                      type="button"
+                      className={showPinnedOnly ? 'btn btn-primary' : 'btn btn-ghost'}
+                      style={{ padding: '5px 10px', fontSize: 11.5 }}
+                      onClick={() => setShowPinnedOnly(v => !v)}
+                    >
+                      Pinned ({pinnedMessages.length})
+                    </button>
+                  </div>
+                </div>
 
-                    <div>
-                      <label className="modal-label">Shareable Meeting Link</label>
-                      <div style={{display:'flex',gap:8,marginTop:4}}>
-                        <input
-                          type="text"
-                          readOnly
-                          className="modal-input"
-                          value={generatedMeeting.url}
-                          style={{fontFamily:'monospace',fontSize:13,color:'#38bdf8',margin:0,background:'#0f172a'}}
-                        />
-                        <button
-                          type="button"
-                          className="btn-brand-primary"
-                          style={{whiteSpace:'nowrap',padding:'0 16px',fontSize:13,fontWeight:600}}
-                          onClick={() => {
-                            if (navigator.clipboard) {
-                              navigator.clipboard.writeText(generatedMeeting.url);
-                              setLinkCopied(true);
-                              setTimeout(() => setLinkCopied(false), 2500);
-                            }
-                          }}
-                        >
-                          {linkCopied ? '✓ Copied!' : '📋 Copy Link'}
-                        </button>
-                      </div>
+                {/* Message Stream */}
+                <div
+                  data-testid="realtime-message-stream"
+                  style={{
+                    flex: 1,
+                    maxHeight: 420,
+                    overflowY: 'auto',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 10,
+                    paddingRight: 4,
+                  }}
+                >
+                  {visibleMessages.length === 0 && (
+                    <div style={{ padding: 28, textAlign: 'center', color: 'var(--ly-color-text-muted)', fontSize: 13 }}>
+                      No messages match this view yet. Start the academic discussion below!
                     </div>
+                  )}
 
-                    <div style={{display:'flex',gap:10,marginTop:4}}>
-                      <a
-                        href={`https://api.whatsapp.com/send?text=${encodeURIComponent('Join my live Lyceum study session: ' + generatedMeeting.url)}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="btn-brand-ghost"
-                        style={{flex:1,display:'flex',alignItems:'center',justifyContent:'center',gap:6,textDecoration:'none',padding:'10px 0',borderRadius:8,fontSize:13}}
-                      >
-                        <span>💬</span> <span>WhatsApp Share</span>
-                      </a>
-                      <button
-                        type="button"
-                        className="btn-brand-primary"
-                        style={{flex:1,padding:'10px 0',background:'#4f46e5',borderRadius:8,fontSize:13,fontWeight:700}}
-                        onClick={() => {
-                          setModalType(null);
-                          router.push(`/call/${generatedMeeting.code}`);
+                  {visibleMessages.map(m => {
+                    const parentMsg = m.parent_id ? messages.find(x => x.id === m.parent_id) : null;
+                    const msgReactions = reactions.filter(r => r.message_id === m.id);
+                    const isMine = Boolean(me && m.sender_id === me.id);
+
+                    return (
+                      <div
+                        key={m.id}
+                        data-testid={`chat-msg-${m.id}`}
+                        style={{
+                          padding: '10px 12px',
+                          borderRadius: 10,
+                          background: isMine ? 'var(--ly-color-surface-active)' : 'var(--ly-color-surface-inset)',
+                          border: m.is_pinned
+                            ? '1.5px solid var(--ly-color-text-primary)'
+                            : '1px solid var(--ly-color-border-subtle)',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: 6,
                         }}
                       >
-                        🚀 Enter Classroom Now
-                      </button>
-                    </div>
+                        {parentMsg && (
+                          <div
+                            style={{
+                              fontSize: 11,
+                              padding: '4px 8px',
+                              borderRadius: 6,
+                              borderLeft: '2px solid var(--ly-color-text-primary)',
+                              color: 'var(--ly-color-text-muted)',
+                            }}
+                          >
+                            Replying to <strong>{parentMsg.sender_name}:</strong>{' '}
+                            {parentMsg.body.slice(0, 72)}
+                          </div>
+                        )}
+
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+                          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                            <strong style={{ fontSize: 12.5 }}>{m.sender_name}</strong>
+                            <span className="badge" style={{ fontSize: 9, textTransform: 'uppercase' }}>
+                              {m.sender_role}
+                            </span>
+                            {m.is_pinned && (
+                              <span className="badge" style={{ fontSize: 9 }}>
+                                PINNED
+                              </span>
+                            )}
+                          </div>
+                          <span style={{ fontSize: 10.5, fontFamily: 'var(--ly-font-family-mono)', color: 'var(--ly-color-text-muted)' }}>
+                            {new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          </span>
+                        </div>
+
+                        <div style={{ fontSize: 13.5, lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>{m.body}</div>
+
+                        {/* Monochrome Academic Reactions + Thread/Pin/Moderation Controls */}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6, paddingTop: 2 }}>
+                          <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                            {REACTION_CODES.map(code => {
+                              const count = msgReactions.filter(r => r.reaction_code === code).length;
+                              const mine = Boolean(
+                                me && msgReactions.some(r => r.reaction_code === code && r.scholar_id === me.id)
+                              );
+                              return (
+                                <button
+                                  key={code}
+                                  type="button"
+                                  onClick={() => handleToggleReaction(m.id, code)}
+                                  style={{
+                                    padding: '2px 7px',
+                                    borderRadius: 6,
+                                    fontSize: 10,
+                                    fontFamily: 'var(--ly-font-family-mono)',
+                                    cursor: 'pointer',
+                                    border: mine
+                                      ? '1px solid var(--ly-color-text-primary)'
+                                      : '1px solid var(--ly-color-border-subtle)',
+                                    background: mine ? 'var(--ly-color-surface-active)' : 'transparent',
+                                    color: 'var(--ly-color-text-secondary)',
+                                  }}
+                                >
+                                  {code}
+                                  {count > 0 ? ` ${count}` : ''}
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          <div style={{ display: 'flex', gap: 6 }}>
+                            <button
+                              type="button"
+                              className="btn btn-ghost"
+                              style={{ padding: '2px 7px', fontSize: 10.5 }}
+                              onClick={() => setReplyTo(m)}
+                            >
+                              Reply
+                            </button>
+                            {canModerateMessages && (
+                              <button
+                                type="button"
+                                className="btn btn-ghost"
+                                style={{ padding: '2px 7px', fontSize: 10.5 }}
+                                onClick={async () => {
+                                  await toggleMessagePin(m.id, m.is_pinned);
+                                  if (activeChannel) {
+                                    const { messages: msgs, reactions: rx } = await listChannelMessages(activeChannel.id);
+                                    setMessages(msgs);
+                                    setReactions(rx);
+                                  }
+                                }}
+                              >
+                                {m.is_pinned ? 'Unpin' : 'Pin'}
+                              </button>
+                            )}
+                            {(isMine || canModerateMessages) && (
+                              <button
+                                type="button"
+                                className="btn btn-ghost"
+                                style={{ padding: '2px 7px', fontSize: 10.5 }}
+                                onClick={async () => {
+                                  await deleteRoomMessage(m.id);
+                                  setMessages(prev => prev.filter(x => x.id !== m.id));
+                                }}
+                              >
+                                Delete
+                              </button>
+                            )}
+                            {!isMine && (
+                              <button
+                                type="button"
+                                className="btn btn-ghost"
+                                style={{ padding: '2px 7px', fontSize: 10.5 }}
+                                onClick={() =>
+                                  submitReport({
+                                    groupId: activeGroup.id,
+                                    targetType: 'message',
+                                    targetId: m.id,
+                                    reason: `Reported message by ${m.sender_name}`,
+                                  }).then(() => setBannerMsg('Message reported to room moderators.'))
+                                }
+                              >
+                                Report
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                  <div ref={chatEndRef} />
+                </div>
+
+                {/* Live Typing Indicator */}
+                {typingName && (
+                  <div style={{ fontSize: 11.5, fontFamily: 'var(--ly-font-family-mono)', color: 'var(--ly-color-text-muted)' }}>
+                    {typingName} is typing...
                   </div>
                 )}
-              </div>
-            )}
 
-            {modalType === 'join_code' && (
-              <form onSubmit={handleJoinByCode} className="modal-form">
-                <label className="modal-label">Meeting Code or Full URL</label>
-                <input
-                  type="text"
-                  className="modal-input"
-                  value={joinCodeInput}
-                  onChange={(e) => setJoinCodeInput(e.target.value)}
-                  placeholder="e.g. room-7389 or /call/abc-xyz"
-                  required
-                />
-                <div className="modal-actions">
-                  <button type="button" className="btn-brand-ghost" onClick={() => setModalType(null)}>
-                    Cancel
-                  </button>
-                  <button type="submit" className="btn-brand-primary" disabled={!joinCodeInput.trim()}>
-                    Join Now
-                  </button>
-                </div>
-              </form>
-            )}
-
-            {modalType === 'schedule' && (
-              <div className="modal-form">
-                <label className="modal-label">Curriculum Topic</label>
-                <input type="text" className="modal-input" defaultValue="IB Biology · Genetics" />
-                <label className="modal-label">Scheduled Date & Time</label>
-                <input type="datetime-local" className="modal-input" defaultValue="2026-09-28T18:00" />
-                <div className="modal-actions">
-                  <button type="button" className="btn-brand-ghost" onClick={() => setModalType(null)}>
-                    Close
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-brand-primary"
-                    onClick={() => {
-                      setModalType(null);
-                      setErr(null);
-                      alert('Study session scheduled! Reminders are active in your academic cockpit.');
+                {/* Thread Reply Banner */}
+                {replyTo && (
+                  <div
+                    style={{
+                      padding: '6px 10px',
+                      borderRadius: 8,
+                      background: 'var(--ly-color-surface-inset)',
+                      border: '1px solid var(--ly-color-border-strong)',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      fontSize: 12,
                     }}
                   >
-                    Save Schedule
+                    <span>
+                      Replying in thread to <strong>{replyTo.sender_name}</strong>: &quot;{replyTo.body.slice(0, 56)}&quot;
+                    </span>
+                    <button type="button" className="btn btn-ghost" style={{ padding: '2px 7px', fontSize: 10.5 }} onClick={() => setReplyTo(null)}>
+                      Cancel
+                    </button>
+                  </div>
+                )}
+
+                {/* Chat Composer */}
+                <form
+                  onSubmit={handleSendMessage}
+                  style={{
+                    display: 'flex',
+                    gap: 8,
+                    paddingTop: 8,
+                    borderTop: '1px solid var(--ly-color-border-subtle)',
+                  }}
+                >
+                  <input
+                    className="input"
+                    data-testid="study-room-chat-input"
+                    style={{ flex: 1, fontSize: 13 }}
+                    value={draft}
+                    onChange={e => {
+                      setDraft(e.target.value);
+                      rtRef.current?.broadcastTyping();
+                    }}
+                    placeholder={`Message #${activeChannel?.name || 'general'} (formulas, notes, exam prep)...`}
+                  />
+                  <button
+                    type="submit"
+                    data-testid="study-room-chat-send"
+                    className="btn btn-primary"
+                    disabled={busy}
+                    style={{ padding: '9px 18px', fontSize: 12.5 }}
+                  >
+                    {busy ? 'Sending...' : 'Send'}
                   </button>
+                </form>
+              </section>
+            )}
+
+            {/* MODE B: 60-SECOND VIDEO DOUBTS & MULTI-MODAL SOLVER */}
+            {centerMode === 'doubts' && (
+              <VideoDoubtStudio
+                group={activeGroup}
+                me={me}
+                myRole={myRole}
+                refreshSignal={doubtRefreshSignal}
+                onDoubtMutated={() => rtRef.current?.broadcastDoubtUpdate()}
+                onRequireGuestOrAuth={ensureAuthenticatedOrGuest}
+              />
+            )}
+
+            {/* MODE C: MULTI-USER WEBRTC LIVE ROOM */}
+            {centerMode === 'live' && (
+              <WebRTCLiveRoom
+                roomCode={activeGroup.invite_code}
+                roomTitle={`${activeGroup.name} · Live Study Room`}
+                groupId={activeGroup.id}
+                me={me}
+                myRole={myRole}
+                canStartOrJoin={canStartLive}
+              />
+            )}
+          </main>
+        )}
+
+        {/* PANE 3 (RIGHT): ONLINE PRESENCE, PINNED NOTES & GRANULAR GROUP SETTINGS / MODERATION */}
+        {(!isMobileViewport || mobilePane === 'governance') && activeGroup && (
+          <aside className="card" style={{ padding: 13, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+              <button
+                type="button"
+                data-testid="right-tab-presence"
+                className={rightTab === 'presence' ? 'btn btn-primary' : 'btn btn-ghost'}
+                style={{ padding: '6px 8px', fontSize: 11.5 }}
+                onClick={() => setRightTab('presence')}
+              >
+                Online &amp; Info
+              </button>
+              <button
+                type="button"
+                data-testid="right-tab-settings"
+                className={rightTab === 'settings' ? 'btn btn-primary' : 'btn btn-ghost'}
+                style={{ padding: '6px 8px', fontSize: 11.5 }}
+                onClick={() => setRightTab('settings')}
+              >
+                Group Settings
+              </button>
+            </div>
+
+            {rightTab === 'presence' ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                {/* Room Identity Summary */}
+                <div
+                  style={{
+                    padding: 11,
+                    borderRadius: 9,
+                    background: 'var(--ly-color-surface-inset)',
+                    border: '1px solid var(--ly-color-border-subtle)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 5,
+                  }}
+                >
+                  <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
+                    ROOM BRIEF &amp; INVITE CODE
+                  </div>
+                  <div style={{ fontSize: 12.5, lineHeight: 1.45, color: 'var(--ly-color-text-secondary)' }}>
+                    {activeGroup.description}
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 }}>
+                    <span style={{ fontFamily: 'var(--ly-font-family-mono)', fontSize: 12, fontWeight: 700 }}>
+                      {activeGroup.invite_code}
+                    </span>
+                    <span style={{ fontSize: 11, color: 'var(--ly-color-text-muted)' }}>
+                      Join: {activeGroup.settings?.join_mode || 'open'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Live Online Presence */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
+                    LIVE IN THIS ROOM NOW ({onlinePeers.length || 1})
+                  </div>
+                  {(onlinePeers.length > 0
+                    ? onlinePeers
+                    : [
+                        {
+                          scholarId: me?.id || 'local',
+                          displayName: me?.display_name || 'Guest Scholar (You)',
+                          role: myRole || me?.account_role || 'student',
+                          onlineAt: new Date().toISOString(),
+                        },
+                      ]
+                  ).map((p, idx) => (
+                    <div
+                      key={`${p.scholarId}-${idx}`}
+                      style={{
+                        padding: '7px 10px',
+                        borderRadius: 8,
+                        background: 'var(--ly-color-surface-inset)',
+                        border: '1px solid var(--ly-color-border-subtle)',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <span style={{ fontSize: 12.5, fontWeight: 600 }}>{p.displayName}</span>
+                      <span className="badge" style={{ fontSize: 9, textTransform: 'uppercase' }}>
+                        {p.role}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Pinned Study Notes */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
+                    PINNED STUDY NOTES ({pinnedMessages.length})
+                  </div>
+                  {pinnedMessages.length === 0 ? (
+                    <div style={{ fontSize: 11.5, color: 'var(--ly-color-text-muted)' }}>
+                      Teachers and Moderators can pin key formulas, syllabus alerts, and exam dates here.
+                    </div>
+                  ) : (
+                    pinnedMessages.slice(0, 3).map(pm => (
+                      <div
+                        key={pm.id}
+                        style={{
+                          padding: '8px 10px',
+                          borderRadius: 8,
+                          background: 'var(--ly-color-surface-inset)',
+                          border: '1px solid var(--ly-color-border-strong)',
+                          fontSize: 12,
+                          lineHeight: 1.45,
+                        }}
+                      >
+                        <div style={{ fontSize: 10.5, fontWeight: 700, marginBottom: 2 }}>{pm.sender_name}</div>
+                        {pm.body.slice(0, 140)}
+                      </div>
+                    ))
+                  )}
                 </div>
               </div>
+            ) : (
+              <GroupSettingsAndModeration
+                group={activeGroup}
+                me={me}
+                myRole={myRole}
+                members={members}
+                institutes={institutes}
+                onGroupUpdated={updated => {
+                  setGroups(prev => prev.map(g => (g.id === updated.id ? updated : g)));
+                  rtRef.current?.broadcastGroupUpdate();
+                }}
+                onRefreshMembers={() => {
+                  listGroupMembers(activeGroup.id).then(setMembers);
+                  rtRef.current?.broadcastGroupUpdate();
+                }}
+                onInstituteCreated={inst => {
+                  setInstitutes(prev => [inst, ...prev]);
+                }}
+              />
             )}
-          </div>
-        </div>
-      )}
+          </aside>
+        )}
+      </div>
     </div>
   );
 }

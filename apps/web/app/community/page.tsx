@@ -321,6 +321,9 @@ export default function CommunityGroupsChartsPage() {
             </p>
           </div>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            <Link href="/study-rooms" className="btn btn-primary" style={{ padding: '8px 14px', fontSize: 12.5, textDecoration: 'none' }}>
+              Open Live Multi-User Study Rooms &amp; Video Doubts
+            </Link>
             <button type="button" className={tab === 'groups' ? 'btn btn-primary' : 'btn btn-ghost'} style={{ padding: '8px 14px', fontSize: 12.5 }} onClick={() => setTab('groups')}>
               Study Groups &amp; Chat
             </button>
