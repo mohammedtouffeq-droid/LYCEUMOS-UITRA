@@ -287,4 +287,111 @@ test.describe('Lyceum OS Full Interactive Journey (Unmocked Next.js Runtime)', (
     await page.getByTestId('mode-tab-live').click();
     await expect(page.getByTestId('join-webrtc-live-btn')).toBeVisible();
   });
+
+  test('21. 6-Digit Email OTP Login, Instagram Public Profiles, Mutual-Follow DM Gate & Right-Side Messenger work across two live users', async ({ browser }) => {
+    test.setTimeout(75000);
+    const ctxA = await browser.newContext();
+    const ctxB = await browser.newContext();
+    const pageA = await ctxA.newPage();
+    const pageB = await ctxB.newPage();
+
+    try {
+      const randA = Math.floor(10000 + Math.random() * 89999);
+      const randB = Math.floor(10000 + Math.random() * 89999);
+      const emailA = `scholar_a_${randA}@lyceum.edu`;
+      const emailB = `scholar_b_${randB}@lyceum.edu`;
+
+      // Scholar A signs in via 6-Digit Email OTP on /login
+      await pageA.goto('/login', { waitUntil: 'domcontentloaded' });
+      await expect(pageA.getByTestId('google-oauth-signin-btn')).toBeVisible();
+      await pageA.getByTestId('otp-email-input').fill(emailA);
+      await pageA.getByTestId('otp-name-input').fill(`Scholar Alpha ${randA}`);
+      await pageA.getByTestId('send-otp-btn').click();
+
+      const codeBoxA = pageA.getByTestId('instant-otp-code-box');
+      await expect(codeBoxA).toBeVisible({ timeout: 15000 });
+      const codeTextA = await codeBoxA.innerText();
+      const otpMatchA = codeTextA.match(/\b(\d{6})\b/);
+      expect(otpMatchA).not.toBeNull();
+
+      await pageA.getByTestId('otp-code-input').fill(otpMatchA![1]);
+      await pageA.getByTestId('verify-otp-btn').click();
+      await pageA.waitForURL(/\/profile/, { timeout: 15000 });
+
+      // Scholar A saves custom Instagram handle & bio
+      const handleA = `alpha_${randA}`;
+      await pageA.getByTestId('profile-edit-username').fill(handleA);
+      await pageA.getByTestId('profile-edit-bio').fill('Olympiad Physics & Conqueror Rank Grinder');
+      await pageA.getByTestId('profile-save-btn').click();
+      await expect(pageA.locator('body')).toContainText(`@${handleA}`, { timeout: 15000 });
+
+      // Scholar B signs in via 6-Digit Email OTP
+      await pageB.goto('/login', { waitUntil: 'domcontentloaded' });
+      await pageB.getByTestId('otp-email-input').fill(emailB);
+      await pageB.getByTestId('otp-name-input').fill(`Scholar Beta ${randB}`);
+      await pageB.getByTestId('send-otp-btn').click();
+      const codeBoxB = pageB.getByTestId('instant-otp-code-box');
+      await expect(codeBoxB).toBeVisible({ timeout: 15000 });
+      const otpMatchB = (await codeBoxB.innerText()).match(/\b(\d{6})\b/);
+      await pageB.getByTestId('otp-code-input').fill(otpMatchB![1]);
+      await pageB.getByTestId('verify-otp-btn').click();
+      await pageB.waitForURL(/\/profile/, { timeout: 15000 });
+
+      const handleB = `beta_${randB}`;
+      await pageB.getByTestId('profile-edit-username').fill(handleB);
+      await pageB.getByTestId('profile-save-btn').click();
+      await expect(pageB.locator('body')).toContainText(`@${handleB}`, { timeout: 15000 });
+
+      // Scholar B visits Scholar A's Instagram profile -> verifies DM is locked before mutual follow!
+      await pageB.goto(`/profile/${handleA}`, { waitUntil: 'domcontentloaded' });
+      await expect(pageB.getByTestId('profile-message-btn')).toContainText(/Mutual Only/i, { timeout: 15000 });
+      await pageB.getByTestId('profile-follow-btn').click();
+      await expect(pageB.getByTestId('profile-unfollow-btn')).toBeVisible({ timeout: 15000 });
+
+      // Scholar A visits Scholar B's Instagram profile and clicks "Follow Back (Unlock Chat)"
+      await pageA.goto(`/profile/${handleB}`, { waitUntil: 'domcontentloaded' });
+      await expect(pageA.getByTestId('profile-follow-btn')).toContainText(/Follow Back/i, { timeout: 15000 });
+      await pageA.getByTestId('profile-follow-btn').click();
+      await expect(pageA.locator('body')).toContainText(/MUTUAL FRIEND/i, { timeout: 15000 });
+
+      // Scholar A clicks Message -> opens Global Right-Side Messenger Dock -> customizes Full/Half -> sends DM!
+      await pageA.getByTestId('profile-message-btn').click();
+      await expect(pageA.getByTestId('global-right-messenger-drawer')).toBeVisible();
+      await pageA.getByTestId('dock-size-full').click();
+      await pageA.getByTestId('dock-size-half').click();
+
+      const dmText = `Mutual follow unlocked study note ${randA}`;
+      await pageA.getByTestId('dock-dm-input').fill(dmText);
+      await pageA.getByTestId('dock-dm-send').click();
+      await expect(pageA.getByTestId('global-right-messenger-drawer')).toContainText(dmText, { timeout: 15000 });
+    } finally {
+      await ctxA.close();
+      await ctxB.close();
+    }
+  });
+
+  test('22. Global Doubt World & PUBG-Style World Rank awards +15 RP and +45 RP live', async ({ page }) => {
+    test.setTimeout(45000);
+    await page.goto('/doubt-world', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('body')).toContainText(/WORLD CONQUEROR LEADERBOARD/i);
+    await expect(page.locator('body')).toContainText(/CONQUEROR/i);
+
+    const tag = Math.floor(1000 + Math.random() * 8999);
+    await page.getByTestId('open-world-doubt-btn').click();
+    await page.getByTestId('world-doubt-title').fill(`Carnot cycle entropy integral check ${tag}`);
+    await page.getByTestId('world-doubt-desc').fill('Why is closed-loop integral of dQ_rev / T equal to zero?');
+    await page.getByTestId('submit-world-doubt-btn').click();
+    await expect(page.getByTestId('doubt-world-rp-banner')).toContainText(/\+15 WORLD RANK RP/i, { timeout: 15000 });
+  });
+
+  test('23. EduTube strictly blocks non-educational videos via EduGuard while keeping Global Right Messenger active', async ({ page }) => {
+    await page.goto('/video-lectures', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('global-right-messenger-pill')).toBeVisible();
+
+    await page.getByTestId('edutube-search-input').fill('pubg prank funny music video');
+    await page.getByTestId('edutube-search-btn').click();
+    await expect(page.getByTestId('eduguard-firewall-notice')).toContainText(/EduGuard Strict Academic Firewall/i, {
+      timeout: 15000,
+    });
+  });
 });

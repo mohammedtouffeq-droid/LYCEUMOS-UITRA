@@ -44,6 +44,18 @@ const DEFAULT_GOALS: StudyGoal[] = [
 
 const STUDIOS = [
   {
+    href: '/doubt-world',
+    tag: '00A · WORLD RANK ARENA',
+    title: 'Global Doubt World & Conqueror Rank',
+    desc: 'Solve doubts from students across the globe, earn +45 to +150 World Rank RP, and climb from Bronze IV to Conqueror Top 500.',
+  },
+  {
+    href: '/profile',
+    tag: '00B · SCHOLAR NETWORK',
+    title: 'Public Scholar Profile & Mutual-Follow Chat',
+    desc: 'Instagram-grade public profile, mutual-follow Direct Messenger on every page, monochrome stickers, media, 100+ groups & WebRTC calls.',
+  },
+  {
     href: '/study-rooms',
     tag: '00 · LIVE MULTI-USER',
     title: 'Global Study Rooms & 60s Video Doubts',

@@ -987,8 +987,14 @@ export function connectStudyRoomRealtime(
   disconnect: () => void;
 } {
   const sb = getSupabaseClient();
+  const topicName = `lyceum-study-room:${groupId}`;
+  sb.getChannels().forEach(existing => {
+    if (existing.topic === `realtime:${topicName}` || existing.topic === topicName) {
+      sb.removeChannel(existing).catch(() => {});
+    }
+  });
   const presenceKey = me?.id || `anon_${Math.random().toString(36).slice(2, 8)}`;
-  const channel = sb.channel(`lyceum-study-room:${groupId}`, {
+  const channel = sb.channel(topicName, {
     config: {
       broadcast: { self: false },
       presence: { key: presenceKey },

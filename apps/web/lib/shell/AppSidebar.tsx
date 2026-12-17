@@ -58,8 +58,10 @@ export const DEFAULT_NAV_GROUPS: NavigationGroup[] = [
   {
     id: 'schools',
     labelKey: 'nav.groupConnect',
-    labelOverride: 'Live & Schools',
+    labelOverride: 'Multiplayer & Schools',
     items: [
+      {href: '/profile', labelKey: 'nav.accountAccess', labelOverride: 'Scholar Profile & Rank', icon: 'user'},
+      {href: '/doubt-world', labelKey: 'nav.social', labelOverride: 'Global Doubt World (RP)', icon: 'award'},
       {href: '/study-rooms', labelKey: 'nav.studyRooms', labelOverride: 'Global Study Rooms', icon: 'users'},
       {href: '/live-class', labelKey: 'nav.studyRooms', labelOverride: 'Live Classrooms', icon: 'video'},
       {href: '/community', labelKey: 'nav.social', labelOverride: 'Peer Progress Charts', icon: 'network'},

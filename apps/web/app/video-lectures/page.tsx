@@ -48,6 +48,70 @@ export default function VideoLecturesPage() {
   const [watchHistory, setWatchHistory] = useState<VideoLectureItem[]>([]);
   const [showHistoryOnly, setShowHistoryOnly] = useState<boolean>(false);
 
+  // EduTube Global Educational YouTube Engine & EduGuard Firewall
+  const [eduYoutubeQuery, setEduYoutubeQuery] = useState<string>('');
+  const [eduYoutubeUrl, setEduYoutubeUrl] = useState<string>('');
+  const [eduResults, setEduResults] = useState<VideoLectureItem[]>([]);
+  const [eduBusy, setEduBusy] = useState<boolean>(false);
+  const [eduFirewallNotice, setEduFirewallNotice] = useState<string>('');
+
+  async function handleEduTubeLiveSearch(e: React.FormEvent) {
+    e.preventDefault();
+    if (!eduYoutubeQuery.trim()) return;
+    setEduBusy(true);
+    setEduFirewallNotice('');
+    try {
+      const res = await fetch(
+        `/api/edutube?q=${encodeURIComponent(eduYoutubeQuery.trim())}&language=${encodeURIComponent(selectedLanguage || 'English')}`
+      );
+      const data = await res.json();
+      if (data.blocked) {
+        setEduResults([]);
+        setEduFirewallNotice(data.reason || 'Blocked by EduGuard.');
+      } else {
+        setEduResults(data.items || []);
+        if (!data.items || data.items.length === 0) {
+          setEduFirewallNotice('EduGuard verified query — showing matching curated catalog lectures below.');
+          setSearchQuery(eduYoutubeQuery.trim());
+        } else {
+          setEduFirewallNotice(`EduGuard Verified: Found ${data.items.length} educational YouTube lectures (+35 Rank RP each).`);
+        }
+      }
+    } catch {
+      setSearchQuery(eduYoutubeQuery.trim());
+    } finally {
+      setEduBusy(false);
+    }
+  }
+
+  async function handleValidateAndOpenYoutubeUrl(e: React.FormEvent) {
+    e.preventDefault();
+    if (!eduYoutubeUrl.trim()) return;
+    setEduBusy(true);
+    setEduFirewallNotice('');
+    try {
+      const res = await fetch('/api/edutube', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ youtubeUrl: eduYoutubeUrl.trim() }),
+      });
+      const data = await res.json();
+      if (data.blocked || !data.lecture) {
+        setEduFirewallNotice(
+          data.reason || 'EduGuard Rejected: Only verified educational & academic lectures are permitted.'
+        );
+      } else {
+        setEduFirewallNotice(`EduGuard Approved: "${data.lecture.original_title}" — opening in Split-Study Cinema.`);
+        setEduYoutubeUrl('');
+        handleSelectLecture(data.lecture);
+      }
+    } catch {
+      setEduFirewallNotice('Could not validate YouTube URL.');
+    } finally {
+      setEduBusy(false);
+    }
+  }
+
   useEffect(() => {
     try {
       const saved = localStorage.getItem('lyceum_video_watch_history');
@@ -270,6 +334,112 @@ export default function VideoLecturesPage() {
             </button>
           )}
         </div>
+      </section>
+
+      {/* EDUTUBE: FULL STRICTLY-EDUCATIONAL YOUTUBE ENGINE + EDUGUARD FIREWALL */}
+      <section className="card" style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+          <div>
+            <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+              LYCEUM EDUTUBE · STRICTLY EDUCATIONAL YOUTUBE ENGINE (EDUGUARD ACTIVE)
+            </div>
+            <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 2 }}>
+              Search all of YouTube for any academic lecture, coding course, or board chapter — or paste any educational YouTube URL. Non-educational entertainment, gaming, music &amp; vlogs are strictly blocked.
+            </div>
+          </div>
+          <span className="badge" style={{ fontFamily: 'var(--ly-font-family-mono)', fontSize: 10.5 }}>
+            +35 WORLD RANK RP PER LECTURE
+          </span>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 10 }}>
+          <form onSubmit={handleEduTubeLiveSearch} style={{ display: 'flex', gap: 6 }}>
+            <input
+              data-testid="edutube-search-input"
+              style={{ ...inputStyle, flex: 1 }}
+              value={eduYoutubeQuery}
+              onChange={e => setEduYoutubeQuery(e.target.value)}
+              placeholder="Search all Educational YouTube (e.g. Rotational Mechanics JEE, MIT Linear Algebra)..."
+            />
+            <button
+              type="submit"
+              data-testid="edutube-search-btn"
+              className="btn btn-primary"
+              disabled={eduBusy}
+              style={{ padding: '8px 14px', fontSize: 12, whiteSpace: 'nowrap' }}
+            >
+              {eduBusy ? 'Scanning...' : 'Search YouTube'}
+            </button>
+          </form>
+
+          <form onSubmit={handleValidateAndOpenYoutubeUrl} style={{ display: 'flex', gap: 6 }}>
+            <input
+              data-testid="edutube-url-input"
+              style={{ ...inputStyle, flex: 1 }}
+              value={eduYoutubeUrl}
+              onChange={e => setEduYoutubeUrl(e.target.value)}
+              placeholder="Paste any Educational YouTube Lecture URL to verify & watch..."
+            />
+            <button
+              type="submit"
+              data-testid="edutube-url-btn"
+              className="btn btn-ghost"
+              disabled={eduBusy}
+              style={{ padding: '8px 14px', fontSize: 12, whiteSpace: 'nowrap' }}
+            >
+              Verify &amp; Watch
+            </button>
+          </form>
+        </div>
+
+        {eduFirewallNotice && (
+          <div
+            data-testid="eduguard-firewall-notice"
+            style={{
+              padding: '9px 12px',
+              borderRadius: 9,
+              fontSize: 12.5,
+              border: '1px solid var(--ly-color-border-strong)',
+              background: 'var(--bg-canvas)',
+            }}
+          >
+            {eduFirewallNotice}
+          </div>
+        )}
+
+        {eduResults.length > 0 && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: 10, paddingTop: 4 }}>
+            {eduResults.map(item => (
+              <div
+                key={item.id}
+                className="card"
+                style={{ padding: 12, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}
+              >
+                <div>
+                  <img
+                    src={item.thumbnail_url || `https://i.ytimg.com/vi/${item.youtube_video_id}/hqdefault.jpg`}
+                    alt={item.original_title}
+                    style={{ width: '100%', height: 132, objectFit: 'cover', borderRadius: 8, marginBottom: 8 }}
+                  />
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, fontFamily: 'var(--ly-font-family-mono)', color: 'var(--text-muted)', marginBottom: 4 }}>
+                    <span>EDUGUARD VERIFIED</span>
+                    <span>{item.duration_formatted || 'LECTURE'} · +35 RP</span>
+                  </div>
+                  <strong style={{ fontSize: 13, lineHeight: 1.35, display: 'block' }}>{item.original_title}</strong>
+                  <span style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>{item.channel_name}</span>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  style={{ padding: '7px 12px', fontSize: 12, width: '100%' }}
+                  onClick={() => handleSelectLecture(item)}
+                >
+                  Watch Lecture (+35 RP)
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Continue Watching Shelf */}

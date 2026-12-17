@@ -7,6 +7,7 @@ import {useTheme, THEMES, WALLPAPERS, type ThemeId, type WallpaperId} from '../l
 import {exportFullWorkspaceBackup} from '../lib/workspaceBackup';
 import {computeCurrentStreak, getDueFlashcardCount, loadMasteryState} from '../lib/masteryStore';
 import SpaceBackground from './SpaceBackground';
+import GlobalRightMessengerDock from './multiplayer/GlobalRightMessengerDock';
 import {SkipToContent} from '../lib/accessibility';
 import {
   ShellProvider,
@@ -207,6 +208,7 @@ function ShellContent({children}: {children: ReactNode}) {
       </MainContent>
 
       {!isMinimal && !isImmersive && <MobileBottomNav />}
+      <GlobalRightMessengerDock />
       <OverlayLayer />
 
       {cmdOpen && (
