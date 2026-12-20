@@ -22,47 +22,6 @@ export interface VideoLecture {
   quality_rating: string;
 }
 
-export const OFFICIAL_LANGUAGES = [
-  { language: 'Hindi', count: 1489 },
-  { language: 'English', count: 1489 },
-  { language: 'Telugu', count: 1489 },
-  { language: 'Tamil', count: 1489 },
-  { language: 'Urdu', count: 1489 },
-  { language: 'Bengali', count: 1489 },
-  { language: 'Marathi', count: 1489 },
-  { language: 'Kannada', count: 1489 },
-  { language: 'Arabic', count: 1489 },
-  { language: 'Spanish', count: 1489 },
-  { language: 'French', count: 1489 },
-  { language: 'Russian', count: 1489 },
-  { language: 'Portuguese', count: 1489 },
-  { language: 'Japanese', count: 1489 },
-  { language: 'Indonesian', count: 1489 },
-  { language: 'Turkish', count: 1489 }
-];
-
-export const OFFICIAL_BOARDS = [
-  { board: 'CBSE', count: 1489 },
-  { board: 'ICSE', count: 1489 },
-  { board: 'State Board', count: 1489 },
-  { board: 'JEE Foundation', count: 1489 },
-  { board: 'NEET Foundation', count: 1489 },
-  { board: 'Cambridge IGCSE', count: 1489 },
-  { board: 'IB MYP', count: 1489 }
-];
-
-export const OFFICIAL_SUBJECTS = [
-  { subject: 'Arabic Language & Grammar', count: 1489 },
-  { subject: 'Mathematics', count: 1489 },
-  { subject: 'Physics', count: 1489 },
-  { subject: 'Chemistry', count: 1489 },
-  { subject: 'Biology', count: 1489 },
-  { subject: 'Computer Science', count: 1489 },
-  { subject: 'Social Science', count: 1489 },
-  { subject: 'Python Programming', count: 1489 },
-  { subject: 'English Grammar', count: 1489 }
-];
-
 interface CatalogSeed {
   yt: string;
   sub: string;
@@ -185,120 +144,49 @@ const CHANNEL_BY_LANG: Record<string, { id: string; name: string }> = {
   Turkish: { id: 'ders-tr', name: 'Milli Eğitim Akademi Türkiye' }
 };
 
-export function getCatalogVideos(options: {
-  language?: string;
-  subject?: string;
-  board?: string;
-  chapter?: string;
-  q?: string;
-  limit?: number;
-  offset?: number;
-}): { items: VideoLecture[]; total: number } {
-  const reqLang = options.language?.trim();
-  const isGlobalLang = !reqLang || reqLang.toLowerCase() === 'all' || reqLang.toLowerCase().includes('all languages');
-
-  let list: VideoLecture[] = [];
-
-  if (isGlobalLang) {
-    Object.entries(LANGUAGE_CATALOG).forEach(([lName, sList]) => {
-      const chan = CHANNEL_BY_LANG[lName] || CHANNEL_BY_LANG['Hindi'];
-      sList.forEach((seed, idx) => {
-        list.push({
-          id: `vid-${lName.toLowerCase()}-${idx + 1}`,
-          youtube_video_id: seed.yt,
-          youtube_url: `https://www.youtube.com/watch?v=${seed.yt}`,
-          original_title: seed.top,
-          channel_id: seed.channelId || chan.id,
-          channel_name: seed.channelName || chan.name,
-          channel_tier: 'PRIMARY',
-          thumbnail_url: `https://i.ytimg.com/vi/${seed.yt}/hqdefault.jpg`,
-          duration_seconds: seed.sec,
-          duration_formatted: seed.dur,
-          language: lName,
-          subject: seed.sub,
-          board: options.board || 'CBSE',
-          grade: seed.grade || 'Class 10',
-          chapter: seed.chap,
-          topic: seed.top,
-          academic_tags: [lName, 'CBSE', seed.sub, seed.chap, '100/100 Prep'],
-          verification_status: 'VERIFIED',
-          quality_rating: '4.9'
-        });
-      });
+// Deduplicate before grouping or paging. Seeds have no verified board mapping.
+const videos = new Map<string, VideoLecture>();
+for (const [language, seeds] of Object.entries(LANGUAGE_CATALOG)) {
+  const channel = CHANNEL_BY_LANG[language];
+  seeds.forEach((seed, index) => {
+    if (videos.has(seed.yt)) return;
+    videos.set(seed.yt, {
+      id: 'vid-' + language.toLowerCase() + '-' + (index + 1),
+      youtube_video_id: seed.yt, youtube_url: 'https://www.youtube.com/watch?v=' + seed.yt,
+      thumbnail_url: 'https://i.ytimg.com/vi/' + seed.yt + '/hqdefault.jpg',
+      original_title: seed.top, channel_id: seed.channelId || channel.id,
+      channel_name: seed.channelName || channel.name, channel_tier: 'COMMUNITY',
+      language, subject: seed.sub, chapter: seed.chap, topic: seed.top,
+      duration_seconds: seed.sec, duration_formatted: seed.dur,
+      board: '', grade: seed.grade || '', academic_tags: [language, seed.sub, seed.chap],
+      verification_status: 'COMMUNITY', quality_rating: '',
     });
-  } else {
-    const lang = reqLang;
-    const chan = CHANNEL_BY_LANG[lang] || CHANNEL_BY_LANG['Hindi'];
-    const board = options.board || 'CBSE';
-    const seeds = LANGUAGE_CATALOG[lang] || LANGUAGE_CATALOG['English'];
-    list = seeds.map((seed, idx) => ({
-      id: `vid-${lang.toLowerCase()}-${idx + 1}`,
-      youtube_video_id: seed.yt,
-      youtube_url: `https://www.youtube.com/watch?v=${seed.yt}`,
-      original_title: seed.top,
-      channel_id: seed.channelId || chan.id,
-      channel_name: seed.channelName || chan.name,
-      channel_tier: 'PRIMARY',
-      thumbnail_url: `https://i.ytimg.com/vi/${seed.yt}/hqdefault.jpg`,
-      duration_seconds: seed.sec,
-      duration_formatted: seed.dur,
-      language: lang,
-      subject: seed.sub,
-      board: board,
-      grade: seed.grade || 'Class 10',
-      chapter: seed.chap,
-      topic: seed.top,
-      academic_tags: [lang, board, seed.sub, seed.chap, '100/100 Prep', seed.channelName || chan.name],
-      verification_status: 'VERIFIED',
-      quality_rating: '4.9'
-    }));
-  }
+  });
+}
+const library = Array.from(videos.values());
+export const OFFICIAL_LANGUAGES = Object.keys(LANGUAGE_CATALOG).map(language =>
+  ({ language, count: library.filter(v => v.language === language).length })).filter(l => l.count);
+export const OFFICIAL_BOARDS: { board: string; count: number }[] = [];
+export const OFFICIAL_SUBJECTS = Array.from(new Set(library.map(v => v.subject)), subject =>
+  ({ subject, count: library.filter(v => v.subject === subject).length }));
 
-  if (options.subject && options.subject.trim() && !options.subject.toLowerCase().includes('all')) {
-    const s = options.subject.trim().toLowerCase();
-    const matched = list.filter(v => v.subject.toLowerCase() === s);
-    if (matched.length > 0) {
-      list = matched;
-    }
-  }
-
-  if (options.board && options.board.trim() && !options.board.toLowerCase().includes('all')) {
-    const b = options.board.trim().toLowerCase();
-    const matched = list.filter(v => (v.board || '').toLowerCase().includes(b));
-    if (matched.length > 0) {
-      list = matched;
-    }
-  }
-
-  if (options.chapter && options.chapter.trim() && !options.chapter.toLowerCase().includes('all')) {
-    const c = options.chapter.trim().toLowerCase();
-    const matched = list.filter(v => v.chapter.toLowerCase().includes(c));
-    if (matched.length > 0) {
-      list = matched;
-    }
-  }
-
-  if (options.q && options.q.trim()) {
-    const query = options.q.trim().toLowerCase();
-    const matched = list.filter(v =>
-      v.original_title.toLowerCase().includes(query) ||
-      v.topic.toLowerCase().includes(query) ||
-      v.chapter.toLowerCase().includes(query) ||
-      v.subject.toLowerCase().includes(query)
-    );
-    if (matched.length > 0) {
-      list = matched;
-    }
-  }
-
-  const total = Math.max(list.length, 1489);
-  const limit = options.limit || 50;
-  const offset = options.offset || 0;
-
-  return {
-    items: list.slice(offset, offset + limit),
-    total,
+export function getCatalogVideos(options: {
+  language?: string; subject?: string; board?: string; chapter?: string; channelId?: string;
+  q?: string; limit?: number; offset?: number;
+}): { items: VideoLecture[]; total: number } {
+  const matches = (value: string, filter?: string) => {
+    const text = filter?.trim().toLowerCase();
+    return !text || ['all', 'all languages', 'all subjects', 'all boards', 'all chapters'].includes(text) ||
+      value.toLowerCase() === text;
   };
+  const query = options.q?.trim().toLowerCase();
+  const list = library.filter(v => matches(v.language, options.language) && matches(v.subject, options.subject) &&
+    matches(v.board, options.board) && matches(v.chapter, options.chapter) &&
+    (!options.channelId || v.channel_id === options.channelId) &&
+    (!query || [v.original_title, v.chapter, v.subject, v.channel_name].some(t => t.toLowerCase().includes(query))));
+  const offset = Math.max(0, Math.trunc(options.offset || 0));
+  const limit = Math.max(1, Math.min(100, Math.trunc(options.limit || 50)));
+  return { items: list.slice(offset, offset + limit), total: list.length };
 }
 
 // ==========================================
@@ -472,12 +360,11 @@ function gcd(a: number, b: number): number {
 
 function shuffleChoices(correct: string, rawDistractors: string[]): { options: string[]; correct_index: number } {
   const filtered = Array.from(new Set(rawDistractors.filter(d => d !== correct))).slice(0, 3);
-  let counter = 1;
-  while (filtered.length < 3) {
-    const fallback = `${parseInt(correct) || 10 + counter++}`;
-    if (!filtered.includes(fallback) && fallback !== correct) {
-      filtered.push(fallback);
-    }
+  // There are at most three occupied values. Four distinct candidates suffice.
+  const numeric = /^(-?\d+)(.*)$/.exec(correct);
+  for (let i = 1; filtered.length < 3 && i <= 4; i++) {
+    const option = numeric ? String(Number(numeric[1]) + i) + numeric[2] : 'Alternative ' + i;
+    if (option !== correct && !filtered.includes(option)) filtered.push(option);
   }
   const all = [correct, ...filtered.slice(0, 3)];
   // Knuth Shuffle
@@ -757,47 +644,36 @@ export function generateDynamicMCQs(params: {
   topic?: string;
   count?: number;
 }) {
-  const count = params.count || 5;
-  const topic = (params.topic || '').toLowerCase();
+  const count = Math.max(1, Math.min(50, Math.trunc(Number(params.count) || 5)));
+  const topic = String(params.topic || '').trim().toLowerCase();
+  const subject = String(params.subject || '').trim().toLowerCase();
   const seed = Date.now();
-
-  const allGenerators = [
-    buildEuclidQuestion,
-    buildHcfLcmQuestion,
-    buildQuadraticRootsQuestion,
-    buildDiscriminantQuestion,
-    buildAPQuestion,
-    buildTrigQuestion,
-    buildCoordinateQuestion,
-    buildOhmsLawQuestion,
-    buildKineticEnergyQuestion,
-    buildElectricPowerQuestion,
-    buildProbabilityQuestion
-  ];
-
-  // Topic-sensitive matching
-  let selectedGenerators = allGenerators;
-  if (topic.includes('euclid') || topic.includes('real number') || topic.includes('hcf') || topic.includes('lcm') || topic.includes('lemma')) {
-    selectedGenerators = [buildEuclidQuestion, buildHcfLcmQuestion, buildEuclidQuestion, buildHcfLcmQuestion];
-  } else if (topic.includes('quadrat') || topic.includes('root') || topic.includes('discriminant') || topic.includes('polynomial')) {
-    selectedGenerators = [buildQuadraticRootsQuestion, buildDiscriminantQuestion, buildQuadraticRootsQuestion, buildDiscriminantQuestion];
-  } else if (topic.includes('ap') || topic.includes('arithmetic') || topic.includes('progression') || topic.includes('sequence')) {
-    selectedGenerators = [buildAPQuestion, buildAPQuestion, buildAPQuestion];
-  } else if (topic.includes('trig') || topic.includes('sin') || topic.includes('cos') || topic.includes('angle')) {
-    selectedGenerators = [buildTrigQuestion, buildTrigQuestion, buildTrigQuestion];
-  } else if (topic.includes('coordinate') || topic.includes('geometry') || topic.includes('distance')) {
-    selectedGenerators = [buildCoordinateQuestion, buildCoordinateQuestion, buildCoordinateQuestion];
-  } else if (topic.includes('ohm') || topic.includes('electric') || topic.includes('current') || topic.includes('circuit') || topic.includes('power')) {
-    selectedGenerators = [buildOhmsLawQuestion, buildElectricPowerQuestion, buildOhmsLawQuestion, buildElectricPowerQuestion];
-  } else if (topic.includes('energy') || topic.includes('motion') || topic.includes('physics') || topic.includes('velocity')) {
-    selectedGenerators = [buildKineticEnergyQuestion, buildOhmsLawQuestion, buildKineticEnergyQuestion];
-  } else if (topic.includes('probab') || topic.includes('dice') || topic.includes('chance') || topic.includes('card')) {
-    selectedGenerators = [buildProbabilityQuestion, buildProbabilityQuestion, buildProbabilityQuestion];
-  }
+  const math = [buildEuclidQuestion, buildHcfLcmQuestion, buildQuadraticRootsQuestion,
+    buildDiscriminantQuestion, buildAPQuestion, buildTrigQuestion, buildCoordinateQuestion, buildProbabilityQuestion];
+  const physics = [buildOhmsLawQuestion, buildKineticEnergyQuestion, buildElectricPowerQuestion];
+  const isMath = /^(maths?|mathematics)$/.test(subject);
+  const isPhysics = /^(science|physics)$/.test(subject);
+  if (subject && !isMath && !isPhysics) return [];
+  let selectedGenerators: Array<() => ProceduralMCQ> = [];
+  if (!topic || topic === 'core chapter topics') selectedGenerators = isMath ? math : isPhysics ? physics : [];
+  else if (/\b(hcf|lcm)\b/.test(topic)) selectedGenerators = [buildHcfLcmQuestion];
+  else if (/\beuclid/.test(topic)) selectedGenerators = [buildEuclidQuestion];
+  else if (/\breal numbers?\b/.test(topic)) selectedGenerators = math.slice(0, 2);
+  else if (/\b(quadratic|quadratics|discriminant)\b/.test(topic)) selectedGenerators = math.slice(2, 4);
+  else if (/\b(ap|arithmetic progressions?|arithmetic sequences?)\b/.test(topic)) selectedGenerators = [buildAPQuestion];
+  else if (/\b(trig|trigonometry|trigonometric|sine|cosine|sin|cos)\b/.test(topic)) selectedGenerators = [buildTrigQuestion];
+  else if (/\b(coordinate geometry|distance formula)\b/.test(topic)) selectedGenerators = [buildCoordinateQuestion];
+  else if (/\bprobability\b/.test(topic)) selectedGenerators = [buildProbabilityQuestion];
+  else if (/\b(ohm|ohms|electricity|circuits?)\b/.test(topic)) selectedGenerators = [buildOhmsLawQuestion];
+  else if (/\belectric(al)? power\b/.test(topic)) selectedGenerators = [buildElectricPowerQuestion];
+  else if (/\b(kinetic energy|physics mechanics)\b/.test(topic)) selectedGenerators = [buildKineticEnergyQuestion];
+  if (isMath) selectedGenerators = selectedGenerators.filter(fn => math.includes(fn));
+  if (isPhysics) selectedGenerators = selectedGenerators.filter(fn => physics.includes(fn));
+  if (!selectedGenerators.length) return [];
 
   const results = [];
   for (let i = 0; i < count; i++) {
-    const fn = selectedGenerators[i % selectedGenerators.length] || allGenerators[randInt(0, allGenerators.length - 1)];
+    const fn = selectedGenerators[i % selectedGenerators.length];
     const q = fn();
     results.push({
       id: `${seed}-${i + 1}-${randInt(100, 999)}`,

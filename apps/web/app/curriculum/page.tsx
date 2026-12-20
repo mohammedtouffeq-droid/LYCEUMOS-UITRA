@@ -10,6 +10,7 @@ import {
   type ChapterBreakdown,
 } from '../../lib/globalSyllabusAtlas';
 import { RichAcademicMarkdown } from '../../lib/richMarkdown';
+import PackExplorer from '../../components/PackExplorer';
 import { downloadTextFile } from '../../lib/workspaceBackup';
 import { addFlashcardToDeck, logStudyActivity } from '../../lib/masteryStore';
 
@@ -72,14 +73,9 @@ export default function GlobalSyllabusPage() {
   const activeChapter: ChapterBreakdown | undefined =
     activeBook?.chapters[selectedChapterIdx] || activeBook?.chapters[0];
 
-  const totalAtlasChapters = useMemo(
-    () =>
-      WORLD_SYLLABUS_ATLAS.reduce(
-        (sum, b) => sum + b.textbooks.reduce((s2, tb) => s2 + tb.chapters.length, 0),
-        0
-      ),
-    []
-  );
+  const totalAtlasChapters = new Set(WORLD_SYLLABUS_ATLAS.flatMap(board =>
+    board.textbooks.flatMap(book => book.chapters.map(chapter => chapter.title))
+  )).size;
 
   const boardCompletedCount = useMemo(() => {
     const ids = new Set(completedIds);
@@ -147,12 +143,6 @@ export default function GlobalSyllabusPage() {
     }
     try {
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      try {
-        const gk = localStorage.getItem('lyceum_gemini_api_key');
-        const gr = localStorage.getItem('lyceum_groq_api_key');
-        if (gk) headers['X-Gemini-Key'] = gk;
-        if (gr) headers['X-Groq-Key'] = gr;
-      } catch {}
       const resp = await fetch('/api/syllabus/breakdown', {
         method: 'POST',
         headers,
@@ -189,13 +179,13 @@ export default function GlobalSyllabusPage() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 14 }}>
           <div style={{ maxWidth: 740 }}>
             <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
-              GLOBAL WORLD SYLLABUS &amp; OFFICIAL TEXTBOOK BREAKDOWN ATLAS
+              GLOBAL WORLD SYLLABUS · PRACTICE LIBRARY
             </div>
             <h1 className="ly-serif" style={{ fontSize: 30, fontWeight: 500, margin: '6px 0 8px', letterSpacing: '-0.02em', lineHeight: 1.15 }}>
-              Every Country. Every Official Board. Every Textbook Chapter.
+              Find a topic and practise together.
             </h1>
             <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.6, color: 'var(--ly-color-text-secondary)' }}>
-              Browse {WORLD_SYLLABUS_ATLAS.length} official national and international curricula across 6 world regions — with official textbook mappings, chapter-by-chapter derivations, exam weightage, examiner traps, and instant AI breakdowns for any book on Earth.
+              Choose a curriculum pack for topic-specific lessons. The board explorer below uses a shared set of STEM examples across {WORLD_SYLLABUS_ATLAS.length} board profiles. Check your board’s syllabus for official coverage.
             </p>
           </div>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -204,8 +194,8 @@ export default function GlobalSyllabusPage() {
               <div style={{ fontSize: 22, fontWeight: 700, fontFamily: 'var(--ly-font-family-mono)' }}>{WORLD_SYLLABUS_ATLAS.length}</div>
             </div>
             <div className="card" style={{ padding: '10px 14px', minWidth: 110 }}>
-              <div style={{ fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>CHAPTERS</div>
-              <div style={{ fontSize: 22, fontWeight: 700, fontFamily: 'var(--ly-font-family-mono)' }}>{totalAtlasChapters}+</div>
+              <div style={{ fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>SHARED CHAPTERS</div>
+              <div style={{ fontSize: 22, fontWeight: 700, fontFamily: 'var(--ly-font-family-mono)' }}>{totalAtlasChapters}</div>
             </div>
             <div className="card" style={{ padding: '10px 14px', minWidth: 120 }}>
               <div style={{ fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>MASTERED</div>
@@ -225,12 +215,14 @@ export default function GlobalSyllabusPage() {
                 );
               }}
             >
-              Download Offline Board Pack (.json)
+              Download example chapters (.json)
             </button>
           </div>
         </div>
 
-        {/* Region Filter + Global Search */}
+        <PackExplorer />
+      <h2 className="ly-serif" style={{ margin: 0 }}>Board explorer · shared practice chapters</h2>
+      {/* Region Filter + Global Search */}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {WORLD_REGIONS.map(r => (
@@ -315,7 +307,7 @@ export default function GlobalSyllabusPage() {
                   {activeBoard.boardName}
                 </h2>
                 <p style={{ margin: 0, fontSize: 13, color: 'var(--ly-color-text-secondary)', lineHeight: 1.55 }}>
-                  {activeBoard.overview}
+                  Shared practice examples for reference. Check the current edition of your textbook for chapter order and coverage.
                 </p>
               </div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -401,8 +393,8 @@ export default function GlobalSyllabusPage() {
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10.5, fontFamily: 'var(--ly-font-family-mono)', color: 'var(--ly-color-text-muted)' }}>
-                        <span>{ch.chapterNo} · {ch.weightagePct}% Weight</span>
-                        <span>{isDone ? 'MASTERED' : ch.pastPaperFreq}</span>
+                        <span>{ch.chapterNo} · {ch.difficulty}</span>
+                        <span>{isDone ? 'MASTERED' : 'Practice'}</span>
                       </div>
                       <div style={{ fontSize: 12.5, fontWeight: 600, lineHeight: 1.35 }}>{ch.title}</div>
                       <div style={{ fontSize: 11, color: 'var(--ly-color-text-muted)' }}>
@@ -421,7 +413,7 @@ export default function GlobalSyllabusPage() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
                 <div>
                   <div style={{ fontSize: 11, fontFamily: 'var(--ly-font-family-mono)', color: 'var(--ly-color-text-muted)' }}>
-                    {activeBook.bookTitle} · {activeChapter.chapterNo} · EXAM WEIGHTAGE {activeChapter.weightagePct}%
+                    Shared practice · {activeChapter.chapterNo}
                   </div>
                   <h3 className="ly-serif" style={{ margin: '4px 0 6px', fontSize: 24, fontWeight: 500 }}>
                     {activeChapter.title}
@@ -457,17 +449,6 @@ export default function GlobalSyllabusPage() {
                   >
                     {aiLoading ? 'Synthesizing Breakdown...' : 'Deep AI Book Breakdown'}
                   </button>
-                </div>
-              </div>
-
-              {/* Weightage & Progress Bar */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, fontFamily: 'var(--ly-font-family-mono)', color: 'var(--ly-color-text-muted)' }}>
-                  <span>PAST EXAM FREQUENCY: {activeChapter.pastPaperFreq.toUpperCase()}</span>
-                  <span>ESTIMATED SYLLABUS WEIGHT: {activeChapter.weightagePct}%</span>
-                </div>
-                <div style={{ height: 6, borderRadius: 999, background: 'var(--ly-color-surface-inset)', overflow: 'hidden', border: '1px solid var(--ly-color-border-subtle)' }}>
-                  <div style={{ width: `${Math.min(100, activeChapter.weightagePct * 4)}%`, height: '100%', background: 'var(--ly-color-text-primary)' }} />
                 </div>
               </div>
 
@@ -604,7 +585,7 @@ export default function GlobalSyllabusPage() {
           <section className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div>
               <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
-                UNIVERSAL BOOK BREAKDOWN ENGINE · ALL 195 COUNTRIES
+                CUSTOM CHAPTER OUTLINE
               </div>
               <h3 style={{ margin: '4px 0 4px', fontSize: 17, fontWeight: 700 }}>
                 Break Down Any Country&apos;s Syllabus, Textbook, or University Chapter

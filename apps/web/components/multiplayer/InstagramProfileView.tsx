@@ -828,7 +828,7 @@ export default function InstagramProfileView({ targetUsername }: { targetUsernam
       {tab === 'rank' && (
         <section className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
-            LYCEUM WORLD RANK PROGRESSION · SEASON 01 (SOLVE DOUBTS +45/+120 RP · WATCH LECTURES +35 RP)
+            LYCEUM WORLD RANK PROGRESSION · SEASON 01 (SOLVE DOUBTS +45/+120 RP)
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 10 }}>
             {PUBG_RANK_LADDER.map(item => {

@@ -9,6 +9,7 @@ import {
 import {
   listCurriculumPacks,
   getCurriculumPack,
+  getExample,
   generateCompositeLesson,
   searchCurriculum,
 } from '../../../lib/curriculumEngine';
@@ -63,85 +64,9 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
     return NextResponse.json(LyceumDB.getHealth());
   }
 
-  // 1. AUTH & IDENTITY (Login, Signup, User Profile with Cloud Persistence)
-  if (pathStr === 'auth/login' || pathStr.endsWith('auth/login')) {
-    const username = bodyJson?.user_id || bodyJson?.username || bodyJson?.email || 'scholar_pioneer';
-    const cleanUser = username.trim().replace(/^@/, '');
-    const user = LyceumDB.saveUser({
-      id: cleanUser,
-      username: cleanUser,
-      name: cleanUser.replace(/[-_.]+/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()),
-      email: `${cleanUser}@lyceum.global`,
-    });
-    return NextResponse.json({
-      token: `jwt-lyceum-${Date.now()}`,
-      user_id: user.id,
-      username: user.username,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      tier: user.tier,
-      streak: user.streak,
-      xp: user.xp,
-      message: 'Logged in successfully',
-    });
-  }
-
-  if (pathStr === 'auth/signup' || pathStr.endsWith('auth/signup')) {
-    const username = bodyJson?.user_id || bodyJson?.username || 'scholar_learner';
-    const cleanUser = username.trim().replace(/^@/, '');
-    const name = bodyJson?.name || cleanUser;
-    const user = LyceumDB.saveUser({
-      id: cleanUser,
-      username: cleanUser,
-      name: name,
-      email: bodyJson?.email || `${cleanUser}@lyceum.global`,
-      role: bodyJson?.role || 'student',
-    });
-    return NextResponse.json({
-      token: `jwt-lyceum-${Date.now()}`,
-      user_id: user.id,
-      username: user.username,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      tier: user.tier,
-      message: 'Account created successfully',
-    });
-  }
-
-  if (pathStr === 'auth/me' || pathStr === 'identity/me' || pathStr.endsWith('identity/me')) {
-    const tokenUser = searchParams.get('user') || 'scholar-pioneer-1';
-    const u = LyceumDB.getUser(tokenUser) || LyceumDB.getUser('scholar-pioneer-1') || {
-      id: 'scholar-pioneer-1',
-      username: 'scholar_pioneer',
-      name: 'Scholar Pioneer',
-      email: 'scholar@lyceum.edu',
-      role: 'student' as const,
-      tier: 'Lifetime Scholar (Free)',
-      streak: 7,
-      xp: 450,
-      created_at: new Date().toISOString(),
-      last_active: new Date().toISOString(),
-    };
-    return NextResponse.json({
-      id: u.id,
-      user_id: u.id,
-      username: u.username,
-      name: u.name,
-      email: u.email,
-      role: u.role,
-      tier: u.tier,
-      streak: u.streak,
-      xp: u.xp,
-      is_authenticated: true,
-      profile: {
-        display_name: u.name,
-        avatar_url: '',
-        bio: 'All-India Board Exam & STEM Mastery',
-        grade: 'Class 10 / 12 Standard',
-      },
-    });
+  // Identity must come from a verified account service, even during an outage.
+  if (pathStr.startsWith('auth/') || pathStr === 'identity/me') {
+    return NextResponse.json({ error: 'Account service unavailable. Please try again later.' }, { status: 503 });
   }
 
   // 2. SOCIAL, PEOPLE & MESSAGES (Clean slate: user connects voluntarily, no fake friends forced)
@@ -218,12 +143,8 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
   if (pathStr === 'practice/generate' || pathStr.endsWith('/practice/generate')) {
     const topic = String(bodyJson?.topic || 'Physics Mechanics').trim();
     const count = Math.min(Math.max(Number(bodyJson?.count) || 5, 1), 10);
-    const geminiKey = request.headers.get('x-gemini-key');
-    const groqKey = request.headers.get('x-groq-key');
 
     const llm = await callRealLLM({
-      geminiKey,
-      groqKey,
       jsonMode: true,
       maxTokens: 2000,
       systemPrompt:
@@ -235,7 +156,9 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
       const parsed = extractJsonObject<{ questions?: any[] }>(llm.text);
       if (parsed && Array.isArray(parsed.questions) && parsed.questions.length > 0) {
         const clean = parsed.questions
-          .filter((q: any) => q?.prompt && Array.isArray(q?.choices) && q.choices.length >= 2)
+          .filter((q: any) => q?.prompt && Array.isArray(q?.choices) && q.choices.length === 4
+            && new Set(q.choices.map((c: unknown) => String(c).trim())).size === 4
+            && Number.isInteger(q.correctIndex) && q.correctIndex >= 0 && q.correctIndex < 4)
           .map((q: any, i: number) => ({
             id: String(q.id || `ai_q_${Date.now()}_${i}`),
             subject: String(q.subject || topic),
@@ -251,6 +174,7 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
     }
 
     const mcqs = generateDynamicMCQs({ count, topic });
+    if (!mcqs.length) return NextResponse.json({ detail: 'No matching questions available for this topic.' }, { status: 422 });
     const questions = mcqs.map((m, idx) => ({
       id: `q-${m.id || idx + 1}`,
       subject: topic,
@@ -301,6 +225,7 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
     const count = Number(bodyJson?.count) || 5;
 
     const mcqs = generateDynamicMCQs({ count, topic });
+    if (!mcqs.length) return NextResponse.json({ detail: 'No matching questions available for this topic.' }, { status: 422 });
     const questions = mcqs.map((m, idx) => {
       const qId = `q-${m.id || idx + 1}`;
       inMemoryPracticeQuestions[qId] = {
@@ -472,7 +397,7 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
   if (pathStr.startsWith('curriculum/packs/') && !pathStr.includes('topics')) {
     const packId = pathParts[pathParts.length - 1];
     const pack = getCurriculumPack(packId);
-    return NextResponse.json(pack || {});
+    return pack ? NextResponse.json(pack) : NextResponse.json({ detail: 'Unknown curriculum pack.' }, { status: 404 });
   }
 
   if (pathStr.startsWith('content/lessons/')) {
@@ -480,7 +405,7 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
     const packId = pathParts[2] || 'in-cbse-10';
     const slug = pathParts[3] || 'trigonometry';
     const lesson = generateCompositeLesson(packId, slug);
-    return NextResponse.json(lesson);
+    return lesson ? NextResponse.json(lesson) : NextResponse.json({ detail: 'Unknown lesson.' }, { status: 404 });
   }
 
   // 4. 100/100 EXAM GENERATOR & MCQ ENGINE
@@ -503,68 +428,90 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
       topic: bodyJson?.topic,
       count: bodyJson?.count || 10,
     });
+    if (!mcqs.length) return NextResponse.json({ detail: 'No matching questions available for this topic.' }, { status: 422 });
     return NextResponse.json({ mcqs });
   }
 
-  if (pathStr.includes('exam/evaluate-submission')) {
+  if (pathStr === 'exam/evaluate-submission') {
+    const hasWork = ['student_notes_or_text', 'raw_submission_text', 'photo_base64', 'submission_image_base64']
+      .some(key => typeof bodyJson?.[key] === 'string' && bodyJson[key].trim());
+    if (!hasWork) return NextResponse.json({ detail: 'Add a written answer or a photo.' }, { status: 422 });
     return NextResponse.json({
-      paper_id: bodyJson?.paper_id || 'CBSE-10-BOARD-EVAL',
-      total_marks_obtained: 74,
-      total_marks_possible: 80,
-      percentage: 92.5,
-      grade: 'A1 (Outstanding Board Standard)',
-      examiner_general_feedback:
-        'Excellent mathematical rigor, proper theorem statements, and neat step-by-step substitutions. To guarantee a perfect 100/100, ensure you always enclose final results with units in a pen box.',
-      target_100_pathway: [
-        'State theorem names explicitly in the left margin before substituting values.',
-        'Draw diagrams with standard arrow heads on sight lines.',
-        'Maintain step marking justifications for 0.5M steps.'
-      ],
-      question_evaluations: [
-        { q_number: 1, max_marks: 1, marks_awarded: 1, status: 'Full Marks', student_answer_snippet: 'Selected Option A', corrections: [], how_to_get_full_marks: 'Correct option code selected.' },
-        { q_number: 11, max_marks: 2, marks_awarded: 2, status: 'Full Marks', student_answer_snippet: 'Proved √5 is irrational via contradiction', corrections: [], how_to_get_full_marks: 'Co-prime condition justified.' }
-      ]
+      paper_id: bodyJson?.paper_id || null, status: 'needs_review',
+      total_marks_obtained: null, total_marks_possible: null, percentage: null, grade: null,
+      question_evaluations: [],
+      examiner_general_feedback: 'No automatic grade is available. Compare your work with the key or ask a teacher.',
     });
   }
 
-  // 5. VIDEO LECTURE LIBRARY (ALL 16 LANGUAGES x 1489 LECTURES)
-  if (pathStr === 'video-lectures/languages') {
-    return NextResponse.json({ languages: OFFICIAL_LANGUAGES });
+  // Catalog facets share the same source as the result list.
+  if (pathStr === 'video-lectures/languages' || pathStr.endsWith('video-lectures/languages')) {
+    return NextResponse.json({
+      languages: OFFICIAL_LANGUAGES,
+      total: OFFICIAL_LANGUAGES.length,
+      status: 'success'
+    });
   }
 
-  if (pathStr === 'video-lectures/boards') {
-    return NextResponse.json({ boards: OFFICIAL_BOARDS });
+  if (pathStr === 'video-lectures/boards' || pathStr.endsWith('video-lectures/boards')) {
+    return NextResponse.json({
+      boards: OFFICIAL_BOARDS,
+      total: OFFICIAL_BOARDS.length,
+      status: 'success'
+    });
   }
 
-  if (pathStr === 'video-lectures/subjects') {
-    return NextResponse.json({ subjects: OFFICIAL_SUBJECTS });
-  }
-
-  if (pathStr === 'video-lectures/chapters') {
-    const subject = searchParams.get('subject') || '';
+  if (pathStr === 'video-lectures/subjects' || pathStr.endsWith('video-lectures/subjects')) {
     const lang = searchParams.get('language') || undefined;
-    const catalog = getCatalogVideos({ language: lang, subject, limit: 100 });
-    const chapMap = new Map<string, number>();
-    catalog.items.forEach(v => {
-      chapMap.set(v.chapter, (chapMap.get(v.chapter) || 0) + 1);
+    const videos = getCatalogVideos({ language: lang, limit: 100 }).items;
+    const subMap = new Map<string, number>();
+    for (const v of videos) {
+      subMap.set(v.subject, (subMap.get(v.subject) || 0) + 1);
+    }
+    const subjects = Array.from(subMap.entries()).map(([subject, count]) => ({ subject, count }));
+    return NextResponse.json({
+      subjects: subjects,
+      total: subjects.length,
+      status: 'success'
     });
-    const chapters = Array.from(chapMap.entries()).map(([chapter, count]) => ({ chapter, count: 1489 }));
-    return NextResponse.json({ chapters });
   }
 
-  if (pathStr === 'video-lectures/channels') {
-    const channels = OFFICIAL_LANGUAGES.map(l => ({
-      id: `channel-${l.language.toLowerCase()}`,
-      channel_name: `${l.language} Masterclass Learning Channel`,
-      primary_language: l.language,
-      verification_status: 'VERIFIED',
-      quality_tier: 'PRIMARY'
-    }));
-    return NextResponse.json({ channels });
+  if (pathStr === 'video-lectures/channels' || pathStr.endsWith('video-lectures/channels')) {
+    const lang = searchParams.get('language') || undefined;
+    const videos = getCatalogVideos({ language: lang, limit: 100 }).items;
+    const chanMap = new Map<string, { channel_id: string; channel_name: string; count: number }>();
+    for (const v of videos) {
+      if (!chanMap.has(v.channel_id)) {
+        chanMap.set(v.channel_id, { channel_id: v.channel_id, channel_name: v.channel_name, count: 0 });
+      }
+      chanMap.get(v.channel_id)!.count++;
+    }
+    const channels = Array.from(chanMap.values());
+    return NextResponse.json({
+      channels,
+      total: channels.length,
+      status: 'success'
+    });
+  }
+
+  if (pathStr === 'video-lectures/chapters' || pathStr.endsWith('video-lectures/chapters')) {
+    const lang = searchParams.get('language') || undefined;
+    const subject = searchParams.get('subject') || '';
+    const videos = getCatalogVideos({ language: lang, subject: subject || undefined, limit: 100 }).items;
+    const chapMap = new Map<string, number>();
+    for (const v of videos) {
+      chapMap.set(v.chapter, (chapMap.get(v.chapter) || 0) + 1);
+    }
+    const chapters = Array.from(chapMap.entries()).map(([chapter, count]) => ({ chapter, count }));
+    return NextResponse.json({
+      chapters,
+      total: chapters.length,
+      status: 'success'
+    });
   }
 
   if (pathStr === 'video-lectures' || pathStr === 'video-lectures/search' || pathStr.endsWith('/video-lectures')) {
-    const lang = searchParams.get('language') || 'Hindi';
+    const lang = searchParams.get('language') || undefined;
     const subj = searchParams.get('subject') || undefined;
     const board = searchParams.get('board') || undefined;
     const chap = searchParams.get('chapter') || undefined;
@@ -575,6 +522,7 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
 
     const result = getCatalogVideos({
       language: lang,
+      channelId: channel_id,
       subject: subj,
       board,
       chapter: chap,
@@ -583,11 +531,7 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
       offset,
     });
 
-    let items = result.items;
-    if (channel_id) {
-      items = items.filter(v => v.channel_id === channel_id);
-    }
-
+    const items = result.items;
     return NextResponse.json({
       items,
       total: result.total,
@@ -600,8 +544,9 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
 
   if (pathStr.startsWith('video-lectures/') && pathParts.length === 2 && !['languages', 'boards', 'subjects', 'chapters', 'channels'].includes(pathParts[1])) {
     const lectureId = pathParts[1];
-    const catalog = getCatalogVideos({ limit: 10 });
-    const found = catalog.items.find(v => v.id === lectureId || v.youtube_video_id === lectureId) || catalog.items[0];
+    const catalog = getCatalogVideos({ limit: 100 });
+    const found = catalog.items.find(v => v.id === lectureId || v.youtube_video_id === lectureId);
+    if (!found) return NextResponse.json({ detail: 'Unknown lecture.' }, { status: 404 });
     return NextResponse.json({ ...found, related_lectures: catalog.items.slice(1, 5) });
   }
 
@@ -614,7 +559,7 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
       title: `${c.topic} (${c.subject})`,
       snippet: `Part of ${c.pack_name} · Unit: ${c.unit}`,
       relevance: 0.95,
-      route: `/curriculum`,
+      route: '/curriculum?pack=' + encodeURIComponent(c.pack_id) + '&topic=' + encodeURIComponent(c.slug) + '#topics',
     }));
 
     const videoResults = getCatalogVideos({ q, limit: 10 }).items.map(v => ({
@@ -688,18 +633,15 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
   if (pathStr.includes('ai-tutor/health')) {
     return NextResponse.json({
       status: 'healthy',
-      configured: true,
-      model: 'Lyceum Academic Neural Engine v26',
-      provider: 'Lyceum Global AI Engine',
-      latency_ms: 8,
+      configured: false,
+      model: null,
+      provider: 'Saved lessons',
     });
   }
 
   if (pathStr === 'tutor/feynman' || pathStr.endsWith('/tutor/feynman')) {
     const topic = String(bodyJson?.topic || 'Newton Laws of Motion').trim();
     const explanation = String(bodyJson?.explanation || '').trim();
-    const geminiKey = request.headers.get('x-gemini-key');
-    const groqKey = request.headers.get('x-groq-key');
 
     if (explanation.length < 15) {
       return NextResponse.json({
@@ -714,8 +656,6 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
     }
 
     const llm = await callRealLLM({
-      geminiKey,
-      groqKey,
       jsonMode: true,
       maxTokens: 1200,
       systemPrompt:
@@ -791,10 +731,15 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
     const level = String(bodyJson?.level || 'Standard');
     const image = bodyJson?.image || null;
     const history = Array.isArray(bodyJson?.history) ? bodyJson.history : [];
-    const geminiKey = request.headers.get('x-gemini-key');
-    const groqKey = request.headers.get('x-groq-key');
 
+    const packId = String(bodyJson?.lesson?.pack || '');
+    const topicId = String(bodyJson?.lesson?.topic || '');
+    const example = getExample(packId, topicId);
+    const pack = example && getCurriculumPack(packId);
+    const source = pack && example ? pack.name + ' · ' + example.title : '';
     const systemPrompt = [
+      example ? 'Use this Lyceum lesson as context. Distinguish additional knowledge from the lesson.\n' +
+        example.concept + '\n' + example.solved_example : '',
       `You are the Lyceum AI Academic Tutor adopting the "${persona}" teaching style.`,
       `Respond in ${language} at the "${level}" depth level.`,
       'Be rigorous, crystal clear, step-by-step, and concise.',
@@ -805,8 +750,6 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
     const llm = await callRealLLM({
       prompt,
       systemPrompt,
-      geminiKey,
-      groqKey,
       imageDataUrl: image,
       history,
       maxTokens: 2000,
@@ -814,7 +757,7 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
 
     let ans = '';
     let provider = 'Lyceum Academic Engine';
-    let sources: any[] = [];
+    const sources = source ? [{ title: source, pack: packId, topic: topicId }] : [];
     let detectedSubject = subject || 'STEM Study';
     let followUps: string[] = [];
 
@@ -826,14 +769,25 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
         `What are the most common exam mistakes here?`,
         `Generate a 5-question quiz on this topic`,
       ];
+    } else if (example && source) {
+      provider = 'Saved lesson';
+      const simplify = /simpler|easy words|samajh|samjh|basic/i.test(prompt);
+      ans = simplify
+        ? ['In smaller steps', ...example.key_takeaways.map((point, i) => (i + 1) + '. ' + point),
+            'Try this', example.check_in.question, ...example.check_in.choices].join('\n\n')
+        : ['Saved example for this topic', example.concept, example.solved_example].join('\n\n');
+      followUps = simplify ? ['Show the worked example again in full'] : ['Explain in simpler steps'];
     } else {
       const deep = matchDeepAcademicAnswer(prompt, persona, level);
-      ans = stripPictographicEmojis(deep.answer);
+      ans = deep.matched ? stripPictographicEmojis(deep.answer) :
+        'I don’t have a saved solution for “' + prompt.slice(0, 110) +
+        '”. Open a worked example in Curriculum or post this question in Doubt World.';
       detectedSubject = deep.subject;
-      followUps = deep.followUps;
-      provider = deep.matched ? 'Lyceum First-Principles Knowledge Engine' : 'Lyceum Academic Engine';
+      followUps = deep.matched ? deep.followUps : [];
+      provider = deep.matched ? 'Saved study notes' : 'Local tutor';
     }
 
+    if (source) ans += '\n\nLesson reference · ' + source;
     if (pathStr.includes('chat') || bodyJson?.stream === false) {
       return NextResponse.json({
         reply: ans,
@@ -853,7 +807,7 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
 
     for (let i = 0; i < words.length; i += chunkSize) {
       const textChunk = words.slice(i, i + chunkSize).join(' ') + ' ';
-      chunks.push(`data: ${JSON.stringify({ text: textChunk })}\n\n`);
+      chunks.push(`data: ${JSON.stringify({ delta: textChunk })}\n\n`);
     }
     chunks.push(`data: ${JSON.stringify({ done: true, sources, provider })}\n\n`);
 
@@ -888,8 +842,6 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
     const filename = String(bodyJson?.filename || 'app.js');
     const code = String(bodyJson?.code || '');
     const errorContext = String(bodyJson?.error_context || '');
-    const geminiKey = request.headers.get('x-gemini-key');
-    const groqKey = request.headers.get('x-groq-key');
 
     const modeInstructions: Record<string, string> = {
       explain: 'Return JSON: {"analysis": "clear architectural explanation of the code"}.',
@@ -899,8 +851,6 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
     };
 
     const llm = await callRealLLM({
-      geminiKey,
-      groqKey,
       jsonMode: true,
       maxTokens: 3000,
       systemPrompt: `You are CoderX Ultra AI Co-Architect, a principal software engineer. Never use emojis. ${modeInstructions[mode]}`,
@@ -927,12 +877,8 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
 
   if (pathStr.includes('codex/generate') || pathStr.includes('codex/project') || pathStr.includes('codex/prompt') || pathStr.includes('codex/synthesize')) {
     const prompt = String(bodyJson?.prompt || bodyJson?.task || 'Build interactive monochrome tool').trim();
-    const geminiKey = request.headers.get('x-gemini-key');
-    const groqKey = request.headers.get('x-groq-key');
 
     const llm = await callRealLLM({
-      geminiKey,
-      groqKey,
       jsonMode: true,
       maxTokens: 4000,
       systemPrompt:
@@ -966,106 +912,6 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
       files: cleanFiles,
       explanation: stripPictographicEmojis(result.raw_explanation || 'Synthesized multi-file workspace.'),
       raw_explanation: stripPictographicEmojis(result.raw_explanation || 'Synthesized multi-file workspace.'),
-    });
-  }
-
-  // 9.5 MULTILINGUAL VIDEO LECTURES CATALOG
-  if (pathStr === 'video-lectures/languages' || pathStr.endsWith('video-lectures/languages')) {
-    return NextResponse.json({
-      languages: OFFICIAL_LANGUAGES,
-      total: OFFICIAL_LANGUAGES.length,
-      status: 'success'
-    });
-  }
-
-  if (pathStr === 'video-lectures/boards' || pathStr.endsWith('video-lectures/boards')) {
-    return NextResponse.json({
-      boards: OFFICIAL_BOARDS,
-      total: OFFICIAL_BOARDS.length,
-      status: 'success'
-    });
-  }
-
-  if (pathStr === 'video-lectures/subjects' || pathStr.endsWith('video-lectures/subjects')) {
-    const lang = searchParams.get('language') || 'Hindi';
-    const videos = getCatalogVideos({ language: lang, limit: 100 }).items;
-    const subMap = new Map<string, number>();
-    for (const v of videos) {
-      subMap.set(v.subject, (subMap.get(v.subject) || 0) + 1);
-    }
-    const subjects = Array.from(subMap.entries()).map(([subject, count]) => ({ subject, count }));
-    return NextResponse.json({
-      subjects: subjects.length > 0 ? subjects : OFFICIAL_SUBJECTS,
-      total: subjects.length,
-      status: 'success'
-    });
-  }
-
-  if (pathStr === 'video-lectures/channels' || pathStr.endsWith('video-lectures/channels')) {
-    const lang = searchParams.get('language') || 'Hindi';
-    const videos = getCatalogVideos({ language: lang, limit: 100 }).items;
-    const chanMap = new Map<string, { channel_id: string; channel_name: string; count: number }>();
-    for (const v of videos) {
-      if (!chanMap.has(v.channel_id)) {
-        chanMap.set(v.channel_id, { channel_id: v.channel_id, channel_name: v.channel_name, count: 0 });
-      }
-      chanMap.get(v.channel_id)!.count++;
-    }
-    const channels = Array.from(chanMap.values());
-    return NextResponse.json({
-      channels,
-      total: channels.length,
-      status: 'success'
-    });
-  }
-
-  if (pathStr === 'video-lectures/chapters' || pathStr.endsWith('video-lectures/chapters')) {
-    const lang = searchParams.get('language') || 'Hindi';
-    const subject = searchParams.get('subject') || '';
-    const videos = getCatalogVideos({ language: lang, subject: subject || undefined, limit: 100 }).items;
-    const chapMap = new Map<string, number>();
-    for (const v of videos) {
-      chapMap.set(v.chapter, (chapMap.get(v.chapter) || 0) + 1);
-    }
-    const chapters = Array.from(chapMap.entries()).map(([chapter, count]) => ({ chapter, count }));
-    return NextResponse.json({
-      chapters,
-      total: chapters.length,
-      status: 'success'
-    });
-  }
-
-  if (pathStr === 'video-lectures' || pathStr.endsWith('/video-lectures')) {
-    const lang = searchParams.get('language') || 'Hindi';
-    const board = searchParams.get('board') || undefined;
-    const subject = searchParams.get('subject') || undefined;
-    const chapter = searchParams.get('chapter') || undefined;
-    const channel_id = searchParams.get('channel_id') || undefined;
-    const q = searchParams.get('q') || undefined;
-    const limit = parseInt(searchParams.get('limit') || '48', 10);
-    const offset = parseInt(searchParams.get('offset') || '0', 10);
-
-    const result = getCatalogVideos({
-      language: lang,
-      board,
-      subject,
-      chapter,
-      q,
-      limit,
-      offset
-    });
-
-    let items = result.items;
-    if (channel_id) {
-      items = items.filter(v => v.channel_id === channel_id);
-    }
-
-    return NextResponse.json({
-      items,
-      total: result.total,
-      limit,
-      offset,
-      status: 'success'
     });
   }
 
@@ -1156,8 +1002,6 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
     const chapterTitle = String(bodyJson?.chapterTitle || 'Core Chapter').trim();
     const teacherMode = Boolean(bodyJson?.teacherMode);
 
-    const userGemini = request.headers.get('x-gemini-key') || undefined;
-    const userGroq = request.headers.get('x-groq-key') || undefined;
 
     const systemPrompt = teacherMode
       ? 'You are an elite curriculum architect and master teacher. Produce a clean, zero-emoji Markdown 45-minute Lesson Plan, Board-Aligned Homework Sheet, and Marking Rubric tailored to the exact country, board, and chapter. Use headings, bullet lists, and clear equations.'
@@ -1169,8 +1013,6 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
       const ai = await callRealLLM({
         systemPrompt,
         prompt: userPrompt,
-        geminiKey: userGemini,
-        groqKey: userGroq,
         maxTokens: 1400,
       });
       if (ai?.text && ai.text.trim().length > 80) {
@@ -1241,19 +1083,15 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
     const board = String(bodyJson?.board || 'National Board').trim();
     const officialExam = String(bodyJson?.officialExam || 'Board Examination').trim();
     const subject = String(bodyJson?.subject || 'Physics').trim();
-    const yearLabel = String(bodyJson?.yearLabel || '2027 Predicted').trim();
+    const yearLabel = 'Practice';
     const focusTopic = String(bodyJson?.focusTopic || 'Full Syllabus').trim();
 
-    const userGemini = request.headers.get('x-gemini-key') || undefined;
-    const userGroq = request.headers.get('x-groq-key') || undefined;
 
     try {
       const ai = await callRealLLM({
         systemPrompt:
-          'You are a Chief National Board Examiner. Generate a complete, rigorous, zero-emoji Markdown exam paper with Section A (4 MCQs), Section B (2 Short Analytical questions), Section C (1 Long Case-Study Derivation), and a separate Official Step-Marking Answer Key at the bottom.',
+          'Write an original practice set with explanations for the requested topic. Never present it as official or predicted.',
         prompt: `Generate a ${yearLabel} examination paper for:\nCountry: ${country}\nBoard: ${board} (${officialExam})\nSubject: ${subject}\nFocus Chapters: ${focusTopic}`,
-        geminiKey: userGemini,
-        groqKey: userGroq,
         maxTokens: 1600,
       });
       if (ai?.text && ai.text.trim().length > 100) {
@@ -1265,47 +1103,10 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
       }
     } catch {}
 
-    const paperMd = `## ${country} · ${officialExam} — ${subject} (${yearLabel})
-**Board:** ${board} · **Focus:** ${focusTopic} · **Time Allowed:** 60 Minutes · **Maximum Marks:** 30
-
----
-
-### Section A · Objective Concept Checks (4 x 2 = 8 Marks)
-1. **Dimensional & Limiting Consistency:** Which physical or mathematical invariant remains unchanged under an ideal isolated transformation in **${focusTopic}**?
-   - A) Total conserved system invariant  |  B) Arbitrary coordinate origin  |  C) Non-conservative loss term  |  D) Discontinuous boundary impulse
-2. **Rate-of-Change Sensitivity:** When the primary control parameter in **${focusTopic}** doubles while all other variables stay fixed, how does the quadratic response quantity scale?
-   - A) Halves (0.5x)  |  B) Remains constant (1x)  |  C) Doubles (2x)  |  D) Quadruples (4x)
-3. **Examiner Graph Interpretation:** The slope of the tangent line on a state-evolution plot for **${focusTopic}** represents:
-   - A) Instantaneous rate of change  |  B) Cumulative area integral  |  C) Constant offset error  |  D) Dimensionless ratio
-4. **Validity Condition:** Which assumption is strictly required for standard linear approximations in **${focusTopic}**?
-   - A) Small perturbations near equilibrium  |  B) Infinite dissipation  |  C) Zero initial state  |  D) Discontinuous step inputs
-
----
-
-### Section B · Short Analytical Problems (2 x 5 = 10 Marks)
-5. **First-Principles Derivation (5 Marks):** Starting from the fundamental law of **${focusTopic}** in the **${board}** syllabus, derive the governing relationship and clearly state two conditions under which the equation breaks down.
-6. **Comparative Analysis (5 Marks):** Contrast two competing mechanisms or regimes within **${focusTopic}**. Include one labeled equation, unit analysis, and one real-world engineering or scientific application.
-
----
-
-### Section C · Long Synthesis & Case Study (1 x 12 = 12 Marks)
-7. **Board Distinction Problem (12 Marks):** A multi-stage system governed by **${focusTopic}** transitions from initial state S_1 to equilibrium state S_2:
-   - **(a) [4 Marks]** Formulate the exact governing equations and boundary conditions.
-   - **(b) [4 Marks]** Compute the intermediate critical value and sketch/describe the system curve.
-   - **(c) [4 Marks]** Evaluate how introducing a 20% real-world loss or perturbation shifts the final equilibrium.
-
----
-
-### Official Examiner Step-Marking Key
-- **Section A Answers:** **1. A** (conservation law) · **2. D** (quadratic scaling: 2^2 = 4x) · **3. A** (derivative = tangent slope) · **4. A** (linearization near equilibrium).
-- **Section B Rubric:** 2 marks governing law + notation, 2 marks logical derivation steps, 1 mark explicit validity conditions & units.
-- **Section C Rubric:** Award partial step credit independently across parts (a), (b), and (c); box final answers with units.`;
-
     return NextResponse.json({
-      status: 'ok',
-      provider: 'Lyceum Global Exam Blueprint Engine',
-      paper: paperMd,
-    });
+      status: 'unavailable',
+      reply: 'Custom generation is unavailable. Use the practice questions above or open a worked example in Curriculum.',
+    }, { status: 503 });
   }
 
   // Source-Grounded Notebook Synthesizer (Brief + Two-Host Audio + SM-2 Cards + Cited Quiz) (v31)
@@ -1314,8 +1115,6 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
     const subject = String(bodyJson?.subject || 'General STEM').trim();
     const rawContent = String(bodyJson?.content || '').trim();
 
-    const userGemini = request.headers.get('x-gemini-key') || undefined;
-    const userGroq = request.headers.get('x-groq-key') || undefined;
 
     // Extract or assign [S1]..[Sn] passage tags cleanly
     const rawLines = rawContent
@@ -1336,8 +1135,6 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
         systemPrompt:
           'You are Lyceum Source Notebook Engine. Strictly use ONLY the provided source passages (cite [S1], [S2], etc.). Zero emojis. Return valid JSON ONLY with keys: brief (markdown string), audioScript (array of 6 objects {speaker: "Host A"|"Scholar B", text: string}), flashcards (array of 4 objects {front: string, back: string}), quiz (array of 3 objects {question: string, options: string[4], correctIndex: number, citation: string}).',
         prompt: `Title: ${title}\nSubject: ${subject}\n\nTagged Source Passages:\n${passages.map(p => `${p.tag} ${p.text}`).join('\n')}`,
-        geminiKey: userGemini,
-        groqKey: userGroq,
         jsonMode: true,
         maxTokens: 1700,
       });
@@ -1470,16 +1267,12 @@ ${briefLines.join('\n')}
     const rawContent = String(bodyJson?.content || '').trim();
     const question = String(bodyJson?.question || '').trim();
 
-    const userGemini = request.headers.get('x-gemini-key') || undefined;
-    const userGroq = request.headers.get('x-groq-key') || undefined;
 
     try {
       const ai = await callRealLLM({
         systemPrompt:
           'Answer strictly and exclusively from the provided source passages. Cite passage IDs like [S1], [S2]. If the source does not contain the answer, explicitly say so. Zero emojis.',
         prompt: `Source Title: ${title}\n\nSource Text:\n${rawContent}\n\nStudent Question: ${question}`,
-        geminiKey: userGemini,
-        groqKey: userGroq,
         maxTokens: 700,
       });
       if (ai?.text && ai.text.trim().length > 20) {
@@ -1540,8 +1333,6 @@ ${briefLines.join('\n')}
       ? bodyJson.imageDataUrl
       : undefined;
 
-    const userGemini = request.headers.get('x-gemini-key') || undefined;
-    const userGroq = request.headers.get('x-groq-key') || undefined;
 
     try {
       const ai = await callRealLLM({
@@ -1549,8 +1340,6 @@ ${briefLines.join('\n')}
           'You are a Senior National Board Examiner grading a handwritten exam script with strict step-marking. Zero emojis. Return valid JSON ONLY with keys: awardedMarks (number), maxMarks (number), percentage (number), verdict (string), steps (array of {stepNumber, label, status: "FULL"|"PARTIAL"|"ERROR", awarded, max, diagnosis}), mistakes (string[]), modelSolution (markdown string with clean LaTeX math).',
         prompt: `Board Standard: ${boardStandard}\nSubject: ${subject}\nMax Marks: ${maxMarks}\nQuestion: ${question}\n\nStudent Handwritten Working:\n${studentWork || '(See attached handwritten script image)'}`,
         imageDataUrl,
-        geminiKey: userGemini,
-        groqKey: userGroq,
         jsonMode: true,
         maxTokens: 1600,
       });
@@ -1885,8 +1674,6 @@ ${briefLines.join('\n')}
     const referenceText = String(bodyJson?.referenceText || '').trim();
     const studentBlurt = String(bodyJson?.studentBlurt || '').trim();
 
-    const userGemini = request.headers.get('x-gemini-key') || undefined;
-    const userGroq = request.headers.get('x-groq-key') || undefined;
 
     const refPassages = referenceText
       .split(/\n+/)
@@ -1905,8 +1692,6 @@ ${briefLines.join('\n')}
         systemPrompt:
           'You are Lyceum Cognitive Science Blurt Grader. Compare the student closed-book recall against the reference passages strictly. Zero emojis. Return valid JSON ONLY with keys: coveragePct (0-100), verdict (string), verified (array of {tag, concept, note}), vague (array of {tag, concept, advice}), forgotten (array of {tag, concept, sourceExcerpt}).',
         prompt: `Topic: ${title} (${subject})\n\nReference Passages:\n${refPassages.map(p => `${p.tag} ${p.text}`).join('\n')}\n\nStudent Closed-Book Blurt:\n${studentBlurt}`,
-        geminiKey: userGemini,
-        groqKey: userGroq,
         jsonMode: true,
         maxTokens: 1400,
       });
@@ -2018,16 +1803,12 @@ ${briefLines.join('\n')}
     const studentAnswer = String(bodyJson?.studentAnswer || '').trim();
     const roundNumber = Math.max(1, Number(bodyJson?.roundNumber ?? 1));
 
-    const userGemini = request.headers.get('x-gemini-key') || undefined;
-    const userGroq = request.headers.get('x-groq-key') || undefined;
 
     try {
       const ai = await callRealLLM({
         systemPrompt:
           'You are a strict yet constructive Socratic Oral Defense Panelist. Evaluate the candidate verbal answer rigorously, catch any hand-waving or unstated assumptions, and pose one sharp follow-up question. Zero emojis. Return valid JSON ONLY with keys: critique (string), followUpQuestion (string), scores ({clarity: 0-100, depth: 0-100, evidence: 0-100, coherence: 0-100, overall: 0-100}), weakPoint (string).',
         prompt: `Mode: ${examMode}\nSubject: ${subject}\nTopic: ${topic}\nRound: ${roundNumber}\nQuestion Asked: ${questionAsked}\nCandidate Defense: ${studentAnswer}`,
-        geminiKey: userGemini,
-        groqKey: userGroq,
         jsonMode: true,
         maxTokens: 900,
       });
@@ -2117,6 +1898,10 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
     pathStr.includes('codex/assist') ||
     pathStr.includes('codex/run') ||
     pathStr.includes('codex/execute') ||
+    pathStr === 'exam/evaluate-submission' ||
+    pathStr === 'exam/generate-mcqs' ||
+    pathStr.startsWith('content/lessons/') ||
+    pathStr.startsWith('ai-tutor/') ||
     pathStr === 'tutor/chat' ||
     pathStr.endsWith('/tutor/chat') ||
     pathStr === 'tutor/feynman' ||
@@ -2141,12 +1926,6 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
     return handleAutonomousFallback(pathParts, request);
   }
 
-  // Video Lecture Library & Universal Search: Serve through high-speed edge catalog (1,489 verified academic lectures,
-  // all 16 languages, CBSE/ICSE chapters & active YouTube embeds) with 0ms cold-start latency!
-  if (pathStr.startsWith('video-lectures') || pathStr === 'search' || pathStr.endsWith('/search')) {
-    return handleAutonomousFallback(pathParts, request);
-  }
-
   // If no external backend configured, immediately serve through autonomous edge engine (0ms latency)!
   if (!process.env.LYCEUM_BACKEND_URL) {
     return handleAutonomousFallback(pathParts, request);
@@ -2154,6 +1933,8 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
 
   const headers = new Headers(request.headers);
   headers.delete('host');
+  headers.delete('x-gemini-key');
+  headers.delete('x-groq-key');
   headers.delete('content-length');
   headers.delete('connection');
 
@@ -2183,7 +1964,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
     return handleAutonomousFallback(pathParts, request);
   }
 
-  if (!upstream || upstream.status >= 500 || upstream.status === 401) {
+  if (!upstream || upstream.status >= 500) {
     return handleAutonomousFallback(pathParts, request);
   }
 

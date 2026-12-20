@@ -77,13 +77,13 @@ test.describe('Lyceum OS Full Interactive Journey (Unmocked Next.js Runtime)', (
     await expect(page.locator('body')).toContainText(/DEEP TEXTBOOK CHAPTER SYNTHESIS/i, { timeout: 15000 });
   });
 
-  test('6. Past Papers & 2027 Predicted Exam Studio grades answers with marking schemes', async ({ page }) => {
+  test('6. Practice scores are identified as estimates and show the marking guide', async ({ page }) => {
     await page.goto('/exams', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('body')).toContainText(/GLOBAL PAST PAPERS ARCHIVE/i);
-    const submitBtn = page.getByRole('button', { name: /Submit Paper & Grade Instantly/i });
+    await expect(page.locator('body')).toContainText(/LYCEUM PRACTICE PAPERS/i);
+    const submitBtn = page.getByRole('button', { name: /Review my answers/i });
     await expect(submitBtn).toBeVisible();
     await submitBtn.click();
-    await expect(page.locator('body')).toContainText(/OFFICIAL EXAMINER EVALUATION COMPLETE/i);
+    await expect(page.locator('body')).toContainText(/PRACTICE REVIEW · ESTIMATED SCORE/i);
   });
 
   test('7. Live Online Classrooms launches Zoom-class stage with Zoom controls & Polls', async ({ page }) => {
@@ -220,6 +220,7 @@ test.describe('Lyceum OS Full Interactive Journey (Unmocked Next.js Runtime)', (
       await pageA.getByTestId('create-group-name-input').fill(roomName);
       await pageA.getByTestId('submit-create-group-btn').click();
 
+      await expect(pageA.getByTestId('study-rooms-banner')).toContainText(/LYC-[A-Z0-9]+/);
       const bannerText = await pageA.getByTestId('study-rooms-banner').innerText();
       const codeMatch = bannerText.match(/LYC-[A-Z0-9]+/);
       expect(codeMatch).not.toBeNull();
@@ -277,8 +278,23 @@ test.describe('Lyceum OS Full Interactive Journey (Unmocked Next.js Runtime)', (
 
   test('20. Mobile 375px Study Rooms single-pane layout & WebRTC Live Room stage render with zero horizontal overflow', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 740 });
+    // Control the group list for a repeatable layout check, including recovery.
+    let offline = true;
+    await page.route('**/rest/v1/**', route => {
+      const table = new URL(route.request().url()).pathname.split('/').pop();
+      if (table === 'study_groups' && offline) return route.abort();
+      const rows = table === 'study_groups'
+        ? [{ id: 'testroom', name: 'Revision', invite_code: 'LYC-ROOM', visibility: 'public',
+          kind: 'open_room', member_count: 2, board: 'SSC', subject: 'Maths', settings: { who_can_start_live: 'everyone' } }]
+        : table === 'group_channels' ? [{ id: 'chat', group_id: 'testroom', name: 'General', kind: 'chat' }] : [];
+      return route.fulfill({ json: rows });
+    });
     await page.goto('/study-rooms', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('body')).toContainText(/LYCEUM GLOBAL STUDY ROOMS/i);
+    await expect(page.getByText('Study rooms are offline')).toBeVisible();
+    offline = false;
+    await page.getByRole('button', { name: 'Retry rooms' }).click();
+    await expect(page.getByTestId('mode-tab-live')).toBeVisible();
     const hasOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 4
     );
@@ -288,7 +304,7 @@ test.describe('Lyceum OS Full Interactive Journey (Unmocked Next.js Runtime)', (
     await expect(page.getByTestId('join-webrtc-live-btn')).toBeVisible();
   });
 
-  test('21. 6-Digit Email OTP Login, Instagram Public Profiles, Mutual-Follow DM Gate & Right-Side Messenger work across two live users', async ({ browser }) => {
+  test('21. Guest profiles, Mutual-Follow DM Gate & Right-Side Messenger work across two live users', async ({ browser }) => {
     test.setTimeout(75000);
     const ctxA = await browser.newContext();
     const ctxB = await browser.newContext();
@@ -298,25 +314,12 @@ test.describe('Lyceum OS Full Interactive Journey (Unmocked Next.js Runtime)', (
     try {
       const randA = Math.floor(10000 + Math.random() * 89999);
       const randB = Math.floor(10000 + Math.random() * 89999);
-      const emailA = `scholar_a_${randA}@lyceum.edu`;
-      const emailB = `scholar_b_${randB}@lyceum.edu`;
-
-      // Scholar A signs in via 6-Digit Email OTP on /login
+      // Live mailbox access is intentionally outside the public CI runner.
       await pageA.goto('/login', { waitUntil: 'domcontentloaded' });
       await expect(pageA.getByTestId('google-oauth-signin-btn')).toBeVisible();
-      await pageA.getByTestId('otp-email-input').fill(emailA);
-      await pageA.getByTestId('otp-name-input').fill(`Scholar Alpha ${randA}`);
-      await pageA.getByTestId('send-otp-btn').click();
-
-      const codeBoxA = pageA.getByTestId('instant-otp-code-box');
-      await expect(codeBoxA).toBeVisible({ timeout: 15000 });
-      const codeTextA = await codeBoxA.innerText();
-      const otpMatchA = codeTextA.match(/\b(\d{6})\b/);
-      expect(otpMatchA).not.toBeNull();
-
-      await pageA.getByTestId('otp-code-input').fill(otpMatchA![1]);
-      await pageA.getByTestId('verify-otp-btn').click();
+      await pageA.getByTestId('instant-guest-scholar-btn').click();
       await pageA.waitForURL(/\/profile/, { timeout: 15000 });
+      await pageA.goto('/profile?setup=1');
 
       // Scholar A saves custom Instagram handle & bio
       const handleA = `alpha_${randA}`;
@@ -325,17 +328,10 @@ test.describe('Lyceum OS Full Interactive Journey (Unmocked Next.js Runtime)', (
       await pageA.getByTestId('profile-save-btn').click();
       await expect(pageA.locator('body')).toContainText(`@${handleA}`, { timeout: 15000 });
 
-      // Scholar B signs in via 6-Digit Email OTP
       await pageB.goto('/login', { waitUntil: 'domcontentloaded' });
-      await pageB.getByTestId('otp-email-input').fill(emailB);
-      await pageB.getByTestId('otp-name-input').fill(`Scholar Beta ${randB}`);
-      await pageB.getByTestId('send-otp-btn').click();
-      const codeBoxB = pageB.getByTestId('instant-otp-code-box');
-      await expect(codeBoxB).toBeVisible({ timeout: 15000 });
-      const otpMatchB = (await codeBoxB.innerText()).match(/\b(\d{6})\b/);
-      await pageB.getByTestId('otp-code-input').fill(otpMatchB![1]);
-      await pageB.getByTestId('verify-otp-btn').click();
+      await pageB.getByTestId('instant-guest-scholar-btn').click();
       await pageB.waitForURL(/\/profile/, { timeout: 15000 });
+      await pageB.goto('/profile?setup=1');
 
       const handleB = `beta_${randB}`;
       await pageB.getByTestId('profile-edit-username').fill(handleB);

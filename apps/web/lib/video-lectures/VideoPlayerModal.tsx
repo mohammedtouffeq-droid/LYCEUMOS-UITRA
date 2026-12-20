@@ -4,7 +4,6 @@ import React, { useEffect, useState } from 'react';
 import Icon from '../../components/Icons';
 import { RichAcademicMarkdown } from '../richMarkdown';
 import { addFlashcardToDeck, logStudyActivity } from '../masteryStore';
-import { awardScholarRp } from '../supabaseMultiplayer';
 
 export interface VideoLectureItem {
   id: string;
@@ -54,14 +53,12 @@ export function VideoPlayerModal({ lecture, onClose, onSelectLecture }: VideoPla
   const [aiSummary, setAiSummary] = useState('');
   const [summarizing, setSummarizing] = useState(false);
   const [savedCard, setSavedCard] = useState(false);
-  const [rpClaimed, setRpClaimed] = useState<string>('');
   const [watchStartTs, setWatchStartTs] = useState<number>(Date.now());
 
   useEffect(() => {
     setBookmarked(false);
     setAiSummary('');
     setSavedCard(false);
-    setRpClaimed('');
     setWatchStartTs(Date.now());
     if (!lecture) return;
 
@@ -116,12 +113,6 @@ export function VideoPlayerModal({ lecture, onClose, onSelectLecture }: VideoPla
     setSummarizing(true);
     try {
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      try {
-        const gk = localStorage.getItem('lyceum_gemini_api_key');
-        const gr = localStorage.getItem('lyceum_groq_api_key');
-        if (gk) headers['X-Gemini-Key'] = gk;
-        if (gr) headers['X-Groq-Key'] = gr;
-      } catch {}
       const res = await fetch('/api/tutor/chat', {
         method: 'POST',
         headers,
@@ -257,28 +248,6 @@ export function VideoPlayerModal({ lecture, onClose, onSelectLecture }: VideoPla
                 <a href={directYoutubeWatchUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost" style={{ padding: '6px 12px', fontSize: 12 }}>
                   Open YouTube
                 </a>
-                <button
-                  type="button"
-                  data-testid="claim-lecture-rp-btn"
-                  className={rpClaimed ? 'btn btn-ghost' : 'btn btn-primary'}
-                  style={{ padding: '6px 12px', fontSize: 12 }}
-                  onClick={async () => {
-                    if (rpClaimed) return;
-                    const res = await awardScholarRp({
-                      delta: 35,
-                      reason: `Completed lecture: ${lecture.original_title.slice(0, 36)}`,
-                      sourceKind: 'lecture_completed',
-                      sourceId: embedVideoId,
-                    });
-                    setRpClaimed(
-                      res.awardedRp > 0
-                        ? `+${res.awardedRp} RP (${res.newTier || 'RANK UP'})`
-                        : '+35 RP Claimed'
-                    );
-                  }}
-                >
-                  {rpClaimed || 'Complete Lecture (+35 Rank RP)'}
-                </button>
                 <button type="button" className={bookmarked ? 'btn btn-primary' : 'btn btn-ghost'} style={{ padding: '6px 12px', fontSize: 12 }} onClick={() => setBookmarked(true)}>
                   {bookmarked ? 'Bookmarked' : 'Bookmark'}
                 </button>

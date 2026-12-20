@@ -485,12 +485,6 @@ export default function CoderXUltraPage() {
 
   function getUserApiHeaders(): Record<string, string> {
     const h: Record<string, string> = { 'Content-Type': 'application/json' };
-    try {
-      const gk = localStorage.getItem('lyceum_gemini_api_key');
-      const gr = localStorage.getItem('lyceum_groq_api_key');
-      if (gk) h['X-Gemini-Key'] = gk;
-      if (gr) h['X-Groq-Key'] = gr;
-    } catch {}
     return h;
   }
 

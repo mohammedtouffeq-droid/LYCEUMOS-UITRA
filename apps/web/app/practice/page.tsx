@@ -6,6 +6,7 @@ import { PRACTICE_BANK, getAllPracticeQuestions, type DifficultyTier, type Pract
 import { addFlashcardToDeck, logStudyActivity, recordPracticeResult } from '../../lib/masteryStore';
 
 export default function PracticePage() {
+  const [quizNotice, setQuizNotice] = useState('');
   const subjects = Object.keys(PRACTICE_BANK);
   const [selectedSubject, setSelectedSubject] = useState<string>('Physics');
   const [difficultyFilter, setDifficultyFilter] = useState<'All' | DifficultyTier>('All');
@@ -64,6 +65,7 @@ export default function PracticePage() {
   }, [mode, finished]);
 
   function startBank(subj: string, diff: 'All' | DifficultyTier = difficultyFilter, nextMode: 'practice' | 'exam' = mode) {
+    setQuizNotice("");
     setSelectedSubject(subj);
     setDifficultyFilter(diff);
     setMode(nextMode);
@@ -88,14 +90,9 @@ export default function PracticePage() {
     const topic = topicRaw.trim();
     if (!topic || generating) return;
     setGenerating(true);
+    setQuizNotice("");
     try {
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      try {
-        const gk = localStorage.getItem('lyceum_gemini_api_key');
-        const gr = localStorage.getItem('lyceum_groq_api_key');
-        if (gk) headers['X-Gemini-Key'] = gk;
-        if (gr) headers['X-Groq-Key'] = gr;
-      } catch {}
       const resp = await fetch('/api/practice/generate', {
         method: 'POST',
         headers,
@@ -120,8 +117,8 @@ export default function PracticePage() {
         setFlagged({});
         setFinished(false);
         setCustomTopic('');
-      }
-    } catch {}
+      } else setQuizNotice(data.detail || 'No matching quiz available. Your previous quiz is still open.');
+    } catch { setQuizNotice('Could not load this quiz. Your previous quiz is still open.'); }
     setGenerating(false);
   }
 
@@ -288,6 +285,7 @@ export default function PracticePage() {
         </div>
       </section>
 
+      {quizNotice && <p role="status">{quizNotice}</p>}
       {/* Active Quiz or Diagnostic Score Report */}
       {finished ? (
         <section className="card" style={{ padding: 26, display: 'flex', flexDirection: 'column', gap: 18 }}>

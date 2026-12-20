@@ -1,5 +1,6 @@
 'use client';
 
+import { readFocus } from './roomFocus';
 import { createClient, type RealtimeChannel, type SupabaseClient } from '@supabase/supabase-js';
 
 export const SUPABASE_URL =
@@ -285,13 +286,13 @@ export async function loginWithGoogleOAuth(): Promise<void> {
 export async function ensureQuickGuestScholar(preferredName?: string): Promise<ScholarProfile> {
   const existing = await fetchCurrentScholar();
   if (existing) return existing;
-  const suffix = Math.floor(1000 + Math.random() * 9000);
+  const suffix = crypto.randomUUID().replace(/-/g, '').slice(0, 12);
   const uname = `scholar_${suffix}`;
   const dname = preferredName?.trim() || `Scholar ${suffix}`;
   return registerScholar({
     username: uname,
     displayName: dname,
-    password: `LyceumGuest#${suffix}`,
+    password: crypto.randomUUID(),
     accountRole: 'student',
     isMinor: true,
   });
@@ -619,6 +620,7 @@ export async function createChannel(groupId: string, name: string, kind: GroupCh
 
 export async function listChannelMessages(channelId: string): Promise<{
   messages: RoomMessageRecord[];
+  focus: RoomMessageRecord | null;
   reactions: ReactionRecord[];
 }> {
   const sb = getSupabaseClient();
@@ -627,16 +629,28 @@ export async function listChannelMessages(channelId: string): Promise<{
     .select('*')
     .eq('channel_id', channelId)
     .eq('is_deleted', false)
-    .order('created_at', { ascending: true })
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: false })
     .limit(120);
-  if (error || !msgs) return { messages: [], reactions: [] };
-  const ids = msgs.map(m => m.id);
+  if (error || !msgs) throw new Error(error?.message || 'Could not load channel.');
+  const recent = msgs as RoomMessageRecord[];
+  let focus = recent.find(m => readFocus(m, channelId)) || null;
+  // In a busy channel the start message may already be outside the chat window.
+  if (!focus && recent.length === 120) {
+    const { data, error: focusError } = await sb.from('room_messages').select('*')
+      .eq('channel_id', channelId).eq('is_deleted', false).like('body', '[Focus %')
+      .order('created_at', { ascending: false }).order('id', { ascending: false }).limit(8);
+    if (focusError) throw new Error(focusError.message);
+    focus = (data as RoomMessageRecord[] || []).find(m => readFocus(m, channelId)) || null;
+  }
+  const ids = recent.map(m => m.id);
+  if (focus && !ids.includes(focus.id)) ids.push(focus.id);
   let reactions: ReactionRecord[] = [];
   if (ids.length > 0) {
     const { data: rx } = await sb.from('message_reactions').select('*').in('message_id', ids);
     reactions = (rx || []) as ReactionRecord[];
   }
-  return { messages: msgs as RoomMessageRecord[], reactions };
+  return { messages: recent.reverse(), reactions, focus };
 }
 
 export async function sendChannelMessage(params: {
@@ -652,13 +666,18 @@ export async function sendChannelMessage(params: {
   const sb = getSupabaseClient();
 
   // Auto-join open public group on first post if not yet a member
+  if (params.channel.group_id !== params.group.id ||
+      (params.myMembership && (params.myMembership.group_id !== params.group.id || params.myMembership.scholar_id !== me.id))) {
+    throw new Error('Please reopen this room before posting.');
+  }
   let role: GroupRole = params.myMembership?.role || (me.account_role === 'teacher' ? 'teacher' : 'student');
   if (!params.myMembership) {
     if (params.group.visibility === 'public' && (params.group.settings?.join_mode || 'open') === 'open') {
-      await sb.from('group_members').upsert(
+      const { error: joinError } = await sb.from('group_members').upsert(
         { group_id: params.group.id, scholar_id: me.id, role, status: 'active' },
         { onConflict: 'group_id,scholar_id' }
       );
+      if (joinError) throw new Error(joinError.message);
     } else {
       throw new Error('Join this group first before posting.');
     }
@@ -971,7 +990,7 @@ export function connectStudyRoomRealtime(
   groupId: string,
   me: ScholarProfile | null,
   handlers: {
-    onNewMessage?: (msg: RoomMessageRecord) => void;
+    onNewMessage?: (channelId: string) => void;
     onRefreshChannel?: () => void;
     onRefreshDoubts?: () => void;
     onRefreshGroup?: () => void;
@@ -1003,7 +1022,8 @@ export function connectStudyRoomRealtime(
 
   channel
     .on('broadcast', { event: 'chat_message' }, payload => {
-      if (payload?.payload?.msg) handlers.onNewMessage?.(payload.payload.msg as RoomMessageRecord);
+      const channelId = payload?.payload?.channelId || payload?.payload?.msg?.channel_id;
+      if (channelId) handlers.onNewMessage?.(String(channelId));
       else handlers.onRefreshChannel?.();
     })
     .on('broadcast', { event: 'channel_refresh' }, () => handlers.onRefreshChannel?.())
@@ -1029,6 +1049,7 @@ export function connectStudyRoomRealtime(
     })
     .subscribe(async status => {
       if (status === 'SUBSCRIBED') {
+        handlers.onRefreshChannel?.();
         await channel.track({
           scholarId: me?.id || presenceKey,
           displayName: me?.display_name || 'Guest Scholar',
@@ -1038,10 +1059,11 @@ export function connectStudyRoomRealtime(
       }
     });
 
+  let lastTyping = 0;
   return {
     channel,
     broadcastMessage: (msg: RoomMessageRecord) => {
-      channel.send({ type: 'broadcast', event: 'chat_message', payload: { msg } }).catch(() => {});
+      channel.send({ type: 'broadcast', event: 'chat_message', payload: { channelId: msg.channel_id } }).catch(() => {});
     },
     broadcastDoubtUpdate: () => {
       channel.send({ type: 'broadcast', event: 'doubt_refresh', payload: {} }).catch(() => {});
@@ -1050,7 +1072,8 @@ export function connectStudyRoomRealtime(
       channel.send({ type: 'broadcast', event: 'group_refresh', payload: {} }).catch(() => {});
     },
     broadcastTyping: () => {
-      if (!me) return;
+      if (!me || Date.now() - lastTyping < 1200) return;
+      lastTyping = Date.now();
       channel.send({ type: 'broadcast', event: 'typing', payload: { name: me.display_name } }).catch(() => {});
     },
     disconnect: () => {

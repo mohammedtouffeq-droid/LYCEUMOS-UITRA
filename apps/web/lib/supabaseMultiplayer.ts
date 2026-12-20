@@ -84,6 +84,7 @@ export interface IncomingCallSignal {
   mode: 'audio' | 'video';
   isGroup?: boolean;
   groupName?: string;
+  expiresAt?: string;
 }
 
 export interface AcademicStickerDef {
@@ -181,10 +182,11 @@ export function persistExternalScholarSession(token: string, profile: ExtendedSc
   } catch {}
 }
 
-export function buildGoogleOAuthUrl(requireOtpStep = true): string {
+export function buildGoogleOAuthUrl(): string {
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://lyceumos-uitra-murex.vercel.app';
   const redirectUri = `${origin}/login`;
-  const state = requireOtpStep ? 'google_otp' : 'google_direct';
+  const state = crypto.randomUUID();
+  sessionStorage.setItem('lyceum_google_state', state);
   const params = new URLSearchParams({
     client_id: GOOGLE_OAUTH_CLIENT_ID,
     redirect_uri: redirectUri,
@@ -200,7 +202,6 @@ export function buildGoogleOAuthUrl(requireOtpStep = true): string {
 export async function requestSixDigitEmailOtp(email: string): Promise<{
   ok: boolean;
   smtpSent: boolean;
-  instantCode?: string;
   message: string;
 }> {
   const res = await fetch('/api/auth/otp', {
@@ -412,16 +413,18 @@ export async function compressAndUploadChatMedia(file: File | Blob): Promise<{
 }
 
 export async function listDirectMessagesWithPeer(myId: string, peerId: string): Promise<DirectMessageRecord[]> {
+  if (!(await fetchMyFollowGraph(myId)).mutualIds.has(peerId)) return [];
   const sb = getSupabaseClient();
   const { data, error } = await sb
     .from('social_dm_messages')
     .select('*')
     .or(`and(sender_id.eq.${myId},recipient_id.eq.${peerId}),and(sender_id.eq.${peerId},recipient_id.eq.${myId})`)
-    .order('created_at', { ascending: true })
+    .neq('msg_kind', 'call_event')
+    .order('created_at', { ascending: false })
     .limit(120);
   if (error || !data) return [];
   const now = Date.now();
-  return (data as DirectMessageRecord[]).filter(
+  return (data as DirectMessageRecord[]).reverse().filter(
     m => !m.expires_at || new Date(m.expires_at).getTime() > now
   );
 }
@@ -437,7 +440,10 @@ export async function sendMutualDirectMessage(params: {
   const me = await fetchCurrentScholar();
   if (!me) throw new Error('Sign in required.');
   const sb = getSupabaseClient();
-  const expiresAt =
+  if (params.recipientId === me.id || !(await fetchMyFollowGraph(me.id)).mutualIds.has(params.recipientId)) {
+    throw new Error('You must follow each other before messaging or calling.');
+  }
+  const expiresAt = params.msgKind === 'call_event' ? new Date(Date.now() + 45000).toISOString() :
     params.disappearingHours && params.disappearingHours > 0
       ? new Date(Date.now() + params.disappearingHours * 3600 * 1000).toISOString()
       : null;
@@ -579,7 +585,7 @@ export async function awardScholarRp(params: {
   targetScholarId?: string | null;
   delta: number;
   reason: string;
-  sourceKind: 'doubt_posted' | 'doubt_solved' | 'solution_accepted' | 'lecture_completed' | 'helpful_upvote';
+  sourceKind: 'doubt_posted' | 'doubt_solved' | 'solution_accepted' | 'helpful_upvote';
   sourceId?: string;
 }): Promise<{ awardedRp: number; newTier?: string; rpPoints?: number }> {
   const sb = getSupabaseClient();
@@ -676,6 +682,9 @@ export async function solveGlobalWorldDoubt(params: {
   if (!me) throw new Error('Sign in to solve global doubts and earn World Rank RP.');
   const sb = getSupabaseClient();
 
+  if (me.id === params.doubt.author_id) throw new Error('Ask another student to answer your doubt.');
+  if (params.doubt.status === 'resolved') throw new Error('This doubt has already been resolved.');
+  if (!params.body.trim() && !params.videoUrl && !params.imageUrl) throw new Error('Add an explanation.');
   const { data: ans, error } = await sb
     .from('doubt_answers')
     .insert({
@@ -719,23 +728,31 @@ export async function solveGlobalWorldDoubt(params: {
 export async function acceptGlobalDoubtSolution(
   doubt: VideoDoubtRecord & { bounty_rp?: number },
   answer: DoubtAnswerRecord
-): Promise<void> {
-  const sb = getSupabaseClient();
-  await sb.from('doubt_answers').update({ is_accepted: true }).eq('id', answer.id);
-  await sb
-    .from('video_doubts')
-    .update({ status: 'resolved', accepted_answer_id: answer.id })
-    .eq('id', doubt.id);
-
-  if (answer.author_id) {
-    await awardScholarRp({
-      targetScholarId: answer.author_id,
-      delta: doubt.bounty_rp || 120,
-      reason: `Accepted MVP Solution on: ${doubt.title.slice(0, 32)}`,
-      sourceKind: 'solution_accepted',
-      sourceId: answer.id,
-    });
+): Promise<number> {
+  const me = await fetchCurrentScholar();
+  if (!me || me.id !== doubt.author_id || !answer.author_id || answer.author_id === me.id ||
+      answer.doubt_id !== doubt.id || doubt.accepted_answer_id) {
+    throw new Error('Only the asker can accept one solution from another student.');
   }
+  const sb = getSupabaseClient();
+  const { data: candidate, error } = await sb.from('doubt_answers').select('id,author_id')
+    .eq('doubt_id', doubt.id).eq('id', answer.id).eq('author_id', answer.author_id).maybeSingle();
+  if (error || !candidate) throw new Error('Solution unavailable. Refresh and try again.');
+  const result = await sb.from('video_doubts')
+    .update({ status: 'resolved', accepted_answer_id: answer.id })
+    .eq('id', doubt.id).eq('author_id', me.id).is('accepted_answer_id', null)
+    .select('id,bounty_rp').maybeSingle();
+  if (result.error || !result.data) throw new Error('Could not accept this solution. Refresh to see the current status.');
+  const marked = await sb.from('doubt_answers').update({ is_accepted: true }).eq('id', candidate.id);
+  if (marked.error) throw new Error('Solution selected. The award needs review.');
+  const reward = await awardScholarRp({
+    targetScholarId: candidate.author_id,
+    delta: result.data.bounty_rp || 120,
+    reason: 'Accepted solution for ' + doubt.title.slice(0, 32),
+    sourceKind: 'solution_accepted',
+    sourceId: doubt.id,
+  });
+  return reward.awardedRp;
 }
 
 // --- Personal Realtime Inbox (Live DMs + Incoming Audio/Video Calls on EVERY Page) ---
@@ -750,7 +767,6 @@ export function connectPersonalInboxRealtime(
 ): {
   channel: RealtimeChannel;
   pushDirectMessageToPeer: (peerId: string, msg: DirectMessageRecord) => void;
-  ringPeerForCall: (peerId: string, call: IncomingCallSignal) => void;
   notifyFollowPeer: (peerId: string) => void;
   disconnect: () => void;
 } {
@@ -759,12 +775,31 @@ export function connectPersonalInboxRealtime(
     config: { broadcast: { self: false } },
   });
 
+  let open = true;
+  const seen = new Set<string>();
+  async function receive(id: unknown) {
+    if (!open || typeof id !== 'string' || !id || seen.has(id)) return;
+    seen.add(id);
+    if (seen.size > 500) seen.delete(seen.values().next().value!);
+    const { data, error } = await sb.from('social_dm_messages').select('*')
+      .eq('recipient_id', myId).eq('id', id).maybeSingle();
+    const msg = data as DirectMessageRecord | null;
+    if (error || !msg || (msg.expires_at && Date.parse(msg.expires_at) <= Date.now())) return;
+    if (!(await fetchMyFollowGraph(myId)).mutualIds.has(msg.sender_id) || !open) return;
+    if (msg.msg_kind === 'call_event') {
+      const match = /^(audio|video) (CALL-[0-9a-f]{24})$/.exec(msg.body);
+      if (match && msg.expires_at && Date.parse(msg.expires_at) > Date.now()) {
+        handlers.onIncomingCall?.({ callerId: msg.sender_id, callerName: msg.sender_name,
+          callRoomId: match[2], mode: match[1] === 'audio' ? 'audio' : 'video', expiresAt: msg.expires_at });
+      }
+    } else {
+      handlers.onDirectMessage?.(msg);
+    }
+  }
+
   channel
     .on('broadcast', { event: 'dm_new' }, ({ payload }) => {
-      if (payload?.msg) handlers.onDirectMessage?.(payload.msg as DirectMessageRecord);
-    })
-    .on('broadcast', { event: 'incoming_call' }, ({ payload }) => {
-      if (payload?.call) handlers.onIncomingCall?.(payload.call as IncomingCallSignal);
+      void receive(payload?.messageId).catch(() => {});
     })
     .on('broadcast', { event: 'follow_ping' }, () => {
       handlers.onFollowUpdate?.();
@@ -790,10 +825,10 @@ export function connectPersonalInboxRealtime(
 
   return {
     channel,
-    pushDirectMessageToPeer: (peerId, msg) => sendToPeerInbox(peerId, 'dm_new', { msg }),
-    ringPeerForCall: (peerId, call) => sendToPeerInbox(peerId, 'incoming_call', { call }),
+    pushDirectMessageToPeer: (peerId, msg) => sendToPeerInbox(peerId, 'dm_new', { messageId: msg.id }),
     notifyFollowPeer: peerId => sendToPeerInbox(peerId, 'follow_ping', {}),
     disconnect: () => {
+      open = false;
       sb.removeChannel(channel).catch(() => {});
     },
   };

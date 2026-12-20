@@ -21,8 +21,6 @@ export default function VoiceHelpAgentPage() {
     }
   ]);
 
-  const [geminiApiKey, setGeminiApiKey] = useState<string>('');
-  const [savedKey, setSavedKey] = useState<boolean>(false);
   const [language, setLanguage] = useState<string>('Hinglish');
   const [isListening, setIsListening] = useState<boolean>(false);
   const [isThinking, setIsThinking] = useState<boolean>(false);
@@ -33,29 +31,6 @@ export default function VoiceHelpAgentPage() {
 
   const recognitionRef = useRef<any>(null);
   const chatScrollRef = useRef<HTMLDivElement | null>(null);
-
-  // Load saved Gemini API key on mount
-  useEffect(() => {
-    const stored = localStorage.getItem('lyceum_gemini_api_key');
-    if (stored) {
-      setGeminiApiKey(stored);
-      setSavedKey(true);
-    }
-  }, []);
-
-  const handleSaveApiKey = () => {
-    if (geminiApiKey.trim()) {
-      localStorage.setItem('lyceum_gemini_api_key', geminiApiKey.trim());
-      setSavedKey(true);
-      alert('Gemini API key saved securely in your browser!');
-    }
-  };
-
-  const handleClearApiKey = () => {
-    localStorage.removeItem('lyceum_gemini_api_key');
-    setGeminiApiKey('');
-    setSavedKey(false);
-  };
 
   // Scroll chat to bottom
   useEffect(() => {
@@ -172,7 +147,6 @@ export default function VoiceHelpAgentPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: userText.trim(),
-          gemini_api_key: geminiApiKey.trim() || undefined,
           language: language,
         }),
       });
@@ -199,7 +173,7 @@ export default function VoiceHelpAgentPage() {
       const errorMsg: ChatMessage = {
         id: (Date.now() + 1).toString(),
         sender: 'agent',
-        text: `Error connecting to voice engine: ${err.message}. Please check your connection or Gemini key.`,
+        text: `Error connecting to voice engine: ${err.message}. Please check your connection .`,
         timestamp: 'Error',
       };
       setMessages((prev) => [...prev, errorMsg]);
@@ -285,10 +259,10 @@ export default function VoiceHelpAgentPage() {
           gap: '8px',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '14px', color: '#38bdf8', fontWeight: '700' }}>⚡ Google Gemini Voice Engine</span>
-            <span style={{ fontSize: '12px', color: '#34d399', fontWeight: '600' }}>● Online & Active</span>
+            <span style={{ fontSize: '14px', color: '#38bdf8', fontWeight: '700' }}>⚡ Lyceum Voice</span>
+            <span style={{ fontSize: '12px', color: '#34d399', fontWeight: '600' }}>Voice assistant</span>
           </div>
-          <span style={{ fontSize: '12px', color: '#94a3b8' }}>Managed securely by Lyceum Backend</span>
+          <span style={{ fontSize: '12px', color: '#94a3b8' }}>Voice responses require a configured service.</span>
         </div>
       </div>
 
@@ -336,7 +310,7 @@ export default function VoiceHelpAgentPage() {
             : isListening
             ? 'Listening to you speak...'
             : isThinking
-            ? 'Solving with Lyceum / Gemini AI...'
+            ? 'Checking your question...'
             : 'Click microphone to talk'}
         </div>
 

@@ -5,6 +5,7 @@ for CBSE Class 10 (Steps 1 through 40).
 """
 
 from typing import Any, Dict, Optional
+from curriculum_data.short_lessons import NOTES
 
 TOPIC_VAULT: Dict[str, Dict[str, Any]] = {
     # --- UNIT 1: REAL NUMBERS ---
@@ -1701,8 +1702,91 @@ TOPIC_VAULT: Dict[str, Dict[str, Any]] = {
             "Strong acid + Weak base -> Acidic salt (pH < 7).",
             "Weak acid + Strong base -> Basic salt (pH > 7)."
         ]
+    },
+    "photosynthesis": {
+        "title": "Photosynthesis",
+        "formal_definition": "Photosynthesis is the process by which green plants use light energy to make sugars from carbon dioxide and water.",
+        "concept": "A leaf takes in carbon dioxide through tiny pores called stomata. Water travels up from the roots. Chlorophyll captures light energy, which the plant uses to make sugars. Oxygen is released. Some of the sugar can be stored as starch.",
+        "outline": [
+            "Trace how water and carbon dioxide reach a leaf.",
+            "Explain how chlorophyll helps.",
+            "Distinguish a source of energy from a source of matter."
+        ],
+        "formula": "6CO_2 + 6H_2O \\rightarrow C_6H_{12}O_6 + 6O_2",
+        "formula_description": "Simplified overall reaction using light energy.",
+        "formula_aria": "Carbon dioxide and water yield glucose and oxygen using light.",
+        "solved_example": "A plant has water and sunlight. Can it keep making sugar if it runs out of carbon dioxide?\nStep 1. Sugar contains carbon atoms.\nStep 2. Light supplies energy. Water contains hydrogen and oxygen.\nStep 3. Carbon dioxide supplies carbon, so sugar production by photosynthesis stops without it.",
+        "check_in": {
+            "question": "Which substance supplies the carbon atoms in a plant’s sugars?",
+            "choices": [
+                "Water",
+                "Carbon dioxide",
+                "Oxygen",
+                "Sunlight"
+            ],
+            "correct_index": 1,
+            "explanation": "Carbon dioxide contains carbon. Sunlight supplies energy."
+        },
+        "key_takeaways": [
+            "Light supplies energy.",
+            "Carbon dioxide supplies carbon.",
+            "Photosynthesis releases oxygen."
+        ]
+    },
+    "mode-of-nutrition": {
+        "title": "Mode of Nutrition",
+        "formal_definition": "A mode of nutrition describes how an organism obtains its food.",
+        "concept": "An autotroph makes organic food from simple inorganic materials. A heterotroph obtains organic food made by other organisms. A green plant makes its own sugars, while a mushroom absorbs nutrients from organic matter.",
+        "outline": [
+            "Define nutrition.",
+            "Compare autotrophs and heterotrophs.",
+            "Classify examples using the source of their food."
+        ],
+        "solved_example": "A mushroom grows on a dead log. Which mode of nutrition does it use?\nThe log contains organic matter. The mushroom breaks it down and absorbs nutrients. This is saprotrophic nutrition, a form of heterotrophic nutrition.",
+        "check_in": {
+            "question": "Which example shows autotrophic nutrition?",
+            "choices": [
+                "A cow eating grass",
+                "A mushroom growing on a log",
+                "A green leaf making sugar in sunlight"
+            ],
+            "correct_index": 2,
+            "explanation": "The leaf makes sugar from carbon dioxide and water."
+        },
+        "key_takeaways": [
+            "Autotrophs make their food.",
+            "Heterotrophs obtain organic food from other organisms."
+        ]
+    },
+    "geography": {
+        "title": "Geography",
+        "formal_definition": "Geography studies places, environments and the relationships between people and their surroundings.",
+        "concept": "Physical geography examines features such as rivers and mountains. Human geography examines patterns such as settlement and trade. A map helps us compare these patterns and ask why they occur.",
+        "outline": [
+            "Identify physical and human features.",
+            "Describe a pattern on a map.",
+            "Suggest a reason and name evidence that would help test it."
+        ],
+        "solved_example": "A map shows that five of six towns lie near a river. What can we infer?\nThe towns cluster along the river. Water access could be one reason. Compare the towns with roads and farmland before drawing a conclusion. The map alone cannot establish the cause.",
+        "check_in": {
+            "question": "Which is a human feature on a map?",
+            "choices": [
+                "A river",
+                "A railway",
+                "A valley"
+            ],
+            "correct_index": 1,
+            "explanation": "People built the railway."
+        },
+        "key_takeaways": [
+            "Describe patterns before explaining them.",
+            "Consider more than one cause."
+        ]
     }
 }
+
+
+TOPIC_VAULT.update({"note-" + key.lower().replace(" ", "-"): value for key, value in NOTES.items()})
 
 
 def get_vault_topic(topic_slug_or_name: str) -> Optional[Dict[str, Any]]:
@@ -1710,10 +1794,40 @@ def get_vault_topic(topic_slug_or_name: str) -> Optional[Dict[str, Any]]:
     clean_key = topic_slug_or_name.lower().replace(" ", "-").replace("'", "").replace("_", "-").strip("-")
     if clean_key in TOPIC_VAULT:
         return TOPIC_VAULT[clean_key]
-    
-    # Try fuzzy matching
-    for key, data in TOPIC_VAULT.items():
-        if key in clean_key or clean_key in key or data["title"].lower() in clean_key:
-            return data
-            
     return None
+
+
+# A short label is meaningful only within its pack and unit.
+_TOPIC_ALIASES = {
+    ("in-icse-10", "Mathematics", "Algebra"): {
+        "Matrices": "note-matrices", "Quadratic equations": "quadratic-formula",
+        "Arithmetic progression": "nth-term", "Coordinate geometry": "distance-formula",
+    },
+    ("in-icse-10", "Mathematics", "Statistics"): {"Probability": "classical-probability"},
+    ("in-cbse-11", "Physics", "Motion in a Plane"): {"Scalars and Vectors": "note-scalars-and-vectors"},
+    ("in-cbse-11", "Mathematics", "Limits and Derivatives"): {"Derivative as Rate of Change": "note-derivative-as-rate-of-change"},
+    ("in-telangana-ssc-10", "Mathematics", "Real Numbers"): {"Irrational numbers": "irrationality"},
+    ("in-telangana-ssc-10", "Biological Science", "Life Processes"): {"Nutrition": "mode-of-nutrition"},
+    ("in-telangana-ssc-10", "Mathematics", "Trigonometry"): {
+        "Ratios": "trigonometric-ratios",
+        "Applications": "heights-and-distances",
+    },
+    ("in-telangana-ssc-10", "Mathematics", "Polynomials"): {
+        "Zeros": "zeros-of-a-polynomial",
+        "Coefficients": "relationship-between-zeros-and-coefficients",
+    },
+    ("in-telangana-ssc-10", "Mathematics", "Quadratic Equations"): {"Formula": "quadratic-formula"},
+    ("in-telangana-ssc-10", "Mathematics", "Pair of Linear Equations"): {"Graphical": "graphical-solution", "Algebraic methods": "elimination"},
+    ("in-telangana-ssc-10", "Mathematics", "Statistics"): {"Probability": "classical-probability"},
+    ("in-telangana-ssc-10", "Physical Science", "Chemical Reactions"): {
+        "Equations": "balancing-equations",
+        "Reaction types": "types-of-reactions",
+    },
+}
+
+
+def resolve_topic(pack_id: str, subject: str, unit: str, topic: str) -> Optional[Dict[str, Any]]:
+    if pack_id == "in-telangana-ssc-10" and topic in NOTES:
+        return NOTES[topic]
+    aliases = _TOPIC_ALIASES.get((pack_id, subject, unit), {})
+    return get_vault_topic(aliases.get(topic, topic))

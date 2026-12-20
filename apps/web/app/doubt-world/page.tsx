@@ -191,7 +191,7 @@ export default function GlobalDoubtWorldPage() {
             Clear Doubts Worldwide. Climb from Bronze to Conqueror.
           </h1>
           <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: 'var(--ly-color-text-secondary)' }}>
-            Anyone in the world can post or solve doubts here — no mutual-follow required. Earn <strong>+45 RP</strong> per solution, <strong>+90 to +150 RP</strong> for Accepted MVP Solutions, and <strong>+35 RP</strong> per verified Educational YouTube lecture.
+            Anyone in the world can post or solve doubts here — no mutual-follow required. Earn <strong>+45 RP</strong> per solution, <strong>+90 to +150 RP</strong> for an accepted solution.
           </p>
         </div>
 
@@ -376,7 +376,7 @@ export default function GlobalDoubtWorldPage() {
           {doubts.map(d => {
             const expanded = expandedDoubtId === d.id;
             const answers = answersMap[d.id] || [];
-            const canAccept = !d.author_id || (me && d.author_id === me.id) || me?.account_role === 'teacher';
+            const canAccept = me && d.author_id === me.id;
 
             return (
               <article
@@ -479,14 +479,18 @@ export default function GlobalDoubtWorldPage() {
                               </span>
                             )}
                           </div>
-                          {canAccept && d.status !== 'resolved' && !a.is_accepted && (
+                          {canAccept && a.author_id && a.author_id !== me.id && d.status !== 'resolved' && !a.is_accepted && (
                             <button
                               type="button"
                               className="btn btn-primary"
                               style={{ padding: '4px 10px', fontSize: 11 }}
                               onClick={async () => {
-                                await acceptGlobalDoubtSolution(d, a);
-                                setRpBanner(`MVP Solution Accepted! Awarded +${d.bounty_rp || 120} Bonus RP to ${a.author_name}.`);
+                                try {
+                                  const points = await acceptGlobalDoubtSolution(d, a);
+                                  setRpBanner(points ? 'Solution accepted. +' + points + ' RP to ' + a.author_name : 'Solution accepted. No new points confirmed.');
+                                } catch (e) {
+                                  setRpBanner(e instanceof Error ? e.message : 'Could not accept this answer.');
+                                }
                                 const freshAns = await listDoubtAnswers(d.id);
                                 setAnswersMap(prev => ({ ...prev, [d.id]: freshAns }));
                                 refreshArena();
@@ -607,13 +611,13 @@ export default function GlobalDoubtWorldPage() {
               1. Solve 2 global doubts in Doubt World (<strong>+90 RP</strong>)
             </div>
             <div style={{ fontSize: 12, lineHeight: 1.5, color: 'var(--ly-color-text-secondary)' }}>
-              2. Complete 1 verified EduTube lecture (<strong>+35 RP</strong>)
+              2. Review a related lesson before answering.
             </div>
             <div style={{ fontSize: 12, lineHeight: 1.5, color: 'var(--ly-color-text-secondary)' }}>
               3. Earn 1 MVP Accepted Solution badge (<strong>+120 RP</strong>)
             </div>
             <Link href="/video-lectures" className="btn btn-ghost" style={{ marginTop: 4, padding: '8px 12px', fontSize: 12, textDecoration: 'none', textAlign: 'center' }}>
-              Watch EduTube Lectures (+35 RP)
+              Browse lectures
             </Link>
           </section>
         </aside>
