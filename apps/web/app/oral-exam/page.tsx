@@ -177,12 +177,6 @@ export default function OralExamPage() {
 
     try {
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      try {
-        const gk = localStorage.getItem('lyceum_gemini_api_key');
-        const gr = localStorage.getItem('lyceum_groq_api_key');
-        if (gk) headers['X-Gemini-Key'] = gk;
-        if (gr) headers['X-Groq-Key'] = gr;
-      } catch {}
 
       const resp = await fetch('/api/cognitive/oral-examiner', {
         method: 'POST',

@@ -1,0 +1,1440 @@
+{
+  "index": {
+    "in-cbse-10:euclid-s-division-lemma": "euclids-division-lemma",
+    "in-cbse-10:fundamental-theorem-of-arithmetic": "fundamental-theorem-of-arithmetic",
+    "in-cbse-10:irrationality": "irrationality",
+    "in-cbse-10:zeros-of-a-polynomial": "zeros-of-a-polynomial",
+    "in-cbse-10:relationship-between-zeros-and-coefficients": "relationship-between-zeros-and-coefficients",
+    "in-cbse-10:graphical-solution": "graphical-solution",
+    "in-cbse-10:substitution": "substitution",
+    "in-cbse-10:elimination": "elimination",
+    "in-cbse-10:cross-multiplication": "cross-multiplication",
+    "in-cbse-10:factorisation": "factorisation",
+    "in-cbse-10:completing-the-square": "completing-the-square",
+    "in-cbse-10:quadratic-formula": "quadratic-formula",
+    "in-cbse-10:nth-term": "nth-term",
+    "in-cbse-10:sum-of-n-terms": "sum-of-n-terms",
+    "in-cbse-10:similarity": "similarity",
+    "in-cbse-10:basic-proportionality-theorem": "basic-proportionality-theorem",
+    "in-cbse-10:pythagoras-theorem": "pythagoras-theorem",
+    "in-cbse-10:distance-formula": "distance-formula",
+    "in-cbse-10:section-formula": "section-formula",
+    "in-cbse-10:area-of-triangle": "area-of-triangle",
+    "in-cbse-10:trigonometric-ratios": "trigonometric-ratios",
+    "in-cbse-10:identities": "identities",
+    "in-cbse-10:heights-and-distances": "heights-and-distances",
+    "in-cbse-10:tangents": "tangents",
+    "in-cbse-10:tangent-properties": "tangent-properties",
+    "in-cbse-10:circumference": "circumference",
+    "in-cbse-10:sector": "sector",
+    "in-cbse-10:segment": "segment",
+    "in-cbse-10:combination-of-solids": "combination-of-solids",
+    "in-cbse-10:conversion-of-solids": "conversion-of-solids",
+    "in-cbse-10:mean": "mean",
+    "in-cbse-10:median": "median",
+    "in-cbse-10:mode": "mode",
+    "in-cbse-10:cumulative-frequency": "cumulative-frequency",
+    "in-cbse-10:classical-probability": "classical-probability",
+    "in-cbse-10:simple-events": "simple-events",
+    "in-cbse-10:balancing-equations": "balancing-equations",
+    "in-cbse-10:types-of-reactions": "types-of-reactions",
+    "in-cbse-10:oxidation-and-reduction": "oxidation-and-reduction",
+    "in-cbse-10:ph": "ph",
+    "in-icse-10:quadratic-equations": "quadratic-formula",
+    "in-icse-10:matrices": "note-matrices",
+    "in-icse-10:arithmetic-progression": "nth-term",
+    "in-icse-10:coordinate-geometry": "distance-formula",
+    "in-icse-10:similarity": "similarity",
+    "in-icse-10:mean": "mean",
+    "in-icse-10:median": "median",
+    "in-icse-10:mode": "mode",
+    "in-icse-10:probability": "classical-probability",
+    "in-maharashtra-ssc-10:similarity": "similarity",
+    "pk-fbise-ssc-10:identities": "identities",
+    "pk-fbise-ssc-10:ph": "ph",
+    "ib-myp:geography": "geography",
+    "us-common-core:similarity": "similarity",
+    "in-telangana-ssc-10:euclid-algorithm": "note-euclid-algorithm",
+    "in-telangana-ssc-10:irrational-numbers": "irrationality",
+    "in-telangana-ssc-10:zeros": "zeros-of-a-polynomial",
+    "in-telangana-ssc-10:coefficients": "relationship-between-zeros-and-coefficients",
+    "in-telangana-ssc-10:graphical": "graphical-solution",
+    "in-telangana-ssc-10:algebraic-methods": "elimination",
+    "in-telangana-ssc-10:roots": "note-roots",
+    "in-telangana-ssc-10:formula": "quadratic-formula",
+    "in-telangana-ssc-10:ratios": "trigonometric-ratios",
+    "in-telangana-ssc-10:identities": "identities",
+    "in-telangana-ssc-10:applications": "heights-and-distances",
+    "in-telangana-ssc-10:mean": "mean",
+    "in-telangana-ssc-10:median": "median",
+    "in-telangana-ssc-10:probability": "classical-probability",
+    "in-telangana-ssc-10:equations": "balancing-equations",
+    "in-telangana-ssc-10:reaction-types": "types-of-reactions",
+    "in-telangana-ssc-10:ph": "ph",
+    "in-telangana-ssc-10:indicators": "note-indicators",
+    "in-telangana-ssc-10:current": "note-current",
+    "in-telangana-ssc-10:resistance": "note-resistance",
+    "in-telangana-ssc-10:power": "note-power",
+    "in-telangana-ssc-10:fields": "note-fields",
+    "in-telangana-ssc-10:electromagnetism": "note-electromagnetism",
+    "in-telangana-ssc-10:nutrition": "mode-of-nutrition",
+    "in-telangana-ssc-10:respiration": "note-respiration",
+    "in-telangana-ssc-10:transport": "note-transport",
+    "in-telangana-ssc-10:excretion": "note-excretion",
+    "in-telangana-ssc-10:nervous-system": "note-nervous-system",
+    "in-telangana-ssc-10:hormones": "note-hormones",
+    "in-telangana-ssc-10:asexual": "note-asexual",
+    "in-telangana-ssc-10:sexual": "note-sexual",
+    "in-telangana-ssc-10:human-reproduction": "note-human-reproduction",
+    "in-telangana-ssc-10:genes": "note-genes",
+    "in-telangana-ssc-10:inheritance": "note-inheritance",
+    "in-telangana-ssc-10:variation": "note-variation",
+    "in-cbse-7:mode": "mode",
+    "in-cbse-7:median": "median",
+    "in-cbse-7:pythagoras-theorem": "pythagoras-theorem",
+    "in-cbse-7:mode-of-nutrition": "mode-of-nutrition",
+    "in-cbse-7:photosynthesis": "photosynthesis",
+    "in-cbse-8:cross-multiplication": "cross-multiplication",
+    "in-cbse-11:derivative-as-rate-of-change": "note-derivative-as-rate-of-change",
+    "in-cbse-11:scalars-and-vectors": "note-scalars-and-vectors"
+  },
+  "lessons": {
+    "euclids-division-lemma": {
+      "title": "Euclid's Division Lemma",
+      "concept": "Euclid's Division Lemma formalizes the long-division process. It states that dividing an integer a by another positive integer b yields a unique quotient q and a remainder r strictly less than b. It is the theoretical backbone for computing the Highest Common Factor (HCF) of large numbers via Euclid's Division Algorithm.",
+      "solved_example": "Problem: Find the HCF of 455 and 42 using Euclid's Division Algorithm.\n\nStep 1: Since 455 > 42, apply Euclid's lemma to 455 and 42:\n        455 = 42 * 10 + 35  (Remainder r = 35 != 0)\n\nStep 2: Now apply the lemma to divisor 42 and remainder 35:\n        42 = 35 * 1 + 7     (Remainder r = 7 != 0)\n\nStep 3: Apply the lemma to divisor 35 and remainder 7:\n        35 = 7 * 5 + 0      (Remainder r = 0)\n\nConclusion: Since the remainder is now 0, the divisor at this stage is the HCF.\nAnswer: HCF(455, 42) = 7.",
+      "check_in": {
+        "question": "For dividend a = 73 and divisor b = 9, what are the unique quotient (q) and remainder (r) satisfying Euclid's division lemma?",
+        "choices": [
+          "q = 8, r = 1",
+          "q = 7, r = 10",
+          "q = 8, r = 9",
+          "q = 9, r = 0"
+        ],
+        "correct_index": 0,
+        "explanation": "Dividing 73 by 9 gives 73 = 9 * 8 + 1. Here q = 8 and r = 1, which satisfies the condition 0 <= r < 9.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "Remainder r is always strictly less than the divisor b and non-negative: 0 <= r < b.",
+        "HCF is the final non-zero remainder in the succession of divisions.",
+        "Every even positive integer is of the form 2q; every odd positive integer is of the form 2q + 1."
+      ]
+    },
+    "fundamental-theorem-of-arithmetic": {
+      "title": "Fundamental Theorem of Arithmetic",
+      "concept": "The Fundamental Theorem of Arithmetic (FTA) establishes that prime numbers are the foundational building blocks of all positive integers. This unique prime factorization enables finding both HCF (product of smallest powers of each common prime) and LCM (product of greatest powers of all prime factors involved).",
+      "solved_example": "Problem: Find HCF and LCM of 336 and 54 by prime factorization, and verify that HCF * LCM = Product of numbers.\n\nStep 1: Prime factorize 336:\n        336 = 2^4 * 3^1 * 7^1\n\nStep 2: Prime factorize 54:\n        54 = 2^1 * 3^3\n\nStep 3: Compute HCF (smallest powers of common primes):\n        HCF = 2^1 * 3^1 = 6\n\nStep 4: Compute LCM (highest powers of all primes involved):\n        LCM = 2^4 * 3^3 * 7^1 = 16 * 27 * 7 = 3024\n\nStep 5: Verification:\n        HCF * LCM = 6 * 3024 = 18144\n        336 * 54 = 18144  (Verified!)\nAnswer: HCF = 6, LCM = 3024.",
+      "check_in": {
+        "question": "If HCF(306, 657) = 9, what is the LCM(306, 657)?",
+        "choices": [
+          "22338",
+          "20142",
+          "24560",
+          "18450"
+        ],
+        "correct_index": 0,
+        "explanation": "Using HCF * LCM = a * b: LCM = (306 * 657) / 9 = 34 * 657 = 22338.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "For two positive integers a and b, HCF(a, b) * LCM(a, b) = a * b (Note: This relationship holds ONLY for two numbers).",
+        "For a number 6^n to end in digit 0, its prime factorization must contain both 2 and 5."
+      ]
+    },
+    "irrationality": {
+      "title": "Proof of Irrationality",
+      "concept": "Proofs of irrationality use proof by contradiction (Reductio ad absurdum). We assume sqrt(p) is rational (p/q in co-prime form), square both sides, and show that p divides both numerator and denominator, contradicting the co-prime premise.",
+      "solved_example": "Problem: Prove that sqrt(5) is an irrational number.\n\nStep 1: Assume contrary: let sqrt(5) be rational, so sqrt(5) = a/b (where a and b are co-prime integers, b != 0).\nStep 2: Squaring both sides: 5 = a^2 / b^2 => a^2 = 5 * b^2.\n        This implies 5 divides a^2, hence 5 divides a (by Theorem).\nStep 3: Let a = 5c for some integer c. Substitute into the equation:\n        (5c)^2 = 5 * b^2 => 25c^2 = 5b^2 => b^2 = 5c^2.\n        This implies 5 divides b^2, hence 5 divides b.\nStep 4: From Steps 2 and 3, 5 is a common factor of both a and b.\n        This contradicts our initial premise that a and b are co-prime.\nConclusion: Therefore, sqrt(5) is irrational. (Q.E.D.)",
+      "check_in": {
+        "question": "If p is a prime number that divides a^2 (where a is a positive integer), which of the following is strictly guaranteed?",
+        "choices": [
+          "p divides a",
+          "a must be a prime number",
+          "p^2 divides a",
+          "a must equal p"
+        ],
+        "correct_index": 0,
+        "explanation": "According to the fundamental lemma, if prime p divides a^2, then p must divide a.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "Co-prime assumption: integers have no common factors other than 1.",
+        "Rational + Irrational = Irrational.",
+        "Rational * Irrational (non-zero) = Irrational."
+      ]
+    },
+    "zeros-of-a-polynomial": {
+      "title": "Zeros of a Polynomial",
+      "concept": "Geometrically, the zeros of a polynomial p(x) are the x-coordinates of the points where the graph y = p(x) intersects or touches the x-axis. A polynomial of degree n can have at most n distinct real zeros. A quadratic polynomial graph is a parabola opening upwards (if a > 0) or downwards (if a < 0).",
+      "solved_example": "Problem: Find the zeros of the quadratic polynomial p(x) = x^2 - 2x - 8.\n\nStep 1: Set p(x) = 0: x^2 - 2x - 8 = 0\nStep 2: Split middle term (-4 + 2 = -2, -4 * 2 = -8):\n        x^2 - 4x + 2x - 8 = 0\n        x(x - 4) + 2(x - 4) = 0\n        (x - 4)(x + 2) = 0\n\nStep 3: Solve for x:\n        x - 4 = 0 => x = 4\n        x + 2 = 0 => x = -2\nAnswer: The zeros of the polynomial are 4 and -2.",
+      "check_in": {
+        "question": "If the graph of a polynomial y = p(x) intersects the x-axis at 3 distinct points, how many real zeros does p(x) have?",
+        "choices": [
+          "Exactly 3 zeros",
+          "At least 4 zeros",
+          "1 zero",
+          "Infinitely many zeros"
+        ],
+        "correct_index": 0,
+        "explanation": "The number of real zeros corresponds exactly to the number of intersection points with the x-axis (3 points = 3 zeros).",
+        "points": 15
+      },
+      "key_takeaways": [
+        "A quadratic polynomial has at most 2 real zeros.",
+        "If the parabola does not touch the x-axis, the quadratic has 0 real zeros (imaginary roots).",
+        "Linear polynomial has at most 1 zero."
+      ]
+    },
+    "relationship-between-zeros-and-coefficients": {
+      "title": "Relationship Between Zeros and Coefficients",
+      "concept": "Vieta's relations connect the roots of algebraic equations directly to the coefficients without requiring explicit factorization. For cubic ax^3 + bx^2 + cx + d = 0 with zeros alpha, beta, gamma: sum = -b/a, sum of pairwise products = c/a, and product = -d/a.",
+      "solved_example": "Problem: Find a quadratic polynomial whose sum and product of zeros are -3 and 2, respectively.\n\nStep 1: Let the zeros be alpha and beta.\n        Sum of zeros: S = alpha + beta = -3\n        Product of zeros: P = alpha * beta = 2\n\nStep 2: The standard form of a quadratic polynomial is:\n        p(x) = k[x^2 - (alpha + beta)x + (alpha * beta)]\n        p(x) = k[x^2 - (-3)x + 2] = k[x^2 + 3x + 2]\n\nStep 3: Setting k = 1 gives the simplest polynomial.\nAnswer: p(x) = x^2 + 3x + 2.",
+      "check_in": {
+        "question": "For the polynomial 2x^2 - 8x + 6, what is the sum of its zeros?",
+        "choices": [
+          "4",
+          "-4",
+          "3",
+          "-8"
+        ],
+        "correct_index": 0,
+        "explanation": "Here a = 2, b = -8. Sum of zeros = -b/a = -(-8)/2 = 8/2 = 4.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "Sum of roots = -(coefficient of x) / (coefficient of x^2).",
+        "Product of roots = (constant term) / (coefficient of x^2).",
+        "Polynomial equation: x^2 - (Sum)x + (Product) = 0."
+      ]
+    },
+    "graphical-solution": {
+      "title": "Graphical Solution of Linear Equations",
+      "concept": "Two linear equations in two variables represent two straight lines in a 2D plane: (1) If lines intersect at a single point (a1/a2 != b1/b2), there is a unique consistent solution. (2) If lines are parallel (a1/a2 = b1/b2 != c1/c2), they never meet (inconsistent, no solution). (3) If lines coincide (a1/a2 = b1/b2 = c1/c2), every point is shared (infinitely many solutions).",
+      "solved_example": "Problem: Determine the nature of solutions for:\n         2x + 3y - 9 = 0  and  4x + 6y - 18 = 0\n\nStep 1: Extract coefficients:\n        a1 = 2, b1 = 3, c1 = -9\n        a2 = 4, b2 = 6, c2 = -18\n\nStep 2: Calculate the ratios:\n        a1/a2 = 2/4 = 1/2\n        b1/b2 = 3/6 = 1/2\n        c1/c2 = -9/-18 = 1/2\n\nStep 3: Compare ratios:\n        a1/a2 = b1/b2 = c1/c2 = 1/2\n\nConclusion: The lines are coincident. The system has infinitely many solutions (dependent and consistent).",
+      "check_in": {
+        "question": "If a1/a2 = b1/b2 != c1/c2, what can be concluded about the two lines?",
+        "choices": [
+          "The lines are parallel and have no solution",
+          "The lines intersect and have a unique solution",
+          "The lines are coincident with infinite solutions",
+          "The lines are perpendicular"
+        ],
+        "correct_index": 0,
+        "explanation": "When slopes match (a1/a2 = b1/b2) but intercepts differ (!= c1/c2), the lines are strictly parallel with zero intersection points (no solution).",
+        "points": 15
+      },
+      "key_takeaways": [
+        "Unique solution: a1/a2 != b1/b2 (Intersecting).",
+        "No solution: a1/a2 = b1/b2 != c1/c2 (Parallel / Inconsistent).",
+        "Infinite solutions: a1/a2 = b1/b2 = c1/c2 (Coincident)."
+      ]
+    },
+    "substitution": {
+      "title": "Substitution Method",
+      "concept": "The substitution method systematically eliminates one degree of freedom. By isolating y = (c1 - a1*x)/b1 from Equation 1 and substituting it into Equation 2, the problem reduces to a 1-variable linear equation.",
+      "solved_example": "Problem: Solve using substitution:\n         (1) x + y = 14\n         (2) x - y = 4\n\nStep 1: Express x in terms of y from (1):\n        x = 14 - y\n\nStep 2: Substitute x into (2):\n        (14 - y) - y = 4\n        14 - 2y = 4 => 2y = 10 => y = 5\n\nStep 3: Back-substitute y = 5 into x = 14 - y:\n        x = 14 - 5 = 9\n\nAnswer: x = 9, y = 5.",
+      "check_in": {
+        "question": "For the system x + 2y = 7 and 2x + y = 5, what is the value of x?",
+        "choices": [
+          "x = 1",
+          "x = 3",
+          "x = -1",
+          "x = 2"
+        ],
+        "correct_index": 0,
+        "explanation": "From 1st: x = 7 - 2y. Into 2nd: 2(7 - 2y) + y = 5 => 14 - 3y = 5 => 3y = 9 => y = 3. Then x = 7 - 2(3) = 1.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "Best used when at least one variable has coefficient 1 or -1.",
+        "Always verify your final values in both original equations."
+      ]
+    },
+    "elimination": {
+      "title": "Elimination Method",
+      "concept": "The elimination method is generally the fastest and most robust algebraic technique. By matching coefficients of either x or y through multiplication by their LCM, one variable vanishes upon addition or subtraction.",
+      "solved_example": "Problem: Solve using elimination:\n         (1) 3x + 4y = 10\n         (2) 2x - 2y = 2\n\nStep 1: Multiply (2) by 2 so that y-coefficients become opposites:\n        4x - 4y = 4  --- (3)\n\nStep 2: Add (1) and (3) to eliminate y:\n        (3x + 4y) + (4x - 4y) = 10 + 4\n        7x = 14 => x = 2\n\nStep 3: Substitute x = 2 into (1):\n        3(2) + 4y = 10 => 6 + 4y = 10 => 4y = 4 => y = 1\n\nAnswer: x = 2, y = 1.",
+      "check_in": {
+        "question": "To eliminate y from 3x + 2y = 11 and 2x + 3y = 4 by subtraction, by what factors should you multiply Equation 1 and Equation 2?",
+        "choices": [
+          "Multiply Eq 1 by 3 and Eq 2 by 2",
+          "Multiply Eq 1 by 2 and Eq 2 by 3",
+          "Multiply Eq 1 by 1 and Eq 2 by 2",
+          "Multiply Eq 1 by 4 and Eq 2 by 1"
+        ],
+        "correct_index": 0,
+        "explanation": "LCM(2, 3) = 6. Multiplying Eq 1 by 3 gives 6y; multiplying Eq 2 by 2 gives 6y. Then subtraction eliminates y.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "If signs are opposite (+ and -), ADD the equations.",
+        "If signs are the same (+ and +, or - and -), SUBTRACT the equations."
+      ]
+    },
+    "cross-multiplication": {
+      "title": "Cross-Multiplication Method",
+      "concept": "The cross-multiplication technique utilizes 2x2 matrix determinants. When equations are written in standard form (ax + by + c = 0), remembering the coefficient pattern b-c-a-b gives instant closed-form expressions for both x and y.",
+      "solved_example": "Problem: Solve using cross-multiplication:\n         2x + y - 5 = 0  and  3x + 2y - 8 = 0\n\nStep 1: Identify coefficients:\n        a1 = 2, b1 = 1, c1 = -5\n        a2 = 3, b2 = 2, c2 = -8\n\nStep 2: Apply the cross-multiplication formula:\n        x / (b1*c2 - b2*c1) = y / (c1*a2 - c2*a1) = 1 / (a1*b2 - a2*b1)\n        x / (1*(-8) - 2*(-5)) = y / ((-5)*3 - (-8)*2) = 1 / (2*2 - 3*1)\n        x / (-8 + 10) = y / (-15 + 16) = 1 / (4 - 3)\n        x / 2 = y / 1 = 1 / 1\n\nStep 3: Solve:\n        x = 2, y = 1.\nAnswer: x = 2, y = 1.",
+      "check_in": {
+        "question": "What is the condition on the denominator (a1*b2 - a2*b1) for the cross-multiplication method to produce a unique solution?",
+        "choices": [
+          "a1*b2 - a2*b1 != 0",
+          "a1*b2 - a2*b1 = 0",
+          "a1*b2 - a2*b1 > 1",
+          "c1*c2 != 0"
+        ],
+        "correct_index": 0,
+        "explanation": "If a1*b2 - a2*b1 = 0, division by zero occurs, meaning the lines are parallel or coincident (no unique solution). Thus a1*b2 - a2*b1 != 0 is required.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "Constants MUST be on the left side (ax + by + c = 0) before applying the formula.",
+        "Memory aid: 2312 rule (coefficients of b, c, a, b)."
+      ]
+    },
+    "factorisation": {
+      "title": "Factorisation of Quadratic Equations",
+      "concept": "By the Zero Product Property (if A * B = 0, then A = 0 or B = 0), expressing a quadratic trinomial as a product of two linear binomials yields its solutions directly.",
+      "solved_example": "Problem: Solve 6x^2 - x - 2 = 0 by factorisation.\n\nStep 1: Product = a * c = 6 * (-2) = -12. Sum = b = -1.\n        Numbers whose product is -12 and sum is -1 are -4 and +3.\n\nStep 2: Split the middle term:\n        6x^2 - 4x + 3x - 2 = 0\n        2x(3x - 2) + 1(3x - 2) = 0\n        (3x - 2)(2x + 1) = 0\n\nStep 3: Equate each factor to zero:\n        3x - 2 = 0 => x = 2/3\n        2x + 1 = 0 => x = -1/2\nAnswer: x = 2/3, -1/2.",
+      "check_in": {
+        "question": "What are the roots of x^2 - 5x + 6 = 0?",
+        "choices": [
+          "x = 2 and x = 3",
+          "x = -2 and x = -3",
+          "x = 1 and x = 6",
+          "x = -1 and x = 6"
+        ],
+        "correct_index": 0,
+        "explanation": "Factoring: x^2 - 5x + 6 = (x - 2)(x - 3) = 0 => x = 2, 3.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "Zero Product Rule: A * B = 0 implies A = 0 or B = 0.",
+        "Always check sign convention when selecting factors of a*c."
+      ]
+    },
+    "completing-the-square": {
+      "title": "Completing the Square",
+      "concept": "Completing the square transforms any quadratic equation into vertex form. By dividing through by a and adding (b/2a)^2 to both sides, the left side collapses into a perfect square binomial, allowing direct solution by taking square roots.",
+      "solved_example": "Problem: Solve 2x^2 - 5x + 3 = 0 by completing the square.\n\nStep 1: Divide by 2: x^2 - (5/2)x + 3/2 = 0\nStep 2: Shift constant: x^2 - (5/2)x = -3/2\nStep 3: Add (half of -5/2)^2 = (-5/4)^2 = 25/16 to both sides:\n        x^2 - (5/2)x + 25/16 = -3/2 + 25/16\n        (x - 5/4)^2 = (-24 + 25) / 16 = 1/16\n\nStep 4: Take square roots:\n        x - 5/4 = +/- 1/4\n        x = 5/4 + 1/4 = 6/4 = 3/2  or  x = 5/4 - 1/4 = 4/4 = 1\nAnswer: x = 1, 3/2.",
+      "check_in": {
+        "question": "What number must be added to x^2 + 8x to make it a perfect square trinomial?",
+        "choices": [
+          "16",
+          "64",
+          "8",
+          "4"
+        ],
+        "correct_index": 0,
+        "explanation": "Add (b/2)^2 = (8/2)^2 = 4^2 = 16. Then x^2 + 8x + 16 = (x + 4)^2.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "The term added to make x^2 + kx a square is always (k/2)^2.",
+        "This algebraic method is the exact origin of the Quadratic Formula."
+      ]
+    },
+    "quadratic-formula": {
+      "title": "The Quadratic Formula",
+      "concept": "The quadratic formula solves any quadratic equation ax^2 + bx + c = 0 (a != 0). The discriminant D = b^2 - 4ac dictates the nature of the roots: (1) If D > 0: Two distinct real roots. (2) If D = 0: Two equal real roots (x = -b/2a). (3) If D < 0: No real roots.",
+      "solved_example": "Problem: Solve 2x^2 - 7x + 3 = 0 using the quadratic formula.\n\nStep 1: Identify coefficients: a = 2, b = -7, c = 3.\n\nStep 2: Calculate Discriminant D:\n        D = b^2 - 4ac = (-7)^2 - 4(2)(3) = 49 - 24 = 25.\n        Since D = 25 > 0, there are two distinct real roots.\n\nStep 3: Apply formula:\n        x = [-(-7) +/- sqrt(25)] / (2 * 2)\n        x = (7 +/- 5) / 4\n\nStep 4: Compute two roots:\n        x1 = (7 + 5) / 4 = 12 / 4 = 3\n        x2 = (7 - 5) / 4 = 2 / 4 = 1/2\nAnswer: x = 3, 1/2.",
+      "check_in": {
+        "question": "For what value of k does the quadratic equation 2x^2 + kx + 3 = 0 have two equal real roots?",
+        "choices": [
+          "k = +/- 2*sqrt(6)",
+          "k = +/- 6",
+          "k = +/- 4",
+          "k = +/- 12"
+        ],
+        "correct_index": 0,
+        "explanation": "Equal roots require D = 0 => b^2 - 4ac = 0 => k^2 - 4(2)(3) = 0 => k^2 = 24 => k = +/- sqrt(24) = +/- 2*sqrt(6).",
+        "points": 15
+      },
+      "key_takeaways": [
+        "D > 0: 2 distinct real roots.",
+        "D = 0: 2 equal real roots (-b / 2a).",
+        "D < 0: No real roots."
+      ]
+    },
+    "nth-term": {
+      "title": "nth Term of an Arithmetic Progression",
+      "concept": "In an AP, the difference between consecutive terms remains constant: d = a_{k+1} - a_k. The nth term formula allows direct calculation of any distant term without generating intermediate terms.",
+      "solved_example": "Problem: Find the 10th term of the AP: 2, 7, 12, ...\n\nStep 1: Identify known values:\n        First term a = 2\n        Common difference d = 7 - 2 = 5\n        Term index n = 10\n\nStep 2: Apply the formula:\n        a_10 = a + (10 - 1)d\n        a_10 = 2 + (9 * 5) = 2 + 45 = 47\n\nAnswer: The 10th term is 47.",
+      "check_in": {
+        "question": "Which term of the AP: 21, 18, 15, ... is -81?",
+        "choices": [
+          "35th term",
+          "34th term",
+          "36th term",
+          "30th term"
+        ],
+        "correct_index": 0,
+        "explanation": "a = 21, d = 18 - 21 = -3. an = a + (n - 1)d => -81 = 21 + (n - 1)(-3) => -102 = -3(n - 1) => n - 1 = 34 => n = 35.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "Common difference d = a_2 - a_1.",
+        "If an AP has m terms, the nth term from the end is the (m - n + 1)th term from the beginning."
+      ]
+    },
+    "sum-of-n-terms": {
+      "title": "Sum of First n Terms of an AP",
+      "concept": "The summation of an AP pairs terms equidistant from the beginning and end, each pair summing to (a + l). Multiplying this constant sum by n/2 yields the total sum. Also, a_n = S_n - S_{n-1}.",
+      "solved_example": "Problem: Find the sum of the first 22 terms of the AP: 8, 3, -2, ...\n\nStep 1: First term a = 8, common difference d = 3 - 8 = -5, n = 22.\n\nStep 2: Apply formula:\n        S_22 = (22 / 2) * [2(8) + (22 - 1)(-5)]\n        S_22 = 11 * [16 + 21 * (-5)]\n        S_22 = 11 * [16 - 105]\n        S_22 = 11 * (-89) = -979\n\nAnswer: S_22 = -979.",
+      "check_in": {
+        "question": "What is the sum of the first 100 positive integers (1 + 2 + 3 + ... + 100)?",
+        "choices": [
+          "5050",
+          "5000",
+          "5100",
+          "4950"
+        ],
+        "correct_index": 0,
+        "explanation": "Using Sn = n(n + 1)/2 for first n natural numbers: S_100 = 100 * 101 / 2 = 50 * 101 = 5050.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "Sum of first n natural numbers: n(n + 1) / 2.",
+        "nth term can be extracted from sum formula: a_n = S_n - S_{n-1}."
+      ]
+    },
+    "similarity": {
+      "title": "Similarity of Triangles",
+      "concept": "Similarity criteria: (1) AAA (or AA): If two angles of one triangle are equal to two angles of another, they are similar. (2) SSS: If all three corresponding sides are proportional. (3) SAS: If one angle is equal and the sides including these angles are proportional.",
+      "solved_example": "Problem: In triangle ABC and DEF, angle A = angle D = 60 deg, AB = 3 cm, AC = 5 cm, DE = 6 cm, DF = 10 cm. Show that triangle ABC ~ triangle DEF.\n\nStep 1: Check included angles:\n        angle A = angle D = 60 deg (Equal)\n\nStep 2: Check ratios of containing sides:\n        AB / DE = 3 / 6 = 1/2\n        AC / DF = 5 / 10 = 1/2\n\nStep 3: Since AB/DE = AC/DF and angle A = angle D, by SAS criterion:\n        triangle ABC ~ triangle DEF (Proved!).",
+      "check_in": {
+        "question": "If triangle ABC ~ triangle PQR with AB/PQ = 1/3, what is the ratio of Area(triangle ABC) to Area(triangle PQR)?",
+        "choices": [
+          "1/9",
+          "1/3",
+          "1/6",
+          "1/27"
+        ],
+        "correct_index": 0,
+        "explanation": "The ratio of the areas of two similar triangles is equal to the square of the ratio of their corresponding sides: (1/3)^2 = 1/9.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "AA criterion is sufficient for similarity (3rd angle is automatically equal).",
+        "Area ratio = (Side ratio)^2."
+      ]
+    },
+    "basic-proportionality-theorem": {
+      "title": "Basic Proportionality Theorem (Thales's Theorem)",
+      "concept": "The Basic Proportionality Theorem (BPT) is proven by computing area ratios of triangles on the same base between the same parallel lines. The converse of BPT is also true: if a line divides two sides in the same ratio, it must be parallel to the third side.",
+      "solved_example": "Problem: In triangle ABC, DE || BC. If AD = 1.5 cm, DB = 3 cm, and AE = 1 cm, find EC.\n\nStep 1: Since DE || BC, by Basic Proportionality Theorem (BPT):\n        AD / DB = AE / EC\n\nStep 2: Substitute given values:\n        1.5 / 3 = 1 / EC\n        1 / 2 = 1 / EC\n\nStep 3: Cross-multiply:\n        EC = 2 cm.\nAnswer: EC = 2 cm.",
+      "check_in": {
+        "question": "In triangle ABC, D and E are points on AB and AC such that AD = 2 cm, BD = 3 cm, AE = 4 cm. If DE is parallel to BC, what is AC?",
+        "choices": [
+          "10 cm",
+          "6 cm",
+          "8 cm",
+          "12 cm"
+        ],
+        "correct_index": 0,
+        "explanation": "AD/BD = AE/EC => 2/3 = 4/EC => EC = 6 cm. Total length AC = AE + EC = 4 + 6 = 10 cm.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "If DE || BC: AD/DB = AE/EC and AD/AB = AE/AC.",
+        "Converse: If AD/DB = AE/EC, then DE || BC."
+      ]
+    },
+    "pythagoras-theorem": {
+      "title": "Pythagoras Theorem",
+      "concept": "Proven using similarity of triangles created by dropping an altitude from the right angle to the hypotenuse. The converse holds: if a^2 + b^2 = c^2, the angle opposite side c is 90 degrees.",
+      "solved_example": "Problem: A ladder 10 m long reaches a window 8 m above the ground. Find the distance of the foot of the ladder from the base of the wall.\n\nStep 1: Model as a right triangle ABC where:\n        Hypotenuse (ladder) AC = 10 m\n        Vertical wall AB = 8 m\n        Ground distance BC = x m, angle B = 90 deg.\n\nStep 2: By Pythagoras theorem:\n        AC^2 = AB^2 + BC^2\n        10^2 = 8^2 + x^2\n        100 = 64 + x^2 => x^2 = 36\n\nStep 3: Solve for x:\n        x = sqrt(36) = 6 m.\nAnswer: The foot of the ladder is 6 m from the wall.",
+      "check_in": {
+        "question": "Which of the following sets of side lengths forms a right-angled triangle?",
+        "choices": [
+          "7 cm, 24 cm, 25 cm",
+          "6 cm, 8 cm, 11 cm",
+          "5 cm, 12 cm, 14 cm",
+          "3 cm, 4 cm, 6 cm"
+        ],
+        "correct_index": 0,
+        "explanation": "Check 7^2 + 24^2 = 49 + 576 = 625 = 25^2. It satisfies Pythagoras theorem exactly (Pythagorean triplet).",
+        "points": 15
+      },
+      "key_takeaways": [
+        "Common Pythagorean triplets: (3,4,5), (5,12,13), (7,24,25), (8,15,17).",
+        "Hypotenuse is always the longest side in a right-angled triangle."
+      ]
+    },
+    "distance-formula": {
+      "title": "Distance Formula",
+      "concept": "The distance formula measures the length of the straight-line segment connecting two Cartesian points by forming a right triangle with horizontal leg |x2 - x1| and vertical leg |y2 - y1|.",
+      "solved_example": "Problem: Find the distance between points P(2, 3) and Q(4, 1).\n\nStep 1: Assign coordinates:\n        x1 = 2, y1 = 3\n        x2 = 4, y2 = 1\n\nStep 2: Apply the distance formula:\n        PQ = sqrt[(4 - 2)^2 + (1 - 3)^2]\n        PQ = sqrt[(2)^2 + (-2)^2]\n        PQ = sqrt[4 + 4] = sqrt(8) = 2*sqrt(2) units.\n\nAnswer: Distance PQ = 2*sqrt(2) units.",
+      "check_in": {
+        "question": "What is the distance of the point P(-6, 8) from the origin (0, 0)?",
+        "choices": [
+          "10 units",
+          "14 units",
+          "sqrt(28) units",
+          "2 units"
+        ],
+        "correct_index": 0,
+        "explanation": "Distance from origin = sqrt(x^2 + y^2) = sqrt((-6)^2 + 8^2) = sqrt(36 + 64) = sqrt(100) = 10 units.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "Distance is always positive or zero; never negative.",
+        "Distance from origin = sqrt(x^2 + y^2)."
+      ]
+    },
+    "section-formula": {
+      "title": "Section Formula",
+      "concept": "The Section Formula determines the exact position of an internal division point. When the ratio is 1:1, it reduces to the familiar Midpoint Formula: ((x1 + x2)/2, (y1 + y2)/2).",
+      "solved_example": "Problem: Find coordinates of point P dividing segment joining A(4, -3) and B(8, 5) in ratio 3 : 1 internally.\n\nStep 1: Identify: x1 = 4, y1 = -3; x2 = 8, y2 = 5; m1 = 3, m2 = 1.\n\nStep 2: Calculate x:\n        x = (3*8 + 1*4) / (3 + 1) = (24 + 4) / 4 = 28 / 4 = 7\n\nStep 3: Calculate y:\n        y = (3*5 + 1*(-3)) / (3 + 1) = (15 - 3) / 4 = 12 / 4 = 3\n\nAnswer: Coordinates of P are (7, 3).",
+      "check_in": {
+        "question": "What are the coordinates of the midpoint of the line segment joining A(2, 4) and B(6, 8)?",
+        "choices": [
+          "(4, 6)",
+          "(3, 5)",
+          "(8, 12)",
+          "(4, 4)"
+        ],
+        "correct_index": 0,
+        "explanation": "Midpoint = ((x1+x2)/2, (y1+y2)/2) = ((2+6)/2, (4+8)/2) = (8/2, 12/2) = (4, 6).",
+        "points": 15
+      },
+      "key_takeaways": [
+        "Special case: Midpoint is m1:m2 = 1:1.",
+        "Trisection divides a segment into three equal parts with ratios 1:2 and 2:1."
+      ]
+    },
+    "area-of-triangle": {
+      "title": "Area of a Triangle in Coordinate Geometry",
+      "concept": "If the calculated area of a triangle formed by three points is exactly zero, the three points must lie on a single straight line (collinear points).",
+      "solved_example": "Problem: Find the area of the triangle whose vertices are (1, -1), (-4, 6), and (-3, -5).\n\nStep 1: Assign: x1=1, y1=-1; x2=-4, y2=6; x3=-3, y3=-5.\n\nStep 2: Apply formula:\n        Area = 1/2 * |1(6 - (-5)) + (-4)(-5 - (-1)) + (-3)(-1 - 6)|\n        Area = 1/2 * |1(11) + (-4)(-4) + (-3)(-7)|\n        Area = 1/2 * |11 + 16 + 21|\n        Area = 1/2 * |48| = 24 sq units.\n\nAnswer: Area = 24 square units.",
+      "check_in": {
+        "question": "If three points A(1, 2), B(k, 0), and C(0, 3) are collinear, what is the value of k?",
+        "choices": [
+          "k = 3",
+          "k = 2",
+          "k = -3",
+          "k = 1"
+        ],
+        "correct_index": 0,
+        "explanation": "Collinear points form Area = 0: 1/2 |1(0 - 3) + k(3 - 2) + 0(2 - 0)| = 0 => |-3 + k| = 0 => k = 3.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "Area cannot be negative; always apply absolute value.",
+        "Area = 0 is a rigorous test for collinearity of 3 points."
+      ]
+    },
+    "trigonometric-ratios": {
+      "title": "Trigonometric Ratios",
+      "concept": "Trigonometric ratios connect angles to lengths in right-angled triangles. Reciprocals: csc(theta) = 1/sin(theta), sec(theta) = 1/cos(theta), cot(theta) = 1/tan(theta). Standard values at 0, 30, 45, 60, and 90 degrees form the trigonometric table.",
+      "solved_example": "Problem: In right triangle ABC right-angled at B, if tan A = 4/3, find sin A and cos A.\n\nStep 1: tan A = Opposite / Adjacent = BC / AB = 4/3.\n        Let BC = 4k and AB = 3k.\n\nStep 2: By Pythagoras theorem:\n        AC = sqrt(AB^2 + BC^2) = sqrt((3k)^2 + (4k)^2) = sqrt(25k^2) = 5k.\n\nStep 3: Calculate ratios:\n        sin A = BC / AC = 4k / 5k = 4/5.\n        cos A = AB / AC = 3k / 5k = 3/5.\n\nAnswer: sin A = 4/5, cos A = 3/5.",
+      "check_in": {
+        "question": "What is the exact value of sin(30 deg) * cos(60 deg) + cos(30 deg) * sin(60 deg)?",
+        "choices": [
+          "1",
+          "1/2",
+          "sqrt(3)/2",
+          "0"
+        ],
+        "correct_index": 0,
+        "explanation": "sin(30)=1/2, cos(60)=1/2, cos(30)=sqrt(3)/2, sin(60)=sqrt(3)/2. (1/2)(1/2) + (sqrt(3)/2)(sqrt(3)/2) = 1/4 + 3/4 = 4/4 = 1.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "sin(theta) and cos(theta) can never exceed 1 in a right triangle.",
+        "tan(theta) = sin(theta) / cos(theta)."
+      ]
+    },
+    "identities": {
+      "title": "Trigonometric Identities",
+      "concept": "Derived directly from the Pythagorean theorem a^2 + b^2 = c^2 divided by c^2, a^2, and b^2 respectively. These allow transforming complex trigonometric expressions and proving algebraic identities.",
+      "solved_example": "Problem: Prove that (sin theta - 2 sin^3 theta) / (2 cos^3 theta - cos theta) = tan theta.\n\nStep 1: Factor out sin theta from numerator and cos theta from denominator:\n        LHS = [sin theta * (1 - 2 sin^2 theta)] / [cos theta * (2 cos^2 theta - 1)]\n\nStep 2: Replace 1 with (sin^2 theta + cos^2 theta) in numerator:\n        1 - 2 sin^2 theta = (sin^2 theta + cos^2 theta) - 2 sin^2 theta = cos^2 theta - sin^2 theta\n\nStep 3: Similarly, in denominator:\n        2 cos^2 theta - 1 = 2 cos^2 theta - (sin^2 theta + cos^2 theta) = cos^2 theta - sin^2 theta\n\nStep 4: Cancel common term (cos^2 theta - sin^2 theta):\n        LHS = (sin theta / cos theta) = tan theta = RHS (Proved!).",
+      "check_in": {
+        "question": "What is the simplified value of (sec^2 theta - 1) * (csc^2 theta - 1)?",
+        "choices": [
+          "1",
+          "0",
+          "tan^2 theta",
+          "-1"
+        ],
+        "correct_index": 0,
+        "explanation": "sec^2 theta - 1 = tan^2 theta, and csc^2 theta - 1 = cot^2 theta. tan^2 theta * cot^2 theta = tan^2 theta * (1/tan^2 theta) = 1.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "sec^2 theta - tan^2 theta = 1.",
+        "csc^2 theta - cot^2 theta = 1."
+      ]
+    },
+    "heights-and-distances": {
+      "title": "Heights and Distances",
+      "concept": "Angle of elevation is the angle formed by the line of sight with the horizontal when looking up. Angle of depression is the angle formed when looking down. Since horizontal planes are parallel, angle of depression equals alternate interior angle of elevation.",
+      "solved_example": "Problem: A tower stands vertically on the ground. From a point 15 m away from the foot of the tower, the angle of elevation of the top is 60 deg. Find the height of the tower.\n\nStep 1: Let the height of the tower be h meters.\n        Horizontal distance d = 15 m, Angle theta = 60 deg.\n\nStep 2: In right triangle ABC:\n        tan(60 deg) = Height / Base = h / 15\n\nStep 3: Substitute tan(60 deg) = sqrt(3):\n        sqrt(3) = h / 15\n        h = 15 * sqrt(3) m (approx 15 * 1.732 = 25.98 m).\n\nAnswer: Height of the tower is 15*sqrt(3) m.",
+      "check_in": {
+        "question": "If the length of the shadow of a vertical pole is equal to its height, what is the angle of elevation of the sun?",
+        "choices": [
+          "45 degrees",
+          "30 degrees",
+          "60 degrees",
+          "90 degrees"
+        ],
+        "correct_index": 0,
+        "explanation": "tan(theta) = Height / Shadow = h / h = 1. Since tan(45 deg) = 1, the angle of elevation is 45 degrees.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "tan(45 deg) = 1 (Height = Distance).",
+        "Always draw the horizontal reference line when dealing with angles of depression."
+      ]
+    },
+    "tangents": {
+      "title": "Tangents to a Circle",
+      "concept": "Theorem 10.1: The tangent at any point of a circle is perpendicular to the radius through the point of contact. This creates right-angled triangles enabling the use of Pythagoras theorem.",
+      "solved_example": "Problem: A tangent PQ at a point P of a circle of radius 5 cm meets a line through the center O at a point Q such that OQ = 12 cm. Find length PQ.\n\nStep 1: By Theorem, OP is perpendicular to PQ (angle OPQ = 90 deg).\nStep 2: Apply Pythagoras theorem in right triangle OPQ:\n        OQ^2 = OP^2 + PQ^2\n        12^2 = 5^2 + PQ^2\n        144 = 25 + PQ^2 => PQ^2 = 119\nStep 3: PQ = sqrt(119) cm.\nAnswer: Length of tangent PQ is sqrt(119) cm.",
+      "check_in": {
+        "question": "How many tangents can be drawn to a circle from a point lying strictly inside the circle?",
+        "choices": [
+          "0 (Zero)",
+          "1",
+          "2",
+          "Infinitely many"
+        ],
+        "correct_index": 0,
+        "explanation": "Any line passing through an interior point intersects the circle at two points (secant); no tangent is possible from inside.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "Angle between radius and tangent at point of contact is always 90 degrees.",
+        "From an external point, exactly two tangents can be drawn."
+      ]
+    },
+    "tangent-properties": {
+      "title": "Properties of Tangents from an External Point",
+      "concept": "Theorem 10.2: Tangents from an external point P touching the circle at A and B are congruent (PA = PB). Furthermore: (1) They subtend equal angles at the center (angle POA = angle POB). (2) They are equally inclined to the line joining the center to that point (angle OPA = angle OPB).",
+      "solved_example": "Problem: If tangents PA and PB from a point P to a circle with center O are inclined to each other at an angle of 80 deg, find angle POA.\n\nStep 1: Radius is perpendicular to tangent: angle OAP = 90 deg.\nStep 2: In quadrilateral OAPB, angle AOB + angle APB = 180 deg.\n        angle AOB + 80 deg = 180 deg => angle AOB = 100 deg.\n\nStep 3: The line OP bisects angle AOB:\n        angle POA = angle AOB / 2 = 100 deg / 2 = 50 deg.\n\nAnswer: angle POA = 50 deg.",
+      "check_in": {
+        "question": "If a quadrilateral ABCD circumscribes a circle, which relationship is always true?",
+        "choices": [
+          "AB + CD = AD + BC",
+          "AB + BC = CD + DA",
+          "AB = CD and BC = AD",
+          "AC = BD"
+        ],
+        "correct_index": 0,
+        "explanation": "Since tangent segments from each vertex are equal, sum of opposite sides are equal: AB + CD = AD + BC.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "Lengths of external tangents are equal (PA = PB).",
+        "Angle between two tangents and angle subtended at center by contact points are supplementary (180 deg)."
+      ]
+    },
+    "circumference": {
+      "title": "Perimeter and Circumference of a Circle",
+      "concept": "The constant pi represents the ratio of circumference to diameter (C/d = pi). For practical calculations, pi is approximated as 22/7 or 3.1416.",
+      "solved_example": "Problem: The wheels of a car are of diameter 80 cm each. How many complete revolutions does each wheel make in 10 minutes when the car travels at 66 km/h?\n\nStep 1: Radius r = 80/2 = 40 cm.\n        Circumference C = 2 * pi * r = 2 * (22/7) * 40 = 1760 / 7 cm.\n\nStep 2: Total distance travelled in 10 minutes (1/6 hour):\n        Distance = Speed * Time = 66 km/h * (1/6) h = 11 km = 11 * 1000 * 100 cm = 1,100,000 cm.\n\nStep 3: Number of revolutions = Total Distance / Circumference:\n        Revolutions = 1,100,000 / (1760 / 7) = (1,100,000 * 7) / 1760 = 4375.\n\nAnswer: Each wheel makes 4,375 complete revolutions.",
+      "check_in": {
+        "question": "If the perimeter and area of a circle are numerically equal, what is the radius of the circle?",
+        "choices": [
+          "2 units",
+          "pi units",
+          "4 units",
+          "1 unit"
+        ],
+        "correct_index": 0,
+        "explanation": "2*pi*r = pi*r^2 => 2*r = r^2 => r(r - 2) = 0. Since r != 0, radius r = 2 units.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "Circumference = 2*pi*r.",
+        "Distance in n wheel revolutions = n * (2*pi*r)."
+      ]
+    },
+    "sector": {
+      "title": "Area of Sector of a Circle",
+      "concept": "A sector is a pie slice of a circle. The area and arc length are directly proportional to the central angle theta in degrees over 360 degrees. Minor sector corresponds to theta < 180 deg; major sector corresponds to (360 - theta).",
+      "solved_example": "Problem: Find the area of a sector of a circle with radius 6 cm if the central angle is 60 deg.\n\nStep 1: Radius r = 6 cm, central angle theta = 60 deg.\n\nStep 2: Apply formula:\n        Area = (theta / 360) * pi * r^2\n        Area = (60 / 360) * (22/7) * (6)^2\n        Area = (1 / 6) * (22/7) * 36 = 6 * (22/7) = 132 / 7 sq cm (approx 18.86 cm^2).\n\nAnswer: Area of sector is 132/7 cm^2.",
+      "check_in": {
+        "question": "What is the angle swept by the minute hand of a clock in 5 minutes?",
+        "choices": [
+          "30 degrees",
+          "15 degrees",
+          "6 degrees",
+          "60 degrees"
+        ],
+        "correct_index": 0,
+        "explanation": "In 60 minutes, the minute hand sweeps 360 degrees. In 1 minute: 360/60 = 6 degrees. In 5 minutes: 5 * 6 = 30 degrees.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "Sector Area = (theta/360) * pi * r^2 = (1/2) * arc_length * r.",
+        "Clock minute hand rate: 6 deg/min."
+      ]
+    },
+    "segment": {
+      "title": "Area of Segment of a Circle",
+      "concept": "A chord divides a circle into two segments: minor segment (smaller area) and major segment (remaining area = Total circle area - Minor segment area). Area of the triangle with angle theta is (1/2)*r^2*sin(theta).",
+      "solved_example": "Problem: In a circle of radius 10 cm, a chord subtends a right angle (90 deg) at the center. Find the area of the minor segment (use pi = 3.14).\n\nStep 1: Central angle theta = 90 deg, r = 10 cm.\n        Area of sector = (90/360) * pi * r^2 = (1/4) * 3.14 * 100 = 78.5 cm^2.\n\nStep 2: Area of right-angled triangle OAB:\n        Area of triangle = 1/2 * base * height = 1/2 * 10 * 10 = 50 cm^2.\n\nStep 3: Area of minor segment = Area of sector - Area of triangle:\n        Area = 78.5 - 50 = 28.5 cm^2.\n\nAnswer: Area of minor segment is 28.5 cm^2.",
+      "check_in": {
+        "question": "How do you calculate the area of the major segment of a circle once the minor segment area is known?",
+        "choices": [
+          "Area of circle - Area of minor segment",
+          "Area of sector + Area of minor segment",
+          "2 * Area of minor segment",
+          "Area of triangle + Area of minor segment"
+        ],
+        "correct_index": 0,
+        "explanation": "The entire circular disc is partitioned into the minor segment and major segment. Thus, Major Segment = pi*r^2 - Minor Segment.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "Minor segment = Sector - Triangle.",
+        "Major segment = Total circle - Minor segment."
+      ]
+    },
+    "combination-of-solids": {
+      "title": "Surface Area & Volume of Combined Solids",
+      "concept": "Crucial distinction: Volumes are strictly additive (V_total = V1 + V2). However, total surface area is NOT the sum of total surface areas of the parts, because the faces where they are joined are no longer exposed. Only the curved/exposed surface areas (CSA) are summed.",
+      "solved_example": "Problem: A toy is in the form of a cone of radius 3.5 cm mounted on a hemisphere of same radius. Total height of the toy is 15.5 cm. Find total surface area of the toy.\n\nStep 1: Radius r = 3.5 cm = 7/2 cm.\n        Height of hemisphere = radius = 3.5 cm.\n        Height of cone h = 15.5 - 3.5 = 12 cm.\n\nStep 2: Slant height of cone l = sqrt(r^2 + h^2) = sqrt((3.5)^2 + 12^2) = sqrt(12.25 + 144) = sqrt(156.25) = 12.5 cm.\n\nStep 3: Total Surface Area = CSA of cone + CSA of hemisphere:\n        TSA = pi*r*l + 2*pi*r^2 = pi*r*(l + 2r)\n        TSA = (22/7) * (7/2) * [12.5 + 2(3.5)]\n        TSA = 11 * [12.5 + 7] = 11 * 19.5 = 214.5 cm^2.\n\nAnswer: Total surface area of the toy is 214.5 cm^2.",
+      "check_in": {
+        "question": "When a cone is mounted atop a hemisphere of equal radius, why is the flat circular base excluded from the total surface area calculation?",
+        "choices": [
+          "Because the circular face is internal and not exposed to the outside",
+          "Because its area is negligible",
+          "Because hemisphere bases have zero area",
+          "Because pi cancels out"
+        ],
+        "correct_index": 0,
+        "explanation": "Surface area includes only the outer exposed boundary. The joint interface is inside the solid toy.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "Volume is always additive.",
+        "Surface area includes only exposed external surfaces."
+      ]
+    },
+    "conversion-of-solids": {
+      "title": "Conversion of Solids (Melting & Recasting)",
+      "concept": "Based on the physical conservation of matter. Melting a solid sphere into small spheres, or recasting an embankment from well digging: Volume of original shape = Volume of resulting shape(s).",
+      "solved_example": "Problem: A metallic sphere of radius 4.2 cm is melted and recast into the shape of a cylinder of radius 6 cm. Find the height of the cylinder.\n\nStep 1: Volume of sphere = (4/3) * pi * r_s^3 = (4/3) * pi * (4.2)^3.\nStep 2: Volume of cylinder = pi * r_c^2 * h = pi * (6)^2 * h = 36 * pi * h.\n\nStep 3: Equate volumes (by conservation of matter):\n        36 * pi * h = (4/3) * pi * (4.2 * 4.2 * 4.2)\n        36 * h = (4/3) * 74.088 = 98.784\n        h = 98.784 / 36 = 2.744 cm.\n\nAnswer: Height of the cylinder is 2.74 cm.",
+      "check_in": {
+        "question": "How many spherical balls of radius 1 cm can be made by melting a solid iron sphere of radius 8 cm?",
+        "choices": [
+          "512",
+          "64",
+          "8",
+          "256"
+        ],
+        "correct_index": 0,
+        "explanation": "Number = V_big / V_small = [(4/3)pi * 8^3] / [(4/3)pi * 1^3] = 8^3 / 1^3 = 512.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "Volume remains constant during reshaping or melting.",
+        "Number of recast units = Total original volume / Volume of one recast unit."
+      ]
+    },
+    "mean": {
+      "title": "Mean of Grouped Data",
+      "concept": "Three methods exist to compute mean: (1) Direct Method: sum(f_i * x_i) / sum(f_i). (2) Assumed Mean Method: a + sum(f_i * d_i)/sum(f_i) where d_i = x_i - a. (3) Step-Deviation Method: a + h * sum(f_i * u_i)/sum(f_i) where u_i = (x_i - a)/h. Step-deviation minimizes arithmetic for large numbers.",
+      "solved_example": "Problem: Find the mean for data with sum(f_i * x_i) = 1860 and sum(f_i) = 30.\n\nStep 1: Formula: mean = sum(f_i * x_i) / sum(f_i)\nStep 2: Substitute values:\n        mean = 1860 / 30 = 62.\nAnswer: The mean is 62.",
+      "check_in": {
+        "question": "What is the class mark (midpoint) of the class interval 25 - 40?",
+        "choices": [
+          "32.5",
+          "30",
+          "35",
+          "15"
+        ],
+        "correct_index": 0,
+        "explanation": "Class mark = (Upper Limit + Lower Limit) / 2 = (40 + 25) / 2 = 65 / 2 = 32.5.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "Class mark xi = (Lower limit + Upper limit) / 2.",
+        "Step-deviation method is valid only for equal class intervals."
+      ]
+    },
+    "median": {
+      "title": "Median of Grouped Data",
+      "concept": "To find median of grouped data: (1) Find cumulative frequencies cf. (2) Identify median class where cf >= n/2. (3) Apply formula using lower limit l of median class, cf of PRECEDING class, frequency f of median class, and class size h.",
+      "solved_example": "Problem: For a distribution with n = 60, the median class is 20 - 30 with l = 20, cf = 22, f = 20, h = 10. Find the median.\n\nStep 1: n/2 = 60 / 2 = 30.\nStep 2: Apply median formula:\n        Median = l + [(n/2 - cf) / f] * h\n        Median = 20 + [(30 - 22) / 20] * 10\n        Median = 20 + [8 / 20] * 10 = 20 + 4 = 24.\nAnswer: Median = 24.",
+      "check_in": {
+        "question": "In the median formula, what does 'cf' represent?",
+        "choices": [
+          "Cumulative frequency of the class preceding the median class",
+          "Cumulative frequency of the median class itself",
+          "Frequency of the median class",
+          "Total frequency divided by 2"
+        ],
+        "correct_index": 0,
+        "explanation": "'cf' is strictly the cumulative frequency of the class prior (preceding) to the median class.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "Median class is found where cumulative frequency first exceeds n/2.",
+        "cf is taken from the PRECEDING class, while f is from the MEDIAN class."
+      ]
+    },
+    "mode": {
+      "title": "Mode of Grouped Data",
+      "concept": "For grouped data: Modal class is the interval with maximum frequency f1. f0 is frequency of preceding class; f2 is frequency of succeeding class. Empirical relationship: Mode = 3*Median - 2*Mean.",
+      "solved_example": "Problem: Find mode where modal class is 40 - 55, l = 40, f1 = 7, f0 = 3, f2 = 6, and h = 15.\n\nStep 1: Apply formula:\n        Mode = l + [(f1 - f0) / (2f1 - f0 - f2)] * h\n        Mode = 40 + [(7 - 3) / (2*7 - 3 - 6)] * 15\n        Mode = 40 + [4 / (14 - 9)] * 15\n        Mode = 40 + [4 / 5] * 15 = 40 + 12 = 52.\n\nAnswer: Mode = 52.",
+      "check_in": {
+        "question": "If Mean = 30 and Median = 32, what is the Mode using the empirical relationship?",
+        "choices": [
+          "36",
+          "34",
+          "31",
+          "28"
+        ],
+        "correct_index": 0,
+        "explanation": "Mode = 3*Median - 2*Mean = 3(32) - 2(30) = 96 - 60 = 36.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "Modal class has the highest frequency in the table.",
+        "Empirical formula: Mode = 3*Median - 2*Mean."
+      ]
+    },
+    "cumulative-frequency": {
+      "title": "Cumulative Frequency and Ogives",
+      "concept": "Two types of ogives: (1) 'Less than' ogive: plot upper class limits vs cumulative frequency (rises from left to right). (2) 'More than' ogive: plot lower class limits vs cumulative frequency (falls from left to right). Their point of intersection has x-coordinate equal to the exact median of the distribution.",
+      "solved_example": "Problem: How is the median read graphically from an ogive curve?\n\nStep 1: Compute n/2 on the vertical y-axis (cumulative frequency axis).\nStep 2: Draw a horizontal line from y = n/2 until it intersects the 'less than' ogive.\nStep 3: From the intersection point, draw a vertical line straight down to the x-axis.\nConclusion: The value on the x-axis directly gives the median of the data.",
+      "check_in": {
+        "question": "At what point do the 'less than' and 'more than' ogive curves intersect?",
+        "choices": [
+          "At (Median, n/2)",
+          "At (Mean, n/2)",
+          "At (Mode, n)",
+          "At (0, 0)"
+        ],
+        "correct_index": 0,
+        "explanation": "The intersection point has y-coordinate n/2 and x-coordinate corresponding exactly to the Median.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "'Less than' curve uses UPPER limits.",
+        "'More than' curve uses LOWER limits.",
+        "Intersection x-value gives the median."
+      ]
+    },
+    "classical-probability": {
+      "title": "Classical (Theoretical) Probability",
+      "concept": "Theoretical probability applies when outcomes are equally likely. (1) P(Impossible event) = 0. (2) P(Sure event) = 1. (3) 0 <= P(E) <= 1. (4) Complementary event: P(not E) = 1 - P(E).",
+      "solved_example": "Problem: A well-shuffled deck of 52 playing cards. Find the probability of drawing an ace.\n\nStep 1: Total possible outcomes n(S) = 52.\nStep 2: Number of aces in a deck n(E) = 4.\nStep 3: P(Ace) = n(E) / n(S) = 4 / 52 = 1 / 13.\n\nAnswer: Probability is 1/13.",
+      "check_in": {
+        "question": "If the probability of winning a game is 0.05, what is the probability of losing it?",
+        "choices": [
+          "0.95",
+          "0.05",
+          "0.50",
+          "1.05"
+        ],
+        "correct_index": 0,
+        "explanation": "P(Losing) = 1 - P(Winning) = 1 - 0.05 = 0.95.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "Probability of any event is always between 0 and 1 inclusive.",
+        "P(E) + P(not E) = 1."
+      ]
+    },
+    "simple-events": {
+      "title": "Simple Events & Compound Experiments",
+      "concept": "Analysis of dice, coins, and urns: (1) Tossing two coins: S = {HH, HT, TH, TT} (4 outcomes). (2) Throwing two dice: S has 6 * 6 = 36 outcomes. Elementary events are mutually exclusive and collectively exhaustive.",
+      "solved_example": "Problem: Two dice are thrown simultaneously. What is the probability that the sum of the numbers is 8?\n\nStep 1: Total outcomes when two dice are rolled: n(S) = 6 * 6 = 36.\nStep 2: Favorable pairs summing to 8:\n        E = {(2, 6), (3, 5), (4, 4), (5, 3), (6, 2)}\n        Number of favorable outcomes n(E) = 5.\n\nStep 3: P(Sum is 8) = n(E) / n(S) = 5 / 36.\n\nAnswer: Probability is 5/36.",
+      "check_in": {
+        "question": "What is the probability of getting at least one head when tossing two unbiased coins simultaneously?",
+        "choices": [
+          "3/4",
+          "1/2",
+          "1/4",
+          "1"
+        ],
+        "correct_index": 0,
+        "explanation": "Sample space = {HH, HT, TH, TT}. Favorable outcomes for 'at least one head' = {HH, HT, TH} (3 outcomes). P = 3/4.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "At least 1 = 1 - P(None).",
+        "Rolling two dice yields 36 total outcomes."
+      ]
+    },
+    "balancing-equations": {
+      "title": "Balancing Chemical Equations",
+      "concept": "Matter can neither be created nor destroyed in a chemical reaction. Therefore, the total mass of the reactants must equal the total mass of the products. We balance using stoichiometric coefficients without changing chemical subscripts in molecular formulas.",
+      "solved_example": "Problem: Balance the skeleton equation: Fe + H2O -> Fe3O4 + H2.\n\nStep 1: Balance Fe atoms: 3 Fe on right, so write 3 on left:\n        3Fe + H2O -> Fe3O4 + H2\n\nStep 2: Balance O atoms: 4 O on right, so put 4 before H2O:\n        3Fe + 4H2O -> Fe3O4 + H2\n\nStep 3: Balance H atoms: 4 * 2 = 8 H on left, so put 4 before H2 on right:\n        3Fe + 4H2O -> Fe3O4 + 4H2\n\nStep 4: Verify atom count on both sides:\n        Fe: 3 = 3 | H: 8 = 8 | O: 4 = 4 (Balanced!).\n\nAnswer: 3Fe(s) + 4H2O(g) -> Fe3O4(s) + 4H2(g).",
+      "check_in": {
+        "question": "What are the stoichiometric coefficients a, b, c in the balanced equation: a CH4 + b O2 -> c CO2 + 2 H2O?",
+        "choices": [
+          "a = 1, b = 2, c = 1",
+          "a = 1, b = 1, c = 1",
+          "a = 2, b = 4, c = 2",
+          "a = 1, b = 3, c = 1"
+        ],
+        "correct_index": 0,
+        "explanation": "CH4 + 2O2 -> CO2 + 2H2O. Carbon: 1 = 1, Hydrogen: 4 = 4, Oxygen: 4 = 2 + 2 = 4.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "Never alter subscripts in chemical formulas (e.g. H2O cannot become H2O4).",
+        "Coefficients must be in simplest whole-number ratio."
+      ]
+    },
+    "types-of-reactions": {
+      "title": "Types of Chemical Reactions",
+      "concept": "Five primary types: (1) Combination: Two or more substances combine to form a single product. (2) Decomposition: A single reactant breaks down into simpler products (thermal, electrolytic, or photolytic). (3) Displacement: More reactive element displaces a less reactive element. (4) Double Displacement: Exchange of ions forming a precipitate. (5) Precipitation & Neutralization.",
+      "solved_example": "Problem: What happens when an iron nail is immersed in copper sulphate solution? Write the equation and classify the reaction.\n\nStep 1: Observation: The blue color of copper sulphate solution fades to light green, and a reddish-brown coating of copper deposits on the iron nail.\n\nStep 2: Chemical Equation:\n        Fe(s) + CuSO4(aq) -> FeSO4(aq) + Cu(s)\n\nStep 3: Classification:\n        Iron is more reactive than copper in the reactivity series, so it displaces copper from its compound.\nAnswer: Displacement Reaction.",
+      "check_in": {
+        "question": "Which type of reaction is represented by: 2 AgCl(s) --(Sunlight)--> 2 Ag(s) + Cl2(g)?",
+        "choices": [
+          "Photolytic decomposition reaction",
+          "Displacement reaction",
+          "Combination reaction",
+          "Neutralization reaction"
+        ],
+        "correct_index": 0,
+        "explanation": "Silver chloride decomposes into silver and chlorine in the presence of sunlight (photochemical decomposition, used in black-and-white photography).",
+        "points": 15
+      },
+      "key_takeaways": [
+        "Combination: Single product formed.",
+        "Decomposition: Single reactant broken down.",
+        "Displacement depends strictly on the Reactivity Series."
+      ]
+    },
+    "oxidation-and-reduction": {
+      "title": "Oxidation and Reduction (Redox Reactions)",
+      "concept": "Oxidation and reduction always occur simultaneously in a Redox reaction. The substance that gains oxygen (or loses electrons) is oxidized and acts as a reducing agent. The substance that loses oxygen (or gains electrons) is reduced and acts as an oxidizing agent. Everyday examples: Corrosion of metals and Rancidity of fats.",
+      "solved_example": "Problem: In the reaction: MnO2 + 4HCl -> MnCl2 + 2H2O + Cl2, identify what is oxidized, reduced, oxidizing agent, and reducing agent.\n\nStep 1: MnO2 loses oxygen to become MnCl2 => MnO2 is REDUCED.\nStep 2: HCl loses hydrogen (or Cl- loses electrons to form Cl2) => HCl is OXIDIZED.\nStep 3: The substance reduced (MnO2) is the OXIDIZING AGENT.\nStep 4: The substance oxidized (HCl) is the REDUCING AGENT.\n\nAnswer: Oxidized: HCl | Reduced: MnO2 | Oxidizing Agent: MnO2 | Reducing Agent: HCl.",
+      "check_in": {
+        "question": "What happens when copper powder is heated in a china dish with atmospheric oxygen?",
+        "choices": [
+          "It is oxidized to black copper(II) oxide (CuO)",
+          "It is reduced to green copper carbonate",
+          "It decomposes into copper gas",
+          "No reaction occurs"
+        ],
+        "correct_index": 0,
+        "explanation": "2Cu + O2 -> 2CuO. Copper gains oxygen, forming a black surface layer of copper(II) oxide through oxidation.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "Substance oxidized = Reducing agent.",
+        "Substance reduced = Oxidizing agent.",
+        "Corrosion and rancidity are damaging effects of oxidation in daily life."
+      ]
+    },
+    "ph": {
+      "title": "The pH Scale & Universal Indicators",
+      "concept": "The p in pH stands for 'potenz' (German for power). Scale ranges from 0 (very acidic) to 14 (very alkaline). Lower pH indicates higher concentration of H+ (or H3O+) ions. Daily life significance: human body operates at pH 7.0 - 7.8; acid rain has pH < 5.6; tooth decay begins when mouth pH falls below 5.5.",
+      "solved_example": "Problem: Solution A has pH = 6 and Solution B has pH = 8. Which solution has more hydrogen ion concentration, and which is acidic?\n\nStep 1: Lower pH corresponds to higher [H+] ion concentration.\n        Since 6 < 8, Solution A has a higher hydrogen ion concentration.\n\nStep 2: Values below 7 indicate acidic solutions; values above 7 indicate basic solutions:\n        Solution A (pH = 6) is ACIDIC.\n        Solution B (pH = 8) is BASIC (alkaline).\n\nAnswer: Solution A has higher [H+] concentration and is acidic.",
+      "check_in": {
+        "question": "At what pH threshold does tooth enamel decay begin in the human mouth?",
+        "choices": [
+          "pH below 5.5",
+          "pH below 7.0",
+          "pH above 8.5",
+          "pH below 2.0"
+        ],
+        "correct_index": 0,
+        "explanation": "Bacteria present in the mouth produce acids by degradation of sugar and food particles, lowering pH. Tooth enamel (calcium hydroxyapatite) begins corroding when pH falls below 5.5.",
+        "points": 15
+      },
+      "key_takeaways": [
+        "pH < 7 is acidic; pH = 7 is neutral; pH > 7 is basic.",
+        "Strong acid + Strong base -> Neutral salt (pH = 7).",
+        "Strong acid + Weak base -> Acidic salt (pH < 7).",
+        "Weak acid + Strong base -> Basic salt (pH > 7)."
+      ]
+    },
+    "note-matrices": {
+      "title": "Multiplying a row by a column",
+      "concept": "Match entries in the same position, multiply each pair, then add the products.",
+      "solved_example": "Multiply the row [2, −1] by the column [3, 4]ᵀ.\n2 × 3 + (−1) × 4\n6 − 4 = 2. The product is a 1 × 1 matrix.",
+      "check_in": {
+        "question": "Find [1, 3] × [2, 4]ᵀ.",
+        "choices": [
+          "14",
+          "10",
+          "12",
+          "8"
+        ],
+        "correct_index": 0,
+        "explanation": "1 × 2 + 3 × 4 = 14."
+      },
+      "key_takeaways": [
+        "Match entries in the same position, multiply each pair, then add the products.",
+        "1 × 2 + 3 × 4 = 14."
+      ]
+    },
+    "geography": {
+      "title": "Geography",
+      "concept": "Physical geography examines features such as rivers and mountains. Human geography examines patterns such as settlement and trade. A map helps us compare these patterns and ask why they occur.",
+      "solved_example": "A map shows that five of six towns lie near a river. What can we infer?\nThe towns cluster along the river. Water access could be one reason. Compare the towns with roads and farmland before drawing a conclusion. The map alone cannot establish the cause.",
+      "check_in": {
+        "question": "Which is a human feature on a map?",
+        "choices": [
+          "A river",
+          "A railway",
+          "A valley"
+        ],
+        "correct_index": 1,
+        "explanation": "People built the railway."
+      },
+      "key_takeaways": [
+        "Describe patterns before explaining them.",
+        "Consider more than one cause."
+      ]
+    },
+    "note-euclid-algorithm": {
+      "title": "Finding the HCF with remainders",
+      "concept": "Replace the larger number by its remainder on division by the smaller. This keeps their common divisors unchanged.",
+      "solved_example": "Find the HCF of 84 and 30.\n84 = 2 × 30 + 24\n30 = 1 × 24 + 6\n24 = 4 × 6 + 0. The last nonzero remainder is 6.",
+      "check_in": {
+        "question": "What is the HCF of 45 and 18?",
+        "choices": [
+          "9",
+          "3",
+          "18",
+          "27"
+        ],
+        "correct_index": 0,
+        "explanation": "45 leaves 9 when divided by 18. Then 9 divides 18 exactly."
+      },
+      "key_takeaways": [
+        "Replace the larger number by its remainder on division by the smaller. This keeps their common divisors unchanged.",
+        "45 leaves 9 when divided by 18. Then 9 divides 18 exactly."
+      ]
+    },
+    "note-roots": {
+      "title": "Roots of a quadratic",
+      "concept": "A root is a value of x that makes the polynomial zero.",
+      "solved_example": "Solve x² − 7x + 10 = 0.\nThe numbers −5 and −2 add to −7 and multiply to 10.\n(x − 5)(x − 2) = 0\nEither factor can be zero, so x = 5 or x = 2.",
+      "check_in": {
+        "question": "Which pair solves x² + x − 6 = 0?",
+        "choices": [
+          "2 and −3",
+          "−2 and 3",
+          "1 and −6",
+          "2 and 3"
+        ],
+        "correct_index": 0,
+        "explanation": "The factors are (x − 2) and (x + 3)."
+      },
+      "key_takeaways": [
+        "A root is a value of x that makes the polynomial zero.",
+        "The factors are (x − 2) and (x + 3)."
+      ]
+    },
+    "note-indicators": {
+      "title": "Reading an indicator",
+      "concept": "Indicators change colour across a range of pH. Litmus distinguishes acids from bases without measuring an exact pH.",
+      "solved_example": "A solution turns blue litmus red. What can you infer?\nBlue litmus turns red in an acid.\nThe solution is acidic. Its exact pH is unknown.",
+      "check_in": {
+        "question": "Which change indicates a base?",
+        "choices": [
+          "Red litmus turns blue",
+          "Blue litmus turns red",
+          "Blue litmus remains blue alone"
+        ],
+        "correct_index": 0,
+        "explanation": "Blue litmus may also remain blue in neutral water. Red turning blue is the useful test here."
+      },
+      "key_takeaways": [
+        "Indicators change colour across a range of pH. Litmus distinguishes acids from bases without measuring an exact pH.",
+        "Blue litmus may also remain blue in neutral water. Red turning blue is the useful test here."
+      ]
+    },
+    "note-current": {
+      "title": "Current as a flow of charge",
+      "concept": "Average current is the charge passing a point divided by elapsed time. An ampere is one coulomb per second.",
+      "solved_example": "12 C passes a point in 4 s. Find the current.\nUse I = Q / t.\nI = 12 / 4 = 3 A.",
+      "check_in": {
+        "question": "How much charge flows at 2 A for 6 s?",
+        "choices": [
+          "3 C",
+          "8 C",
+          "12 C",
+          "0.33 C"
+        ],
+        "correct_index": 2,
+        "explanation": "Rearrange I = Q / t to Q = It. Multiply 2 by 6."
+      },
+      "key_takeaways": [
+        "Average current is the charge passing a point divided by elapsed time. An ampere is one coulomb per second.",
+        "Rearrange I = Q / t to Q = It. Multiply 2 by 6."
+      ]
+    },
+    "note-resistance": {
+      "title": "Resistance and Ohm’s law",
+      "concept": "Resistance is the ratio V/I. For an ohmic resistor at constant temperature this ratio stays constant.",
+      "solved_example": "A 6 V supply drives 0.5 A through a resistor. Find R.\nR = V / I\n6 / 0.5 = 12 Ω.",
+      "check_in": {
+        "question": "What current flows through 4 Ω at 12 V?",
+        "choices": [
+          "48 A",
+          "3 A",
+          "8 A",
+          "0.33 A"
+        ],
+        "correct_index": 1,
+        "explanation": "I = V / R = 12 / 4."
+      },
+      "key_takeaways": [
+        "Resistance is the ratio V/I. For an ohmic resistor at constant temperature this ratio stays constant.",
+        "I = V / R = 12 / 4."
+      ]
+    },
+    "note-power": {
+      "title": "Electrical power",
+      "concept": "Power measures energy transferred per second. In a steady DC circuit P = VI.",
+      "solved_example": "A lamp draws 0.5 A at 12 V for 10 s. Find its energy use.\nP = 12 × 0.5 = 6 W.\nEnergy = P × t = 60 J.",
+      "check_in": {
+        "question": "Which unit equals one joule per second?",
+        "choices": [
+          "Volt",
+          "Watt",
+          "Ampere",
+          "Coulomb"
+        ],
+        "correct_index": 1,
+        "explanation": "A watt measures the rate at which energy is transferred."
+      },
+      "key_takeaways": [
+        "Power measures energy transferred per second. In a steady DC circuit P = VI.",
+        "A watt measures the rate at which energy is transferred."
+      ]
+    },
+    "note-fields": {
+      "title": "Mapping a magnetic field",
+      "concept": "A compass needle aligns with the local magnetic field. The north-seeking end shows the field direction.",
+      "solved_example": "Trace a field line outside a bar magnet.\nStart just outside its north pole.\nFollow the north-seeking tip of a small compass toward the magnet’s south pole.",
+      "check_in": {
+        "question": "Where is a field stronger on a field-line diagram?",
+        "choices": [
+          "Where lines are closer",
+          "Where lines cross",
+          "Where lines are farther apart"
+        ],
+        "correct_index": 0,
+        "explanation": "Greater line density represents greater field strength. Field lines do not cross."
+      },
+      "key_takeaways": [
+        "A compass needle aligns with the local magnetic field. The north-seeking end shows the field direction.",
+        "Greater line density represents greater field strength. Field lines do not cross."
+      ]
+    },
+    "note-electromagnetism": {
+      "title": "Magnetism from a current",
+      "concept": "An electric current produces a magnetic field. For a straight wire, point the right thumb along conventional current. The curled fingers show field direction.",
+      "solved_example": "A current points out of the page. Which way does the field circulate?\nPoint your right thumb toward you.\nYour fingers curl anticlockwise as seen from your side.",
+      "check_in": {
+        "question": "What happens to the field if current reverses?",
+        "choices": [
+          "It disappears permanently",
+          "Its direction stays the same",
+          "Its direction reverses"
+        ],
+        "correct_index": 2,
+        "explanation": "Reversing the thumb direction reverses the curl."
+      },
+      "key_takeaways": [
+        "An electric current produces a magnetic field. For a straight wire, point the right thumb along conventional current. The curled fingers show field direction.",
+        "Reversing the thumb direction reverses the curl."
+      ]
+    },
+    "mode-of-nutrition": {
+      "title": "Mode of Nutrition",
+      "concept": "An autotroph makes organic food from simple inorganic materials. A heterotroph obtains organic food made by other organisms. A green plant makes its own sugars, while a mushroom absorbs nutrients from organic matter.",
+      "solved_example": "A mushroom grows on a dead log. Which mode of nutrition does it use?\nThe log contains organic matter. The mushroom breaks it down and absorbs nutrients. This is saprotrophic nutrition, a form of heterotrophic nutrition.",
+      "check_in": {
+        "question": "Which example shows autotrophic nutrition?",
+        "choices": [
+          "A cow eating grass",
+          "A mushroom growing on a log",
+          "A green leaf making sugar in sunlight"
+        ],
+        "correct_index": 2,
+        "explanation": "The leaf makes sugar from carbon dioxide and water."
+      },
+      "key_takeaways": [
+        "Autotrophs make their food.",
+        "Heterotrophs obtain organic food from other organisms."
+      ]
+    },
+    "note-respiration": {
+      "title": "Releasing energy in cells",
+      "concept": "Cells use respiration to transfer energy from food into ATP. Breathing moves gases into and out of the body.",
+      "solved_example": "Why can a germinating seed release carbon dioxide in darkness?\nThe seed uses stored food.\nAerobic respiration uses oxygen and releases carbon dioxide even without light.",
+      "check_in": {
+        "question": "Which process directly supplies ATP from food?",
+        "choices": [
+          "Ventilation",
+          "Cellular respiration",
+          "Transpiration"
+        ],
+        "correct_index": 1,
+        "explanation": "Ventilation moves air. The reactions that release energy from food occur in cells."
+      },
+      "key_takeaways": [
+        "Cells use respiration to transfer energy from food into ATP. Breathing moves gases into and out of the body.",
+        "Ventilation moves air. The reactions that release energy from food occur in cells."
+      ]
+    },
+    "note-transport": {
+      "title": "Transport in plants",
+      "concept": "Xylem carries water and minerals. Phloem carries sugars from sources such as leaves to tissues that use or store them.",
+      "solved_example": "Trace water from soil to a leaf.\nRoot hairs take up water.\nWater travels through xylem toward the leaf as transpiration draws water upward.",
+      "check_in": {
+        "question": "Which tissue carries sugars toward a developing fruit?",
+        "choices": [
+          "Xylem",
+          "Epidermis",
+          "Phloem"
+        ],
+        "correct_index": 2,
+        "explanation": "The fruit is a sugar sink supplied by phloem."
+      },
+      "key_takeaways": [
+        "Xylem carries water and minerals. Phloem carries sugars from sources such as leaves to tissues that use or store them.",
+        "The fruit is a sugar sink supplied by phloem."
+      ]
+    },
+    "note-excretion": {
+      "title": "Removing metabolic waste",
+      "concept": "Excretion removes waste produced by cellular reactions. Kidneys filter blood and selectively reabsorb useful substances.",
+      "solved_example": "How does urea leave the body?\nUrea travels in the blood to the kidneys.\nThe kidneys remove it into urine, which travels through the ureters to the bladder before release.",
+      "check_in": {
+        "question": "Which is a metabolic waste removed by lungs?",
+        "choices": [
+          "Dietary fibre",
+          "Carbon dioxide",
+          "Oxygen taken in"
+        ],
+        "correct_index": 1,
+        "explanation": "Cells produce carbon dioxide during aerobic respiration."
+      },
+      "key_takeaways": [
+        "Excretion removes waste produced by cellular reactions. Kidneys filter blood and selectively reabsorb useful substances.",
+        "Cells produce carbon dioxide during aerobic respiration."
+      ]
+    },
+    "note-nervous-system": {
+      "title": "A reflex pathway",
+      "concept": "A reflex is a rapid automatic response. Sensory neurons carry signals toward the central nervous system and motor neurons carry signals to effectors.",
+      "solved_example": "How does a hand withdraw from a hot surface?\nReceptors signal a sensory neuron.\nSpinal circuits activate a motor neuron.\nMuscles contract to withdraw the hand.",
+      "check_in": {
+        "question": "Which neuron carries a command to a muscle?",
+        "choices": [
+          "Sensory neuron",
+          "Receptor",
+          "Motor neuron"
+        ],
+        "correct_index": 2,
+        "explanation": "Motor neurons carry signals away from the central nervous system."
+      },
+      "key_takeaways": [
+        "A reflex is a rapid automatic response. Sensory neurons carry signals toward the central nervous system and motor neurons carry signals to effectors.",
+        "Motor neurons carry signals away from the central nervous system."
+      ]
+    },
+    "note-hormones": {
+      "title": "Hormones and their targets",
+      "concept": "Endocrine glands release chemical messengers into blood. Cells respond when they have the appropriate receptors.",
+      "solved_example": "Why does a hormone circulating everywhere affect only certain cells?\nIt reaches many tissues.\nOnly cells with matching receptors recognise its signal.",
+      "check_in": {
+        "question": "What carries an endocrine hormone between organs?",
+        "choices": [
+          "Blood",
+          "A motor neuron",
+          "A tendon"
+        ],
+        "correct_index": 0,
+        "explanation": "Endocrine signals travel through the circulation."
+      },
+      "key_takeaways": [
+        "Endocrine glands release chemical messengers into blood. Cells respond when they have the appropriate receptors.",
+        "Endocrine signals travel through the circulation."
+      ]
+    },
+    "note-asexual": {
+      "title": "Asexual reproduction",
+      "concept": "Asexual reproduction occurs without fusion of gametes. Offspring are usually genetically very similar to the parent.",
+      "solved_example": "One amoeba divides into two each round. How many are present after three rounds if all survive?\nStart with 1. After two rounds there are 2 × 2 = 4.\nAfter the third round there are 4 × 2 = 8.",
+      "check_in": {
+        "question": "What is this division into two called?",
+        "choices": [
+          "Pollination",
+          "Fertilisation",
+          "Binary fission"
+        ],
+        "correct_index": 2,
+        "explanation": "In binary fission one cell divides to produce two daughter cells."
+      },
+      "key_takeaways": [
+        "Asexual reproduction occurs without fusion of gametes. Offspring are usually genetically very similar to the parent.",
+        "In binary fission one cell divides to produce two daughter cells."
+      ]
+    },
+    "note-sexual": {
+      "title": "Sexual reproduction in flowering plants",
+      "concept": "Pollination transfers pollen to a stigma. Fertilisation occurs later when a male gamete fuses with the egg cell.",
+      "solved_example": "A bee deposits pollen on a stigma. Has fertilisation already occurred?\nThe transfer is pollination.\nA pollen tube must still deliver male gametes to the ovule before fusion.",
+      "check_in": {
+        "question": "Which structure develops into a seed after fertilisation?",
+        "choices": [
+          "Ovule",
+          "Stigma",
+          "Petal"
+        ],
+        "correct_index": 0,
+        "explanation": "The ovule develops into a seed and the ovary usually develops into a fruit."
+      },
+      "key_takeaways": [
+        "Pollination transfers pollen to a stigma. Fertilisation occurs later when a male gamete fuses with the egg cell.",
+        "The ovule develops into a seed and the ovary usually develops into a fruit."
+      ]
+    },
+    "note-human-reproduction": {
+      "title": "Chromosomes at fertilisation",
+      "concept": "Human gametes usually contain 23 chromosomes. Fusion of the sperm and egg nuclei restores the paired chromosome number.",
+      "solved_example": "How many chromosomes are usually present in a human zygote?\nEach gamete contributes 23 chromosomes.\n23 + 23 = 46 chromosomes in the zygote.",
+      "check_in": {
+        "question": "Which process halves the chromosome number to produce gametes?",
+        "choices": [
+          "Mitosis",
+          "Fertilisation",
+          "Meiosis"
+        ],
+        "correct_index": 2,
+        "explanation": "Meiosis reduces the number from two sets to one."
+      },
+      "key_takeaways": [
+        "Human gametes usually contain 23 chromosomes. Fusion of the sperm and egg nuclei restores the paired chromosome number.",
+        "Meiosis reduces the number from two sets to one."
+      ]
+    },
+    "note-genes": {
+      "title": "Genes and alleles",
+      "concept": "A gene is a DNA sequence with a function. Alternative versions of a gene are called alleles.",
+      "solved_example": "In a pea plant, what does Tt represent?\nThe symbols refer to the same gene.\nThe two alleles differ, so the plant is heterozygous.",
+      "check_in": {
+        "question": "Which genotype has two identical alleles?",
+        "choices": [
+          "tt",
+          "Tt",
+          "tT"
+        ],
+        "correct_index": 0,
+        "explanation": "Both copies are t. This is a homozygous genotype."
+      },
+      "key_takeaways": [
+        "A gene is a DNA sequence with a function. Alternative versions of a gene are called alleles.",
+        "Both copies are t. This is a homozygous genotype."
+      ]
+    },
+    "note-inheritance": {
+      "title": "A one-gene cross",
+      "concept": "An offspring receives one allele from each parent for a typical paired autosomal gene.",
+      "solved_example": "Cross two Tt plants with complete dominance of T.\nEach parent can pass T or t with equal probability.\nThe four equally likely combinations are TT, Tt, tT and tt.\nOnly tt has the recessive phenotype. Its probability is 1/4.",
+      "check_in": {
+        "question": "What fraction of the offspring is expected to be heterozygous?",
+        "choices": [
+          "1/4",
+          "3/4",
+          "1",
+          "1/2"
+        ],
+        "correct_index": 3,
+        "explanation": "Two of the four equally likely combinations carry different alleles."
+      },
+      "key_takeaways": [
+        "An offspring receives one allele from each parent for a typical paired autosomal gene.",
+        "Two of the four equally likely combinations carry different alleles."
+      ]
+    },
+    "note-variation": {
+      "title": "Sources of variation",
+      "concept": "Differences among individuals can reflect genes, environment or both.",
+      "solved_example": "Identical cuttings grow to different heights in different light. What could explain this?\nThey have the same starting genetic material.\nLight availability can affect photosynthesis and therefore growth.",
+      "check_in": {
+        "question": "Which process reshuffles existing alleles?",
+        "choices": [
+          "Breathing",
+          "Meiosis",
+          "Transpiration"
+        ],
+        "correct_index": 1,
+        "explanation": "Independent assortment and crossing over can produce new allele combinations."
+      },
+      "key_takeaways": [
+        "Differences among individuals can reflect genes, environment or both.",
+        "Independent assortment and crossing over can produce new allele combinations."
+      ]
+    },
+    "photosynthesis": {
+      "title": "Photosynthesis",
+      "concept": "A leaf takes in carbon dioxide through tiny pores called stomata. Water travels up from the roots. Chlorophyll captures light energy, which the plant uses to make sugars. Oxygen is released. Some of the sugar can be stored as starch.",
+      "solved_example": "A plant has water and sunlight. Can it keep making sugar if it runs out of carbon dioxide?\nStep 1. Sugar contains carbon atoms.\nStep 2. Light supplies energy. Water contains hydrogen and oxygen.\nStep 3. Carbon dioxide supplies carbon, so sugar production by photosynthesis stops without it.",
+      "check_in": {
+        "question": "Which substance supplies the carbon atoms in a plant’s sugars?",
+        "choices": [
+          "Water",
+          "Carbon dioxide",
+          "Oxygen",
+          "Sunlight"
+        ],
+        "correct_index": 1,
+        "explanation": "Carbon dioxide contains carbon. Sunlight supplies energy."
+      },
+      "key_takeaways": [
+        "Light supplies energy.",
+        "Carbon dioxide supplies carbon.",
+        "Photosynthesis releases oxygen."
+      ]
+    },
+    "note-derivative-as-rate-of-change": {
+      "title": "From average speed to an instantaneous rate",
+      "concept": "A derivative measures how quickly a quantity changes at a point.",
+      "solved_example": "Position in metres is s(t) = t². Find the velocity after 3 seconds.\nExpand ((3 + h)² − 9) / h to obtain 6 + h for h ≠ 0.\nAs h approaches 0 the velocity approaches 6 m/s.",
+      "check_in": {
+        "question": "What is the velocity at t = 5 seconds?",
+        "choices": [
+          "10 m/s",
+          "25 m/s",
+          "5 m/s",
+          "2 m/s"
+        ],
+        "correct_index": 0,
+        "explanation": "The derivative of t² is 2t. Evaluate it at t = 5."
+      },
+      "key_takeaways": [
+        "A derivative measures how quickly a quantity changes at a point.",
+        "The derivative of t² is 2t. Evaluate it at t = 5."
+      ]
+    },
+    "note-scalars-and-vectors": {
+      "title": "Distance and displacement",
+      "concept": "A scalar has magnitude. A vector also has direction. Displacement describes the change in position.",
+      "solved_example": "Walk 5 m east, then 2 m west.\nTotal distance = 5 + 2 = 7 m.\nTake east as positive. Displacement = 5 − 2 = 3 m east.",
+      "check_in": {
+        "question": "Which quantity is a vector?",
+        "choices": [
+          "Distance",
+          "Velocity",
+          "Time",
+          "Speed"
+        ],
+        "correct_index": 1,
+        "explanation": "Velocity specifies both speed and direction."
+      },
+      "key_takeaways": [
+        "A scalar has magnitude. A vector also has direction. Displacement describes the change in position.",
+        "Velocity specifies both speed and direction."
+      ]
+    }
+  }
+}

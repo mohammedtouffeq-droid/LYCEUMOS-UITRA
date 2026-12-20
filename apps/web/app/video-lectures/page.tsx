@@ -71,10 +71,10 @@ export default function VideoLecturesPage() {
       } else {
         setEduResults(data.items || []);
         if (!data.items || data.items.length === 0) {
-          setEduFirewallNotice('EduGuard verified query — showing matching curated catalog lectures below.');
+          setEduFirewallNotice('No matching lecture in this collection. Try a broader subject.');
           setSearchQuery(eduYoutubeQuery.trim());
         } else {
-          setEduFirewallNotice(`EduGuard Verified: Found ${data.items.length} educational YouTube lectures (+35 Rank RP each).`);
+          setEduFirewallNotice(`Found ${data.items.length} educational YouTube lectures.`);
         }
       }
     } catch {
@@ -170,6 +170,7 @@ export default function VideoLecturesPage() {
   useEffect(() => {
     setSelectedSubject('');
     setSelectedChapter('');
+    setSelectedChannel('');
     const langParam = selectedLanguage ? `?language=${encodeURIComponent(selectedLanguage)}` : '';
     fetch(`/api/video-lectures/subjects${langParam}`)
       .then(r => r.json())
@@ -207,9 +208,10 @@ export default function VideoLecturesPage() {
     if (selectedChapter) params.append('chapter', selectedChapter);
     if (selectedChannel) params.append('channel_id', selectedChannel);
     if (searchQuery.trim()) params.append('q', searchQuery.trim());
-    params.append('limit', '48');
+    params.append('limit', '100');
+    const controller = new AbortController();
 
-    fetch(`/api/video-lectures?${params.toString()}`)
+    fetch(`/api/video-lectures?${params.toString()}`, { signal: controller.signal })
       .then(r => r.json())
       .then(data => {
         setLectures(data.items || []);
@@ -218,7 +220,8 @@ export default function VideoLecturesPage() {
         setFallbackUsed(data.fallback_used || false);
         setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch(() => { if (!controller.signal.aborted) { setLectures([]); setTotalCount(0); setLoading(false); } });
+    return () => controller.abort();
   }, [selectedLanguage, selectedBoard, selectedSubject, selectedChapter, selectedChannel, searchQuery]);
 
   const displayedLectures = showHistoryOnly ? watchHistory : lectures;
@@ -255,7 +258,7 @@ export default function VideoLecturesPage() {
             Curated Academic Lectures
           </h2>
           <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: 'var(--text-secondary)' }}>
-            Browse verified STEM, Humanities, and Board curriculum lectures across 16 languages and major educational boards with instant YouTube playback.
+            Browse lectures by subject, language or channel. Check each video against your current syllabus.
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -270,7 +273,7 @@ export default function VideoLecturesPage() {
               color: 'var(--text-secondary)',
             }}
           >
-            {totalCount > 0 ? `${totalCount.toLocaleString()} Indexed` : 'Verified Catalog'}
+            {totalCount > 0 ? `${totalCount.toLocaleString()} Indexed` : 'Lecture catalog'}
           </span>
           <button
             type="button"
@@ -341,14 +344,14 @@ export default function VideoLecturesPage() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
           <div>
             <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
-              LYCEUM EDUTUBE · STRICTLY EDUCATIONAL YOUTUBE ENGINE (EDUGUARD ACTIVE)
+              EDUTUBE · STUDY CATALOG
             </div>
             <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 2 }}>
-              Search all of YouTube for any academic lecture, coding course, or board chapter — or paste any educational YouTube URL. Non-educational entertainment, gaming, music &amp; vlogs are strictly blocked.
+              Search the study catalog or paste a YouTube link already in the catalog.
             </div>
           </div>
           <span className="badge" style={{ fontFamily: 'var(--ly-font-family-mono)', fontSize: 10.5 }}>
-            +35 WORLD RANK RP PER LECTURE
+            EDUCATION
           </span>
         </div>
 
@@ -359,7 +362,7 @@ export default function VideoLecturesPage() {
               style={{ ...inputStyle, flex: 1 }}
               value={eduYoutubeQuery}
               onChange={e => setEduYoutubeQuery(e.target.value)}
-              placeholder="Search all Educational YouTube (e.g. Rotational Mechanics JEE, MIT Linear Algebra)..."
+              placeholder="Find a topic or educator"
             />
             <button
               type="submit"
@@ -368,7 +371,7 @@ export default function VideoLecturesPage() {
               disabled={eduBusy}
               style={{ padding: '8px 14px', fontSize: 12, whiteSpace: 'nowrap' }}
             >
-              {eduBusy ? 'Scanning...' : 'Search YouTube'}
+              {eduBusy ? 'Scanning...' : 'Search catalog'}
             </button>
           </form>
 
@@ -378,7 +381,7 @@ export default function VideoLecturesPage() {
               style={{ ...inputStyle, flex: 1 }}
               value={eduYoutubeUrl}
               onChange={e => setEduYoutubeUrl(e.target.value)}
-              placeholder="Paste any Educational YouTube Lecture URL to verify & watch..."
+              placeholder="Paste a catalog YouTube link"
             />
             <button
               type="submit"
@@ -423,7 +426,7 @@ export default function VideoLecturesPage() {
                   />
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, fontFamily: 'var(--ly-font-family-mono)', color: 'var(--text-muted)', marginBottom: 4 }}>
                     <span>EDUGUARD VERIFIED</span>
-                    <span>{item.duration_formatted || 'LECTURE'} · +35 RP</span>
+                    <span>{item.duration_formatted || 'LECTURE'}</span>
                   </div>
                   <strong style={{ fontSize: 13, lineHeight: 1.35, display: 'block' }}>{item.original_title}</strong>
                   <span style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>{item.channel_name}</span>
@@ -434,7 +437,7 @@ export default function VideoLecturesPage() {
                   style={{ padding: '7px 12px', fontSize: 12, width: '100%' }}
                   onClick={() => handleSelectLecture(item)}
                 >
-                  Watch Lecture (+35 RP)
+                  Watch Lecture
                 </button>
               </div>
             ))}
@@ -864,7 +867,7 @@ export default function VideoLecturesPage() {
         {/* Lecture Cards Grid */}
         {loading && !showHistoryOnly ? (
           <div style={{ padding: 56, textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.88rem' }}>
-            Loading verified lectures...
+            Loading lectures...
           </div>
         ) : displayedLectures.length === 0 ? (
           <div
@@ -1025,7 +1028,7 @@ export default function VideoLecturesPage() {
                 <div style={{ padding: 14, display: 'flex', flexDirection: 'column', flex: 1 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
                     <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
-                      {lec.channel_name || 'Verified Creator'}
+                      {lec.channel_name || 'Creator'}
                     </span>
                     <span
                       style={{

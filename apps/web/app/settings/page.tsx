@@ -17,8 +17,6 @@ export default function SettingsPage() {
   const {theme, setTheme, wallpaper, setWallpaper, wallpaperIntensity, setWallpaperIntensity} = useTheme();
   const {readingMode, toggleReadingMode} = useShell();
   const [displayName, setDisplayName] = useState<string>('');
-  const [geminiKey, setGeminiKey] = useState<string>('');
-  const [groqKey, setGroqKey] = useState<string>('');
   const [savedNotice, setSavedNotice] = useState<string>('');
   const [backupNotice, setBackupNotice] = useState<string>('');
   const [wpDim, setWpDim] = useState<number>(-1);
@@ -42,8 +40,6 @@ export default function SettingsPage() {
   useEffect(() => {
     try {
       setDisplayName(localStorage.getItem('lyceum_display_name') || localStorage.getItem('lyceum_username') || '');
-      setGeminiKey(localStorage.getItem('lyceum_gemini_api_key') || '');
-      setGroqKey(localStorage.getItem('lyceum_groq_api_key') || '');
     } catch {}
   }, []);
 
@@ -53,11 +49,7 @@ export default function SettingsPage() {
       if (displayName.trim()) localStorage.setItem('lyceum_display_name', displayName.trim());
       else localStorage.removeItem('lyceum_display_name');
 
-      if (geminiKey.trim()) localStorage.setItem('lyceum_gemini_api_key', geminiKey.trim());
-      else localStorage.removeItem('lyceum_gemini_api_key');
 
-      if (groqKey.trim()) localStorage.setItem('lyceum_groq_api_key', groqKey.trim());
-      else localStorage.removeItem('lyceum_groq_api_key');
 
       setSavedNotice('Settings saved locally on this device.');
       setTimeout(() => setSavedNotice(''), 3000);
@@ -232,10 +224,10 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      {/* Profile & Personal Free API Keys */}
+      {/* Profile preferences */}
       <form onSubmit={savePreferences} className="card" style={{padding: 22, display: 'flex', flexDirection: 'column', gap: 14}}>
         <div style={{fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)'}}>
-          PROFILE &amp; FREE PERSONAL AI KEYS (BYOK)
+          STUDENT PROFILE
         </div>
 
         <div>
@@ -249,40 +241,8 @@ export default function SettingsPage() {
           />
         </div>
 
-        <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12}}>
-          <div>
-            <label className="label" style={{display: 'block', marginBottom: 6}}>Google AI Studio Key (Gemini — $0 Free)</label>
-            <input
-              type="password"
-              className="input"
-              autoComplete="off"
-              value={geminiKey}
-              onChange={e => setGeminiKey(e.target.value)}
-              placeholder="Optional: AIza..."
-            />
-          </div>
-          <div>
-            <label className="label" style={{display: 'block', marginBottom: 6}}>Groq Cloud Key (Llama 3.3 — $0 Free)</label>
-            <input
-              type="password"
-              className="input"
-              autoComplete="off"
-              value={groqKey}
-              onChange={e => setGroqKey(e.target.value)}
-              placeholder="Optional: gsk_..."
-            />
-          </div>
-        </div>
-
-        <div style={{display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between'}}>
-          <div style={{display: 'flex', gap: 8, flexWrap: 'wrap'}}>
-            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" className="btn btn-ghost" style={{padding: '7px 13px', fontSize: 12, textDecoration: 'none'}}>
-              Get Free Gemini Key
-            </a>
-            <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" className="btn btn-ghost" style={{padding: '7px 13px', fontSize: 12, textDecoration: 'none'}}>
-              Get Free Groq Key
-            </a>
-          </div>
+        <p>Lessons and practice work without personal API keys. The tutor labels saved examples and live responses separately.</p>
+        <div>
           <button type="submit" className="btn btn-primary" style={{padding: '9px 20px', fontSize: 13}}>
             Save Preferences
           </button>

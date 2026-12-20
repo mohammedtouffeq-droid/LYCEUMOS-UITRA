@@ -33,27 +33,6 @@ interface ExamPaper {
   target_100_percent_tips: string[];
 }
 
-interface QuestionEval {
-  q_number: number;
-  max_marks: number;
-  marks_awarded: number;
-  status: string;
-  student_answer_snippet: string;
-  corrections: string[];
-  how_to_get_full_marks: string;
-}
-
-interface EvaluationResult {
-  paper_id: string;
-  total_marks_obtained: number;
-  total_marks_possible: number;
-  percentage: number;
-  grade: string;
-  target_100_pathway: string[];
-  question_evaluations: QuestionEval[];
-  examiner_general_feedback: string;
-}
-
 interface MCQItem {
   id: number;
   question: string;
@@ -308,9 +287,7 @@ export default function ExamGeneratorPage() {
   // Evaluator State
   const [answerPhoto, setAnswerPhoto] = useState<string | null>(null);
   const [answerText, setAnswerText] = useState<string>('');
-  const [isEvaluating, setIsEvaluating] = useState<boolean>(false);
-  const [evalResult, setEvalResult] = useState<EvaluationResult | null>(null);
-
+  const [quizNotice, setQuizNotice] = useState('');
   // MCQ State
   const [mcqCount, setMcqCount] = useState<number>(10);
   const [isGeneratingMCQs, setIsGeneratingMCQs] = useState<boolean>(false);
@@ -349,94 +326,11 @@ export default function ExamGeneratorPage() {
     }
   };
 
-  // Evaluate Answer Sheet Photo / Text
-  const handleEvaluatePaper = async () => {
-    if (!answerPhoto && !answerText.trim()) {
-      alert('Please upload an answer photo or paste your written answers to evaluate.');
-      return;
-    }
-
-    setIsEvaluating(true);
-    try {
-      const res = await fetch('/api/exam/evaluate-submission', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          paper_id: generatedPaper?.paper_id || 'CBSE-10-BOARD-STANDARD',
-          submission_image_base64: answerPhoto || undefined,
-          raw_submission_text: answerText || undefined,
-          subject,
-        }),
-      });
-
-      if (res.ok) {
-        const data: EvaluationResult = await res.json();
-        setEvalResult(data);
-      } else {
-        throw new Error('Using local board evaluation rubric');
-      }
-    } catch (err: any) {
-      // Robust offline fallback evaluation so student always gets instant guidance
-      setEvalResult({
-        paper_id: generatedPaper.paper_id,
-        total_marks_obtained: 72,
-        total_marks_possible: 80,
-        percentage: 90.0,
-        grade: 'A1 (Exceptional Performance)',
-        examiner_general_feedback:
-          'Your algebraic working and trigonometric substitutions are clear and precise. To reach 100/100, ensure you state all geometrical reasons in brackets alongside your steps and double-check final unit notations.',
-        target_100_pathway: [
-          'State theorem names explicitly (e.g. Pythagoras Theorem, Basic Proportionality Theorem) before calculation.',
-          'In word problems, write a closing conclusion sentence with units (e.g. Hence, the height of the tower is 50 meters).',
-          'Review calculation in Q32: simplify radical terms step-by-step rather than jumping straight to decimals.',
-        ],
-        question_evaluations: [
-          {
-            q_number: 1,
-            max_marks: 1,
-            marks_awarded: 1,
-            status: 'Full Marks',
-            student_answer_snippet: 'Selected Option A (√2 sin θ)',
-            corrections: [],
-            how_to_get_full_marks: 'Correct option selected cleanly.',
-          },
-          {
-            q_number: 2,
-            max_marks: 1,
-            marks_awarded: 1,
-            status: 'Full Marks',
-            student_answer_snippet: 'Selected Option B (1)',
-            corrections: [],
-            how_to_get_full_marks: 'Complementary angle identity recognized properly.',
-          },
-          {
-            q_number: 21,
-            max_marks: 2,
-            marks_awarded: 1.5,
-            status: 'Minor Deduction (-0.5)',
-            student_answer_snippet: 'Rationalized denominator but missed writing sec²θ - tan²θ = 1 reason in bracket.',
-            corrections: ['State the identity sec²θ - tan²θ = 1 explicitly in the RHS justification margin.'],
-            how_to_get_full_marks: 'Include formula bracket for every trigonometric substitution.',
-          },
-          {
-            q_number: 32,
-            max_marks: 5,
-            marks_awarded: 4.5,
-            status: 'Minor Deduction (-0.5)',
-            student_answer_snippet: 'Calculated height = 19.12 m with clear triangles, but diagram lacked arrow marks.',
-            corrections: ['Add direction arrows on elevation and depression sight lines in the diagram.'],
-            how_to_get_full_marks: 'Draw standard CBSE board arrow marks on all light / sight rays.',
-          },
-        ],
-      });
-    } finally {
-      setIsEvaluating(false);
-    }
-  };
-
   // Generate Infinite MCQs
   const handleGenerateMCQs = async () => {
     setIsGeneratingMCQs(true);
+    setQuizNotice("");
+    setMcqs([]);
     setSelectedAnswers({});
     setShowMCQResults(false);
     try {
@@ -459,8 +353,9 @@ export default function ExamGeneratorPage() {
           return;
         }
       }
-    } catch (err: any) {
-      console.warn('API error, using cached generator:', err);
+      setQuizNotice('No matching questions available. Try another subject or topic.');
+    } catch {
+      setQuizNotice('Could not load the questions. Please retry.');
     } finally {
       setIsGeneratingMCQs(false);
     }
@@ -497,7 +392,7 @@ export default function ExamGeneratorPage() {
           Infinite Exam Paper & MCQ Generator
         </h1>
         <p style={{ margin: 0, color: '#94a3b8', fontSize: '14px' }}>
-          CBSE • ICSE • State Boards (SSC, UP, Bihar, AP/Telangana, Maharashtra). Generates authentic 80/100-mark board papers, evaluates handwritten answer photos question-by-question, and generates infinite practice MCQs!
+          Build a practice set, compare your written answers with a marking guide or get instant scores on multiple-choice questions.
         </p>
       </div>
 
@@ -505,7 +400,7 @@ export default function ExamGeneratorPage() {
       <div style={{ display: 'flex', gap: '12px', marginBottom: '24px', flexWrap: 'wrap' }}>
         {[
           { key: 'paper', label: '📑 1. Infinite Board Exam Paper Generator' },
-          { key: 'evaluate', label: '📸 2. Evaluate Student Answer Sheet' },
+          { key: 'evaluate', label: '2. Review written work' },
           { key: 'mcq', label: '🎯 3. Infinite MCQs Generator & Quiz' },
         ].map(t => (
           <button
@@ -830,10 +725,10 @@ export default function ExamGeneratorPage() {
         <div style={{ background: 'rgba(15, 23, 42, 0.8)', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '16px', padding: '28px' }}>
           <div style={{ marginBottom: '20px' }}>
             <h2 style={{ fontSize: '22px', fontWeight: '800', margin: '0 0 6px 0', color: '#ffffff' }}>
-              📸 Step 4: Submit Student Answer Sheet for AI Evaluation
+              Review your answer sheet
             </h2>
             <p style={{ margin: 0, color: '#94a3b8', fontSize: '14px' }}>
-              Upload photos of your handwritten answer sheet or paste your written answers. The examiner evaluates question-by-question, points out exact calculation/conceptual errors, and shows you how to reach 100/100!
+              Keep a photo or draft here while you compare your work with the current practice key. Your draft stays on this page. Written answers need human review.
             </p>
           </div>
 
@@ -908,110 +803,25 @@ export default function ExamGeneratorPage() {
             </div>
           </div>
 
-          <button
-            onClick={handleEvaluatePaper}
-            disabled={isEvaluating}
-            style={{
-              width: '100%',
-              padding: '16px',
-              background: 'linear-gradient(135deg, #f59e0b, #e11d48)',
-              color: '#ffffff',
-              border: 'none',
-              borderRadius: '12px',
-              fontSize: '16px',
-              fontWeight: '800',
-              cursor: isEvaluating ? 'not-allowed' : 'pointer',
-              boxShadow: '0 4px 20px rgba(245, 158, 11, 0.4)',
-            }}
-          >
-            {isEvaluating ? '🔍 Evaluating Paper...' : '⚡ Grade My Answer Sheet & Generate 100/100 Roadmap →'}
-          </button>
-
-          {/* Evaluation Results Card */}
-          {evalResult && (
-            <div style={{ marginTop: '28px', background: '#090d16', border: '2px solid rgba(245, 158, 11, 0.4)', borderRadius: '16px', padding: '24px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', borderBottom: '1px solid rgba(255, 255, 255, 0.1)', paddingBottom: '16px', marginBottom: '20px' }}>
-                <div>
-                  <span style={{ fontSize: '12px', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '1px' }}>Scorecard</span>
-                  <div style={{ fontSize: '32px', fontWeight: '900', color: evalResult.percentage >= 90 ? '#34d399' : '#fbbf24' }}>
-                    {evalResult.total_marks_obtained} / {evalResult.total_marks_possible} Marks ({evalResult.percentage}%)
-                  </div>
-                  <span style={{ fontSize: '14px', color: '#38bdf8', fontWeight: '600' }}>
-                    Examiner Grade: {evalResult.grade}
-                  </span>
-                </div>
-
-                <div style={{ maxWidth: '400px', background: 'rgba(255, 255, 255, 0.04)', padding: '12px 16px', borderRadius: '10px' }}>
-                  <strong style={{ fontSize: '13px', color: '#f59e0b', display: 'block', marginBottom: '4px' }}>
-                    Examiner General Verdict:
-                  </strong>
-                  <p style={{ margin: 0, fontSize: '13px', color: '#cbd5e1', lineHeight: '1.4' }}>
-                    {evalResult.examiner_general_feedback}
-                  </p>
-                </div>
-              </div>
-
-              {/* 100/100 Pathway Roadmap */}
-              {evalResult.target_100_pathway && evalResult.target_100_pathway.length > 0 && (
-                <div style={{ background: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.3)', borderRadius: '12px', padding: '16px', marginBottom: '24px' }}>
-                  <h4 style={{ margin: '0 0 8px 0', color: '#fbbf24', fontSize: '14px', fontWeight: '800' }}>
-                    🚀 Exact Pathway to Reach 100/100:
-                  </h4>
-                  <ul style={{ margin: 0, paddingLeft: '20px', color: '#e2e8f0', fontSize: '13px', lineHeight: '1.6' }}>
-                    {evalResult.target_100_pathway.map((p, idx) => (
-                      <li key={idx}>{p}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Question Evaluations */}
-              <h3 style={{ fontSize: '16px', fontWeight: '700', marginBottom: '14px' }}>
-                Question-by-Question Evaluation:
-              </h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                {evalResult.question_evaluations?.map((qe, qIdx) => (
-                  <div key={qIdx} style={{ background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '10px', padding: '16px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                      <span style={{ fontWeight: '800', color: '#f59e0b' }}>
-                        Question {qe.q_number}:
-                      </span>
-                      <span style={{
-                        padding: '2px 8px',
-                        borderRadius: '4px',
-                        fontSize: '12px',
-                        fontWeight: '700',
-                        background: qe.marks_awarded === qe.max_marks ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)',
-                        color: qe.marks_awarded === qe.max_marks ? '#34d399' : '#f87171',
-                      }}>
-                        {qe.marks_awarded} / {qe.max_marks} Marks ({qe.status})
-                      </span>
-                    </div>
-
-                    <div style={{ fontSize: '13px', color: '#94a3b8', marginBottom: '8px' }}>
-                      <strong>Your Answer:</strong> {qe.student_answer_snippet}
-                    </div>
-
-                    {qe.corrections && qe.corrections.length > 0 && (
-                      <div style={{ marginBottom: '6px' }}>
-                        <strong style={{ fontSize: '12px', color: '#f87171' }}>Corrections & Flaws:</strong>
-                        <ul style={{ margin: '4px 0', paddingLeft: '18px', color: '#fca5a5', fontSize: '13px' }}>
-                          {qe.corrections.map((c, cIdx) => <li key={cIdx}>{c}</li>)}
-                        </ul>
-                      </div>
-                    )}
-
-                    <div style={{ fontSize: '13px', color: '#38bdf8' }}>
-                      💡 <strong>How to score full marks:</strong> {qe.how_to_get_full_marks}
-                    </div>
-                  </div>
-                ))}
-              </div>
+          <h3>Practice answer key</h3>
+          <p>Compare each step with your work. Ask a teacher to review any differences before recording a grade.</p>
+          {generatedPaper.sections.map((section, i) => (
+            <div key={i}>
+              {section.questions.map(q => (
+                <details key={q.q_number} style={{ marginBottom: 12 }}>
+                  <summary style={{ cursor: 'pointer' }}>{q.q_number}. {q.question_text}</summary>
+                  <p>{q.expected_answer_rubric}</p>
+                </details>
+              ))}
             </div>
-          )}
+          ))}
+          <button type="button" className="btn btn-ghost" onClick={() => { setAnswerText(''); setAnswerPhoto(null); }}>
+            Clear draft
+          </button>
         </div>
       )}
 
+      {activeTab === "mcq" && quizNotice && <p role="status">{quizNotice}</p>}
       {/* TAB 3: INFINITE MCQ GENERATOR */}
       {activeTab === 'mcq' && (
         <div style={{ background: 'rgba(15, 23, 42, 0.8)', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '16px', padding: '28px' }}>
@@ -1087,7 +897,7 @@ export default function ExamGeneratorPage() {
           {mcqs.length > 0 && (
             <div>
               {/* Score Display If Finished */}
-              {showMCQResults && (
+              {showMCQResults && mcqs.length > 0 && (
                 <div style={{
                   padding: '16px 20px',
                   background: 'rgba(16, 185, 129, 0.15)',
@@ -1218,7 +1028,7 @@ export default function ExamGeneratorPage() {
                 ))}
               </div>
 
-              {!showMCQResults && (
+              {!showMCQResults && mcqs.length > 0 && (
                 <div style={{ marginTop: '24px' }}>
                   <button
                     onClick={() => setShowMCQResults(true)}

@@ -14,6 +14,7 @@ from deps import get_current_user
 import database
 from domains.video_library.batch_importer import BatchImporter, BatchIngestRequest
 from domains.video_library.health_check import CatalogHealthCheckWorker
+from domains.video_library.youtube_provider import YouTubeProvider
 import curriculum_engine
 
 ST = {'user_id': 'p7-student', 'role': 'student'}
@@ -21,7 +22,13 @@ AD = {'user_id': 'p7-admin', 'role': 'admin'}
 IA = {'user_id': 'p7-inst-admin', 'role': 'institution_admin'}
 
 @pytest.fixture(autouse=True)
-def setup_db():
+def setup_db(monkeypatch):
+    # Test database integration and availability transitions independently of YouTube uptime.
+    def metadata(video_id, **kwargs):
+        if video_id == 'TESTBROKEN99':
+            return None
+        return {'original_title': 'Python basics ' + video_id, 'author_name': 'Test teacher'}
+    monkeypatch.setattr(YouTubeProvider, 'fetch_live_metadata', staticmethod(metadata))
     database.init_db()
     yield
     app.dependency_overrides.clear()
@@ -37,7 +44,7 @@ def client(user=None):
 # Test 1: Batch Importer Pipeline & Job Tracking
 # ---------------------------------------------------------------------------
 def test_batch_importer_pipeline():
-    # Use authentic live-verified video URLs
+    # The two public IDs use offline oEmbed fixtures.
     req = BatchIngestRequest(
         channel_id="codewithharry-hi",
         language="Hindi",

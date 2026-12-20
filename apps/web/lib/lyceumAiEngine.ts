@@ -1,7 +1,7 @@
 /**
  * Lyceum OS v26 — Unified AI & Code Execution Engine
  *
- * - Real Gemini 2.5 Flash & Groq Llama 3.3 70B integration (supports user BYOK headers or server env keys)
+ * - Real Gemini 2.5 Flash & Groq Llama 3.3 70B integration (server configuration only)
  * - Zero-emoji pure academic & engineering responses
  * - Safe serverless Python runtime fallback when host lacks python binary
  * - Deterministic static analysis, refactoring, and unit test scaffolding for CoderX Ultra
@@ -30,8 +30,8 @@ export async function callRealLLM(opts: {
   jsonMode?: boolean;
   maxTokens?: number;
 }): Promise<LLMResult | null> {
-  const gKey = (opts.geminiKey || process.env.GEMINI_API_KEY || '').trim();
-  const grKey = (opts.groqKey || process.env.GROQ_API_KEY || '').trim();
+  const gKey = (process.env.GEMINI_API_KEY || '').trim();
+  const grKey = (process.env.GROQ_API_KEY || '').trim();
 
   // 1. Try Gemini 2.5 Flash (supports multimodal image + JSON mode)
   if (gKey) {

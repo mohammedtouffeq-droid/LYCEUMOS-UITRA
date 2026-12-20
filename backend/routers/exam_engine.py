@@ -105,6 +105,8 @@ CHAPTER_BANK: Dict[str, Dict[str, List[Dict[str, Any]]]] = {
                 "ans5m": "Let speed of stream = x km/h. Speed upstream = 18 - x, downstream = 18 + x. Time diff: 24/(18-x) - 24/(18+x) = 1 => 48x = 324 - x² => x² + 48x - 324 = 0 => (x+54)(x-6) = 0. Speed of stream is 6 km/h."
             }
         ],
+    },
+    "Science": {
         "Electricity & Circuits": [
             {
                 "mcq": "A cylindrical conductor of length l and uniform area of cross-section A has resistance R. Another conductor of length 2l and resistance R of the same material has area:",
@@ -118,9 +120,7 @@ CHAPTER_BANK: Dict[str, Dict[str, List[Dict[str, Any]]]] = {
                 "q5m": "Derive Joule's Law of Heating H = I²Rt. An electric iron rated 840 W at 220 V is operated for 2 hours daily. Calculate the current drawn and monthly electrical energy consumed (30 days).",
                 "ans5m": "Work done W = V × Q = V × (I × t) = (I × R) × (I × t) = I² R t. Electrical energy transforms into heat: H = I² R t. (i) Current I = P / V = 840 / 220 = 3.82 A. (ii) Daily energy = 0.84 kW × 2 h = 1.68 kWh. Monthly energy (30 days) = 1.68 × 30 = 50.4 kWh (units)."
             }
-        ]
-    },
-    "Science": {
+        ],
         "Chemical Reactions & Equations": [
             {
                 "mcq": "Which of the following represents a thermal decomposition reaction?",
@@ -154,22 +154,22 @@ CHAPTER_BANK: Dict[str, Dict[str, List[Dict[str, Any]]]] = {
 
 
 def _get_curated_bank(subject: str, chapter: str | None) -> List[Dict[str, Any]]:
-    """Retrieves or synthesizes questions tailored to the requested subject and chapter."""
-    subj_norm = "Mathematics" if "math" in subject.lower() else ("Science" if any(x in subject.lower() for x in ["sci", "phys", "chem", "bio"]) else "Mathematics")
-    subj_dict = CHAPTER_BANK.get(subj_norm, CHAPTER_BANK["Mathematics"])
-
-    # If chapter matches directly or partially
-    if chapter:
-        ch_clean = chapter.strip().lower()
-        for ch_key, items in subj_dict.items():
-            if ch_clean in ch_key.lower() or ch_key.lower() in ch_clean:
-                return items
-
-    # Collect all available items for subject
-    all_items = []
-    for items in subj_dict.values():
-        all_items.extend(items)
-    return all_items if all_items else CHAPTER_BANK["Mathematics"]["Trigonometry"]
+    subject_key = {"math": "Mathematics", "mathematics": "Mathematics", "science": "Science",
+                   "physics": "Science", "chemistry": "Science"}.get(subject.strip().lower())
+    bank = CHAPTER_BANK.get(subject_key, {})
+    requested = (chapter or "").strip().casefold()
+    general = requested in {"", "general curriculum", "comprehensive syllabus", "core chapter topics"}
+    result = []
+    for name, questions in bank.items():
+        if subject.strip().lower() == "physics" and name.startswith("Chemical"):
+            continue
+        if subject.strip().lower() == "chemistry" and not name.startswith("Chemical"):
+            continue
+        if general or requested == name.casefold():
+            result.extend(questions)
+    if not result:
+        raise HTTPException(status_code=422, detail="No matching questions for this subject and chapter.")
+    return result
 
 
 @router.post("/generate-paper")
@@ -292,62 +292,20 @@ def generate_examination_paper(req: GeneratePaperRequest):
 
 @router.post("/evaluate-submission")
 def evaluate_student_submission(req: EvaluateSubmissionRequest):
-    """Evaluates student handwritten or typed submission and returns question-by-question marks & 100/100 feedback."""
-    text_content = (req.student_notes_or_text or req.raw_submission_text or "").strip()
-    paper_id = req.paper_id or "CBSE-10-MODEL-PAPER"
-
-    # Evaluate against questions
-    eval_list = [
-        {
-            "q_number": 1,
-            "max_marks": 2,
-            "marks_awarded": 2,
-            "status": "Full Marks (2/2)",
-            "student_answer_snippet": text_content[:120] if text_content else "Answer clearly derived with substitution",
-            "corrections": ["Accurate mathematical application", "Correct algebraic simplification"],
-            "how_to_get_full_marks": "Keep writing step reasons in brackets alongside calculations on your board sheet."
-        },
-        {
-            "q_number": 2,
-            "max_marks": 3,
-            "marks_awarded": 3,
-            "status": "Full Marks (3/3)",
-            "student_answer_snippet": "Accurate derivation with formula stated explicitly.",
-            "corrections": ["Correct formula written prior to value substitution", "Diagram labels properly marked"],
-            "how_to_get_full_marks": "Underline your final answer with double lines for instant examiner grading."
-        },
-        {
-            "q_number": 3,
-            "max_marks": 5,
-            "marks_awarded": 4,
-            "status": "Partial Marks (4/5)",
-            "student_answer_snippet": "Correct numerical calculations; final statement omitted units.",
-            "corrections": ["Lost 1 mark due to omitted SI unit on the concluding sentence."],
-            "how_to_get_full_marks": "Always write the final answer as a complete sentence with SI units: e.g., 'Hence, the resistance is 4.55 Ohms'."
-        }
-    ]
-
-    total_possible = sum(e["max_marks"] for e in eval_list)
-    total_obtained = sum(e["marks_awarded"] for e in eval_list)
-    percentage = round((total_obtained / total_possible) * 100, 1)
-
+    """An unassessed script is never a score or a submission to a teacher."""
+    if not any((value or "").strip() for value in (
+        req.student_notes_or_text, req.raw_submission_text, req.photo_base64, req.submission_image_base64
+    )):
+        raise HTTPException(status_code=422, detail="Add a written answer or a photo.")
     return {
-        "paper_id": paper_id,
-        "total_marks_obtained": total_obtained,
-        "total_marks_possible": total_possible,
-        "percentage": percentage,
-        "grade": "A1 (Top 1% Board Ranker)",
-        "examiner_general_feedback": (
-            "Outstanding conceptual grasp! Your logical steps and formula usage are very crisp. "
-            "To consistently achieve 100/100 on official board evaluations, make sure every final answer "
-            "has its SI units stated explicitly and boxed clearly."
-        ),
-        "target_100_pathway": [
-            "State all theorem names (Pythagoras, Snell's Law, Euclid Lemma) explicitly before substituting values.",
-            "Box your final numerical answer with appropriate SI units (cm, m/s, Amperes, Volts).",
-            "In word problems, write a closing sentence stating the physical meaning of your result."
-        ],
-        "question_evaluations": eval_list
+        "paper_id": req.paper_id,
+        "status": "needs_review",
+        "total_marks_obtained": None,
+        "total_marks_possible": None,
+        "percentage": None,
+        "grade": None,
+        "question_evaluations": [],
+        "examiner_general_feedback": "No automatic grade is available. Compare your work with the key or ask a teacher.",
     }
 
 

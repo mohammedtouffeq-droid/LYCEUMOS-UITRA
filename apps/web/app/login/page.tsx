@@ -25,9 +25,6 @@ export default function LoginPage() {
   const [otpDisplayName, setOtpDisplayName] = useState('');
   const [otpStep, setOtpStep] = useState<'enter_email' | 'enter_code'>('enter_email');
   const [otpCode, setOtpCode] = useState('');
-  const [instantOtpCode, setInstantOtpCode] = useState<string | null>(null);
-  const [requireOtpAfterGoogle, setRequireOtpAfterGoogle] = useState(true);
-
   // Classic Scholar Username + Password state
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
@@ -44,7 +41,7 @@ export default function LoginPage() {
     if (isNewProfile) return '/profile?setup=1';
     if (typeof window !== 'undefined') {
       const next = new URLSearchParams(window.location.search).get('next');
-      if (next && next.startsWith('/')) return next;
+      if (next && /^\/(?![\/\\])/.test(next)) return next;
     }
     return '/profile';
   }
@@ -56,6 +53,13 @@ export default function LoginPage() {
     const code = params.get('code');
     const state = params.get('state') || '';
     if (!code) return;
+    const expected = sessionStorage.getItem('lyceum_google_state');
+    sessionStorage.removeItem('lyceum_google_state');
+    if (!expected || expected !== state) {
+      window.history.replaceState({}, '', '/login');
+      setMsg('Google sign-in expired. Start again from this page.');
+      return;
+    }
 
     setBusy(true);
     setMsg('Verifying your Google account with Lyceum Cloud...');
@@ -68,7 +72,6 @@ export default function LoginPage() {
       body: JSON.stringify({
         code,
         redirectUri,
-        requireOtpStep: state === 'google_otp',
       }),
     })
       .then(r => r.json())
@@ -83,9 +86,6 @@ export default function LoginPage() {
           setOtpEmail(data.email);
           setOtpDisplayName(data.displayName || '');
           setOtpStep('enter_code');
-          if (data.verificationCodePreview) {
-            setInstantOtpCode(String(data.verificationCodePreview));
-          }
           setMsg(
             `Google account ${data.email} verified. Enter the 6-digit OTP sent to your email to complete 2-step login.`
           );
@@ -127,7 +127,6 @@ export default function LoginPage() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                   idToken: resp.credential,
-                  requireOtpStep: requireOtpAfterGoogle,
                 }),
               });
               const data = await r.json();
@@ -136,7 +135,6 @@ export default function LoginPage() {
                 setOtpEmail(data.email);
                 setOtpDisplayName(data.displayName || '');
                 setOtpStep('enter_code');
-                if (data.verificationCodePreview) setInstantOtpCode(String(data.verificationCodePreview));
                 setMsg(`Google verified (${data.email}). Enter your 6-digit OTP below.`);
                 setBusy(false);
               } else if (data.token && data.profile) {
@@ -152,7 +150,7 @@ export default function LoginPage() {
       } catch {}
     };
     document.head.appendChild(s);
-  }, [requireOtpAfterGoogle]);
+  }, []);
 
   async function handleSendOtp(e: React.FormEvent) {
     e.preventDefault();
@@ -162,11 +160,9 @@ export default function LoginPage() {
     }
     setBusy(true);
     setMsg('');
-    setInstantOtpCode(null);
     try {
       const res = await requestSixDigitEmailOtp(otpEmail.trim());
       setOtpStep('enter_code');
-      if (res.instantCode) setInstantOtpCode(res.instantCode);
       setMsg(res.message);
     } catch (err: any) {
       setMsg(err?.message || 'Unable to send 6-digit OTP.');
@@ -203,14 +199,14 @@ export default function LoginPage() {
     setMsg('');
     try {
       if (mode === 'login') {
-        await loginScholar(cleanUser, password || 'Scholar@2026');
+        await loginScholar(cleanUser, password);
         window.location.assign(getRedirectTarget(false));
       } else {
         await registerScholar({
           username: cleanUser,
           email: email.trim(),
           displayName: name.trim() || cleanUser,
-          password: password || 'Scholar@2026',
+          password: password,
           accountRole,
           countryBoard: countryBoard.trim() || 'Global Curriculum',
           isMinor,
@@ -231,10 +227,8 @@ export default function LoginPage() {
       await ensureQuickGuestScholar();
       window.location.assign('/profile');
     } catch {
-      localStorage.setItem('lyceum_username', 'scholar_pioneer');
-      localStorage.setItem('lyceum_display_name', 'Scholar');
-      localStorage.setItem('lyceum_user', JSON.stringify({ user_id: 'scholar_pioneer', name: 'Scholar' }));
-      window.location.assign('/profile');
+      setBusy(false);
+      setMsg('Guest sign-in is temporarily unavailable. Please try again later.');
     }
   }
 
@@ -312,7 +306,7 @@ export default function LoginPage() {
                   gap: 10,
                 }}
                 onClick={() => {
-                  window.location.assign(buildGoogleOAuthUrl(requireOtpAfterGoogle));
+                  window.location.assign(buildGoogleOAuthUrl());
                 }}
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -323,14 +317,7 @@ export default function LoginPage() {
                 <span>Continue with Google Account</span>
               </button>
 
-              <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 11.5, color: 'var(--ly-color-text-secondary)', cursor: 'pointer' }}>
-                <input
-                  type="checkbox"
-                  checked={requireOtpAfterGoogle}
-                  onChange={e => setRequireOtpAfterGoogle(e.target.checked)}
-                />
-                <span>Require 2-step 6-digit Email OTP verification after Google sign-in</span>
-              </label>
+              <small>Google sign-in also requires a six-digit code sent to your email.</small>
             </div>
 
             <div
@@ -399,31 +386,6 @@ export default function LoginPage() {
                   <div>
                     Verifying email: <strong style={{ fontFamily: 'var(--ly-font-family-mono)' }}>{otpEmail}</strong>
                   </div>
-                  {instantOtpCode && (
-                    <div
-                      data-testid="instant-otp-code-box"
-                      style={{
-                        marginTop: 6,
-                        paddingTop: 6,
-                        borderTop: '1px dashed var(--ly-color-border-default)',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                      }}
-                    >
-                      <span style={{ color: 'var(--ly-color-text-secondary)' }}>
-                        Verification Code: <strong style={{ fontFamily: 'var(--ly-font-family-mono)', fontSize: 14, letterSpacing: '0.16em' }}>{instantOtpCode}</strong>
-                      </span>
-                      <button
-                        type="button"
-                        className="btn btn-ghost"
-                        style={{ padding: '3px 8px', fontSize: 11 }}
-                        onClick={() => setOtpCode(instantOtpCode)}
-                      >
-                        Auto-Fill OTP
-                      </button>
-                    </div>
-                  )}
                 </div>
 
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5 }}>

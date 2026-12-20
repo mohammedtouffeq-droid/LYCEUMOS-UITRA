@@ -491,7 +491,9 @@ export function matchDeepAcademicAnswer(prompt: string, persona = 'Professor', l
   for (const entry of DEEP_KNOWLEDGE_BASE) {
     let score = 0;
     for (const kw of entry.keywords) {
-      if (lower.includes(kw)) {
+      if ((' ' + lower.replace(/[^a-z0-9]+/g, ' ') + ' ').includes(
+        ' ' + kw.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' '
+      ) && /[a-z0-9]/i.test(kw)) {
         score += kw.length > 5 ? 3 : 2;
       }
     }

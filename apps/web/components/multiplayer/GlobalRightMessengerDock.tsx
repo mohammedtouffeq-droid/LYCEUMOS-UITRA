@@ -225,40 +225,60 @@ export default function GlobalRightMessengerDock() {
     };
   }, [me?.id, activePeer?.id, dockMode, prefs.mute_calls]);
 
+  useEffect(() => {
+    if (!incomingCall?.expiresAt) return;
+    const timer = setTimeout(() => setIncomingCall(null), Math.max(0, Date.parse(incomingCall.expiresAt) - Date.now()));
+    return () => clearTimeout(timer);
+  }, [incomingCall]);
+
   // Load DM history when activePeer changes
   useEffect(() => {
     if (!me || !activePeer) return;
+    let active = true;
+    setDmMessages([]);
     listDirectMessagesWithPeer(me.id, activePeer.id).then(msgs => {
-      setDmMessages(msgs);
-      setTimeout(() => scrollEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
-    });
+      if (!active) return;
+      setDmMessages(prev => [...msgs, ...prev.filter(m => !msgs.some(item => item.id === m.id))]);
+      requestAnimationFrame(() => { if (active) scrollEndRef.current?.scrollIntoView({ behavior: 'smooth' }); });
+    }).catch(() => {});
+    return () => { active = false; };
   }, [me?.id, activePeer?.id]);
 
   // Load Group Channel & Realtime ONLY when Messenger is expanded on the Groups tab
   useEffect(() => {
     if (!activeGroup || dockMode === 'compact' || navTab !== 'groups') return;
-    listChannels(activeGroup.id).then(async chs => {
-      const gen = chs[0] || null;
-      setActiveGroupChannel(gen);
-      if (gen) {
-        const { messages } = await listChannelMessages(gen.id);
-        setGroupMessages(messages as any);
+    let open = true;
+    let channelId = '';
+    let pending = false;
+    let again = false;
+    setGroupMessages([]);
+    setActiveGroupChannel(null);
+    async function refresh(id?: string) {
+      if (!open || !channelId || (id && channelId !== id)) return;
+      if (pending) { again = true; return; }
+      pending = true;
+      try {
+        const { messages } = await listChannelMessages(channelId);
+        if (open) setGroupMessages(messages);
+      } catch {
+        // Keep the last confirmed history until a successful refresh.
+      } finally {
+        pending = false;
+        if (again) { again = false; void refresh(); }
       }
-    });
-
-    grpRtRef.current?.disconnect();
+    }
+    listChannels(activeGroup.id).then(chs => {
+      if (!open || !chs.length) return;
+      setActiveGroupChannel(chs[0]);
+      channelId = chs[0].id;
+      void refresh();
+    }).catch(() => { if (open) setGroupMessages([]); });
     const gConn = connectStudyRoomRealtime(activeGroup.id, me, {
-      onNewMessage: msg => {
-        setGroupMessages(prev => (prev.some(x => x.id === msg.id) ? prev : [...prev, msg as any]));
-      },
-      onRefreshChannel: () => {
-        if (activeGroupChannel) {
-          listChannelMessages(activeGroupChannel.id).then(({ messages }) => setGroupMessages(messages as any));
-        }
-      },
+      onNewMessage: refresh, onRefreshChannel: refresh,
     });
     grpRtRef.current = gConn;
     return () => {
+      open = false;
       gConn.disconnect();
     };
   }, [activeGroup?.id, me?.id, dockMode, navTab]);
@@ -391,6 +411,9 @@ export default function GlobalRightMessengerDock() {
     setToast('Compressing & uploading media attachment...');
     try {
       const scholar = await ensureSignedIn();
+      if (navTab === 'dms' && (!activePeer || !(await fetchMyFollowGraph(scholar.id)).mutualIds.has(activePeer.id))) {
+        throw new Error('Follow each other before sharing media.');
+      }
       const { url, kind } = await compressAndUploadChatMedia(file);
       if (navTab === 'dms' && activePeer) {
         const sent = await sendMutualDirectMessage({
@@ -432,19 +455,17 @@ export default function GlobalRightMessengerDock() {
   }
 
   async function startPeerCall(peer: ExtendedScholarProfile, mode: 'audio' | 'video') {
-    const scholar = await ensureSignedIn();
-    if (!followGraph.mutualIds.has(peer.id)) {
-      setToast('Mutual Follow Required before starting an Audio or Video Call.');
+    const callRoomId = 'CALL-' + crypto.randomUUID().replace(/-/g, '').slice(0, 24);
+    try {
+      if (!inboxRef.current) throw new Error('Connect your inbox before calling.');
+      const invite = await sendMutualDirectMessage({
+        recipientId: peer.id, msgKind: 'call_event', body: mode + ' ' + callRoomId,
+      });
+      inboxRef.current.pushDirectMessageToPeer(peer.id, invite);
+    } catch (e) {
+      setToast(e instanceof Error ? e.message : 'Call unavailable.');
       return;
     }
-    const sortedPair = [scholar.id.slice(0, 8), peer.id.slice(0, 8)].sort().join('-').toUpperCase();
-    const callRoomId = `CALL-${sortedPair}`;
-    inboxRef.current?.ringPeerForCall(peer.id, {
-      callRoomId,
-      callerId: scholar.id,
-      callerName: scholar.display_name,
-      mode,
-    });
     setActiveCall({
       roomCode: callRoomId,
       title: `${mode === 'video' ? 'Video Call' : 'Voice Call'} with ${peer.display_name}`,
@@ -526,7 +547,13 @@ export default function GlobalRightMessengerDock() {
           type="button"
           className="btn btn-primary"
           style={{ flex: 1, padding: '8px 12px', fontSize: 12 }}
-          onClick={() => {
+          onClick={async () => {
+            if (!me || !(await fetchMyFollowGraph(me.id)).mutualIds.has(incomingCall.callerId)
+                || !incomingCall.expiresAt || Date.parse(incomingCall.expiresAt) <= Date.now()) {
+              setIncomingCall(null);
+              setToast('This call invitation is no longer available.');
+              return;
+            }
             setActiveCall({
               roomCode: incomingCall.callRoomId,
               title: `${incomingCall.mode === 'video' ? 'Video' : 'Voice'} Call · ${incomingCall.callerName}`,

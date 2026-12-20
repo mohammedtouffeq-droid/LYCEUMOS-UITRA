@@ -24,18 +24,14 @@ def topic_assets(pack_id):
     if not p:
         return []
     
-    # Try importing rich pedagogical knowledge vault
-    try:
-        from curriculum_data.topic_curriculum_vault import get_vault_topic
-    except Exception:
-        get_vault_topic = lambda _: None
+    from curriculum_data.topic_curriculum_vault import resolve_topic
 
     assets = []
     for s in p['subjects']:
         for u in s['units']:
             for t in u['topics']:
                 slug = re.sub(r'[^a-z0-9]+', '-', t.lower()).strip('-')
-                vault = get_vault_topic(slug) or get_vault_topic(t)
+                vault = resolve_topic(pack_id, s['name'], u['name'], t)
                 
                 outline = vault['outline'] if vault else [
                     f'Define and identify {t}.',
@@ -44,7 +40,7 @@ def topic_assets(pack_id):
                     f'Finish with exam-style application.'
                 ]
                 solved_example = vault['solved_example'] if vault else (
-                    f'Worked-example template for {t}: identify the known information → choose the relevant rule/method → work step by step → check the result.'
+                    f'No worked example is available for {t} yet.'
                 )
                 practice = [
                     vault['check_in']['question'],
@@ -63,6 +59,7 @@ def topic_assets(pack_id):
                     'topic': t,
                     'lesson': {'title': f'Learn {t}', 'outline': outline},
                     'practice': practice,
+                    'example_status': 'available' if vault else 'unavailable',
                     'solved_example': solved_example,
                     'resources': {
                         'official': p['source'],

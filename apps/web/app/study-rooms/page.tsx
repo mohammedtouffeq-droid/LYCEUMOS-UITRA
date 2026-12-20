@@ -29,6 +29,8 @@ import {
   type ScholarProfile,
   type StudyGroupRecord,
 } from '../../lib/supabaseStudyRooms';
+import FocusSession from '../../components/study-rooms/FocusSession';
+import { roomMatches, readFocus } from '../../lib/roomFocus';
 import GroupSettingsAndModeration from '../../components/study-rooms/GroupSettingsAndModeration';
 import VideoDoubtStudio from '../../components/study-rooms/VideoDoubtStudio';
 import WebRTCLiveRoom from '../../components/study-rooms/WebRTCLiveRoom';
@@ -62,6 +64,9 @@ export default function StudyRoomsHubPage() {
   // Chat Composer, Threads & Search
   const [draft, setDraft] = useState('');
   const [replyTo, setReplyTo] = useState<RoomMessageRecord | null>(null);
+  const [roomSearch, setRoomSearch] = useState('');
+  const [focus, setFocus] = useState<RoomMessageRecord | null>(null);
+  const [loadedChannel, setLoadedChannel] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [showPinnedOnly, setShowPinnedOnly] = useState(false);
 
@@ -97,19 +102,22 @@ export default function StudyRoomsHubPage() {
     return () => window.removeEventListener('resize', checkWidth);
   }, []);
 
+  const [roomStatus, setRoomStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   async function bootstrapWorkspace() {
+    setRoomStatus('loading');
     try {
       const [scholar, instList, grpList] = await Promise.all([
         fetchCurrentScholar(),
-        listInstitutes(),
+        listInstitutes().catch(() => []),
         listStudyGroups(),
       ]);
-      if (scholar) setMe(scholar);
+      setMe(scholar);
       setInstitutes(instList);
-      setGroups(prev => (prev.length > grpList.length ? prev : grpList));
+      setGroups(grpList);
+      setRoomStatus('ready');
       setActiveGroupId(prev => prev || (grpList[0]?.id ?? ''));
     } catch (err: any) {
-      setBannerMsg(err?.message || 'Connecting to Lyceum Global Study Rooms...');
+      setRoomStatus('error');
     }
   }
 
@@ -122,20 +130,13 @@ export default function StudyRoomsHubPage() {
     [groups, activeGroupId]
   );
 
-  const filteredGroups = useMemo(() => {
-    if (selectedInstituteId === 'all') return groups;
-    return groups.filter(g => g.institute_id === selectedInstituteId);
-  }, [groups, selectedInstituteId]);
+  const filteredGroups = useMemo(() => groups.filter(g =>
+    (selectedInstituteId === 'all' || g.institute_id === selectedInstituteId) && roomMatches(g, roomSearch)
+  ), [groups, selectedInstituteId, roomSearch]);
 
-  const activeChannel = useMemo(
-    () => channels.find(c => c.id === activeChannelId) || channels[0] || null,
-    [channels, activeChannelId]
-  );
-
-  const myMembership = useMemo(
-    () => (me ? members.find(m => m.scholar_id === me.id) || null : null),
-    [me, members]
-  );
+  const activeChannel = channels.find(c => c.group_id === activeGroup?.id && c.id === activeChannelId)
+    || channels.find(c => c.group_id === activeGroup?.id) || null;
+  const myMembership = me ? members.find(m => m.group_id === activeGroup?.id && m.scholar_id === me.id) || null : null;
 
   const myRole: GroupRole | null = useMemo(() => {
     if (!me || !activeGroup) return null;
@@ -143,77 +144,117 @@ export default function StudyRoomsHubPage() {
     return myMembership?.role || null;
   }, [me, activeGroup, myMembership]);
 
-  async function refreshActiveGroupData(groupId: string) {
-    const [chList, memList] = await Promise.all([listChannels(groupId), listGroupMembers(groupId)]);
-    setChannels(chList);
-    setMembers(memList);
-    if (chList.length > 0) {
-      const keep = chList.find(c => c.id === activeChannelId);
-      const targetId = keep ? keep.id : chList[0].id;
-      setActiveChannelId(targetId);
-      const { messages: msgs, reactions: rx } = await listChannelMessages(targetId);
-      setMessages(msgs);
-      setReactions(rx);
-    } else {
-      setMessages([]);
-      setReactions([]);
+  const groupId = activeGroup?.id;
+  const channelId = activeChannel?.id;
+  const refreshRef = useRef<(() => void) | null>(null);
+  const [membershipVersion, setMembershipVersion] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    setChannels([]);
+    setMembers([]);
+    if (!groupId) return;
+    Promise.all([listChannels(groupId), listGroupMembers(groupId)]).then(([items, people]) => {
+      if (cancelled) return;
+      setChannels(items);
+      setMembers(people);
+      setActiveChannelId(prev => items.some(c => c.id === prev) ? prev : items[0]?.id || '');
+    }).catch(() => { if (!cancelled) setBannerMsg('Could not load the room. Please retry.'); });
+    return () => { cancelled = true; };
+  }, [groupId, membershipVersion]);
+
+  // Coalesce bursts of invalidations. Ignore late reads after switching channels.
+  useEffect(() => {
+    setReplyTo(null);
+    setDraft('');
+    setMessages([]);
+    setReactions([]);
+    setFocus(null);
+    setLoadedChannel('');
+    setSearchQuery('');
+    setShowPinnedOnly(false);
+    if (!channelId) return;
+    let disposed = false;
+    let pending = false;
+    let dirty = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    function schedule() {
+      if (disposed) return;
+      if (pending) { dirty = true; return; }
+      if (timer === undefined) timer = setTimeout(refresh, 180);
     }
-  }
+    async function refresh() {
+      timer = undefined;
+      if (disposed || !channelId) return;
+      pending = true;
+      try {
+        const result = await listChannelMessages(channelId);
+        if (disposed) return;
+        setMessages(result.messages);
+        setReactions(result.reactions);
+        setFocus(result.focus);
+        setLoadedChannel(channelId);
+      } catch {
+        if (!disposed) setBannerMsg('Could not refresh this channel. Reconnect or try again.');
+      } finally {
+        pending = false;
+        if (dirty) { dirty = false; schedule(); }
+      }
+    }
+    refreshRef.current = schedule;
+    void refresh();
+    window.addEventListener('online', schedule);
+    window.addEventListener('focus', schedule);
+    return () => {
+      disposed = true;
+      clearTimeout(timer);
+      refreshRef.current = null;
+      window.removeEventListener('online', schedule);
+      window.removeEventListener('focus', schedule);
+    };
+  }, [channelId]);
+
+  const selectedRef = useRef(channelId);
+  useEffect(() => { selectedRef.current = channelId; }, [channelId]);
 
   useEffect(() => {
-    if (!activeGroup) return;
-    refreshActiveGroupData(activeGroup.id);
-  }, [activeGroup?.id]);
-
-  useEffect(() => {
-    if (!activeChannel) return;
-    listChannelMessages(activeChannel.id).then(({ messages: msgs, reactions: rx }) => {
-      setMessages(msgs);
-      setReactions(rx);
-    });
-  }, [activeChannel?.id]);
-
-  // Connect Supabase Realtime Broadcast + Presence for the active Study Room
-  useEffect(() => {
-    if (!activeGroup) return;
-    rtRef.current?.disconnect();
-    const conn = connectStudyRoomRealtime(activeGroup.id, me, {
+    setOnlinePeers([]);
+    setTypingName('');
+    if (!groupId) return;
+    let disposed = false;
+    const conn = connectStudyRoomRealtime(groupId, me, {
       onNewMessage: incoming => {
-        setMessages(prev => {
-          if (incoming.channel_id !== activeChannelId) return prev;
-          if (prev.some(m => m.id === incoming.id)) return prev;
-          return [...prev, incoming];
-        });
+        if (!disposed && incoming === selectedRef.current) refreshRef.current?.();
       },
-      onRefreshChannel: () => {
-        if (activeChannelId) {
-          listChannelMessages(activeChannelId).then(({ messages: msgs, reactions: rx }) => {
-            setMessages(msgs);
-            setReactions(rx);
-          });
-        }
-      },
-      onRefreshDoubts: () => {
-        setDoubtRefreshSignal(s => s + 1);
-      },
+      onRefreshChannel: () => { if (!disposed) refreshRef.current?.(); },
+      onRefreshDoubts: () => { if (!disposed) setDoubtRefreshSignal(s => s + 1); },
       onRefreshGroup: () => {
-        listStudyGroups().then(setGroups);
-        listGroupMembers(activeGroup.id).then(setMembers);
+        if (disposed) return;
+        listStudyGroups().then(items => { if (!disposed) setGroups(items); });
+        listGroupMembers(groupId).then(items => { if (!disposed) setMembers(items); });
+        listChannels(groupId).then(items => { if (!disposed) setChannels(items); });
       },
       onTyping: who => {
+        if (disposed) return;
         setTypingName(who);
-        if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+        clearTimeout(typingTimerRef.current);
         typingTimerRef.current = setTimeout(() => setTypingName(''), 2400);
       },
-      onPresenceSync: peers => {
-        setOnlinePeers(peers);
-      },
+      onPresenceSync: peers => { if (!disposed) setOnlinePeers(peers); },
     });
     rtRef.current = conn;
     return () => {
+      disposed = true;
+      clearTimeout(typingTimerRef.current);
+      rtRef.current = null;
       conn.disconnect();
     };
-  }, [activeGroup?.id, activeChannelId, me?.id]);
+  }, [groupId, me?.id]);
+
+  function notifyChanged() {
+    refreshRef.current?.();
+    rtRef.current?.channel.send({ type: 'broadcast', event: 'channel_refresh', payload: {} }).catch(() => {});
+  }
 
   async function ensureAuthenticatedOrGuest(): Promise<ScholarProfile | null> {
     if (me) return me;
@@ -224,7 +265,11 @@ export default function StudyRoomsHubPage() {
 
   async function handleSendMessage(e: React.FormEvent) {
     e.preventDefault();
-    if (!draft.trim() || !activeGroup || !activeChannel) return;
+    await postMessage(draft, false);
+  }
+
+  async function postMessage(body: string, isFocus: boolean): Promise<boolean> {
+    if (!body.trim() || !activeGroup || !activeChannel || busy) return false;
     setBusy(true);
     setBannerMsg('');
     try {
@@ -233,21 +278,30 @@ export default function StudyRoomsHubPage() {
       const sent = await sendChannelMessage({
         group: activeGroup,
         channel: activeChannel,
-        body: draft,
-        parentId: replyTo?.id || null,
+        body,
+        parentId: isFocus ? null : replyTo?.id || null,
         myMembership,
       });
-      setMessages(prev => (prev.some(m => m.id === sent.id) ? prev : [...prev, sent]));
+      if (selectedRef.current !== sent.channel_id) return true;
+      setMessages(prev => (prev.some(m => m.id === sent.id) ? prev : [...prev, sent].slice(-120)));
+      if (readFocus(sent, sent.channel_id)) setFocus(sent);
       rtRef.current?.broadcastMessage(sent);
-      setDraft('');
-      setReplyTo(null);
-      if (!myMembership) {
-        listGroupMembers(activeGroup.id).then(setMembers);
+      refreshRef.current?.();
+      if (!isFocus) {
+        setDraft('');
+        setReplyTo(null);
       }
-      logStudyActivity('Study Rooms', `Posted in #${activeChannel.name}`, 1);
-      setTimeout(() => chatEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 60);
+      if (!myMembership) {
+        listGroupMembers(activeGroup.id).then(items => {
+          if (selectedRef.current === sent.channel_id) setMembers(items);
+        });
+      }
+      logStudyActivity('Study Rooms', 'Posted in #' + activeChannel.name, 1);
+      if (!isFocus) setTimeout(() => chatEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 60);
+      return true;
     } catch (err: any) {
       setBannerMsg(err?.message || 'Could not send message.');
+      return false;
     } finally {
       setBusy(false);
     }
@@ -294,7 +348,7 @@ export default function StudyRoomsHubPage() {
       setGroups(prev => (prev.some(g => g.id === group.id) ? prev : [...prev, group]));
       setActiveGroupId(group.id);
       setInviteCodeInput('');
-      await refreshActiveGroupData(group.id);
+      setMembershipVersion(n => n + 1);
       setMobilePane('workspace');
       setBannerMsg(
         status === 'pending'
@@ -334,12 +388,7 @@ export default function StudyRoomsHubPage() {
         r => r.message_id === messageId && r.scholar_id === scholar.id && r.reaction_code === code
       );
       await toggleMessageReaction(messageId, code, hasMine);
-      if (activeChannel) {
-        const { messages: msgs, reactions: rx } = await listChannelMessages(activeChannel.id);
-        setMessages(msgs);
-        setReactions(rx);
-        rtRef.current?.channel.send({ type: 'broadcast', event: 'channel_refresh', payload: {} }).catch(() => {});
-      }
+      if (selectedRef.current === channelId) notifyChanged();
     } catch (err: any) {
       setBannerMsg(err?.message || 'Could not react to message.');
     }
@@ -395,7 +444,7 @@ export default function StudyRoomsHubPage() {
               LYCEUM GLOBAL STUDY ROOMS · REALTIME CLOUD
             </span>
             <span className="badge" style={{ fontSize: 9.5, fontFamily: 'var(--ly-font-family-mono)' }}>
-              {onlinePeers.length || 1} LIVE ONLINE
+              {onlinePeers.length} LIVE ONLINE
             </span>
             {activeGroup?.settings?.minor_safe_filter && (
               <span className="badge" style={{ fontSize: 9.5 }}>
@@ -471,6 +520,21 @@ export default function StudyRoomsHubPage() {
             Dismiss
           </button>
         </div>
+      )}
+
+      {!activeGroup && (
+        <section className="card" style={{ padding: 16, display: 'grid', gap: 10 }} role="status">
+          <strong>{roomStatus === 'loading' ? 'Loading study rooms…' : roomStatus === 'error' ?
+            'Study rooms are offline' : 'No rooms available yet'}</strong>
+          {roomStatus !== 'loading' && <>
+            <span>{roomStatus === 'error' ? 'Check your connection or continue with a saved lesson.' :
+              'Open Rooms to create a group or join with an invite code.'}</span>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <button type="button" className="btn btn-primary" onClick={() => void bootstrapWorkspace()}>Retry rooms</button>
+              <a className="btn btn-ghost" href="/curriculum#topics">Study a lesson</a>
+            </div>
+          </>}
+        </section>
       )}
 
       {/* Mobile Single-Pane Switcher (Shown on <= 980px) */}
@@ -640,6 +704,9 @@ export default function StudyRoomsHubPage() {
               <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)', padding: '2px 4px' }}>
                 STUDY ROOMS ({filteredGroups.length})
               </div>
+              <input className="input" type="search" aria-label="Find a room" placeholder="Room, subject or board"
+                style={{ minWidth: 0, width: '100%', fontSize: 13 }} value={roomSearch} onChange={e => setRoomSearch(e.target.value)} />
+              {!filteredGroups.length && roomSearch && <small>No matching rooms. Try another subject or board.</small>}
               {filteredGroups.map(g => {
                 const isSelected = activeGroup?.id === g.id;
                 return (
@@ -816,6 +883,12 @@ export default function StudyRoomsHubPage() {
               </div>
             </div>
 
+            {centerMode === 'chat' && channelId && channelId === loadedChannel && (
+              <FocusSession key={channelId} channelId={channelId} message={focus}
+                reactions={reactions} me={me?.id} busy={busy}
+                start={body => postMessage(body, true)} react={handleToggleReaction} />
+            )}
+
             {/* MODE A: REALTIME MULTI-CHANNEL CHAT */}
             {centerMode === 'chat' && (
               <section className="card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12, minHeight: 540 }}>
@@ -978,11 +1051,7 @@ export default function StudyRoomsHubPage() {
                                 style={{ padding: '2px 7px', fontSize: 10.5 }}
                                 onClick={async () => {
                                   await toggleMessagePin(m.id, m.is_pinned);
-                                  if (activeChannel) {
-                                    const { messages: msgs, reactions: rx } = await listChannelMessages(activeChannel.id);
-                                    setMessages(msgs);
-                                    setReactions(rx);
-                                  }
+                                  if (selectedRef.current === channelId) notifyChanged();
                                 }}
                               >
                                 {m.is_pinned ? 'Unpin' : 'Pin'}
@@ -995,7 +1064,7 @@ export default function StudyRoomsHubPage() {
                                 style={{ padding: '2px 7px', fontSize: 10.5 }}
                                 onClick={async () => {
                                   await deleteRoomMessage(m.id);
-                                  setMessages(prev => prev.filter(x => x.id !== m.id));
+                                  if (selectedRef.current === channelId) notifyChanged();
                                 }}
                               >
                                 Delete
@@ -1173,19 +1242,9 @@ export default function StudyRoomsHubPage() {
                 {/* Live Online Presence */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
-                    LIVE IN THIS ROOM NOW ({onlinePeers.length || 1})
+                    LIVE IN THIS ROOM NOW ({onlinePeers.length})
                   </div>
-                  {(onlinePeers.length > 0
-                    ? onlinePeers
-                    : [
-                        {
-                          scholarId: me?.id || 'local',
-                          displayName: me?.display_name || 'Guest Scholar (You)',
-                          role: myRole || me?.account_role || 'student',
-                          onlineAt: new Date().toISOString(),
-                        },
-                      ]
-                  ).map((p, idx) => (
+                  {onlinePeers.map((p, idx) => (
                     <div
                       key={`${p.scholarId}-${idx}`}
                       style={{

@@ -40,11 +40,9 @@ function createWelcomeMessage(): ChatMsg {
     role: 'ai',
     text: `## Lyceum AI Academic Tutor 2.0
 
-Ask any question across **Physics, Mathematics, Computer Science, Chemistry, Biology, or Board/Competitive Exams**.
+Open a worked example in **Curriculum** to study it here. Ask for simpler steps, then test yourself and save a revision card.
 
-- **Formatted Equations & Code:** Equations render cleanly, and every code snippet can launch directly inside **CoderX Ultra**.
-- **Connected Learning Loop:** Turn any answer into an **SM-2 Flashcard** or a **Practice Quiz** in one click.
-- **Full Vision & Generative AI:** Connect a free \$0 Gemini or Groq key in **Settings** for custom derivations and homework photo analysis.`,
+Saved lessons work without a personal key. A live model is needed to analyse new photos or solve questions beyond the saved material.`,
     provider: 'Lyceum Academic Engine',
     followUps: [
       'Explain derivatives and the Chain Rule with a worked example',
@@ -92,6 +90,7 @@ export default function TutorPage() {
 
   const [threads, setThreads] = useState<TutorThread[]>([]);
   const [activeId, setActiveId] = useState<string>('');
+  const [lesson, setLesson] = useState<{ pack: string; topic: string } | null>(null);
   const [input, setInput] = useState('');
   const [persona, setPersona] = useState<'Professor' | 'Socratic' | 'Exam Coach' | 'Scientist'>('Professor');
   const [language, setLanguage] = useState('English');
@@ -100,7 +99,8 @@ export default function TutorPage() {
   const [busy, setBusy] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [savedCardId, setSavedCardId] = useState<string | null>(null);
-  const [showSidebar, setShowSidebar] = useState<boolean>(true);
+  const [showSidebar, setShowSidebar] = useState<boolean>(false);
+  useEffect(() => { setShowSidebar(window.innerWidth > 900); }, []);
 
   const endRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -149,6 +149,14 @@ export default function TutorPage() {
     if (autoQueryHandledRef.current || !activeThread) return;
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
+    const pack = params.get('pack');
+    const slug = params.get('topic');
+    if (pack && slug) {
+      autoQueryHandledRef.current = true;
+      setLesson({ pack, topic: slug });
+      setInput('Explain this lesson step by step with an example.');
+      return;
+    }
     const modeParam = params.get('mode');
     const topicParam = params.get('topic');
     if (modeParam === 'feynman') {
@@ -160,7 +168,7 @@ export default function TutorPage() {
     const q = params.get('q');
     if (q && q.trim()) {
       autoQueryHandledRef.current = true;
-      sendMessage(q.trim());
+      setInput(q.trim());
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeThread?.id]);
@@ -172,12 +180,6 @@ export default function TutorPage() {
     setFeynmanSaved(false);
     try {
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      try {
-        const gk = localStorage.getItem('lyceum_gemini_api_key');
-        const gr = localStorage.getItem('lyceum_groq_api_key');
-        if (gk) headers['X-Gemini-Key'] = gk;
-        if (gr) headers['X-Groq-Key'] = gr;
-      } catch {}
       const resp = await fetch('/api/tutor/feynman', {
         method: 'POST',
         headers,
@@ -286,25 +288,20 @@ export default function TutorPage() {
 
     try {
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      try {
-        const gk = localStorage.getItem('lyceum_gemini_api_key');
-        const gr = localStorage.getItem('lyceum_groq_api_key');
-        if (gk) headers['X-Gemini-Key'] = gk;
-        if (gr) headers['X-Groq-Key'] = gr;
-      } catch {}
 
       const historyPayload = messages
         .slice(-8)
         .map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text }));
 
       // Support optional SSE streaming endpoint (/api/ai-tutor/stream) or primary /api/tutor/chat
-      const useStreamEndpoint = typeof window !== 'undefined' && localStorage.getItem('lyceum_tutor_stream') === '1';
+      const useStreamEndpoint = !lesson && typeof window !== 'undefined' && localStorage.getItem('lyceum_tutor_stream') === '1';
       const endpoint = useStreamEndpoint ? '/api/ai-tutor/stream' : '/api/tutor/chat';
       const resp = await fetch(endpoint, {
         method: 'POST',
         headers,
         signal: controller.signal,
         body: JSON.stringify({
+          lesson,
           prompt: userText,
           message: userText,
           persona,
@@ -320,11 +317,13 @@ export default function TutorPage() {
         const reader = resp.body.getReader();
         const decoder = new TextDecoder();
         let accumulated = '';
+        let carry = '';
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
-          const chunk = decoder.decode(value, { stream: true });
-          for (const line of chunk.split('\n')) {
+          const lines = (carry + decoder.decode(value, { stream: true })).split('\n');
+          carry = lines.pop() || '';
+          for (const line of lines) {
             if (!line.startsWith('data:')) continue;
             const raw = line.slice(5).trim();
             if (!raw || raw === '[DONE]') continue;
@@ -873,6 +872,8 @@ export default function TutorPage() {
             <button type="button" className="btn btn-ghost" style={{ padding: '9px 12px', fontSize: 12 }} onClick={() => fileRef.current?.click()}>
               Attach Photo
             </button>
+            {lesson && <button type="button" className="btn btn-ghost" style={{ maxWidth: '40%', whiteSpace: 'normal', overflowWrap: 'anywhere' }}
+              title="Remove lesson context" onClick={() => setLesson(null)}>Lesson · {lesson.topic} ×</button>}
             <input
               className="input"
               style={{ flex: 1, padding: '9px 12px', fontSize: 13.5, borderRadius: 10 }}

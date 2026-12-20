@@ -94,13 +94,8 @@ def get_composite_lesson(student_id: str, pack_id: str, topic_slug: str) -> Comp
     except Exception:
         pass
 
-    # Import rich authoritative knowledge vault
-    try:
-        from curriculum_data.topic_curriculum_vault import get_vault_topic
-    except Exception:
-        get_vault_topic = lambda _: None
-    
-    vault = get_vault_topic(topic_slug) or get_vault_topic(topic)
+    from curriculum_data.topic_curriculum_vault import resolve_topic
+    vault = resolve_topic(pack_id, subject, unit, topic)
 
     blocks: List[LearningBlock] = []
     seq = 0
@@ -197,12 +192,12 @@ def get_composite_lesson(student_id: str, pack_id: str, topic_slug: str) -> Comp
     formula_str = (
         vault["formula"]
         if vault and "formula" in vault
-        else (db_formula["formula"] if db_formula else r"f(x) = \sum_{k=1}^n a_k \cdot \phi_k(x)")
+        else (db_formula["formula"] if db_formula else "")
     )
     formula_desc = (
         vault["formula_description"]
         if vault and "formula_description" in vault
-        else (db_formula.get("description") if db_formula else f"Governing equation for {topic}.")
+        else (db_formula.get("description") if db_formula else f"No formula available for {topic} yet.")
     )
     formula_aria = (
         vault["formula_aria"]
@@ -259,13 +254,13 @@ def get_composite_lesson(student_id: str, pack_id: str, topic_slug: str) -> Comp
     example_payload = {
         "problem_statement": f"Standard Examination Worked Problem for {topic}:",
         "method": example_text,
-        "steps": [
+        "steps": [] if not vault else [
             {"step": 1, "action": "Identify known parameters and boundary conditions from problem statement."},
             {"step": 2, "action": f"Select the governing relation for {topic}."},
             {"step": 3, "action": "Substitute parameters systematically and verify mathematical consistency."},
             {"step": 4, "action": "State the concluding value and perform sanity check against expected bounds."},
         ],
-        "sanity_check": "Calculations and physical/mathematical bounds verified against curriculum benchmark.",
+        "sanity_check": "Review each step against the lesson." if vault else "",
     }
     blocks.append(
         LearningBlock(
@@ -276,7 +271,7 @@ def get_composite_lesson(student_id: str, pack_id: str, topic_slug: str) -> Comp
             payload=example_payload,
             teaches_concepts=[topic],
             provenance=PrerequisiteSource.CURRICULUM_AUTHORED,
-            author_attribution="Mastery Examination Board",
+            author_attribution="Lyceum",
             content_hash=_sha256(json.dumps(example_payload, sort_keys=True)),
             accessible_description=f"Step-by-step worked solution for {topic}.",
         )
@@ -338,37 +333,21 @@ def get_composite_lesson(student_id: str, pack_id: str, topic_slug: str) -> Comp
             "explanation": vault["check_in"]["explanation"],
             "points": vault["check_in"].get("points", 15),
         }
-    else:
-        check_in_prompt = practice_prompts[0] if practice_prompts else f"What is the primary governing principle of {topic}?"
-        checkin_payload = {
-            "question_id": f"chk_{_slugify(topic)}_1",
-            "prompt": check_in_prompt,
-            "format": "mcq",
-            "choices": [
-                f"The core principle of {topic} applied to {unit}",
-                "An arbitrary unrelated empirical constant",
-                "A rule that only applies in isolated edge cases",
-                "None of the above",
-            ],
-            "correct_index": 0,
-            "explanation": f"Correct: understanding the fundamental principle in the context of {unit} is essential for problem solving.",
-            "points": 10,
-        }
-    blocks.append(
-        LearningBlock(
-            id=f"{pack_id}:{topic_slug}:b{seq}",
-            block_type=ContentBlockType.CHECK_IN_QUESTION,
-            sequence=seq,
-            title="Formative Check-In",
-            payload=checkin_payload,
-            teaches_concepts=[topic],
-            provenance=PrerequisiteSource.CURRICULUM_AUTHORED,
-            author_attribution="Adaptive Assessment Engine",
-            content_hash=_sha256(json.dumps(checkin_payload, sort_keys=True)),
-            accessible_description=f"Formative multiple choice check-in question on {topic}.",
+        blocks.append(
+            LearningBlock(
+                id=f"{pack_id}:{topic_slug}:b{seq}",
+                block_type=ContentBlockType.CHECK_IN_QUESTION,
+                sequence=seq,
+                title="Formative Check-In",
+                payload=checkin_payload,
+                teaches_concepts=[topic],
+                provenance=PrerequisiteSource.CURRICULUM_AUTHORED,
+                author_attribution="Adaptive Assessment Engine",
+                content_hash=_sha256(json.dumps(checkin_payload, sort_keys=True)),
+                accessible_description=f"Formative multiple choice check-in question on {topic}.",
+            )
         )
-    )
-    seq += 1
+        seq += 1
 
     # 10. Summary Takeaways Block
     summary_points = (
