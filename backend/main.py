@@ -245,16 +245,23 @@ def health_live():
 def health_ready():
     try:
         database.health_check()
+        if settings.require_redis:
+            from redis import Redis
+            with Redis.from_url(settings.redis_url, socket_timeout=2, socket_connect_timeout=2) as cache:
+                if not cache.ping():
+                    raise RuntimeError("Required cache unavailable")
         return {
             "status": "ready",
+            "redis": "ok" if settings.require_redis else "optional",
+            "revision": os.getenv("RENDER_GIT_COMMIT", "")[:12],
             "database": "ok",
             "database_mode": getattr(database, "DB_BACKEND_MODE", "unknown"),
             "environment": settings.environment,
             "version": settings.app_version,
         }
     except Exception as exc:
-        logger.exception("Readiness check failed")
-        return JSONResponse(status_code=503, content={"status": "not_ready", "database": "error", "detail": str(exc)[:200]})
+        logger.warning("Readiness check failed (%s)", type(exc).__name__)
+        return JSONResponse(status_code=503, content={"status": "not_ready"})
 
 
 # ---------------- Routers ----------------

@@ -41,3 +41,22 @@ def test_authored_lessons_match_export():
         check = entry["check_in"]
         assert 0 <= check["correct_index"] < len(set(check["choices"])) == len(check["choices"])
         assert len(entry["solved_example"].splitlines()) >= 3
+
+
+def test_readiness_checks_required_cache_without_disclosing_errors(monkeypatch):
+    from types import SimpleNamespace
+    import main
+    import redis
+
+    monkeypatch.setattr(main, "settings", SimpleNamespace(
+        require_redis=True, redis_url="redis://localhost", environment="production", app_version="test"
+    ))
+    monkeypatch.setattr(main.database, "health_check", lambda: None)
+
+    def unavailable(*args, **kwargs):
+        raise ConnectionError("private connection details")
+
+    monkeypatch.setattr(redis.Redis, "from_url", unavailable)
+    response = main.health_ready()
+    assert response.status_code == 503
+    assert b"private" not in response.body
