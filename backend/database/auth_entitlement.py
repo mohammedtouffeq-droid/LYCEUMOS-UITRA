@@ -8,6 +8,7 @@ enforcement for the free tier, and VIP full-access accounts.
 from .core import datetime, engine, func, insert, os, secrets, select, timedelta, timezone, update
 from .lms_core import get_user_auth
 from .schema_core import courses, enrollments, notes, profiles, users
+from .learning_refs import public_record
 from .schema_platform import _now, auth_identities, certificates, credentials, learning_answer_records, learning_usage_sessions, payments, premium_grants, subscriptions
 
 # ---------------- Authentication / entitlement ----------------
@@ -335,7 +336,7 @@ def get_entitlement(user_id):
 def get_learning_answer_records(student_id, limit=500):
     with engine.connect() as conn:
         rows = conn.execute(select(learning_answer_records).where(learning_answer_records.c.student_id == student_id).order_by(learning_answer_records.c.id.desc()).limit(limit)).mappings().all()
-        return [dict(r) for r in rows]
+        return [public_record(r, "question") for r in rows]
 
 def list_user_credentials(user_id):
     q = select(credentials, certificates.c.title, certificates.c.certificate_code).join(certificates, certificates.c.id == credentials.c.certificate_id).where(certificates.c.user_id == user_id).order_by(credentials.c.id.desc())

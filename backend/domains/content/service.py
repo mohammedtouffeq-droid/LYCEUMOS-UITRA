@@ -24,6 +24,10 @@ from .models import (
 )
 
 
+class ContentLookupError(ValueError):
+    """A missing lesson, block or check-in."""
+
+
 def _slugify(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", (text or "").lower()).strip("-")
 
@@ -76,7 +80,7 @@ def get_composite_lesson(student_id: str, pack_id: str, topic_slug: str) -> Comp
                             matched_asset = next((a for a in assets if a.get("topic") == t), None)
                             break
     if not matched_asset:
-        raise ValueError(f"Content for topic '{topic_slug}' in curriculum pack '{pack_id}' not found.")
+        raise ContentLookupError(f"Content for topic '{topic_slug}' in curriculum pack '{pack_id}' not found.")
 
     topic = matched_asset["topic"]
     subject = matched_asset["subject"]
@@ -88,7 +92,7 @@ def get_composite_lesson(student_id: str, pack_id: str, topic_slug: str) -> Comp
     # Look up database formula sheets for subject/topic
     db_formula = None
     try:
-        formulas = database.list_formulas(student_id, subject=subject, q=topic)
+        formulas = database.list_formulas(student_id, subject=subject, q=topic) if student_id != "guest" else []
         if formulas:
             db_formula = formulas[0]
     except Exception:
@@ -381,9 +385,6 @@ def get_composite_lesson(student_id: str, pack_id: str, topic_slug: str) -> Comp
     # Compute overall lesson content hash
     composite_hash = _sha256(":".join(b.content_hash for b in blocks))
 
-    # Log learning event in canonical database
-    database.log_learning_event(student_id, "lesson_viewed", "multimodal_content", f"{pack_id}:{topic_slug}")
-
     return CompositeLesson(
         pack_id=pack_id,
         topic_slug=topic_slug,
@@ -407,7 +408,7 @@ def get_content_block(pack_id: str, topic_slug: str, block_id: str) -> LearningB
     lesson = get_composite_lesson("guest", pack_id, topic_slug)
     block = next((b for b in lesson.blocks if b.id == block_id), None)
     if not block:
-        raise ValueError(f"Block '{block_id}' not found in topic '{topic_slug}'.")
+        raise ContentLookupError(f"Block '{block_id}' not found in topic '{topic_slug}'.")
     return block
 
 
@@ -416,7 +417,7 @@ def evaluate_check_in(student_id: str, req: CheckInEvaluationRequest) -> CheckIn
     lesson = get_composite_lesson(student_id, req.pack_id, req.topic_slug)
     block = next((b for b in lesson.blocks if b.id == req.block_id), None)
     if not block or block.block_type != ContentBlockType.CHECK_IN_QUESTION:
-        raise ValueError(f"Block '{req.block_id}' is not a valid check-in question.")
+        raise ContentLookupError(f"Block '{req.block_id}' is not a valid check-in question.")
 
     payload = block.payload
     expected_index = payload.get("correct_index", 0)
@@ -434,25 +435,21 @@ def evaluate_check_in(student_id: str, req: CheckInEvaluationRequest) -> CheckIn
 
     topic = lesson.title.replace("Mastery: ", "").strip()
 
-    # Replay & Idempotency protection: check if student recently submitted this exact check-in outcome
-    recent_records: List[Dict[str, Any]] = []
-    try:
-        recent_records = database.get_learning_answer_records(student_id, limit=30)
-    except Exception:
-        pass
-
+    # A guest may practice without a users row or any persistent history.
+    signed_in = student_id != "guest"
+    recent_records = database.get_learning_answer_records(student_id, limit=30) if signed_in else []
     already_recorded = any(
         r.get("question_id") == req.block_id and bool(r.get("is_correct")) == is_correct
         for r in recent_records
     )
 
-    if not already_recorded:
+    if signed_in and not already_recorded:
         # Record real empirical evidence to database without fake numbers
         database.record_learning_answer(
             student_id=student_id,
             topic=topic,
             is_correct=is_correct,
-            time_spent_seconds=15,
+            time_spent_seconds=0,
             topic_id=None,
             question_id=req.block_id,
             source="check_in_question",
@@ -473,7 +470,7 @@ def evaluate_check_in(student_id: str, req: CheckInEvaluationRequest) -> CheckIn
                 student_id=student_id,
                 skill_key=f"topic:{_slugify(topic)}",
                 correct=is_correct,
-                time_seconds=15,
+                time_seconds=0,
                 label=topic,
                 syllabus_path=f"{req.pack_id}/{req.topic_slug}",
             )
@@ -483,7 +480,7 @@ def evaluate_check_in(student_id: str, req: CheckInEvaluationRequest) -> CheckIn
     # Retrieve prior mastery from canonical mastery map or default to foundational prior
     prior_mastery = 0.50
     try:
-        m_list = database.get_mastery_map(student_id)
+        m_list = database.get_mastery_map(student_id) if signed_in else []
         if isinstance(m_list, list):
             match = next(
                 (m for m in m_list if str(m.get("topic", "")).lower() == topic.lower()),

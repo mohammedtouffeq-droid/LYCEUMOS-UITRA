@@ -202,6 +202,7 @@ learning_events = Table(
     Column("student_id", String, ForeignKey("users.user_id"), nullable=False),
     Column("event_type", String, nullable=False),
     Column("entity_type", String),
+    Column("entity_ref", String),
     Column("entity_id", Integer),
     Column("metadata_json", Text),
     Column("created_at", String, nullable=False),

@@ -9,6 +9,7 @@ runs, background jobs, and global search indexing.
 """
 
 from .core import Column, DATABASE_URL, ForeignKey, Index, Integer, String, Table, UniqueConstraint, engine, func, insert, inspect, json, metadata, os, select, update
+from .learning_refs import split_reference
 from .schema_core import attempts, courses, learner_style_observations, learning_events, notes, notifications, users
 from .schema_platform import _now, ai_runs, career_skill_requirements, certificates, credentials, curricula, institution_memberships, institutions, integration_connections, jobs, learning_answer_records, offline_sync_events, safety_reports_blocks, search_documents, skills, study_room_members, study_room_messages, study_rooms, user_skills
 
@@ -200,16 +201,18 @@ def sync_offline_events(user_id, events):
             if exists:
                 duplicates.append(client_id); continue
             conn.execute(insert(offline_sync_events).values(user_id=user_id, client_event_id=client_id, event_type=str(event["event_type"])[:80], payload_json=json.dumps(event.get("payload",{}))[:50000], created_at=_now()))
-            conn.execute(insert(learning_events).values(student_id=user_id,event_type=str(event["event_type"])[:80],entity_type=event.get("entity_type"),entity_id=event.get("entity_id"),metadata_json=json.dumps(event.get("payload",{}))[:50000],created_at=_now()))
+            entity_id, entity_ref = split_reference(event.get("entity_id"))
+            conn.execute(insert(learning_events).values(student_id=user_id,event_type=str(event["event_type"])[:80],entity_type=event.get("entity_type"),entity_id=entity_id,entity_ref=entity_ref,metadata_json=json.dumps(event.get("payload",{}))[:50000],created_at=_now()))
             accepted.append(client_id)
     return {"accepted":accepted,"duplicates":duplicates,"count":len(accepted)}
 
 def record_learning_answer(student_id, topic, is_correct, time_spent_seconds=0, topic_id=None, question_id=None, source="practice"):
     topic = str(topic or "Unknown topic").strip()[:200]
+    question_id, question_ref = split_reference(question_id)
     seconds = max(0, min(int(time_spent_seconds or 0), 86400))
     with engine.begin() as conn:
         result = conn.execute(insert(learning_answer_records).values(
-            student_id=student_id, topic=topic, topic_id=topic_id, question_id=question_id,
+            student_id=student_id, topic=topic, topic_id=topic_id, question_id=question_id, question_ref=question_ref,
             is_correct=1 if is_correct else 0, time_spent_seconds=seconds,
             source=str(source or "practice")[:50], created_at=_now()
         ))
@@ -365,6 +368,11 @@ def init_db():
     # Primary production Postgres schema changes are applied through Alembic.
     if os.getenv("ENVIRONMENT", "development").lower() not in {"production", "prod"} or is_fallback:
         metadata.create_all(engine)
+        with engine.begin() as conn:
+            inspector = inspect(conn)
+            for table, column in (("learning_events", "entity_ref"), ("learning_answer_records", "question_ref")):
+                if column not in {c["name"] for c in inspector.get_columns(table)}:
+                    conn.exec_driver_sql(f"ALTER TABLE {table} ADD COLUMN {column} VARCHAR")
         _seed_global_curricula()
 
 

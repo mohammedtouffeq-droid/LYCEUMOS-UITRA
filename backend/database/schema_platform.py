@@ -350,6 +350,7 @@ learning_answer_records = Table(
     Column("student_id", String, ForeignKey("users.user_id"), nullable=False),
     Column("topic", String, nullable=False),
     Column("topic_id", Integer),
+    Column("question_ref", String),
     Column("question_id", Integer),
     Column("is_correct", Integer, nullable=False),
     Column("time_spent_seconds", Integer, nullable=False, server_default="0"),

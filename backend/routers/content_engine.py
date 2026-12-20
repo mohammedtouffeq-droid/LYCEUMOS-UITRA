@@ -7,7 +7,6 @@ formative check-in evaluations, and accessible media transcripts.
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
 
 from deps import get_current_user, get_current_user_or_guest
 from domains.content.models import (
@@ -17,6 +16,7 @@ from domains.content.models import (
     LearningBlock,
 )
 from domains.content.service import (
+    ContentLookupError,
     evaluate_check_in,
     get_composite_lesson,
     get_content_block,
@@ -27,6 +27,8 @@ router = APIRouter(prefix="/api/content", tags=["content-engine"])
 
 
 def _uid(user: dict) -> str:
+    if user.get("role") == "guest":
+        return "guest"
     return user.get("user_id") or "guest"
 
 
@@ -35,10 +37,10 @@ def get_lesson(pack_id: str, topic_slug: str, user=Depends(get_current_user_or_g
     """Retrieves a complete CompositeLesson with sequenced multimodal LearningBlocks."""
     try:
         return get_composite_lesson(_uid(user), pack_id, topic_slug)
-    except ValueError as e:
+    except ContentLookupError as e:
         raise HTTPException(status_code=404, detail=str(e))
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to assemble lesson: {str(e)}")
+    except Exception:
+        raise HTTPException(status_code=500, detail="Could not load this lesson.") from None
 
 
 @router.get("/blocks/{pack_id}/{topic_slug}/{block_id}", response_model=LearningBlock)
@@ -46,7 +48,7 @@ def get_block(pack_id: str, topic_slug: str, block_id: str, user=Depends(get_cur
     """Retrieves a single standalone LearningBlock for modular embedding."""
     try:
         return get_content_block(pack_id, topic_slug, block_id)
-    except ValueError as e:
+    except ContentLookupError as e:
         raise HTTPException(status_code=404, detail=str(e))
 
 
@@ -55,10 +57,10 @@ def evaluate_interactive(payload: CheckInEvaluationRequest, user=Depends(get_cur
     """Evaluates an inline check-in question, recording verified mastery evidence."""
     try:
         return evaluate_check_in(_uid(user), payload)
-    except ValueError as e:
+    except ContentLookupError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Evaluation error: {str(e)}")
+    except Exception:
+        raise HTTPException(status_code=500, detail="Could not evaluate your answer.") from None
 
 
 @router.get("/media/{media_id}/transcript")

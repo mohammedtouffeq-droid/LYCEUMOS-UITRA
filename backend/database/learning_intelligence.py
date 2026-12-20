@@ -7,6 +7,7 @@ enrollment/assignment workflows.
 """
 
 import json
+from .learning_refs import public_record, split_reference
 from .core import datetime, engine, func, insert, select, timedelta, timezone, update
 from .lms_core import get_due_revisions, get_topic_analytics
 from .schema_core import assignment_submissions, assignments, attempt_answers, attempts, concept_edges, courses, enrollments, knowledge_concepts, learner_preferences, learning_events, learning_paths, notes, notifications, path_steps, study_goals, study_sessions, study_sessions_v8, users
@@ -83,10 +84,13 @@ def get_smart_study_plan(student_id):
 # ---------------- [V7] Unified Learning Intelligence ----------------
 
 def log_learning_event(student_id, event_type, entity_type=None, entity_id=None, metadata_json=None):
+    entity_id, entity_ref = split_reference(entity_id)
+    if metadata_json is not None and not isinstance(metadata_json, str):
+        metadata_json = json.dumps(metadata_json, ensure_ascii=False)
     with engine.begin() as conn:
         result = conn.execute(insert(learning_events).values(
             student_id=student_id, event_type=event_type, entity_type=entity_type,
-            entity_id=entity_id, metadata_json=metadata_json,
+            entity_id=entity_id, entity_ref=entity_ref, metadata_json=metadata_json,
             created_at=datetime.now(timezone.utc).isoformat()
         ))
         return result.inserted_primary_key[0]
@@ -96,7 +100,7 @@ def get_learning_events(student_id, limit=50):
     with engine.connect() as conn:
         rows = conn.execute(select(learning_events).where(learning_events.c.student_id == student_id)
                             .order_by(learning_events.c.id.desc()).limit(limit)).mappings().all()
-        return [dict(r) for r in rows]
+        return [public_record(r, "entity") for r in rows]
 
 
 def get_or_create_preferences(student_id):
