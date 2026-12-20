@@ -77,13 +77,13 @@ test.describe('Lyceum OS Full Interactive Journey (Unmocked Next.js Runtime)', (
     await expect(page.locator('body')).toContainText(/DEEP TEXTBOOK CHAPTER SYNTHESIS/i, { timeout: 15000 });
   });
 
-  test('6. Past Papers & 2027 Predicted Exam Studio grades answers with marking schemes', async ({ page }) => {
+  test('6. Practice scores are identified as estimates and show the marking guide', async ({ page }) => {
     await page.goto('/exams', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('body')).toContainText(/GLOBAL PAST PAPERS ARCHIVE/i);
-    const submitBtn = page.getByRole('button', { name: /Submit Paper & Grade Instantly/i });
+    await expect(page.locator('body')).toContainText(/LYCEUM PRACTICE PAPERS/i);
+    const submitBtn = page.getByRole('button', { name: /Review my answers/i });
     await expect(submitBtn).toBeVisible();
     await submitBtn.click();
-    await expect(page.locator('body')).toContainText(/OFFICIAL EXAMINER EVALUATION COMPLETE/i);
+    await expect(page.locator('body')).toContainText(/PRACTICE REVIEW · ESTIMATED SCORE/i);
   });
 
   test('7. Live Online Classrooms launches Zoom-class stage with Zoom controls & Polls', async ({ page }) => {

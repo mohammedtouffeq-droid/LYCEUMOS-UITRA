@@ -1083,14 +1083,14 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
     const board = String(bodyJson?.board || 'National Board').trim();
     const officialExam = String(bodyJson?.officialExam || 'Board Examination').trim();
     const subject = String(bodyJson?.subject || 'Physics').trim();
-    const yearLabel = String(bodyJson?.yearLabel || '2027 Predicted').trim();
+    const yearLabel = 'Practice';
     const focusTopic = String(bodyJson?.focusTopic || 'Full Syllabus').trim();
 
 
     try {
       const ai = await callRealLLM({
         systemPrompt:
-          'You are a Chief National Board Examiner. Generate a complete, rigorous, zero-emoji Markdown exam paper with Section A (4 MCQs), Section B (2 Short Analytical questions), Section C (1 Long Case-Study Derivation), and a separate Official Step-Marking Answer Key at the bottom.',
+          'Write an original practice set with explanations for the requested topic. Never present it as official or predicted.',
         prompt: `Generate a ${yearLabel} examination paper for:\nCountry: ${country}\nBoard: ${board} (${officialExam})\nSubject: ${subject}\nFocus Chapters: ${focusTopic}`,
         maxTokens: 1600,
       });
@@ -1103,47 +1103,10 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
       }
     } catch {}
 
-    const paperMd = `## ${country} · ${officialExam} — ${subject} (${yearLabel})
-**Board:** ${board} · **Focus:** ${focusTopic} · **Time Allowed:** 60 Minutes · **Maximum Marks:** 30
-
----
-
-### Section A · Objective Concept Checks (4 x 2 = 8 Marks)
-1. **Dimensional & Limiting Consistency:** Which physical or mathematical invariant remains unchanged under an ideal isolated transformation in **${focusTopic}**?
-   - A) Total conserved system invariant  |  B) Arbitrary coordinate origin  |  C) Non-conservative loss term  |  D) Discontinuous boundary impulse
-2. **Rate-of-Change Sensitivity:** When the primary control parameter in **${focusTopic}** doubles while all other variables stay fixed, how does the quadratic response quantity scale?
-   - A) Halves (0.5x)  |  B) Remains constant (1x)  |  C) Doubles (2x)  |  D) Quadruples (4x)
-3. **Examiner Graph Interpretation:** The slope of the tangent line on a state-evolution plot for **${focusTopic}** represents:
-   - A) Instantaneous rate of change  |  B) Cumulative area integral  |  C) Constant offset error  |  D) Dimensionless ratio
-4. **Validity Condition:** Which assumption is strictly required for standard linear approximations in **${focusTopic}**?
-   - A) Small perturbations near equilibrium  |  B) Infinite dissipation  |  C) Zero initial state  |  D) Discontinuous step inputs
-
----
-
-### Section B · Short Analytical Problems (2 x 5 = 10 Marks)
-5. **First-Principles Derivation (5 Marks):** Starting from the fundamental law of **${focusTopic}** in the **${board}** syllabus, derive the governing relationship and clearly state two conditions under which the equation breaks down.
-6. **Comparative Analysis (5 Marks):** Contrast two competing mechanisms or regimes within **${focusTopic}**. Include one labeled equation, unit analysis, and one real-world engineering or scientific application.
-
----
-
-### Section C · Long Synthesis & Case Study (1 x 12 = 12 Marks)
-7. **Board Distinction Problem (12 Marks):** A multi-stage system governed by **${focusTopic}** transitions from initial state S_1 to equilibrium state S_2:
-   - **(a) [4 Marks]** Formulate the exact governing equations and boundary conditions.
-   - **(b) [4 Marks]** Compute the intermediate critical value and sketch/describe the system curve.
-   - **(c) [4 Marks]** Evaluate how introducing a 20% real-world loss or perturbation shifts the final equilibrium.
-
----
-
-### Official Examiner Step-Marking Key
-- **Section A Answers:** **1. A** (conservation law) · **2. D** (quadratic scaling: 2^2 = 4x) · **3. A** (derivative = tangent slope) · **4. A** (linearization near equilibrium).
-- **Section B Rubric:** 2 marks governing law + notation, 2 marks logical derivation steps, 1 mark explicit validity conditions & units.
-- **Section C Rubric:** Award partial step credit independently across parts (a), (b), and (c); box final answers with units.`;
-
     return NextResponse.json({
-      status: 'ok',
-      provider: 'Lyceum Global Exam Blueprint Engine',
-      paper: paperMd,
-    });
+      status: 'unavailable',
+      reply: 'Custom generation is unavailable. Use the practice questions above or open a worked example in Curriculum.',
+    }, { status: 503 });
   }
 
   // Source-Grounded Notebook Synthesizer (Brief + Two-Host Audio + SM-2 Cards + Cited Quiz) (v31)
@@ -1935,6 +1898,9 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
     pathStr.includes('codex/assist') ||
     pathStr.includes('codex/run') ||
     pathStr.includes('codex/execute') ||
+    pathStr === 'exam/evaluate-submission' ||
+    pathStr === 'exam/generate-mcqs' ||
+    pathStr.startsWith('content/lessons/') ||
     pathStr.startsWith('ai-tutor/') ||
     pathStr === 'tutor/chat' ||
     pathStr.endsWith('/tutor/chat') ||

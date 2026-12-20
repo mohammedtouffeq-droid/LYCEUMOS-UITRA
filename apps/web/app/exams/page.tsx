@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { WORLD_SYLLABUS_ATLAS } from '../../lib/globalSyllabusAtlas';
 import {
   buildStructuredExamPaper,
-  EXAM_YEARS,
   type StructuredExamPaper,
 } from '../../lib/globalExamPapers';
 import { RichAcademicMarkdown } from '../../lib/richMarkdown';
@@ -26,7 +25,7 @@ interface GradedItem {
 export default function GlobalExamsPage() {
   const [boardId, setBoardId] = useState<string>('in-cbse');
   const [subject, setSubject] = useState<string>('Physics');
-  const [yearLabel, setYearLabel] = useState<string>('2027 Predicted');
+  const yearLabel = 'Practice';
   const [mcqAnswers, setMcqAnswers] = useState<Record<string, number>>({});
   const [textAnswers, setTextAnswers] = useState<Record<string, string>>({});
   const [graded, setGraded] = useState<GradedItem[] | null>(null);
@@ -111,7 +110,7 @@ export default function GlobalExamsPage() {
           awarded: 0,
           max: q.marks,
           status: 'NEEDS REVIEW',
-          feedback: `Unattempted. Official rubric: ${q.markingScheme}`,
+          feedback: `Unattempted. Practice rubric: ${q.markingScheme}`,
         };
       }
       const matched = q.keyRubricTerms.filter(t => raw.includes(t.toLowerCase())).length;
@@ -126,7 +125,7 @@ export default function GlobalExamsPage() {
         awarded: score,
         max: q.marks,
         status,
-        feedback: `Matched ${matched}/${q.keyRubricTerms.length} core rubric terms. Official Scheme: ${q.markingScheme}`,
+        feedback: `Matched ${matched}/${q.keyRubricTerms.length} core rubric terms. Suggested answer: ${q.markingScheme}`,
       };
     });
 
@@ -164,7 +163,7 @@ export default function GlobalExamsPage() {
     setTimeout(() => setSavedNotice(''), 2800);
   }
 
-  async function generateCustomPredictedPaper(e: React.FormEvent) {
+  async function generateCustomPracticePaper(e: React.FormEvent) {
     e.preventDefault();
     setAiPaperLoading(true);
     setAiPaperMd('');
@@ -179,12 +178,12 @@ export default function GlobalExamsPage() {
           officialExam: paper.officialExam,
           subject,
           yearLabel,
-          focusTopic: customTopic.trim() || 'Full Syllabus High-Probability Blueprint',
+          focusTopic: customTopic.trim() || 'General revision',
         }),
       });
       const data = await resp.json();
       setAiPaperMd(String(data.paper || data.reply || 'Unable to generate paper.'));
-      logStudyActivity('Exam Predictor', `Generated ${paper.country} ${subject} ${yearLabel}`, 2);
+      if (resp.ok) logStudyActivity('Exam Paper', `Generated ${paper.country} ${subject} ${yearLabel}`, 2);
     } catch {
       setAiPaperMd('Could not reach exam generator right now. Please retry.');
     } finally {
@@ -202,13 +201,13 @@ export default function GlobalExamsPage() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 14 }}>
           <div style={{ maxWidth: 740 }}>
             <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
-              GLOBAL PAST PAPERS ARCHIVE (2019–2025) &amp; 2026–2027 EXAM PREDICTOR
+              LYCEUM PRACTICE PAPERS
             </div>
             <h1 className="ly-serif" style={{ fontSize: 30, fontWeight: 500, margin: '6px 0 8px', letterSpacing: '-0.02em', lineHeight: 1.15 }}>
-              Master Previous Year Papers. Predict What Comes Next.
+              Practise under a timer and review your answers.
             </h1>
             <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.6, color: 'var(--ly-color-text-secondary)' }}>
-              Practice authentic past-paper blueprints and high-probability upcoming exam simulations for every national &amp; international board — complete with live countdown timer, step-marking rubrics, instant grading, and print-ready sheets.
+              These sample questions are shared across boards. Written feedback uses keyword matches and may miss valid methods.
             </p>
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -272,14 +271,6 @@ export default function GlobalExamsPage() {
               ))}
             </select>
           </div>
-          <div>
-            <label className="label" style={{ display: 'block', marginBottom: 5 }}>Paper Mode &amp; Year</label>
-            <select className="select" value={yearLabel} onChange={e => setYearLabel(e.target.value)}>
-              {EXAM_YEARS.map(y => (
-                <option key={y} value={y}>{y}</option>
-              ))}
-            </select>
-          </div>
         </div>
       </section>
 
@@ -288,7 +279,7 @@ export default function GlobalExamsPage() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
           <div>
             <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
-              {paper.mode === 'predicted' ? 'UPCOMING EXAM PROBABILITY MATRIX' : 'HISTORICAL PAPER WEIGHTAGE ANALYSIS'}
+              MARKS IN THIS PRACTICE SET
             </div>
             <h2 style={{ margin: '3px 0 0', fontSize: 17, fontWeight: 700 }}>
               {paper.country} · {paper.officialExam} — {paper.subject} ({paper.year})
@@ -313,13 +304,13 @@ export default function GlobalExamsPage() {
             <div key={tw.chapter} style={{ padding: 10, borderRadius: 9, background: 'var(--ly-color-surface-inset)', border: '1px solid var(--ly-color-border-subtle)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
                 <span>{tw.chapter}</span>
-                <span style={{ fontFamily: 'var(--ly-font-family-mono)', fontSize: 11 }}>{tw.probabilityPct}% prob</span>
+                <span style={{ fontFamily: 'var(--ly-font-family-mono)', fontSize: 11 }}>{tw.sharePct}% of marks</span>
               </div>
               <div style={{ height: 5, borderRadius: 999, background: 'var(--ly-color-bg-canvas)', overflow: 'hidden', marginBottom: 5 }}>
-                <div style={{ width: `${tw.probabilityPct}%`, height: '100%', background: 'var(--ly-color-text-primary)' }} />
+                <div style={{ width: `${tw.sharePct}%`, height: '100%', background: 'var(--ly-color-text-primary)' }} />
               </div>
               <div style={{ fontSize: 11, color: 'var(--ly-color-text-muted)', fontFamily: 'var(--ly-font-family-mono)' }}>
-                Expected Weight: {tw.expectedMarks} / {paper.maxMarks} marks
+                {tw.expectedMarks} / {paper.maxMarks} marks
               </div>
             </div>
           ))}
@@ -337,17 +328,13 @@ export default function GlobalExamsPage() {
         <section className="card" style={{ padding: 18, border: '1.5px solid var(--ly-color-border-strong)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
           <div>
             <div style={{ fontSize: 10.5, fontFamily: 'var(--ly-font-family-mono)', letterSpacing: '0.1em', color: 'var(--ly-color-text-muted)' }}>
-              OFFICIAL EXAMINER EVALUATION COMPLETE
+              PRACTICE REVIEW · ESTIMATED SCORE
             </div>
             <div style={{ fontSize: 24, fontWeight: 700, fontFamily: 'var(--ly-font-family-mono)', marginTop: 4 }}>
               {totalObtained} / {paper.maxMarks} Marks ({totalPct}%)
             </div>
             <div style={{ fontSize: 12.5, color: 'var(--ly-color-text-secondary)', marginTop: 2 }}>
-              {totalPct >= 85
-                ? 'Distinction-tier mastery. Ready for national board distinction.'
-                : totalPct >= 60
-                ? 'Solid foundation. Review partial-credit rubrics below to cross 90%+.'
-                : 'Focus on the step-marking schemes below and send missed items to SM-2 Flashcards.'}
+              Review your written answers against the suggested solutions. Keyword matches do not verify each step.
             </div>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -379,11 +366,6 @@ export default function GlobalExamsPage() {
                   <span style={{ fontSize: 11.5, color: 'var(--ly-color-text-muted)' }}>{q.chapter}</span>
                 </div>
                 <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                  {q.probabilityPct && paper.mode === 'predicted' && (
-                    <span style={{ fontSize: 10.5, fontFamily: 'var(--ly-font-family-mono)', color: 'var(--ly-color-text-muted)' }}>
-                      {q.probabilityPct}% likely
-                    </span>
-                  )}
                   <span style={{ fontSize: 11.5, fontFamily: 'var(--ly-font-family-mono)', fontWeight: 700 }}>
                     [{q.marks} Marks]
                   </span>
@@ -452,10 +434,10 @@ export default function GlobalExamsPage() {
       {/* Submit Action Bar */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
         <div style={{ fontSize: 12, color: 'var(--ly-color-text-muted)' }}>
-          Answer objective and written questions above, then evaluate against official step-marking rubrics.
+          Compare answers with the practice key.
         </div>
         <button type="button" className="btn btn-primary" style={{ padding: '10px 22px', fontSize: 13.5 }} onClick={submitAndGrade}>
-          Submit Paper &amp; Grade Instantly
+          Review my answers
         </button>
       </div>
 
@@ -463,13 +445,13 @@ export default function GlobalExamsPage() {
       <section className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div>
           <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
-            CUSTOM UPCOMING EXAM PAPER GENERATOR
+            CUSTOM PRACTICE
           </div>
           <h3 style={{ margin: '4px 0 4px', fontSize: 17, fontWeight: 700 }}>
-            Generate a Full Fresh {paper.country} {paper.subject} Paper for Any Specific Chapters
+            Request a practice set for {paper.subject}
           </h3>
         </div>
-        <form onSubmit={generateCustomPredictedPaper} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <form onSubmit={generateCustomPracticePaper} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <input
             className="input"
             style={{ flex: 1, minWidth: 240 }}
