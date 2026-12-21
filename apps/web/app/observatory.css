@@ -148,8 +148,8 @@ html .app-shell .scholar-desk .scholar-cover.card {
     grid-template-columns:minmax(0,1fr)!important;
   }
 }
-.app-shell .top-actions .theme-button { white-space:nowrap; max-width:none; }
-.app-shell .top-actions .theme-picker { flex:none; }
+.app-shell .top-actions .theme-button { white-space:nowrap; width:auto; max-width:none; }
+.app-shell .top-actions .theme-picker { flex:none; min-width:max-content; }
 @media(max-width:900px) {
   .app-shell .topbar .top-actions { display:flex; width:100%; flex-wrap:wrap!important; justify-content:flex-start; gap:6px; }
   .app-shell .topbar .top-actions > * { flex-shrink:0; }
@@ -162,13 +162,19 @@ html .app-shell .scholar-desk .scholar-cover.card {
 }
 @container studio (max-width:740px) {
   :is([data-studio="/academy"],[data-studio="/graphing"],[data-studio="/notebook"],[data-studio="/scanner"],[data-studio="/oral-exam"],[data-studio="/blurting"])
-    [style*="grid-template-columns: minmax("],
-  :is([data-studio="/classroom-suite"],[data-studio="/live-quiz"]) [style*="grid-template-columns: repeat(auto-"] {
+    :is([style*="grid-template-columns:minmax("],[style*="grid-template-columns: minmax("]),
+  :is([data-studio="/classroom-suite"],[data-studio="/live-quiz"]) [style*="repeat(auto-"] {
     grid-template-columns:minmax(0,1fr)!important;
   }
-  [data-studio="/codex"] [style*="grid-template-columns: minmax(300px"] {
+  [data-studio="/codex"] [style*="minmax(300px,"][style*="6px minmax"] {
     grid-template-columns:minmax(0,1fr)!important; height:auto!important;
   }
-  [data-studio="/codex"] [style*="grid-template-columns: minmax(300px"] > section { height:70dvh; }
-  [data-studio="/codex"] [style*="grid-template-columns: minmax(300px"] > :nth-child(2) { display:none; }
+  [data-studio="/codex"] [style*="minmax(300px,"][style*="6px minmax"] > section { height:70dvh; }
+  [data-studio="/codex"] [style*="minmax(300px,"][style*="6px minmax"] > :nth-child(2) { display:none; }
+}
+@container studio (max-width:740px) {
+  [data-studio="/live-quiz"] div:has(>button[style*="22px"]) { flex-wrap:wrap; }
+  [data-studio="/voice-agent"] form input { min-width:0; }
+  [data-studio="/voice-agent"] form button[type="submit"] { padding-inline:14px!important; }
+  [data-studio="/voice-agent"] button[style*="nowrap"] { white-space:normal!important; max-width:100%; }
 }
