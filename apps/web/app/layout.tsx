@@ -1,4 +1,5 @@
 import './globals.css';
+import './observatory.css';
 import type { Metadata, Viewport } from 'next';
 import Shell from '../components/Shell';
 import OfflineSyncBootstrap from '../components/OfflineSyncBootstrap';

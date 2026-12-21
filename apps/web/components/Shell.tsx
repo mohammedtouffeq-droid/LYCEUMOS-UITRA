@@ -204,7 +204,7 @@ function ShellContent({children}: {children: ReactNode}) {
         noticeMessage=""
         usageBanner={undefined}
       >
-        <div className="page-content">{children}</div>
+        <div className="page-content" data-studio={path}>{children}</div>
       </MainContent>
 
       {!isMinimal && !isImmersive && <MobileBottomNav />}

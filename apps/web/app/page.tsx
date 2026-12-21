@@ -320,10 +320,10 @@ export default function HomePage() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <div className="scholar-desk" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {/* Editorial Scholar Sanctuary Hero + Geometric Focus Ring */}
       <section
-        className="card"
+        className="card scholar-cover"
         style={{
           padding: '28px 28px',
           display: 'grid',
@@ -397,6 +397,7 @@ export default function HomePage() {
 
         {/* Minimalist Geometric Daily Focus Ring + Next Action */}
         <div
+          className="scholar-orbit"
           style={{
             padding: 18,
             borderRadius: 14,
@@ -459,7 +460,7 @@ export default function HomePage() {
       </section>
 
       {/* Active Roadmap + Daily 3-Quest Missions */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 310px), 1fr))', gap: 16 }}>
         {/* Active Personal Roadmap Pulse */}
         <section className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 14 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -560,7 +561,7 @@ export default function HomePage() {
           <span style={{ fontSize: 12, color: 'var(--ly-color-text-muted)' }}>Press Ctrl+K anywhere to jump</span>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 250px), 1fr))', gap: 12 }}>
           {STUDIOS.map(st => (
             <Link
               key={st.href}
@@ -583,7 +584,7 @@ export default function HomePage() {
       </section>
 
       {/* 12-Week Study Momentum Heatmap + Live Subject Mastery */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 310px), 1fr))', gap: 16 }}>
         <section className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
