@@ -40,7 +40,13 @@ export function nextTransfer(evidence: Evidence, seat: number) {
 }
 
 export function gradeTransfer(item: number, body: Record<string, unknown>, at: string): Attempt | null {
-  const values = [body.first, body.second, body.sum].map(x => String(x ?? '').trim().replace(/−/g,'-'));
+  const values = [body.first, body.second, body.sum].map(x =>
+    String(x ?? '')
+      .trim()
+      .replace(/[−–—]/g, '-')
+      .replace(/^([+-])\s+(\d)/, '$1$2')
+      .replace(/\.0+$/, '')
+  );
   const size = String(body.size ?? '').trim().replace(/^(\d+)\s*(?:x|×|by|\*)\s*(\d+)$/i,'$1×$2');
   if (!transferBank[item] || !/^[1-9]\d?×[1-9]\d?$/.test(size) || !values.every(x => /^[+-]?\d{1,4}$/.test(x))) return null;
   const [first, second, sum] = values.map(Number);

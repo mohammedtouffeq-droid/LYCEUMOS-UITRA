@@ -2,6 +2,11 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import {
+  applyCloudSnapshotToDevice,
+  fetchCloudLearningSync,
+  pushCloudLearningSync,
+} from '../../lib/cloudSync';
 import css from './school.module.css';
 
 type School = { id: number; name: string; role: 'teacher'|'student'|'institution_admin' };
@@ -40,6 +45,9 @@ export default function School() {
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [tab, setTab] = useState('Assignments');
+  const [syncInfo, setSyncInfo] = useState<{ version: number; updated_at: string | null } | null>(null);
+  const [syncBusy, setSyncBusy] = useState(false);
+  const [inviteCodeOut, setInviteCodeOut] = useState('');
   const version = useRef(0);
   const lock = useRef(false);
   const broadcast = useRef<BroadcastChannel|null>(null);
@@ -54,6 +62,8 @@ export default function School() {
     setBusy(false);
     setIdentity(null);
     setSpace(null);
+    setSyncInfo(null);
+    setInviteCodeOut('');
     setTab('Assignments');
     setNotice('');
     setError('');
@@ -71,6 +81,9 @@ export default function School() {
       setIdentity(account);
       setSpace(group);
       if (group?.id !== space?.id) setTab('Assignments');
+      void fetchCloudLearningSync(account.user)
+        .then((snap) => setSyncInfo({ version: snap.version, updated_at: snap.updated_at }))
+        .catch(() => {});
     } catch (err) {
       if (ticket !== version.current) return;
       clear();
@@ -132,11 +145,84 @@ export default function School() {
       ev.preventDefault();
       const form = ev.currentTarget;
       const fields: Record<string, string|number> = {};
-      new FormData(form).forEach((value,key)=>{ fields[key] = key === 'score' ? Number(value) : String(value); });
+      new FormData(form).forEach((value,key)=>{ fields[key] = key === 'score' || key === 'max_uses' || key === 'expires_hours' ? Number(value) : String(value); });
       const draft = (ev.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'draft';
       void send(draft ? path.replace(/submit$/, 'draft') : path,{...fields,...extra},
         draft ? 'Private draft saved to your school account.' : message,form);
     };
+  }
+
+  async function handlePushSync() {
+    if (!identity || syncBusy) return;
+    setSyncBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      const saved = await pushCloudLearningSync(syncInfo?.version ?? 0, identity.user);
+      setSyncInfo(saved);
+      setNotice(`Cloud learning progress saved (v${saved.version}).`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save cloud progress.');
+    } finally {
+      setSyncBusy(false);
+    }
+  }
+
+  async function handlePullSync() {
+    if (!identity || syncBusy) return;
+    setSyncBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      const snap = await fetchCloudLearningSync(identity.user);
+      applyCloudSnapshotToDevice(snap.payload);
+      setSyncInfo({ version: snap.version, updated_at: snap.updated_at });
+      setNotice(
+        snap.version > 0
+          ? `Restored cloud progress (v${snap.version}) to this device.`
+          : 'No cloud learning progress saved yet for this account.'
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not restore cloud progress.');
+    } finally {
+      setSyncBusy(false);
+    }
+  }
+
+  async function handlePublicRecovery(ev: FormEvent<HTMLFormElement>, path: string, okMessage: string) {
+    ev.preventDefault();
+    const form = ev.currentTarget;
+    const fields: Record<string, string> = {};
+    new FormData(form).forEach((value, key) => { fields[key] = String(value); });
+    setError('');
+    setNotice('');
+    try {
+      const res = await request<{ message?: string }>(path, fields);
+      form.reset();
+      setNotice(res.message || okMessage);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Recovery request failed.');
+    }
+  }
+
+  async function handleCreateInvite(ev: FormEvent<HTMLFormElement>, institutionId: number) {
+    ev.preventDefault();
+    if (!identity) return;
+    const form = ev.currentTarget;
+    const fields: Record<string, string | number> = {};
+    new FormData(form).forEach((value, key) => {
+      fields[key] = key === 'max_uses' || key === 'expires_hours' ? Number(value) : String(value);
+    });
+    setError('');
+    setNotice('');
+    try {
+      const res = await request<{ code: string; role: string }>(`institutions/${institutionId}/invites`, fields, identity.user);
+      form.reset();
+      setInviteCodeOut(res.code);
+      setNotice(`Invite code generated for ${res.role}: ${res.code}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not generate invite code.');
+    }
   }
 
   return <div className={css.school} aria-busy={busy}>
@@ -153,13 +239,27 @@ export default function School() {
         <p>Open assignments, ask your teacher a private question and read feedback from any device.</p>
         <Link href="/learn">Continue studying as a guest →</Link>
       </div>
-      <form className={css.card} onSubmit={action('login','')}>
-        <h2>School sign in</h2>
-        <p>Use the Lyceum account your school enrolled. Guest profiles and social sign-ins are separate.</p>
-        <label>School user ID<input name="user_id" required autoComplete="username" maxLength={150}/></label>
-        <label>Password<input type="password" required name="password" autoComplete="current-password" maxLength={128}/></label>
-        <button className={css.primary}>Sign in to school</button>
-      </form>
+      <div className={css.stack}>
+        <form className={css.card} onSubmit={action('login','')}>
+          <h2>School sign in</h2>
+          <p>Use the Lyceum account your school enrolled. Guest profiles and social sign-ins are separate.</p>
+          <label>School user ID<input name="user_id" required autoComplete="username" maxLength={150}/></label>
+          <label>Password<input type="password" required name="password" autoComplete="current-password" maxLength={128}/></label>
+          <button className={css.primary}>Sign in to school</button>
+        </form>
+        <details className={css.card}>
+          <summary>Account recovery</summary>
+          <form onSubmit={(ev) => void handlePublicRecovery(ev, 'recovery/request', 'If an account matches this email, recovery instructions have been issued.')}>
+            <label>Account email<input type="email" name="email" required maxLength={200} placeholder="student@school.edu"/></label>
+            <button>Request recovery token</button>
+          </form>
+          <form onSubmit={(ev) => void handlePublicRecovery(ev, 'recovery/confirm', 'Password updated. Sign in with your new password.')}>
+            <label>Recovery token<input name="token" required minLength={16} maxLength={200}/></label>
+            <label>New password<input type="password" name="new_password" required minLength={8} maxLength={128}/></label>
+            <button className={css.primary}>Reset password</button>
+          </form>
+        </details>
+      </div>
     </div> : <fieldset disabled={busy}>
       <div className={css.row}>
         {identity.sections.length > 0 && <label>My sections
@@ -171,6 +271,47 @@ export default function School() {
         </label>}
         <button onClick={()=>{setNotice('');void load(space?.id,false,identity.user);}}>Refresh</button>
       </div>
+      <details className={css.card}>
+        <summary>Cloud learning progress sync · {syncInfo && syncInfo.version > 0 ? `v${syncInfo.version}` : 'Not synced yet'}</summary>
+        <p>Sync your Matrices recovery progress, student profile, lecture bookmarks, watch history, saved concepts and flashcards across devices.</p>
+        {syncInfo?.updated_at && <p>Last synced: {new Date(syncInfo.updated_at).toLocaleString()}</p>}
+        <div className={css.row}>
+          <button type="button" className={css.primary} disabled={syncBusy} onClick={() => void handlePushSync()}>
+            {syncBusy ? 'Syncing…' : 'Save local progress to cloud'}
+          </button>
+          <button type="button" disabled={syncBusy} onClick={() => void handlePullSync()}>
+            Restore cloud progress
+          </button>
+        </div>
+      </details>
+      <details className={css.card}>
+        <summary>Institutional onboarding & invite codes</summary>
+        <form onSubmit={action('onboarding/redeem', 'Institution invite redeemed.')}>
+          <label>Redeem invite code<input name="code" required maxLength={64} placeholder="LYC-XXXX-XXXX"/></label>
+          <button className={css.primary}>Join institution</button>
+        </form>
+        <form onSubmit={action('onboarding/request', 'Institution verification request submitted for platform review.')}>
+          <label>Request new institution name<input name="institution_name" required minLength={3} maxLength={140} placeholder="Telangana Model Junior College"/></label>
+          <label>Board or curriculum<input name="board" required minLength={2} maxLength={100} placeholder="Telangana Intermediate (TSBIE)"/></label>
+          <label>City<input name="city" required minLength={2} maxLength={80} placeholder="Hyderabad"/></label>
+          <button>Submit onboarding request</button>
+        </form>
+        {identity.schools.filter(i => i.role === 'institution_admin').map(i => (
+          <form key={'inv-' + i.id} onSubmit={(ev) => void handleCreateInvite(ev, i.id)}>
+            <p>Generate invite code · <strong>{i.name}</strong></p>
+            <label>Role
+              <select name="role" defaultValue="student">
+                <option value="student">Student</option>
+                <option value="teacher">Teacher</option>
+              </select>
+            </label>
+            <label>Max uses<input type="number" name="max_uses" min={1} max={500} defaultValue={25} required/></label>
+            <label>Expires (hours)<input type="number" name="expires_hours" min={1} max={720} defaultValue={168} required/></label>
+            <button className={css.primary}>Generate invite code</button>
+          </form>
+        ))}
+        {inviteCodeOut && <p>Latest generated invite code: <strong>{inviteCodeOut}</strong></p>}
+      </details>
       {!space && <div className={css.card}><h2>No assigned sections</h2>
         <p>Ask your school to confirm active membership and section enrollment for <strong>{identity.user}</strong>. Refresh after enrollment.</p></div>}
       {identity.schools.filter(i=>i.role!=='student').map(i=>

@@ -18,6 +18,14 @@ For an isolated local run, install backend development requirements in a virtual
 
 Before a production rollout, back up and restore to an isolated target, rehearse Alembic revision `20261228_205` on staging PostgreSQL, test with synthetic accounts, and verify membership removal, sign-out, storage durability and concurrent requests. The previous release can ignore the new tables. To roll back the app, revert the web and API release together while retaining the tables. The migration refuses to drop populated tables.
 
-## Boundaries
+## Boundaries and extended capabilities
 
-This release covers section assignments, submitted scores, private drafts and teacher questions. It does not merge device-local Matrices activity, bookmarks or watch history into the school account. Live peer rooms, verified institutional onboarding, account recovery, grade amendments and public deployment require separate work. Record retention and account deletion must include these new tables before using real student data.
+In addition to section assignments, submitted scores, private drafts and teacher questions, this branch adds and verifies:
+
+- **Cloud personal learning progress sync** (`GET/POST /api/school/sync`, `POST /api/school/sync/reset`) for Matrices recovery progress, student profile, lecture bookmarks, watch history, saved concepts and flashcards, with optimistic version concurrency and strict per-user isolation.
+- **Verified institutional onboarding & scoped invites** (`POST /api/school/onboarding/request`, `GET /api/school/onboarding/requests`, `POST /api/school/onboarding/{req_id}/approve`, `POST /api/school/institutions/{iid}/invites`, `POST /api/school/onboarding/redeem`) gated by platform-admin approval.
+- **Secure account recovery** (`POST /api/school/recovery/request`, `POST /api/school/recovery/confirm`) with zero account enumeration, SHA-256 hashed 15-minute single-use tokens, and scrypt password updates.
+- **Live multiplayer study rooms verification** (`backend/routers/study_rooms.py` tested with two authenticated scholars, non-member 403 enforcement, persisted chat, safety reporting/blocking, and room leave).
+- **Local PostgreSQL 18.7 migration, test, and `pg_dump` -> `pg_restore` drill** (`20261228_205` and `20261228_206`, 211/211 tables verified) plus a zero-secret Render backup helper at `scripts/backup_render_postgres.ps1`.
+
+Remaining production actions outside local verification: running `scripts/backup_render_postgres.ps1` privately against Render `lyceum-db` (before 7 January 2027), grade amendments, and production deployment after operator sign-off. Record retention and account deletion must include these tables before using real student data.

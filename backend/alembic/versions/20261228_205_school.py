@@ -18,9 +18,11 @@ def upgrade():
 
 def downgrade():
     bind = op.get_bind()
+    inspector = sa.inspect(bind)
     names = ("school_questions", "school_work", "school_tasks", "school_roster", "school_sections")
     for name in names:
-        if bind.execute(sa.text(f"SELECT 1 FROM {name} LIMIT 1")).first():
+        if inspector.has_table(name) and bind.execute(sa.text(f"SELECT 1 FROM {name} LIMIT 1")).first():
             raise RuntimeError("Preserve school records before downgrade.")
     for name in names:
-        op.drop_table(name)
+        if inspector.has_table(name):
+            op.drop_table(name)

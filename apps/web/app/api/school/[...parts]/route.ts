@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 export const dynamic = 'force-dynamic';
 const cookie = 'lyceum_school_session';
 const options = { httpOnly: true, sameSite: 'strict' as const, path: '/api/school' };
-const routes = /^(me|login|logout|institutions\/[1-9]\d*\/sections|sections\/[1-9]\d*(?:\/enroll|\/remove|\/tasks(?:\/[1-9]\d*\/(?:submit|draft|grade))?|\/questions(?:\/[1-9]\d*\/reply)?)?)$/;
+const routes = /^(me|login|logout|sync(?:\/reset)?|onboarding\/(?:request|requests|redeem|[1-9]\d*\/approve)|recovery\/(?:request|confirm)|institutions\/[1-9]\d*\/(?:sections|invites)|sections\/[1-9]\d*(?:\/enroll|\/remove|\/tasks(?:\/[1-9]\d*\/(?:submit|draft|grade))?|\/questions(?:\/[1-9]\d*\/reply)?)?)$/;
 
 function respond(data: unknown, status: number) {
   return NextResponse.json(data, {status, headers: {'Cache-Control': 'private, no-store'}});
@@ -14,8 +14,9 @@ async function school(request: NextRequest, context: {params: Promise<{parts: st
   const path = (await context.params).parts.join('/');
   const login = path === 'login';
   const logout = path === 'logout';
+  const isPublicRecovery = path === 'recovery/request' || path === 'recovery/confirm';
   const post = request.method === 'POST';
-  if (!routes.test(path) || post === /^(me|sections\/\d+)$/.test(path)) {
+  if (!routes.test(path) || (post && /^(me|onboarding\/requests|sections\/\d+)$/.test(path)) || (!post && !/^(me|sync|onboarding\/requests|sections\/\d+)$/.test(path))) {
     return respond({detail: 'Unknown school action.'}, 404);
   }
   if (post && (!request.headers.get('content-type')?.startsWith('application/json') ||
@@ -29,7 +30,7 @@ async function school(request: NextRequest, context: {params: Promise<{parts: st
     result.cookies.set(cookie, '', {...options, maxAge: 0});
     return result;
   };
-  if (!login && !token) return respond({detail: 'Sign in with your school account.'}, 401);
+  if (!login && !isPublicRecovery && !token) return respond({detail: 'Sign in with your school account.'}, 401);
   try {
     const base = process.env.LYCEUM_BACKEND_URL;
     if (!base) return logout ? clear(unavailable()) : unavailable();

@@ -565,7 +565,6 @@ export function generateGroundedTutorReply(opts: {
       explanation:ok?expr+' = '+value:'Check the expression, brackets, number size and division by zero.',isValidationOrClarification:!ok},{query,mode,language,ctxPrefix,directNote})
   }
   const solved = tryDeterministicMathSolve(normalized, language);
-  if(!solved && /\[\s*\[/.test(normalized))return {topicId:'unsupported',topicTitle:'Check matrix notation',mode,language,sourceLabel:'Offline',grounded:false,answer:'I could not verify this expression. Use det([[a,b],[c,d]]) with numbers or ask a teacher.',followUps:[]}
 
   if (solved) {
     return applySharedTeachingModePolicy(

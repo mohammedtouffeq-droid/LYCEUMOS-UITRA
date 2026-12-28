@@ -367,6 +367,8 @@ app.include_router(tier56.router, tags=['tier5-tier6'])
 
 from routers import classroom_powerhouse
 app.include_router(classroom_powerhouse.router)
+from routers import school_extended
+app.include_router(school_extended.router)
 from routers import codex
 app.include_router(codex.router)
 

@@ -5,7 +5,7 @@
  * and teacher answer keys. Fictional demo roster for Telangana Intermediate 1st Year MPC.
  */
 
-import { evalSafeScalar } from './mathEquivalence';
+import { checkMathematicalEquivalence, evalSafeScalar } from './mathEquivalence';
 
 export type ClassroomStageId =
   | 'baseline'
@@ -470,6 +470,17 @@ export function evaluateClassroomStage(
       };
     }
 
+    if (calc.value === null) {
+      return {
+        correct: false,
+        status: 'needs_teacher_review',
+        review: true,
+        needsTeacherReview: true,
+        signErrorConfirmed: false,
+        feedback: 'Needs Teacher Review: could not parse a numeric result. Write both products separately (3×4 = 12 and −2×5 = −10) and their sum.',
+      };
+    }
+
     return {
       correct: false,
       status: 'incorrect',
@@ -506,7 +517,18 @@ export function evaluateClassroomStage(
       };
     }
 
-    const wrongSign28 = calc.value !== null && Math.abs(calc.value - 28) < 1e-6;
+    if (calc.value === null) {
+      return {
+        correct: false,
+        status: 'needs_teacher_review',
+        review: true,
+        needsTeacherReview: true,
+        signErrorConfirmed: false,
+        feedback: 'Needs Teacher Review: could not parse a numeric result. Compute 5×2 and (−3)×6 separately before adding.',
+      };
+    }
+
+    const wrongSign28 = Math.abs(calc.value - 28) < 1e-6;
     return {
       correct: false,
       status: 'incorrect',
