@@ -655,7 +655,7 @@ async function handleAutonomousFallback(pathParts: string[], request: NextReques
       });
     }
 
-    const llm = await callRealLLM({
+    const llm = bodyJson?.offlineOnly === true ? null : await callRealLLM({
       jsonMode: true,
       maxTokens: 1200,
       systemPrompt:

@@ -3,15 +3,14 @@ import { test, expect } from '@playwright/test';
 test.describe('Lyceum OS Scholar Sanctuary — Command Home & Core Experience', () => {
   test.use({ serviceWorkers: 'block' });
 
-  test('1. Command Home renders Scholar Sanctuary studios, focus tools, and mastery stats', async ({ page }) => {
+  test('1. Home renders Personalized Student Workspace and core learning links', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
     await expect(page).toHaveTitle(/Lyceum/i);
-    await expect(page.locator('body')).toContainText(/Personal Study Roadmap/i);
-    await expect(page.locator('body')).toContainText(/CoderX Ultra/i);
-    await expect(page.locator('body')).toContainText(/STEM Visual Labs/i);
-    await expect(page.locator('body')).toContainText(/AI Tutor/i);
-    await expect(page.locator('body')).toContainText(/Video Lectures/i);
+    await expect(page.locator('body')).toContainText(/Personalized Learning|Today's Study Plan/i);
+    await expect(page.locator('body')).toContainText(/Continue Learning/i);
+    await expect(page.locator('body')).toContainText(/Ask AI Tutor/i);
+    await expect(page.locator('body')).toContainText(/Recommended Lectures/i);
   });
 
   test('2. Monochrome discipline: zero pictographic emojis rendered on Command Home', async ({ page }) => {

@@ -1,5 +1,16 @@
 # Lyceum
 
+## Start here
+
+Use this branch as one working tree. Edit the web app in `apps/web`, the API in `backend` and the mobile client in `apps/mobile`. Keep classroom and tutor changes in their existing modules. No review ZIP or standalone HTML is needed.
+
+For the fictional local classroom follow [the walkthrough](DEMO_WALKTHROUGH.md). Demo identities are for loopback testing only. Keep both demo flags off in hosted environments. Production membership, database recovery and commercial readiness remain open.
+
+Run `node scripts/eval_assembled.mjs` with Node 24 for the grading, offline tutor and isolated classroom regression checks. The classroom test uses the actual route handler with Web Request and Response substitutes. Run the browser and backend tests separately.
+
+This integration uses the public base `LYCEUMOS-UITRA` at `7341eb5` and applies 50 changed files from the `59db191` delivery plus grading, tutor and classroom fixes. Older audit documents describe their own releases.
+
+
 Lyceum (internal/legacy name: EduCore) is an offline-first learning platform with one canonical Next.js web app, a React Native/Expo mobile app, a FastAPI learning backend and a versioned curriculum engine.
 
 > **Naming note:** this repo has accumulated several overlapping numbering schemes (release versions, engineering phases, two unrelated "Level" schemes, and a feature checklist). See `docs/VERSION_MAP.md` before interpreting any version-like name in code, docs, or commit history.

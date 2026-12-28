@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Icon from '../../components/Icons';
 import { VideoPlayerModal, type VideoLectureItem } from '../../lib/video-lectures/VideoPlayerModal';
 import { downloadTextFile } from '../../lib/workspaceBackup';
+import LearningContextBar from '../../components/LearningContextBar';
 
 const QUICK_CHIPS = [
   { label: 'English STEM', action: 'lang', value: 'English', subject: '' },
@@ -239,6 +240,14 @@ export default function VideoLecturesPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <LearningContextBar
+        currentModule="video-lectures"
+        onContextReady={ctx => {
+          if (ctx.subject) setSelectedSubject(ctx.subject);
+          if (ctx.language) setSelectedLanguage(ctx.language);
+          if (ctx.chapter) setSearchQuery(ctx.chapter);
+        }}
+      />
       <section
         className="card"
         style={{

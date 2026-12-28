@@ -1,19 +1,32 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { RichAcademicMarkdown } from '../../lib/richMarkdown';
-import { addFlashcardToDeck, logStudyActivity } from '../../lib/masteryStore';
+import LearningContextBar from '../../components/LearningContextBar';
+import { addFlashcardToDeck, logStudyActivity, recordPracticeResult } from '../../lib/masteryStore';
+import { buildContextHref, loadStudentProfile, type StudentProfile } from '../../lib/studentProfile';
+import {
+  checkDeterministicMathAnswer,
+  generateGroundedTutorReply,
+  TEACHING_MODES,
+  type TeachingMode,
+  type TutorLanguage,
+} from '../../lib/tutorKnowledgeEngine';
 
-interface ChatMsg {
+interface TutorMessage {
   id: string;
-  role: 'user' | 'ai';
+  role: 'user' | 'tutor';
   text: string;
-  image?: string;
-  provider?: string;
-  subject?: string;
-  followUps?: string[];
-  questionRef?: string;
+  sourceLabel?: string;
+  grounded?: boolean;
+  topicId?: string;
+  mode?: TeachingMode;
+  checkQuestion?: {
+    prompt: string;
+    expectedAnswer: string;
+    hint: string;
+    solution: string;
+  };
   time: string;
 }
 
@@ -21,93 +34,119 @@ interface TutorThread {
   id: string;
   title: string;
   updatedAt: string;
-  messages: ChatMsg[];
+  messages: TutorMessage[];
 }
 
 const THREADS_KEY = 'lyceum_tutor_threads_v27';
+const SCRATCHPAD_KEY = 'lyceum_tutor_scratchpad_v4';
 
-const STARTER_PROMPTS = [
-  'Derive the quadratic formula and explain the discriminant with an example',
-  'Explain Newton Second Law and solve a friction block problem step by step',
-  'Compare Binary Search vs Merge Sort with Big-O complexity and Python code',
-  'Explain Laws of Thermodynamics and Carnot engine efficiency',
-  'Explain DNA transcription, translation, and aerobic cellular respiration',
+const QUICK_MATH_PROMPTS = [
+  'Explain Matrices determinant and 2x2 inverse',
+  'Solve x^2 - 5x + 6 = 0',
+  'Find force for 500 g and 3 m/s^2',
+  'Find pH for 10^-3 M NaOH at 25 C',
+  'Calculate moles for molar mass 18 g/mol and mass 90 g',
 ];
 
-function createWelcomeMessage(): ChatMsg {
+function createWelcomeThread(): TutorThread {
   return {
-    id: `welcome_${Date.now()}`,
-    role: 'ai',
-    text: `## Lyceum AI Academic Tutor 2.0
-
-Open a worked example in **Curriculum** to study it here. Ask for simpler steps, then test yourself and save a revision card.
-
-Saved lessons work without a personal key. A live model is needed to analyse new photos or solve questions beyond the saved material.`,
-    provider: 'Lyceum Academic Engine',
-    followUps: [
-      'Explain derivatives and the Chain Rule with a worked example',
-      'Explain Fourier Series and square wave harmonics',
-      'Explain Dynamic Programming vs Recursion in Python',
-    ],
-    time: 'Ready',
-  };
-}
-
-function createFreshThread(): TutorThread {
-  return {
-    id: `th_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    id: `th_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
     title: 'New Study Session',
     updatedAt: new Date().toISOString(),
-    messages: [createWelcomeMessage()],
+    messages: [
+      {
+        id: `welcome_${Date.now()}`,
+        role: 'tutor',
+        text:
+          'Welcome to Lyceum AI Academic Tutor.\n\n' +
+          'Choose any of the 10 teaching modes (Explain from basics, Step-by-step, Give me a hint, Find my mistake, Test my understanding, and more). ' +
+          'Reviewed Mathematics, Physics, and Chemistry engines operate 100% offline with zero paid API keys.',
+        sourceLabel: 'Reviewed Offline Engine · Ready',
+        grounded: true,
+        time: 'Ready',
+      },
+    ],
   };
 }
 
-const FEYNMAN_CONCEPTS = [
-  'Newton Second Law & Kinetic Friction',
-  'Derivatives as Instantaneous Rate of Change',
-  'Binary Search & O(log N) Complexity',
-  'Second Law of Thermodynamics & Entropy',
-  'DNA Transcription & Translation',
-  'Fourier Series & Harmonic Waves',
-];
-
-interface FeynmanEvaluation {
-  score: number;
-  verdict: string;
-  strengths: string[];
-  gaps: string[];
-  model_summary: string;
-  provider?: string;
+function parseSseDataLine(rawData: string): {
+  textDelta?: string;
+  done?: boolean;
+  live?: boolean;
+  grounded?: boolean;
+  testStream?: boolean;
+  error?: string;
+} | null {
+  const data = rawData.trim();
+  if (!data) return null;
+  if (data === '[DONE]') return { done: true };
+  if (data.startsWith('[ERROR]')) return { error: data.replace(/^\[ERROR\]\s*/, '') };
+  if (data.startsWith('{') && data.endsWith('}')) {
+    try {
+      const parsed = JSON.parse(data);
+      return {
+        textDelta: typeof parsed.text === 'string' ? parsed.text : undefined,
+        done: Boolean(parsed.done),
+        live: typeof parsed.live === 'boolean' ? parsed.live : undefined,
+        grounded: typeof parsed.grounded === 'boolean' ? parsed.grounded : undefined,
+        testStream: Boolean(parsed.testStream),
+        error: typeof parsed.error === 'string' ? parsed.error : undefined,
+      };
+    } catch {
+      return { textDelta: data };
+    }
+  }
+  return { textDelta: data.replace(/\\n/g, '\n') };
 }
 
-export default function TutorPage() {
-  const [tutorMode, setTutorMode] = useState<'chat' | 'feynman'>('chat');
-  const [feynmanTopic, setFeynmanTopic] = useState<string>(FEYNMAN_CONCEPTS[0]);
-  const [feynmanText, setFeynmanText] = useState<string>('');
-  const [feynmanBusy, setFeynmanBusy] = useState<boolean>(false);
-  const [feynmanResult, setFeynmanResult] = useState<FeynmanEvaluation | null>(null);
-  const [feynmanSaved, setFeynmanSaved] = useState<boolean>(false);
-
+export default function PersonalAiTutorPage() {
+  const [profile, setProfile] = useState<StudentProfile | null>(null);
   const [threads, setThreads] = useState<TutorThread[]>([]);
   const [activeId, setActiveId] = useState<string>('');
-  const [lesson, setLesson] = useState<{ pack: string; topic: string } | null>(null);
-  const [input, setInput] = useState('');
-  const [persona, setPersona] = useState<'Professor' | 'Socratic' | 'Exam Coach' | 'Scientist'>('Professor');
-  const [language, setLanguage] = useState('English');
-  const [level, setLevel] = useState('Standard');
-  const [attachedImg, setAttachedImg] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [savedCardId, setSavedCardId] = useState<string | null>(null);
-  const [showSidebar, setShowSidebar] = useState<boolean>(false);
-  useEffect(() => { setShowSidebar(window.innerWidth > 900); }, []);
+  const [threadSearch, setThreadSearch] = useState<string>('');
 
-  const endRef = useRef<HTMLDivElement>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
-  const autoQueryHandledRef = useRef<boolean>(false);
+  const [mode, setMode] = useState<TeachingMode>('basics');
+  const [language, setLanguage] = useState<TutorLanguage>('English');
+  const [teachBack, setTeachBack] = useState(false);
+  const [teachTopic, setTeachTopic] = useState('Newton Second Law & Kinetic Friction');
+  const [explanation, setExplanation] = useState('');
+  const [checkingExplanation, setCheckingExplanation] = useState(false);
+  const [reflection, setReflection] = useState('');
+  async function checkExplanation() {
+    if (checkingExplanation || !teachTopic.trim() || !explanation.trim()) return;
+    setCheckingExplanation(true);
+    setReflection('');
+    try {
+      const res = await fetch('/api/tutor/feynman', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ topic: teachTopic.trim(), explanation: explanation.trim(), offlineOnly: true }),
+      });
+      if (!res.ok) throw new Error('Unavailable');
+      const result = await res.json();
+      if (!Array.isArray(result.gaps)) throw new Error('Missing review');
+      setReflection('Structure review · ' + (result.gaps.join(' ') ||
+        'Your explanation includes the main structural cues. Check the science against your notes or with a teacher.'));
+    } catch {
+      setReflection('Could not check the explanation. Your draft is still here.');
+    } finally {
+      setCheckingExplanation(false);
+    }
+  }
+  const [offlineOnly, setOfflineOnly] = useState<boolean>(true);
+  const [streamEndpoint, setStreamEndpoint] = useState<'/api/ai-tutor/stream' | '/api/ai-tutor/test-stream'>(
+    '/api/ai-tutor/stream'
+  );
+  const [input, setInput] = useState<string>('');
+  const [busy, setBusy] = useState<boolean>(false);
+
   const abortRef = useRef<AbortController | null>(null);
+  const activeRequestIdRef = useRef<number>(0);
+  const userStoppedRef = useRef<boolean>(false);
 
   function stop() {
+    userStoppedRef.current = true;
+    activeRequestIdRef.current += 1;
     if (abortRef.current) {
       abortRef.current.abort();
       abortRef.current = null;
@@ -115,12 +154,41 @@ export default function TutorPage() {
     setBusy(false);
   }
 
-  // Load persisted threads
+  // Scratchpad & Answer Checker
+  const [showScratchpad, setShowScratchpad] = useState<boolean>(true);
+  const [scratchpad, setScratchpad] = useState<string>('');
+  const [answerInputs, setAnswerInputs] = useState<Record<string, string>>({});
+  const [answerResults, setAnswerResults] = useState<
+    Record<string, { checked: boolean; correct: boolean; reason?: string; revisionScheduled?: boolean }>
+  >({});
+  const [showThreadsOnMobile, setShowThreadsOnMobile] = useState<boolean>(false);
+
   useEffect(() => {
+    const p = loadStudentProfile();
+    setProfile(p);
+    if (p?.language && (['English', 'Hindi', 'Roman Hindi', 'Telugu'] as const).includes(p.language as TutorLanguage)) {
+      setLanguage(p.language as TutorLanguage);
+    }
+    if (typeof window !== 'undefined') {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get('mode') === 'feynman') {
+        setTeachBack(true);
+        const topic = sp.get('topic')?.trim();
+        if (topic) setTeachTopic(topic.slice(0, 140));
+      }
+      if (sp.get('streamTest') === '1') {
+        setOfflineOnly(false);
+        setStreamEndpoint('/api/ai-tutor/test-stream');
+      }
+    }
+    try {
+      const savedPad = localStorage.getItem(SCRATCHPAD_KEY);
+      if (savedPad) setScratchpad(savedPad);
+    } catch {}
     try {
       const saved = localStorage.getItem(THREADS_KEY);
       if (saved) {
-        const parsed: TutorThread[] = JSON.parse(saved);
+        const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
           setThreads(parsed);
           setActiveId(parsed[0].id);
@@ -128,12 +196,11 @@ export default function TutorPage() {
         }
       }
     } catch {}
-    const initial = createFreshThread();
-    setThreads([initial]);
-    setActiveId(initial.id);
+    const fresh = createWelcomeThread();
+    setThreads([fresh]);
+    setActiveId(fresh.id);
   }, []);
 
-  // Persist threads
   useEffect(() => {
     if (threads.length === 0) return;
     try {
@@ -141,760 +208,690 @@ export default function TutorPage() {
     } catch {}
   }, [threads]);
 
-  const activeThread = threads.find(t => t.id === activeId) || threads[0];
-  const messages = activeThread?.messages || [];
-
-  // Auto-run query param /tutor?q=... or /tutor?mode=feynman&topic=...
   useEffect(() => {
-    if (autoQueryHandledRef.current || !activeThread) return;
-    if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
-    const pack = params.get('pack');
-    const slug = params.get('topic');
-    if (pack && slug) {
-      autoQueryHandledRef.current = true;
-      setLesson({ pack, topic: slug });
-      setInput('Explain this lesson step by step with an example.');
-      return;
-    }
-    const modeParam = params.get('mode');
-    const topicParam = params.get('topic');
-    if (modeParam === 'feynman') {
-      autoQueryHandledRef.current = true;
-      setTutorMode('feynman');
-      if (topicParam && topicParam.trim()) setFeynmanTopic(topicParam.trim());
-      return;
-    }
-    const q = params.get('q');
-    if (q && q.trim()) {
-      autoQueryHandledRef.current = true;
-      setInput(q.trim());
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeThread?.id]);
-
-  async function runFeynmanEval(e: React.FormEvent) {
-    e.preventDefault();
-    if (!feynmanText.trim() || feynmanBusy) return;
-    setFeynmanBusy(true);
-    setFeynmanSaved(false);
     try {
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      const resp = await fetch('/api/tutor/feynman', {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({ topic: feynmanTopic, explanation: feynmanText }),
-      });
-      const data = await resp.json();
-      setFeynmanResult(data);
-      logStudyActivity('AI Tutor', `Feynman Teach-Back (${data.score || 0}/100): ${feynmanTopic.slice(0, 32)}`, 3);
+      localStorage.setItem(SCRATCHPAD_KEY, scratchpad);
     } catch {}
-    setFeynmanBusy(false);
-  }
+  }, [scratchpad]);
 
-  // Only scroll when conversation advances (prevents header jump on initial load)
-  useEffect(() => {
-    if (messages.length > 1) {
-      endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-  }, [messages.length]);
+  const activeThread = useMemo(
+    () => threads.find(t => t.id === activeId) || threads[0] || null,
+    [threads, activeId]
+  );
 
-  function onAttachImage(e: React.ChangeEvent<HTMLInputElement>) {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    const reader = new FileReader();
-    reader.onload = () => setAttachedImg(String(reader.result || ''));
-    reader.readAsDataURL(f);
-    e.target.value = '';
-  }
+  const filteredThreads = useMemo(() => {
+    const q = threadSearch.trim().toLowerCase();
+    if (!q) return threads;
+    return threads.filter(
+      t =>
+        t.title.toLowerCase().includes(q) ||
+        t.messages.some(m => m.text.toLowerCase().includes(q))
+    );
+  }, [threads, threadSearch]);
 
-  function newThread() {
-    const fresh = createFreshThread();
-    setThreads(prev => [fresh, ...prev].slice(0, 20));
+  function startNewThread() {
+    stop();
+    const fresh = createWelcomeThread();
+    setThreads(prev => [fresh, ...prev]);
     setActiveId(fresh.id);
   }
 
   function deleteThread(id: string) {
     setThreads(prev => {
-      const next = prev.filter(t => t.id !== id);
-      if (next.length === 0) {
-        const fresh = createFreshThread();
+      const remaining = prev.filter(t => t.id !== id);
+      if (remaining.length === 0) {
+        const fresh = createWelcomeThread();
         setActiveId(fresh.id);
         return [fresh];
       }
-      if (activeId === id) setActiveId(next[0].id);
-      return next;
+      if (id === activeId) setActiveId(remaining[0].id);
+      return remaining;
     });
   }
 
-  function exportThreadMarkdown() {
-    if (!activeThread) return;
-    const md = [
-      `# ${activeThread.title}`,
-      `Exported from Lyceum OS AI Tutor · ${new Date().toLocaleString()}`,
-      '',
-      ...activeThread.messages.map(m => `### ${m.role === 'user' ? 'Question' : `Lyceum AI (${m.provider || 'Academic Engine'})`}\n\n${m.text}\n`),
-    ].join('\n');
-    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `lyceum-tutor-${activeThread.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32)}.md`;
-    a.click();
-    URL.revokeObjectURL(url);
+  function updateTutorMessageInThread(threadId: string, msgId: string, updater: (m: TutorMessage) => TutorMessage) {
+    setThreads(prev =>
+      prev.map(t => {
+        if (t.id !== threadId) return t;
+        return {
+          ...t,
+          updatedAt: new Date().toISOString(),
+          messages: t.messages.map(m => (m.id === msgId ? updater(m) : m)),
+        };
+      })
+    );
   }
 
-  async function sendMessage(customText?: string) {
-    const prompt = (customText || input).trim();
-    if ((!prompt && !attachedImg) || !activeThread) return;
+  async function sendQuestion(rawPrompt?: string, overrideMode?: TeachingMode) {
+    const q = (rawPrompt ?? input).trim();
+    if (!q || !activeThread) return;
 
-    // Interrupt any in-flight generation cleanly when a new message is submitted
+    // Supersede any active request cleanly so old responses can never overwrite new ones.
     if (abortRef.current) {
       abortRef.current.abort();
       abortRef.current = null;
     }
+    userStoppedRef.current = false;
+    const reqId = ++activeRequestIdRef.current;
 
-    const controller = new AbortController();
-    abortRef.current = controller;
+    const useMode = overrideMode ?? mode;
+    const threadId = activeThread.id;
+    const prevUserMsgs = activeThread.messages.filter(m => m.role === 'user');
+    const lastUserQuery = prevUserMsgs.length > 0 ? prevUserMsgs[prevUserMsgs.length - 1].text : undefined;
 
-    const targetThreadId = activeThread.id;
-    const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const imgToSend = attachedImg;
-    setInput('');
-    setAttachedImg(null);
     setBusy(true);
+    setInput('');
 
-    const userText = prompt || 'Analyze this attached study image step by step.';
-    const userMsg: ChatMsg = {
-      id: `u_${Date.now()}`,
+    const nowLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const userMsg: TutorMessage = {
+      id: `u_${Date.now()}_${reqId}`,
       role: 'user',
-      text: userText,
-      image: imgToSend || undefined,
-      time: now,
+      text: q,
+      time: nowLabel,
+    };
+    const tutorMsgId = `a_${Date.now() + 1}_${reqId}`;
+    const curriculumLabel = profile ? `${profile.board} · ${profile.gradeOrYear}` : undefined;
+
+    if (!offlineOnly) {
+      // Append user message and a live streaming placeholder immediately
+      const placeholderMsg: TutorMessage = {
+        id: tutorMsgId,
+        role: 'tutor',
+        text: '',
+        sourceLabel:
+          streamEndpoint === '/api/ai-tutor/test-stream'
+            ? 'Labelled Local Test Stream (Offline Demo · Streaming…)'
+            : 'Backend Stream (Awaiting verified provider confirmation…)',
+        grounded: false,
+        mode: useMode,
+        time: nowLabel,
+      };
+      setThreads(prev =>
+        prev.map(t => {
+          if (t.id !== threadId) return t;
+          const nextTitle =
+            t.title === 'New Study Session' ? q.slice(0, 42) + (q.length > 42 ? '…' : '') : t.title;
+          return {
+            ...t,
+            title: nextTitle,
+            updatedAt: new Date().toISOString(),
+            messages: [...t.messages, userMsg, placeholderMsg],
+          };
+        })
+      );
+
+      const controller = new AbortController();
+      abortRef.current = controller;
+      let streamedText = '';
+      let streamSucceeded = false;
+      let confirmedLive = false;
+      let confirmedGrounded = false;
+      let isTestStream = streamEndpoint === '/api/ai-tutor/test-stream';
+
+      try {
+        const res = await fetch(streamEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            question: `[Mode: ${useMode} | Language: ${language}${curriculumLabel ? ` | ${curriculumLabel}` : ''}] ${q}`,
+            message: `[Mode: ${useMode} | Language: ${language}${curriculumLabel ? ` | ${curriculumLabel}` : ''}] ${q}`,
+            level: useMode === 'basics' || useMode === 'simpler' ? 'basic' : 'intermediate',
+            explain_level: useMode === 'basics' || useMode === 'simpler' ? 'basic' : 'intermediate',
+          }),
+          signal: controller.signal,
+        });
+
+        if (reqId !== activeRequestIdRef.current) return;
+
+        if (res.ok && res.body) {
+          if (res.headers.get('x-lyceum-test-stream') === 'true') {
+            isTestStream = true;
+          }
+          if (res.headers.get('x-lyceum-live-provider')) {
+            confirmedLive = true;
+          }
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
+
+          while (true) {
+            const { value, done } = await reader.read();
+            if (reqId !== activeRequestIdRef.current) {
+              try {
+                await reader.cancel();
+              } catch {}
+              return;
+            }
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split(/\r?\n/);
+            buffer = lines.pop() ?? '';
+
+            for (const line of lines) {
+              if (!line.startsWith('data:')) continue;
+              const ev = parseSseDataLine(line.slice(5));
+              if (!ev) continue;
+              if (ev.testStream) isTestStream = true;
+              if (ev.live === true) confirmedLive = true;
+              if (ev.grounded === true) confirmedGrounded = true;
+              if (ev.textDelta) {
+                streamedText += ev.textDelta;
+                const snapshot = streamedText;
+                updateTutorMessageInThread(threadId, tutorMsgId, m => ({
+                  ...m,
+                  text: snapshot,
+                }));
+              }
+            }
+          }
+
+          // Flush trailing buffer
+          if (buffer.startsWith('data:')) {
+            const ev = parseSseDataLine(buffer.slice(5));
+            if (ev?.textDelta) streamedText += ev.textDelta;
+            if (ev?.live === true) confirmedLive = true;
+            if (ev?.grounded === true) confirmedGrounded = true;
+          }
+
+          if (reqId !== activeRequestIdRef.current) return;
+
+          if (streamedText.trim().length > 0) {
+            streamSucceeded = true;
+            const finalLabel = isTestStream
+              ? 'Labelled Local Test Stream (Offline Demo · Not a Live AI Provider)'
+              : confirmedLive
+                ? confirmedGrounded
+                  ? 'Confirmed Live AI Provider (Grounded Stream)'
+                  : 'Confirmed Live AI Provider (Stream)'
+                : 'Backend Stream (Provider Status Unverified · Offline Safe)';
+            updateTutorMessageInThread(threadId, tutorMsgId, m => ({
+              ...m,
+              text: streamedText.trim(),
+              sourceLabel: finalLabel,
+              grounded: confirmedGrounded,
+            }));
+          }
+        }
+      } catch (err: any) {
+        const isAbort = err?.name === 'AbortError' || controller.signal.aborted;
+        if (userStoppedRef.current || (isAbort && reqId !== activeRequestIdRef.current)) {
+          // Stop was pressed or superseded by a newer request: NEVER trigger offline fallback!
+          if (userStoppedRef.current) {
+            updateTutorMessageInThread(threadId, tutorMsgId, m => ({
+              ...m,
+              text: streamedText.trim()
+                ? `${streamedText.trim()}\n\n[Stopped by learner]`
+                : 'Generation stopped by learner (no offline fallback triggered).',
+              sourceLabel: 'Stream Cancelled by Learner · Stopped',
+              grounded: false,
+            }));
+          }
+          if (abortRef.current === controller) abortRef.current = null;
+          setBusy(false);
+          return;
+        }
+      } finally {
+        if (abortRef.current === controller) abortRef.current = null;
+      }
+
+      if (reqId !== activeRequestIdRef.current || userStoppedRef.current) {
+        return;
+      }
+
+      if (!streamSucceeded) {
+        // Provider genuinely unavailable (not user-cancelled) -> fall back honestly to offline engine
+        const grounded = generateGroundedTutorReply({
+          query: q,
+          mode: useMode,
+          language,
+          curriculumLabel,
+          previousContext: lastUserQuery ? { lastTopicQuery: lastUserQuery } : undefined,
+        });
+        updateTutorMessageInThread(threadId, tutorMsgId, m => ({
+          ...m,
+          text: grounded.answer,
+          sourceLabel: `${grounded.sourceLabel} (Live Stream Unavailable — Offline Fallback)`,
+          grounded: grounded.grounded,
+          topicId: grounded.topicId,
+          checkQuestion: grounded.checkQuestion,
+        }));
+      }
+
+      logStudyActivity('AI Tutor', `Studied (${useMode}): ${q.slice(0, 55)}`);
+      if (reqId === activeRequestIdRef.current) setBusy(false);
+      return;
+    }
+
+    // Reviewed offline mode (default, deterministic, zero paid APIs)
+    const grounded = generateGroundedTutorReply({
+      query: q,
+      mode: useMode,
+      language,
+      curriculumLabel,
+      previousContext: lastUserQuery ? { lastTopicQuery: lastUserQuery } : undefined,
+    });
+    const tutorMsg: TutorMessage = {
+      id: tutorMsgId,
+      role: 'tutor',
+      text: grounded.answer,
+      sourceLabel: grounded.sourceLabel,
+      grounded: grounded.grounded,
+      topicId: grounded.topicId,
+      mode: useMode,
+      checkQuestion: grounded.checkQuestion,
+      time: nowLabel,
     };
 
+    if (reqId !== activeRequestIdRef.current) return;
+
     setThreads(prev =>
-      prev.map(th => {
-        if (th.id !== targetThreadId) return th;
-        const nextTitle = th.title === 'New Study Session' ? userText.slice(0, 42) : th.title;
+      prev.map(t => {
+        if (t.id !== threadId) return t;
+        const nextTitle =
+          t.title === 'New Study Session' ? q.slice(0, 42) + (q.length > 42 ? '…' : '') : t.title;
         return {
-          ...th,
+          ...t,
           title: nextTitle,
           updatedAt: new Date().toISOString(),
-          messages: [...th.messages, userMsg],
+          messages: [...t.messages, userMsg, tutorMsg],
         };
       })
     );
 
-    try {
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-
-      const historyPayload = messages
-        .slice(-8)
-        .map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text }));
-
-      // Support optional SSE streaming endpoint (/api/ai-tutor/stream) or primary /api/tutor/chat
-      const useStreamEndpoint = !lesson && typeof window !== 'undefined' && localStorage.getItem('lyceum_tutor_stream') === '1';
-      const endpoint = useStreamEndpoint ? '/api/ai-tutor/stream' : '/api/tutor/chat';
-      const resp = await fetch(endpoint, {
-        method: 'POST',
-        headers,
-        signal: controller.signal,
-        body: JSON.stringify({
-          lesson,
-          prompt: userText,
-          message: userText,
-          persona,
-          language,
-          level,
-          image: imgToSend || undefined,
-          history: historyPayload,
-        }),
-      });
-      const contentType = resp.headers.get('content-type') || '';
-      let data: any = {};
-      if (contentType.includes('text/event-stream') && resp.body) {
-        const reader = resp.body.getReader();
-        const decoder = new TextDecoder();
-        let accumulated = '';
-        let carry = '';
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          const lines = (carry + decoder.decode(value, { stream: true })).split('\n');
-          carry = lines.pop() || '';
-          for (const line of lines) {
-            if (!line.startsWith('data:')) continue;
-            const raw = line.slice(5).trim();
-            if (!raw || raw === '[DONE]') continue;
-            try {
-              const evt = JSON.parse(raw);
-              if (evt.token) accumulated += evt.token;
-              else if (evt.delta) accumulated += evt.delta;
-              else if (evt.text) accumulated = evt.text;
-            } catch {
-              accumulated += raw;
-            }
-          }
-        }
-        data = { reply: accumulated || 'Completed streaming response.', provider: 'Lyceum Stream Engine' };
-      } else {
-        data = await resp.json();
-      }
-      const replyText = String(data.reply || data.answer || data.message || 'Unable to generate response. Please try again.');
-
-      const aiMsg: ChatMsg = {
-        id: `a_${Date.now()}`,
-        role: 'ai',
-        text: replyText,
-        provider: data.provider || 'Lyceum Academic Engine',
-        subject: data.subject || 'STEM Study',
-        followUps: Array.isArray(data.followUps) ? data.followUps : undefined,
-        questionRef: userText,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      };
-
-      setThreads(prev =>
-        prev.map(th =>
-          th.id === targetThreadId
-            ? { ...th, updatedAt: new Date().toISOString(), messages: [...th.messages, aiMsg] }
-            : th
-        )
-      );
-      logStudyActivity('AI Tutor', `Studied: ${userText.slice(0, 40)}`, 1);
-    } catch (err: any) {
-      if (err?.name === 'AbortError') return;
-      const errMsg: ChatMsg = {
-        id: `e_${Date.now()}`,
-        role: 'ai',
-        text: `Connection issue: ${err?.message || 'Please check your network and retry.'}`,
-        provider: 'System',
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      };
-      setThreads(prev =>
-        prev.map(th => (th.id === targetThreadId ? { ...th, messages: [...th.messages, errMsg] } : th))
-      );
-    } finally {
-      if (abortRef.current === controller) {
-        abortRef.current = null;
-        setBusy(false);
-      }
-    }
+    logStudyActivity('AI Tutor', `Studied (${useMode}): ${q.slice(0, 55)}`);
+    setBusy(false);
   }
 
-  function saveMsgAsFlashcard(msg: ChatMsg) {
-    const front = msg.questionRef || activeThread?.title || 'Key Study Concept';
-    const summaryBack = msg.text
-      .replace(/^#+\s*/gm, '')
-      .replace(/\*\*/g, '')
-      .slice(0, 360)
-      .trim();
-    const ok = addFlashcardToDeck(msg.subject || 'AI Tutor Notes', front, summaryBack);
-    if (ok) {
-      setSavedCardId(msg.id);
-      setTimeout(() => setSavedCardId(null), 2200);
-    }
+  function handleCheckAnswer(msg: TutorMessage) {
+    if (!msg.checkQuestion) return;
+    const raw = answerInputs[msg.id] || '';
+    const res = checkDeterministicMathAnswer(msg.checkQuestion.expectedAnswer, raw);
+    setAnswerResults(prev => ({
+      ...prev,
+      [msg.id]: { checked: true, correct: res.correct, reason: res.reason },
+    }));
+    recordPracticeResult('Mathematics', res.correct, res.correct ? undefined : msg.topicId || 'Tutor Check');
   }
+
+  function handleScheduleRecoveryRevision(msg: TutorMessage) {
+    if (!msg.checkQuestion) return;
+    addFlashcardToDeck('Mathematics', msg.checkQuestion.prompt, msg.checkQuestion.solution);
+    setAnswerResults(prev => ({
+      ...prev,
+      [msg.id]: { ...(prev[msg.id] || { checked: true, correct: false }), revisionScheduled: true },
+    }));
+    logStudyActivity('Flashcards', `Scheduled Tutor recovery revision card (${msg.topicId || 'Mathematics'})`);
+  }
+
+  const cardStyle: React.CSSProperties = {
+    padding: '16px',
+    borderRadius: '14px',
+    border: '1px solid var(--border)',
+    background: 'var(--bg-elevated)',
+  };
+
+  const btnStyle: React.CSSProperties = {
+    padding: '9px 13px',
+    borderRadius: '8px',
+    border: '1px solid var(--border)',
+    background: 'transparent',
+    color: 'var(--text-primary)',
+    fontSize: '13.5px',
+    fontWeight: 600,
+    cursor: 'pointer',
+    textDecoration: 'none',
+    minHeight: '40px',
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  };
+
+  const primaryBtnStyle: React.CSSProperties = {
+    ...btnStyle,
+    border: '1px solid var(--text-primary)',
+    background: 'var(--text-primary)',
+    color: 'var(--bg-primary)',
+  };
+
+  const selectStyle: React.CSSProperties = {
+    padding: '9px 11px',
+    borderRadius: '8px',
+    border: '1px solid var(--border)',
+    background: 'var(--bg-primary)',
+    color: 'var(--text-primary)',
+    fontSize: '13.5px',
+    minHeight: '40px',
+  };
 
   return (
-    <div
+    <main
+      id="main-content"
       style={{
+        maxWidth: '1160px',
+        margin: '0 auto',
+        padding: '20px 16px 88px',
         display: 'grid',
-        gridTemplateColumns: showSidebar ? '250px minmax(0, 1fr)' : 'minmax(0, 1fr)',
-        gap: 14,
-        height: 'calc(100vh - 150px)',
-        minHeight: 560,
+        gap: '16px',
       }}
     >
-      {/* Left Multi-Thread History Sidebar */}
-      {showSidebar && (
-        <aside className="card" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 10, overflow: 'hidden' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
-            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
-              STUDY THREADS
-            </span>
-            <button type="button" className="btn btn-primary" style={{ padding: '4px 10px', fontSize: 11.5 }} onClick={newThread}>
-              + New
-            </button>
-          </div>
+      <LearningContextBar
+        currentModule="tutor"
+        onContextReady={ctx => {
+          if (ctx.chapter || ctx.subject) {
+            const topicLabel = ctx.chapter ? `${ctx.chapter} (${ctx.subject})` : ctx.subject;
+            const currSuffix = ctx.curriculumLabel ? ` for ${ctx.curriculumLabel}` : '';
+            setInput(prev =>
+              prev.trim() ? prev : `Explain ${topicLabel}${currSuffix} step by step with a worked example.`
+            );
+          }
+          if (ctx.language && (['English', 'Hindi', 'Roman Hindi', 'Telugu'] as const).includes(ctx.language as TutorLanguage)) {
+            setLanguage(ctx.language as TutorLanguage);
+          }
+        }}
+      />
 
-          <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 4 }}>
-            {threads.map(th => {
-              const active = th.id === activeThread?.id;
-              return (
+      {/* Focused Header & Controls */}
+      <header style={{ ...cardStyle, display: 'grid', gap: '12px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
+          <div>
+            <p style={{ margin: '0 0 4px', fontSize: '12px', fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+              Personal AI Tutor &amp; Grounded Learning Engine
+            </p>
+            <h1 style={{ margin: 0, fontSize: '24px', fontWeight: 700 }}>Lyceum AI Academic Tutor</h1>
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+            <button type="button" onClick={() => setShowThreadsOnMobile(p => !p)} style={btnStyle}>
+              {showThreadsOnMobile ? 'Hide History' : 'Sessions'}
+            </button>
+            <button type="button" onClick={() => setShowScratchpad(p => !p)} data-testid="toggle-scratchpad-btn" style={btnStyle}>
+              {showScratchpad ? 'Hide Scratchpad' : 'Show Scratchpad'}
+            </button>
+            <Link href={buildContextHref('/practice', { subject: 'Mathematics', chapter: 'Matrices' })} style={btnStyle}>
+              Practice Arena
+            </Link>
+          </div>
+        </div>
+
+        {/* Teaching Modes + Language + Offline Safe Toggle */}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center' }}>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600 }}>
+            Mode:
+            <select
+              aria-label="Teaching mode"
+              data-testid="tutor-mode-select"
+              value={mode}
+              onChange={e => setMode(e.target.value as TeachingMode)}
+              style={selectStyle}
+            >
+              {TEACHING_MODES.map(m => (
+                <option key={m.id} value={m.id}>
+                  {m.label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600 }}>
+            Language:
+            <select
+              aria-label="Tutor language"
+              data-testid="tutor-language-select"
+              value={language}
+              onChange={e => setLanguage(e.target.value as TutorLanguage)}
+              style={selectStyle}
+            >
+              {(['English', 'Hindi', 'Roman Hindi', 'Telugu'] as const).map(lang => (
+                <option key={lang} value={lang}>
+                  {lang}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--text-secondary)', cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={offlineOnly}
+              onChange={e => setOfflineOnly(e.target.checked)}
+              data-testid="tutor-offline-toggle"
+            />
+            Reviewed offline mode (zero paid APIs)
+          </label>
+        </div>
+      </header>
+
+      {/* Main Layout */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: showScratchpad ? 'repeat(auto-fit, minmax(290px, 1fr))' : 'minmax(0, 1fr)',
+          gap: '14px',
+          alignItems: 'start',
+        }}
+      >
+        {showThreadsOnMobile && (
+          <aside style={{ ...cardStyle, display: 'grid', gap: '10px' }} data-testid="tutor-threads-panel">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+              <strong style={{ fontSize: '14px' }}>Conversations ({threads.length})</strong>
+              <button type="button" onClick={startNewThread} data-testid="tutor-new-thread-btn" style={primaryBtnStyle}>
+                + New
+              </button>
+            </div>
+            <input
+              type="search"
+              value={threadSearch}
+              onChange={e => setThreadSearch(e.target.value)}
+              placeholder="Search conversations..."
+              aria-label="Search conversations"
+              data-testid="tutor-thread-search"
+              style={selectStyle}
+            />
+            <div style={{ display: 'grid', gap: '6px' }}>
+              {filteredThreads.map(t => (
                 <div
-                  key={th.id}
-                  onClick={() => setActiveId(th.id)}
+                  key={t.id}
                   style={{
-                    padding: '9px 10px',
-                    borderRadius: 9,
-                    cursor: 'pointer',
-                    background: active ? 'var(--ly-color-surface-active)' : 'transparent',
-                    border: active ? '1px solid var(--ly-color-border-strong)' : '1px solid transparent',
                     display: 'flex',
-                    alignItems: 'center',
                     justifyContent: 'space-between',
-                    gap: 6,
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '8px 10px',
+                    borderRadius: '8px',
+                    border: t.id === activeThread?.id ? '1px solid var(--text-primary)' : '1px solid var(--border)',
+                    background: 'var(--bg-primary)',
                   }}
                 >
-                  <div style={{ minWidth: 0 }}>
-                    <div
-                      style={{
-                        fontSize: 12.5,
-                        fontWeight: active ? 600 : 500,
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                      }}
-                    >
-                      {th.title}
-                    </div>
-                    <div style={{ fontSize: 10.5, color: 'var(--ly-color-text-muted)', marginTop: 2 }}>
-                      {th.messages.length} msg{th.messages.length === 1 ? '' : 's'}
-                    </div>
-                  </div>
                   <button
                     type="button"
-                    aria-label="Delete thread"
-                    onClick={e => {
-                      e.stopPropagation();
-                      deleteThread(th.id);
-                    }}
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      color: 'var(--ly-color-text-muted)',
-                      cursor: 'pointer',
-                      fontSize: 13,
-                      padding: '2px 4px',
-                    }}
+                    onClick={() => setActiveId(t.id)}
+                    style={{ background: 'transparent', border: 0, color: 'var(--text-primary)', textAlign: 'left', fontSize: '13px', cursor: 'pointer', flex: 1 }}
                   >
-                    ×
+                    {t.title}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteThread(t.id)}
+                    aria-label={`Delete ${t.title}`}
+                    data-testid={`delete-thread-${t.id}`}
+                    style={{ background: 'transparent', border: 0, color: 'var(--text-muted)', cursor: 'pointer', fontSize: '12.5px' }}
+                  >
+                    Delete
                   </button>
                 </div>
+              ))}
+            </div>
+          </aside>
+        )}
+
+        {/* Active Tutor Conversation */}
+        <section style={{ ...cardStyle, display: 'grid', gap: '12px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+            {QUICK_MATH_PROMPTS.map(p => (
+              <button
+                key={p}
+                type="button"
+                onClick={() => sendQuestion(p)}
+                style={{ ...btnStyle, padding: '6px 10px', fontSize: '12.5px', fontWeight: 500, minHeight: '34px' }}
+              >
+                {p}
+              </button>
+            ))}
+          </div>
+
+          <div data-testid="tutor-messages" style={{ display: 'grid', gap: '10px', maxHeight: '520px', overflowY: 'auto', paddingRight: '4px' }}>
+            {activeThread?.messages.map(msg => {
+              const checkRes = answerResults[msg.id];
+              return (
+                <article
+                  key={msg.id}
+                  data-testid={`tutor-msg-${msg.role}`}
+                  style={{
+                    padding: '13px 15px',
+                    borderRadius: '10px',
+                    border: '1px solid var(--border)',
+                    background: msg.role === 'user' ? 'var(--bg-muted)' : 'var(--bg-primary)',
+                    display: 'grid',
+                    gap: '6px',
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--text-muted)' }}>
+                    <strong>{msg.role === 'user' ? 'You' : 'Lyceum Tutor'}</strong>
+                    <span>{msg.time}</span>
+                  </div>
+                  <pre style={{ margin: 0, whiteSpace: 'pre-wrap', fontFamily: 'inherit', fontSize: '14.5px', lineHeight: 1.6, color: 'var(--text-primary)' }}>
+                    {msg.text || (busy ? 'Thinking…' : '')}
+                  </pre>
+                  {msg.sourceLabel && (
+                    <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>{msg.sourceLabel}</span>
+                  )}
+
+                  {msg.role === 'tutor' && msg.checkQuestion && (
+                    <div
+                      data-testid="tutor-answer-checker"
+                      style={{
+                        marginTop: '6px',
+                        padding: '12px',
+                        borderRadius: '8px',
+                        border: '1px solid var(--border)',
+                        background: 'var(--bg-elevated)',
+                        display: 'grid',
+                        gap: '8px',
+                      }}
+                    >
+                      <div style={{ fontSize: '13px', fontWeight: 600 }}>Quick Independent Check: {msg.checkQuestion.prompt}</div>
+                      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                        <input
+                          type="text"
+                          value={answerInputs[msg.id] || ''}
+                          onChange={e => setAnswerInputs(prev => ({ ...prev, [msg.id]: e.target.value }))}
+                          placeholder="Your answer..."
+                          aria-label="Check your answer"
+                          data-testid="tutor-check-input"
+                          style={{ ...selectStyle, width: '180px' }}
+                        />
+                        <button type="button" onClick={() => handleCheckAnswer(msg)} data-testid="tutor-check-btn" style={primaryBtnStyle}>
+                          Check Answer
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => sendQuestion(`Still stuck on ${msg.topicId}: explain prerequisite`, 'simpler')}
+                          style={btnStyle}
+                        >
+                          Explain Simpler
+                        </button>
+                      </div>
+                      {checkRes?.checked && (
+                        <div role="status" data-testid="tutor-check-feedback" style={{ fontSize: '13px', color: 'var(--text-secondary)', display: 'grid', gap: '6px' }}>
+                          <strong>
+                            {checkRes.correct
+                              ? `Verified correct! ${checkRes.reason || 'Independent understanding confirmed.'}`
+                              : `Not yet (${checkRes.reason || 'Mismatch'}) — Hint: ${msg.checkQuestion.hint} | Solution: ${msg.checkQuestion.solution}`}
+                          </strong>
+                          {!checkRes.correct && (
+                            <div>
+                              <button
+                                type="button"
+                                onClick={() => handleScheduleRecoveryRevision(msg)}
+                                data-testid="tutor-schedule-revision-btn"
+                                style={btnStyle}
+                              >
+                                {checkRes.revisionScheduled ? 'Revision Card Scheduled' : 'Schedule Revision Flashcard'}
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </article>
               );
             })}
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <button type="button" className="btn btn-ghost" style={{ padding: '7px 10px', fontSize: 11.5 }} onClick={exportThreadMarkdown}>
-              Export Study Guide (.md)
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost"
-              style={{ padding: '7px 10px', fontSize: 11.5 }}
-              onClick={() => {
-                if (!activeThread || activeThread.messages.length === 0) return;
-                try {
-                  const key = 'lyceum_source_notebook_v31';
-                  const existing = JSON.parse(localStorage.getItem(key) || '[]');
-                  const body = activeThread.messages
-                    .map((m, idx) => `[S${idx + 1}] (${m.role.toUpperCase()}) ${m.text}`)
-                    .join('\n\n');
-                  const doc = {
-                    id: `src-tutor-${Date.now()}`,
-                    title: `Tutor Thread: ${activeThread.title}`,
-                    subject: 'AI Tutor Synthesis',
-                    content: body.slice(0, 18000),
-                    wordCount: body.split(/\s+/).filter(Boolean).length,
-                    addedAt: 'From AI Tutor',
-                  };
-                  localStorage.setItem(key, JSON.stringify([doc, ...(Array.isArray(existing) ? existing : [])].slice(0, 20)));
-                } catch {}
-                window.location.href = '/notebook';
-              }}
-            >
-              Turn Thread into Podcast/Quiz
-            </button>
-            <a href="/oral-exam" className="btn btn-ghost" style={{ padding: '7px 10px', fontSize: 11.5, textDecoration: 'none', textAlign: 'center' }}>
-              Defend in Voice Viva
-            </a>
-          </div>
-        </aside>
-      )}
-
-      {/* Main Tutor Workspace */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minHeight: 0 }}>
-        {/* Controls Header */}
-        <section
-          className="card"
-          style={{
-            padding: '11px 14px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: 10,
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <button
-              type="button"
-              className="btn btn-ghost"
-              style={{ padding: '4px 10px', fontSize: 11.5 }}
-              onClick={() => setShowSidebar(s => !s)}
-            >
-              {showSidebar ? 'Hide Threads' : 'Threads'}
-            </button>
-            <div>
-              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
-                AI ACADEMIC TUTOR 2.0
-              </div>
-              <div style={{ fontSize: 12, color: 'var(--ly-color-text-secondary)' }}>
-                Math Typography · Multi-Thread Memory · 1-Click Flashcard &amp; CoderX Handoff
-              </div>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-            <button
-              type="button"
-              className={tutorMode === 'chat' ? 'btn btn-primary' : 'btn btn-ghost'}
-              style={{ padding: '5px 11px', fontSize: 12 }}
-              onClick={() => setTutorMode('chat')}
-            >
-              Learn Chat
-            </button>
-            <button
-              type="button"
-              className={tutorMode === 'feynman' ? 'btn btn-primary' : 'btn btn-ghost'}
-              style={{ padding: '5px 11px', fontSize: 12 }}
-              onClick={() => setTutorMode('feynman')}
-            >
-              Feynman Teach-Back
-            </button>
-            {tutorMode === 'chat' && (
-              <>
-                <select aria-label="Persona" value={persona} onChange={e => setPersona(e.target.value as any)} className="select" style={{ padding: '5px 10px', fontSize: 12, borderRadius: 999 }}>
-                  <option value="Professor">Style: Professor</option>
-                  <option value="Socratic">Style: Socratic</option>
-                  <option value="Exam Coach">Style: Exam Coach</option>
-                  <option value="Scientist">Style: Research Scientist</option>
-                </select>
-                <select aria-label="Language" value={language} onChange={e => setLanguage(e.target.value)} className="select" style={{ padding: '5px 10px', fontSize: 12, borderRadius: 999 }}>
-                  {['English', 'Hindi', 'Hinglish', 'Urdu', 'Arabic', 'Telugu', 'Tamil', 'Spanish'].map(l => (
-                    <option key={l} value={l}>
-                      {l}
-                    </option>
-                  ))}
-                </select>
-                <select aria-label="Level" value={level} onChange={e => setLevel(e.target.value)} className="select" style={{ padding: '5px 10px', fontSize: 12, borderRadius: 999 }}>
-                  <option value="Simple">Simple</option>
-                  <option value="Standard">Standard</option>
-                  <option value="Olympiad">Olympiad / JEE</option>
-                </select>
-              </>
-            )}
-          </div>
-        </section>
-
-        {tutorMode === 'feynman' ? (
-          <section className="card" style={{ flex: 1, overflowY: 'auto', padding: 22, display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div>
-              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
-                THE FEYNMAN TECHNIQUE · TEACH TO ACHIEVE 100% MASTERY
-              </div>
-              <h2 className="ly-editorial" style={{ fontSize: 28, margin: '4px 0 4px', lineHeight: 1.15 }}>
-                Explain a concept in plain words. We grade your intuition.
-              </h2>
-              <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ly-color-text-secondary)' }}>
-                Pick a topic or type your own, explain how and why it works without peeking at notes, and uncover hidden conceptual gaps instantly.
-              </p>
-            </div>
-
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              {FEYNMAN_CONCEPTS.map(c => (
-                <button
-                  key={c}
-                  type="button"
-                  className={feynmanTopic === c ? 'btn btn-primary' : 'btn btn-ghost'}
-                  style={{ padding: '5px 11px', fontSize: 11.5 }}
-                  onClick={() => {
-                    setFeynmanTopic(c);
-                    setFeynmanResult(null);
-                  }}
-                >
-                  {c}
-                </button>
-              ))}
-            </div>
-
-            <form onSubmit={runFeynmanEval} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <input
-                className="input"
-                value={feynmanTopic}
-                onChange={e => setFeynmanTopic(e.target.value)}
-                placeholder="Concept to teach..."
-                style={{ padding: '9px 12px', fontSize: 13.5, borderRadius: 9 }}
-              />
-              <textarea
-                className="textarea"
-                rows={5}
-                value={feynmanText}
-                onChange={e => setFeynmanText(e.target.value)}
-                placeholder={`Teach "${feynmanTopic}" in your own words — explain why it works, give a formula or concrete example...`}
-                style={{ padding: 12, fontSize: 13.5, lineHeight: 1.6, borderRadius: 10, resize: 'vertical' }}
-              />
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-                <span style={{ fontSize: 12, color: 'var(--ly-color-text-muted)' }}>
-                  {feynmanText.trim() ? `${feynmanText.trim().split(/\s+/).length} words written` : 'Write 2-4 crisp sentences for best feedback'}
-                </span>
-                <button type="submit" className="btn btn-primary" disabled={feynmanBusy} style={{ padding: '9px 18px', fontSize: 13 }}>
-                  {feynmanBusy ? 'Evaluating Intuition...' : 'Evaluate My Understanding'}
-                </button>
-              </div>
-            </form>
-
-            {feynmanResult && (
-              <div style={{ padding: 18, borderRadius: 12, border: '1px solid var(--ly-color-border-strong)', background: 'var(--ly-color-surface-inset)', display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-                  <div>
-                    <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
-                      FEYNMAN INTUITION SCORE · {feynmanResult.provider || 'LYCEUM'}
-                    </div>
-                    <div style={{ fontSize: 22, fontWeight: 700, marginTop: 2 }}>{feynmanResult.verdict}</div>
-                  </div>
-                  <div style={{ fontSize: 34, fontWeight: 800, fontFamily: 'var(--ly-font-family-mono)' }}>
-                    {feynmanResult.score}/100
-                  </div>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
-                  <div style={{ padding: 12, borderRadius: 9, border: '1px solid var(--ly-color-border-default)', background: 'var(--ly-color-surface-default)' }}>
-                    <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>Verified Strengths</div>
-                    <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.55, color: 'var(--ly-color-text-secondary)' }}>
-                      {feynmanResult.strengths.map((s, i) => <li key={i}>{s}</li>)}
-                    </ul>
-                  </div>
-                  <div style={{ padding: 12, borderRadius: 9, border: '1px solid var(--ly-color-border-default)', background: 'var(--ly-color-surface-default)' }}>
-                    <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>Gaps to Sharpen</div>
-                    <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.55, color: 'var(--ly-color-text-secondary)' }}>
-                      {feynmanResult.gaps.map((g, i) => <li key={i}>{g}</li>)}
-                    </ul>
-                  </div>
-                </div>
-
-                {feynmanResult.model_summary && (
-                  <div style={{ fontSize: 13, lineHeight: 1.6, color: 'var(--ly-color-text-secondary)', borderTop: '1px solid var(--ly-color-border-default)', paddingTop: 10 }}>
-                    <strong style={{ color: 'var(--ly-color-text-primary)', display: 'block', marginBottom: 4 }}>Concise Synthesis:</strong>
-                    <RichAcademicMarkdown content={feynmanResult.model_summary} />
-                  </div>
-                )}
-
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    style={{ padding: '6px 13px', fontSize: 12 }}
-                    onClick={() => {
-                      const ok = addFlashcardToDeck(
-                        'Feynman Mastery',
-                        `Explain from first principles: ${feynmanTopic}`,
-                        `${feynmanResult.model_summary}\n\nKey gap to remember: ${feynmanResult.gaps[0] || ''}`
-                      );
-                      if (ok) setFeynmanSaved(true);
-                    }}
-                  >
-                    {feynmanSaved ? 'Saved to Flashcards' : 'Save Concept Gap to Flashcards'}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-ghost"
-                    style={{ padding: '6px 13px', fontSize: 12 }}
-                    onClick={() => {
-                      setTutorMode('chat');
-                      sendMessage(`Help me close my conceptual gap in ${feynmanTopic}: ${feynmanResult.gaps[0] || ''}`);
-                    }}
-                  >
-                    Deep-Dive Gap in Chat
-                  </button>
-                </div>
-              </div>
-            )}
-          </section>
-        ) : (
-        <>
-
-        {/* Conversation Feed */}
-        <section
-          className="card"
-          style={{
-            flex: 1,
-            minHeight: 0,
-            overflowY: 'auto',
-            padding: 18,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 16,
-          }}
-        >
-          {messages.map((m, idx) => {
-            const isLast = idx === messages.length - 1;
-            return (
-              <div
-                key={m.id}
-                style={{
-                  alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start',
-                  maxWidth: m.role === 'user' ? '78%' : '94%',
-                  padding: '14px 16px',
-                  borderRadius: 14,
-                  background: m.role === 'user' ? 'var(--ly-color-surface-active)' : 'var(--ly-color-surface-inset)',
-                  border: '1px solid var(--ly-color-border-default)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 8,
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, fontSize: 11, color: 'var(--ly-color-text-muted)' }}>
-                  <span style={{ fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase' }}>
-                    {m.role === 'user' ? 'You' : m.provider || 'Lyceum AI'}
-                  </span>
-                  <span>{m.time}</span>
-                </div>
-
-                {m.image && (
-                  <img
-                    src={m.image}
-                    alt="Attached study reference"
-                    style={{ maxWidth: 260, borderRadius: 10, border: '1px solid var(--ly-color-border-default)' }}
-                  />
-                )}
-
-                {m.role === 'user' ? (
-                  <div style={{ fontSize: 14, lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{m.text}</div>
-                ) : (
-                  <div style={{ fontSize: 13.8 }}>
-                    <RichAcademicMarkdown content={m.text} />
-                  </div>
-                )}
-
-                {/* Cross-Studio 1-Click Actions on AI Messages */}
-                {m.role === 'ai' && (
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 4, paddingTop: 8, borderTop: '1px solid var(--ly-color-border-default)' }}>
-                    <button
-                      type="button"
-                      className="btn btn-ghost"
-                      style={{ padding: '4px 10px', fontSize: 11 }}
-                      onClick={() => {
-                        navigator.clipboard?.writeText(m.text);
-                        setCopiedId(m.id);
-                        setTimeout(() => setCopiedId(null), 1500);
-                      }}
-                    >
-                      {copiedId === m.id ? 'Copied' : 'Copy'}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-ghost"
-                      style={{ padding: '4px 10px', fontSize: 11 }}
-                      onClick={() => saveMsgAsFlashcard(m)}
-                    >
-                      {savedCardId === m.id ? 'Saved to Flashcards' : 'Save as Flashcard'}
-                    </button>
-                    <Link
-                      href={`/practice?topic=${encodeURIComponent(m.questionRef || m.subject || 'Physics')}`}
-                      className="btn btn-ghost"
-                      style={{ padding: '4px 10px', fontSize: 11 }}
-                    >
-                      Quiz Me on This
-                    </Link>
-                  </div>
-                )}
-
-                {/* Follow-Up Suggestion Chips */}
-                {m.role === 'ai' && isLast && m.followUps && m.followUps.length > 0 && !busy && (
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
-                    {m.followUps.map(fu => (
-                      <button
-                        key={fu}
-                        type="button"
-                        className="btn btn-ghost"
-                        style={{ padding: '5px 11px', fontSize: 11.5, textAlign: 'left' }}
-                        onClick={() => sendMessage(fu)}
-                      >
-                        {fu}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-
-          {busy && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12.5, color: 'var(--ly-color-text-muted)', padding: '6px 12px', fontFamily: 'var(--ly-font-family-mono)' }}>
-              <span>Thinking…</span>
-              <button type="button" className="btn btn-ghost" style={{ padding: '3px 9px', fontSize: 11 }} onClick={() => stop()}>
-                Stop
-              </button>
-            </div>
-          )}
-          <div ref={endRef} />
-        </section>
-
-        {/* Starter Prompts when fresh */}
-        {messages.length <= 1 && (
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            {STARTER_PROMPTS.map(sp => (
-              <button
-                key={sp}
-                type="button"
-                className="btn btn-ghost"
-                style={{ padding: '5px 11px', fontSize: 11.5 }}
-                onClick={() => sendMessage(sp)}
-              >
-                {sp}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {/* Composer */}
-        <form
-          onSubmit={e => {
-            e.preventDefault();
-            sendMessage();
-          }}
-          className="card"
-          style={{ padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}
-        >
-          {attachedImg && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <img src={attachedImg} alt="Preview" style={{ height: 48, borderRadius: 8, border: '1px solid var(--ly-color-border-default)' }} />
-              <button type="button" className="btn btn-ghost" style={{ padding: '4px 10px', fontSize: 11 }} onClick={() => setAttachedImg(null)}>
-                Remove Image
-              </button>
-            </div>
-          )}
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <input ref={fileRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={onAttachImage} />
-            <button type="button" className="btn btn-ghost" style={{ padding: '9px 12px', fontSize: 12 }} onClick={() => fileRef.current?.click()}>
-              Attach Photo
-            </button>
-            {lesson && <button type="button" className="btn btn-ghost" style={{ maxWidth: '40%', whiteSpace: 'normal', overflowWrap: 'anywhere' }}
-              title="Remove lesson context" onClick={() => setLesson(null)}>Lesson · {lesson.topic} ×</button>}
+          <form
+            onSubmit={e => {
+              e.preventDefault();
+              sendQuestion();
+            }}
+            style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}
+          >
             <input
               className="input"
-              style={{ flex: 1, padding: '9px 12px', fontSize: 13.5, borderRadius: 10 }}
               value={input}
               onChange={e => setInput(e.target.value)}
-              placeholder="Ask any STEM derivation, algorithm, board exam problem, or upload homework..."
+              placeholder="Ask about Math, Physics (with units), or Chemistry (moles, pH)..."
+              aria-label="Ask the AI Tutor"
+              data-testid="tutor-composer-input"
+              style={{ ...selectStyle, flex: '1 1 220px', padding: '10px 12px', fontSize: '14px' }}
             />
-            {busy ? (
-              <button type="button" className="btn btn-ghost" onClick={() => stop()} style={{ padding: '9px 16px', fontSize: 13 }}>
-                Stop
-              </button>
-            ) : (
-              <button type="submit" className="btn btn-primary" style={{ padding: '9px 18px', fontSize: 13 }}>
-                Send
+            {busy && (
+              <button type="button" onClick={() => stop()} data-testid="tutor-stop-btn" style={btnStyle}>
+                Stop · Thinking…
               </button>
             )}
-          </div>
-        </form>
-        </>
+            <button type="submit" data-testid="tutor-send-btn" style={primaryBtnStyle}>
+              Ask Tutor
+            </button>
+          </form>
+          <button type="button" aria-expanded={teachBack} style={btnStyle} onClick={() => setTeachBack(open => !open)}>
+            Feynman teach-back
+          </button>
+          {teachBack && <section style={{ display: 'grid', gap: 10 }}>
+            <strong>Explain it to a classmate</strong>
+            <small>Checks writing structure using the local server. It cannot confirm factual accuracy or award marks.</small>
+            <input aria-label="Teach-back topic" value={teachTopic} maxLength={140} style={selectStyle}
+              disabled={checkingExplanation} onChange={e => { setTeachTopic(e.target.value); setReflection(''); }} />
+            <textarea aria-label="Teach-back explanation" value={explanation} rows={5} maxLength={3000}
+              style={{ ...selectStyle, width: '100%' }} placeholder="Explain the idea, why it works and one example."
+              disabled={checkingExplanation} onChange={e => { setExplanation(e.target.value); setReflection(''); }} />
+            <button type="button" style={primaryBtnStyle} onClick={checkExplanation}
+              disabled={checkingExplanation || !teachTopic.trim() || !explanation.trim()}>
+              {checkingExplanation ? 'Checking…' : 'Evaluate explanation'}
+            </button>
+            <div role="status">{reflection}</div>
+          </section>}
+        </section>
+
+        {showScratchpad && (
+          <aside style={{ ...cardStyle, display: 'grid', gap: '8px' }} data-testid="tutor-scratchpad-panel">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <strong style={{ fontSize: '14px' }}>Math Scratchpad (Saved on Device)</strong>
+              <button type="button" onClick={() => setScratchpad('')} style={{ ...btnStyle, padding: '4px 10px', fontSize: '12px', minHeight: '32px' }}>
+                Clear
+              </button>
+            </div>
+            <textarea
+              value={scratchpad}
+              onChange={e => setScratchpad(e.target.value)}
+              rows={10}
+              placeholder="Work out steps here, e.g.:\n|A| = (2)(3) - (1)(5) = 1\nadj(A) = [[3, -1], [-5, 2]]"
+              aria-label="Math scratchpad"
+              data-testid="tutor-scratchpad"
+              style={{ ...selectStyle, width: '100%', fontFamily: 'var(--font-mono, monospace)', lineHeight: 1.55, resize: 'vertical' }}
+            />
+          </aside>
         )}
       </div>
-    </div>
+    </main>
   );
 }

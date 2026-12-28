@@ -13,6 +13,7 @@ import { RichAcademicMarkdown } from '../../lib/richMarkdown';
 import PackExplorer from '../../components/PackExplorer';
 import { downloadTextFile } from '../../lib/workspaceBackup';
 import { addFlashcardToDeck, logStudyActivity } from '../../lib/masteryStore';
+import LearningContextBar from '../../components/LearningContextBar';
 
 const COMPLETED_CHAPTERS_KEY = 'lyceum_global_syllabus_completed_v30';
 
@@ -174,6 +175,7 @@ export default function GlobalSyllabusPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <LearningContextBar currentModule="curriculum" />
       {/* Editorial Hero Header */}
       <section className="card" style={{ padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 14 }}>

@@ -35,6 +35,7 @@ import GroupSettingsAndModeration from '../../components/study-rooms/GroupSettin
 import VideoDoubtStudio from '../../components/study-rooms/VideoDoubtStudio';
 import WebRTCLiveRoom from '../../components/study-rooms/WebRTCLiveRoom';
 import { logStudyActivity } from '../../lib/masteryStore';
+import LearningContextBar from '../../components/LearningContextBar';
 
 const REACTION_CODES: Array<ReactionRecord['reaction_code']> = ['+1', 'SOLVED', 'INSIGHT', 'VERIFY', 'THANKS'];
 
@@ -418,6 +419,7 @@ export default function StudyRoomsHubPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <LearningContextBar currentModule="study-rooms" />
       {/* Top Scholar Identity & Global Study Rooms Bar */}
       <section
         className="card"
@@ -471,6 +473,14 @@ export default function StudyRoomsHubPage() {
             </Link>
           ) : (
             <>
+              <Link
+                href="/classroom"
+                data-testid="study-rooms-open-classroom-demo"
+                className="btn btn-primary"
+                style={{ padding: '7px 14px', fontSize: 12, textDecoration: 'none' }}
+              >
+                Private Class Demo (MPC Section A)
+              </Link>
               <button
                 type="button"
                 data-testid="study-room-quick-guest-btn"

@@ -51,8 +51,11 @@ export default function Teacher(){
 
   return <>
     <section className="hero">
-      <div><span className="badge">TEACHER WORKSPACE</span><h2>Plan, assign and understand progress.</h2><p>Real course, roster and assignment data comes from the authenticated backend.</p></div>
-      <button className="btn btn-primary" onClick={()=>{setTab('assignments');window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})}}>+ New assignment</button>
+      <div><span className="badge">TEACHER WORKSPACE</span><h2>Plan, assign and understand progress.</h2><p>Real course, roster and assignment data comes from the authenticated backend. Use the local classroom demo for a fictional MPC Section A walkthrough.</p></div>
+      <div style={{display:'flex',gap:'8px',flexWrap:'wrap'}}>
+        <a className="btn btn-primary" href="/classroom">Open Matrices Classroom Demo</a>
+        <button className="btn btn-ghost" onClick={()=>{setTab('assignments');window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})}}>+ New assignment</button>
+      </div>
     </section>
 
     <div className="section card live-class-card">

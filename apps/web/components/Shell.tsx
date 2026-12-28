@@ -101,6 +101,16 @@ function ShellContent({children}: {children: ReactNode}) {
       },
     })),
     {
+      id: 'nav-graphing',
+      label: 'Graphing & Calculus Lab',
+      group: 'Studio',
+      hint: 'Plot a function or explore derivatives',
+      action: () => {
+        setCmdOpen(false);
+        router.push('/graphing');
+      },
+    },
+    {
       id: 'act-zen',
       label: layoutMode === 'minimal' ? 'Exit Zen Fullscreen Mode (Show Sidebar)' : 'Activate Zen Fullscreen Mode (Hide Sidebar)',
       group: 'Action',

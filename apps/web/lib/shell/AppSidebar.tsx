@@ -24,61 +24,41 @@ export type NavigationGroup = {
 
 export const DEFAULT_NAV_GROUPS: NavigationGroup[] = [
   {
-    id: 'workspace',
+    id: 'student-core',
     labelKey: 'nav.groupLearn',
-    labelOverride: 'Core Workspace',
+    labelOverride: 'Student Learning',
     items: [
-      {href: '/', labelKey: 'nav.dashboard', labelOverride: 'Command Home', icon: 'home'},
-      {href: '/curriculum', labelKey: 'nav.curriculum', labelOverride: 'World Syllabus & Books', icon: 'book'},
-      {href: '/academy', labelKey: 'nav.courses', labelOverride: 'Open Faculty Academy', icon: 'cap'},
-      {href: '/exams', labelKey: 'nav.practice', labelOverride: 'Past & Predicted Exams', icon: 'award'},
-      {href: '/notebook', labelKey: 'nav.studio', labelOverride: 'Source Notebook & Audio', icon: 'mic'},
-      {href: '/scanner', labelKey: 'nav.practice', labelOverride: 'Exam Paper Scanner', icon: 'eye'},
-      {href: '/blurting', labelKey: 'nav.flashcards', labelOverride: 'Blurting & Blind-Maps', icon: 'layers'},
-      {href: '/oral-exam', labelKey: 'nav.aiTutor', labelOverride: 'Socratic Oral Examiner', icon: 'message'},
-      {href: '/roadmap', labelKey: 'nav.studio', labelOverride: 'Study Roadmap', icon: 'compass'},
+      {href: '/', labelKey: 'nav.dashboard', labelOverride: 'Home', icon: 'home'},
+      {href: '/learn', labelKey: 'nav.curriculum', labelOverride: 'Learn', icon: 'book'},
       {href: '/tutor', labelKey: 'nav.aiTutor', labelOverride: 'AI Tutor', icon: 'sparkles'},
-      {href: '/codex', labelKey: 'nav.codex', labelOverride: 'CoderX Ultra', icon: 'terminal'},
-    ],
-  },
-  {
-    id: 'studios',
-    labelKey: 'nav.groupExplore',
-    labelOverride: 'Learning Studios',
-    items: [
-      {href: '/graphing', labelKey: 'nav.studio', labelOverride: 'Graphing & Calculus Lab', icon: 'network'},
-      {href: '/labs', labelKey: 'nav.studio', labelOverride: 'STEM Visual Labs', icon: 'compass'},
-      {href: '/video-lectures', labelKey: 'nav.videoLectures', labelOverride: 'Video Lectures', icon: 'video'},
-      {href: '/practice', labelKey: 'nav.practice', labelOverride: 'Practice Arena', icon: 'check'},
-      {href: '/flashcards', labelKey: 'nav.flashcards', labelOverride: 'Flashcards', icon: 'layers'},
-      {href: '/study-timer', labelKey: 'nav.studyTimer', labelOverride: 'Focus & Notes', icon: 'clock'},
-      {href: '/studio', labelKey: 'nav.studio', labelOverride: 'Whiteboard Studio', icon: 'square'},
-    ],
-  },
-  {
-    id: 'schools',
-    labelKey: 'nav.groupConnect',
-    labelOverride: 'Multiplayer & Schools',
-    items: [
-      {href: '/profile', labelKey: 'nav.accountAccess', labelOverride: 'Scholar Profile & Rank', icon: 'user'},
-      {href: '/doubt-world', labelKey: 'nav.social', labelOverride: 'Global Doubt World (RP)', icon: 'award'},
-      {href: '/study-rooms', labelKey: 'nav.studyRooms', labelOverride: 'Global Study Rooms', icon: 'users'},
-      {href: '/live-class', labelKey: 'nav.studyRooms', labelOverride: 'Live Classrooms', icon: 'video'},
-      {href: '/community', labelKey: 'nav.social', labelOverride: 'Peer Progress Charts', icon: 'network'},
-      {href: '/school-admin', labelKey: 'nav.teacher', labelOverride: 'School & Teacher Admin', icon: 'cap'},
-      {href: '/parent', labelKey: 'nav.parent', labelOverride: 'Parent & Family Portal', icon: 'heart'},
+      {href: '/doubt-world', labelKey: 'nav.social', labelOverride: 'Doubts', icon: 'message'},
+      {href: '/study-rooms', labelKey: 'nav.studyRooms', labelOverride: 'Study Rooms', icon: 'users'},
+      {href: '/practice', labelKey: 'nav.practice', labelOverride: 'Practice', icon: 'check'},
+      {href: '/progress', labelKey: 'nav.dashboard', labelOverride: 'Progress', icon: 'award'},
     ],
   },
   {
     id: 'manage',
     labelKey: 'nav.groupManage',
-    labelOverride: 'System',
+    labelOverride: 'Preferences',
     items: [
-      {href: '/settings', labelKey: 'nav.controlCenter', labelOverride: 'Themes & Settings', icon: 'sliders'},
+      {href: '/onboarding', labelKey: 'nav.controlCenter', labelOverride: 'Study Plan', icon: 'compass'},
+      {href: '/settings', labelKey: 'nav.controlCenter', labelOverride: 'Settings', icon: 'sliders'},
       {href: '/account', labelKey: 'nav.accountAccess', labelOverride: 'Account', icon: 'user'},
     ],
   },
 ];
+
+export const INSTITUTIONAL_NAV_GROUP: NavigationGroup = {
+  id: 'institutional',
+  labelKey: 'nav.groupConnect',
+  labelOverride: 'Educator & Institution',
+  items: [
+    {href: '/teacher', labelKey: 'nav.teacher', labelOverride: 'Teacher Console', icon: 'cap'},
+    {href: '/school-admin', labelKey: 'nav.teacher', labelOverride: 'School Admin', icon: 'layers'},
+    {href: '/admin', labelKey: 'nav.accountAccess', labelOverride: 'Platform Admin', icon: 'sliders'},
+  ],
+};
 
 export function routeIsActive(path: string, href: string) {
   return href === '/' ? path === href : path === href || path.startsWith(`${href}/`);

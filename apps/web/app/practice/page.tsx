@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { PRACTICE_BANK, getAllPracticeQuestions, type DifficultyTier, type PracticeQuestion } from '../../lib/practiceBank';
 import { addFlashcardToDeck, logStudyActivity, recordPracticeResult } from '../../lib/masteryStore';
+import LearningContextBar from '../../components/LearningContextBar';
 
 export default function PracticePage() {
   const [quizNotice, setQuizNotice] = useState('');
@@ -182,6 +183,7 @@ export default function PracticePage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 1080, margin: '0 auto' }}>
+      <LearningContextBar currentModule="practice" />
       {/* Top Control Deck */}
       <section className="card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>

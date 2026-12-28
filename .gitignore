@@ -93,3 +93,12 @@ Thumbs.db
 *.tsbuildinfo
 .lyceum_store.json
 **/.lyceum_store.json
+
+# Local screenshots and generated audit snapshots
+/cockpit_desktop.png
+/cockpit_mobile.png
+/home_loaded.png
+/home_shot.png
+/universe_desktop.png
+/MASTER_LIVE_AUDIT_REPORT.json
+/SOURCE_SHA256_MANIFEST.txt

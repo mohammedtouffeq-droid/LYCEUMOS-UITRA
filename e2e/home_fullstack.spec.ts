@@ -27,7 +27,7 @@ test.describe('Lyceum OS Full Interactive Journey (Unmocked Next.js Runtime)', (
     await expect(page.locator('body')).toContainText(/Binary Search|Two Sum|Prime|Quest|Test/i);
   });
 
-  test('3. AI Tutor 2.0 & Feynman Teach-Back evaluate explanations cleanly via live API', async ({ page }) => {
+  test('3. AI Tutor 2.0 & Feynman Teach-Back review explanation structure via the offline API', async ({ page }) => {
     await page.goto('/tutor', { waitUntil: 'domcontentloaded' });
 
     const input = page.locator('input[placeholder*="Ask"]').first();
@@ -51,9 +51,13 @@ test.describe('Lyceum OS Full Interactive Journey (Unmocked Next.js Runtime)', (
       'Newton second law states that net force equals mass times acceleration, F = m * a, and kinetic friction opposes relative sliding motion proportional to normal force.'
     );
     const evalBtn = page.getByRole('button', { name: /Evaluate|Grade|Analyze/i }).first();
+    const response = page.waitForResponse(r => r.url().endsWith('/api/tutor/feynman') && r.request().method() === 'POST');
     await evalBtn.click();
-
-    await expect(page.locator('body')).toContainText(/\/100|Score|Strength|Synthesis|Verdict/i, {
+    const review = await response;
+    expect(review.ok()).toBeTruthy();
+    expect(review.request().postDataJSON().offlineOnly).toBe(true);
+    expect(Array.isArray((await review.json()).gaps)).toBe(true);
+    await expect(page.getByRole('status').filter({hasText: 'Structure review'})).toContainText(/Structure review/i, {
       timeout: 15000,
     });
   });
