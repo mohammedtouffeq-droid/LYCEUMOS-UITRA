@@ -266,6 +266,8 @@ def health_ready():
 
 # ---------------- Routers ----------------
 # [V1]  auth, courses, quiz
+from routers import school as school_router
+app.include_router(school_router.router)
 app.include_router(auth_router.router, tags=["auth"])
 app.include_router(identity_auth.router, tags=["social-auth", "otp"])
 app.include_router(identity.router, tags=["identity"])

@@ -542,6 +542,7 @@ export default function PrivateClassroomDemoPage() {
         >
           <h1 style={{ margin: 0, fontSize: '20px' }}>Private Study Group Demo Disabled</h1>
           <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-secondary)' }}>{demoDisabledMsg}</p>
+          <Link href="/school">Sign in to your school workspace</Link>
         </section>
       )}
 

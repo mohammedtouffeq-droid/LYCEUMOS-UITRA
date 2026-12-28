@@ -32,6 +32,7 @@ from .core import engine, metadata, DATABASE_URL, _default_sqlite_path, DB_BACKE
 
 from .schema_core import *
 from .schema_platform import *
+from . import school
 from .global_services import *
 from .lms_core import *
 from .gamification import *

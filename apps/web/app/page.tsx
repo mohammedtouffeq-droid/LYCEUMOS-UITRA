@@ -321,6 +321,7 @@ export default function PersonalizedHomePage() {
           <Link href="/learn/matrices" data-testid="home-start-matrices" style={primaryBtnStyle}>
             {matricesPercent > 0 ? 'Resume Matrices Journey' : 'Start Matrices Journey'}
           </Link>
+          <Link href="/school" style={secondaryBtnStyle}>My school</Link>
           <Link href="/classroom" data-testid="home-open-classroom-demo" style={secondaryBtnStyle}>
             Teacher &amp; Class Demo
           </Link>

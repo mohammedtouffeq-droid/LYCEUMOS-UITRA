@@ -311,6 +311,9 @@ function ShellContent({children}: {children: ReactNode}) {
 }
 
 export default function Shell({children}: {children: ReactNode}) {
+  // The school route has its own session. Keep guest identity, chat and navigation separate.
+  const path = usePathname();
+  if (path === '/school') return <main id="main-content">{children}</main>;
   return (
     <ShellProvider>
       <ShellContent>{children}</ShellContent>
