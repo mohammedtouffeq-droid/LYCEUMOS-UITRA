@@ -59,6 +59,11 @@ try {
   const assign={action:'publish_activity'}
   await post(instructor,assign,403)
   process.env.LYCEUM_LOCAL_DEMO_MODE='true'
+  for(const key of ['VERCEL','RENDER_SERVICE_ID']){
+    process.env[key]='fixture'
+    await post(instructor,assign,403)
+    delete process.env[key]
+  }
   await post(learners[0],assign,403)
   await post(instructor,assign)
   const stage={action:'submit_stage',stageId:'guided_practice',answer:'Unsure',submissionId:'guided1'}
@@ -81,6 +86,75 @@ try {
   await post(learners[0],follow,409)
   const {teacherReport:r}=await post(instructor,assign)
   assert.deepEqual([r.assigned,r.started,r.missing,r.independentCorrect,r.independentSubmitted,r.followup48hAttempted],[3,2,1,1,2,1])
+  // The first result is immutable. Every cycle rechecks all item variants,
+  // submits one response, inspects the report and verifies retry idempotency.
+  const {gradeTransfer, classEvidence} = await import('../apps/web/lib/transferReview.ts')
+  const {transferBank} = await import('../apps/web/lib/matrixTransferBank.ts')
+  const seen = new Set()
+  let state = await post(learners[0], stage)
+  assert.equal(state.transfer.count,0)
+  await post(learners[0], {action:'request_hint',stageId:'independent_exit'},400)
+  await post(learners[2], {action:'submit_transfer',item:0},409)
+  await post(instructor, {action:'submit_transfer',item:0},403)
+  await post(learners[2], {...exit,resultAnswer:'unscored'},400)
+  await post(learners[0], {action:'submit_transfer',item:state.transfer.next.item,first:'',second:1,sum:2,size:'1x1'},400)
+  const types=['sign','addition','shape','products','correct']
+  for(let round=0;round<80;round++){
+    const {item,prompt} = state.transfer.next
+    assert(!seen.has(item))
+    seen.add(item)
+    const [a,b,c,d]=transferBank[item]
+    const first=a*c,second=b*d,sum=first+second
+    assert.equal(prompt,`[ ${a}, ${b} ] × [ ${c}, ${d} ]ᵀ`)
+    assert.deepEqual(Object.keys(state.transfer.next).sort(),['item','prompt'])
+    const normal={first,second,sum,size:'1x1'}
+    const input={
+      sign:{...normal,first:-first},
+      addition:{...normal,sum:sum+1},
+      shape:{...normal,size:'2x2'},
+      products:{...normal,second:0},
+      correct:normal,
+    }
+    for(const [label,answer] of Object.entries(input))assert.equal(gradeTransfer(item,answer,'today').result,label)
+    const kind=types[round%5]
+    const payload={action:'submit_transfer',item,...input[kind],submissionId:'transfer-'+round}
+    state=await post(learners[0],payload)
+    assert.equal(state.myProgress.independentExit.resultAnswer,'7')
+    assert.equal(state.transfer.count,round+1)
+    assert.equal(state.transfer.last.result,kind)
+    const duplicate=await post(learners[0],payload)
+    assert(duplicate.duplicateIgnored)
+    assert.equal(duplicate.transfer.count,round+1)
+    await post(learners[0],{...payload,submissionId:'stale-'+round},409)
+    const {teacherReport:{transfer:t}}=await post(instructor,assign)
+    assert.equal(t.tried,1)
+    assert.equal(t.firstCorrect,0)
+    assert.equal(t.recovered,Number(kind==='correct'))
+    assert.equal(t.latestCorrect+t.sign+t.addition+t.products+t.shape,1)
+    assert.equal(t.held,1)
+    assert.equal(t.due,1)
+  }
+  assert.equal(state.transfer.next,null)
+  assert.equal(seen.size,80)
+  // Every completed pair is counted once. A teacher-review response
+  // and an absent learner do not enter the denominator.
+  const pairs=[true,false].flatMap(correct=>[true,false].map(later=>({
+    independentExit:{correct},followup48h:{correct:later}
+  })))
+  const stats=classEvidence([...pairs,{independentExit:null},{independentExit:{correct:true},followup48h:{review:true}}])
+  for(const k of ['held','slipped','improved','revisit','pending'])assert.equal(stats[k],1)
+  const before=clock()
+  const timed=[{independentExit:{submittedAt:new Date(before).toISOString()}}]
+  assert.equal(classEvidence(timed,before+172799999).scheduled,1)
+  assert.equal(classEvidence(timed,before+172800000).due,1)
+  // Sending a previously used token as a different learner is independent.
+  const second=await post(learners[1],stage)
+  assert.equal(second.stageFeedback.review,true)
+  await post(instructor,{action:'reset_demo'})
+  const reset=await post(instructor,assign)
+  assert.equal(reset.teacherReport.transfer.tried,0)
+  console.log('80 transfer rounds passed with 400 grading variants, duplicate and stale sends, paired outcomes and reset.')
+
   console.log(tests.length+' grading cases, tutor regression and isolated classroom workflow passed')
 } finally { Date.now=clock; rmSync(dir,{recursive:true,force:true}) }
 

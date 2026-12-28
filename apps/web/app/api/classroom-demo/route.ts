@@ -11,6 +11,7 @@
  * - Live class totals & anonymized 1-page report computed strictly from genuine demo actions
  */
 
+import { classEvidence, nextTransfer, gradeTransfer, describeAttempt, followupDelay, type Attempt } from '../../../lib/transferReview';
 import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import os from 'os';
@@ -72,6 +73,7 @@ interface LearnerRecord {
   assistanceRequests: HintRequestRecord[];
   independentExit: ExitAttemptRecord | null;
   followup48h: StageSubmissionRecord | null;
+  transfers?: Attempt[];
   pendingReview: boolean;
   reviewedAt: string | null;
   reviewedBy: string | null;
@@ -256,19 +258,26 @@ function buildTeacherReport(state: SectionClassroomState, roster: DemoSectionRos
     if (l.followup48h) followup48hAttempted += 1;
   });
 
+  const transfer = classEvidence(learnerList);
   const missing = state.published ? Math.max(0, assigned - started) : 0;
 
   let suggestedReteach = 'Publish the activity and wait for learner attempts before selecting a reteach step.';
   if (state.published) {
-    if (confirmedSignErrors > 0) {
+    if (transfer.slipped + transfer.revisit > 0) {
+      suggestedReteach = 'Revisit signed multiplication with the learners who missed the delayed check. Ask for both products before naming a cause.';
+    } else if (transfer.due > 0) {
+      suggestedReteach = 'Collect the due follow-ups before deciding who needs more review.';
+    } else if (transfer.tried > 0 && transfer.latestCorrect === transfer.tried && !ambiguousExitChecks && !confirmedSignErrors) {
+      suggestedReteach = 'The latest fresh attempts are correct. Ask for one explanation and check again after a delay.';
+    } else if (confirmedSignErrors > 0) {
       suggestedReteach = MATRICES_CLASSROOM_ACTIVITY.reteachRuleConfirmedSignError;
     } else if (ambiguousExitChecks > 0) {
       suggestedReteach = MATRICES_CLASSROOM_ACTIVITY.reteachRuleAmbiguous23;
     } else if (started === 0) {
-      suggestedReteach = 'No learner has started yet. Confirm learners can open the assignment in Section A.';
+      suggestedReteach = 'No learner has started yet. Confirm learners can open this assignment.';
     } else if (independentSubmitted > 0 && independentCorrect === independentSubmitted) {
       suggestedReteach =
-        'All submitted exits are independent and correct. Schedule the 48-hour follow-up item and follow up with missing learners.';
+        'All submitted exits were correct without in-app exit hints. Schedule the 48-hour follow-up item and follow up with missing learners.';
     } else {
       suggestedReteach = 'Review row-by-column product order and output dimensions (m×n by n×p → m×p) with struggling learners.';
     }
@@ -318,6 +327,7 @@ function buildTeacherReport(state: SectionClassroomState, roster: DemoSectionRos
     confirmedSignErrors,
     ambiguousExitChecks,
     followup48hAttempted,
+    transfer,
     suggestedReteach,
     reteachEvidence,
     anonymizedRows,
@@ -325,6 +335,9 @@ function buildTeacherReport(state: SectionClassroomState, roster: DemoSectionRos
 }
 
 function serializeForActor(state: SectionClassroomState, roster: DemoSectionRoster, actor: DemoPersona) {
+  const record = state.learners[actor.actorId];
+  const history = record?.transfers ?? [];
+  const latest = history.at(-1);
   const isTeacher = actor.role === 'teacher';
   // NEVER send teacherKey to learners!
   const activity = {
@@ -360,7 +373,12 @@ function serializeForActor(state: SectionClassroomState, roster: DemoSectionRost
     publishedAt: state.publishedAt,
     publishedBy: state.publishedBy,
     activity,
-    myProgress: !isTeacher ? state.learners[actor.actorId] || null : null,
+    myProgress: !isTeacher && record ? { ...record, transfers: undefined } : null,
+    transfer: !isTeacher && record && record.independentExit && record.independentExit.signErrorStatus !== 'ambiguous_needs_first_product' ? {
+      count: history.length,
+      next: nextTransfer(record, roster.learners.findIndex(l => l.actorId === actor.actorId)),
+      last: latest ? describeAttempt(latest) : null
+    } : null,
     teacherReport: isTeacher ? buildTeacherReport(state, roster) : null,
     teacherRosterProgress: isTeacher ? Object.values(state.learners) : null,
   };
@@ -397,7 +415,8 @@ export async function POST(req: NextRequest) {
 
   const { actor, roster } = authRes;
   const action = String(body?.action || '');
-  const submissionId = body?.submissionId ? String(body.submissionId).trim() : '';
+  const token = String(body?.submissionId ?? '').trim();
+  const submissionId = token ? JSON.stringify([actor.actorId, action, token]) : '';
   const store = readStore();
   const state = getOrCreateSectionState(store, roster);
   const now = new Date().toISOString();
@@ -467,9 +486,26 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Learner enrollment record missing.' }, { status: 403 });
   }
 
+  if (action === 'submit_transfer') {
+    const next = nextTransfer(learner, roster.learners.findIndex(l => l.actorId === actor.actorId));
+    if (!next || body.item !== next.item) {
+      return NextResponse.json({ error: 'Refresh the classroom to get your current problem.' }, { status: 409 });
+    }
+    const attempt = gradeTransfer(next.item, body, now);
+    if (!attempt) return NextResponse.json({ error: 'Enter signed integers and the output dimensions.' }, { status: 400 });
+    (learner.transfers ??= []).push(attempt);
+    learner.pendingReview = true;
+    if (submissionId) state.processedSubmissionIds.push(submissionId);
+    writeStore(store);
+    return NextResponse.json(serializeForActor(state, roster, actor));
+  }
+
   // 4. Request hint (English or Roman Hindi — NEVER reveals final answer!)
   if (action === 'request_hint') {
     const stageId = (body?.stageId || 'guided_practice') as ClassroomStageId;
+    if (stageId !== 'guided_practice') {
+      return NextResponse.json({ error: 'Hints are only available in guided practice.' }, { status: 400 });
+    }
     const language: 'English' | 'Roman Hindi' = body?.language === 'Roman Hindi' ? 'Roman Hindi' : 'English';
     const stageSpec = MATRICES_CLASSROOM_ACTIVITY.stages.find(s => s.id === stageId);
     const hintText =
@@ -502,7 +538,7 @@ export async function POST(req: NextRequest) {
 
     if (stageId === 'followup_48h') {
       const since = Date.parse(learner.independentExit?.submittedAt ?? '');
-      if (!Number.isFinite(since) || Date.now() - since < 48 * 3600_000) {
+      if (!Number.isFinite(since) || Date.now() - since < followupDelay) {
         return NextResponse.json({ error: 'Review opens 48 hours after the independent exit.' }, { status: 409 });
       }
       if (learner.followup48h) {
@@ -547,11 +583,12 @@ export async function POST(req: NextRequest) {
     }
     const resultAnswer = String(body?.resultAnswer || '').trim();
     const dimensionsAnswer = String(body?.dimensionsAnswer || '').trim();
-    const firstProductFollowUp = body?.firstProductFollowUp ? String(body.firstProductFollowUp).trim() : undefined;
+    // Ask the learner for a first product only after recording the exit.
+    const firstProductFollowUp = undefined;
 
-    if (!resultAnswer || !dimensionsAnswer) {
+    if (!/^[+−-]?\d{1,4}$/.test(resultAnswer) || !/^[1-9]\d?\s*(?:by|x|×|\*)\s*[1-9]\d?$/i.test(dimensionsAnswer)) {
       return NextResponse.json(
-        { error: 'Please enter both the numeric result and output dimensions.' },
+        { error: 'Enter a signed whole number and dimensions in rows × columns format.' },
         { status: 400 }
       );
     }
@@ -585,7 +622,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'No first-product clarification is pending.' }, { status: 409 });
     }
     const firstProduct = String(body?.firstProductFollowUp || '').trim();
-    if (!firstProduct) {
+    if (!/^[+−-]?\d{1,4}$/.test(firstProduct)) {
       return NextResponse.json({ error: 'Enter your value for the first product (−2 × 4).' }, { status: 400 });
     }
     const evalExit = evaluateIndependentExit(

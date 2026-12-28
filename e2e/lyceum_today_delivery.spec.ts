@@ -106,6 +106,18 @@ test.describe('Lyceum Today Delivery — Integrated Classroom Demo, Security, St
     await pageA.getByTestId('exit-dims-input').fill('1x1');
     await pageA.getByTestId('exit-submit-btn').click();
     await expect(pageA.getByTestId('exit-status-badge')).toHaveText('Verified Correct');
+    const transfer = pageA.getByTestId('transfer-practice');
+    await expect(transfer).toBeVisible();
+    await expect(transfer.getByTestId('transfer-feedback')).toHaveCount(0);
+    const prompt = await transfer.getByTestId('transfer-prompt').innerText();
+    const [a,b,c,d] = prompt.match(/-?\d+/g)!.map(Number);
+    await transfer.getByLabel('First product').fill(String(a*c));
+    await transfer.getByLabel('Second product').fill(String(b*d));
+    await transfer.getByLabel('Total').fill(String(a*c+b*d));
+    await transfer.getByLabel('Output size').fill('1x1');
+    await transfer.getByRole('button',{name:'Check my work'}).click();
+    await expect(transfer.getByTestId('transfer-feedback')).toContainText('Correct on this item');
+    await expect(transfer.getByTestId('transfer-prompt')).not.toHaveText(prompt);
     await shot(pageA, 'today-learner-desktop.png', true);
 
     // Context B: Learner B (Meera Nair)
@@ -147,6 +159,8 @@ test.describe('Lyceum Today Delivery — Integrated Classroom Demo, Security, St
     await expect(pageT.getByTestId('report-assigned')).toHaveText('3');
     await expect(pageT.getByTestId('report-started')).toHaveText('2');
     await expect(pageT.getByTestId('report-missing')).toHaveText('1');
+    await expect(pageT.getByTestId('transfer-report')).toContainText('Correct on first try · 1 of 1');
+    await expect(pageT.getByTestId('transfer-report')).toContainText('0 scored pairs');
     await expect(pageT.getByTestId('report-assisted')).toHaveText('1');
     await expect(pageT.getByTestId('report-independent')).toHaveText('1 of 2');
     await expect(pageT.getByTestId('report-reteach-card')).toContainText('predict the sign');
@@ -155,6 +169,7 @@ test.describe('Lyceum Today Delivery — Integrated Classroom Demo, Security, St
     await pageT.getByTestId('toggle-anonymized-print-btn').click();
     const printReport = pageT.getByTestId('anonymized-print-report');
     await expect(printReport).toBeVisible();
+    await expect(pageT.getByTestId('print-transfer-summary')).toContainText('1 tried');
     await expect(printReport).toContainText('Learner 1');
     await expect(printReport).toContainText('1 of 2');
     await expect(printReport).not.toContainText('Aarav Reddy');

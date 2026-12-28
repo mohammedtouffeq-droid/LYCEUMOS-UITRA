@@ -738,7 +738,7 @@ export default function PersonalAiTutorPage() {
             ))}
           </div>
 
-          <div data-testid="tutor-messages" style={{ display: 'grid', gap: '10px', maxHeight: '520px', overflowY: 'auto', paddingRight: '4px' }}>
+          <div data-testid="tutor-messages" style={{ display: 'grid', gap: '10px', height: 'clamp(260px, 46vh, 520px)', alignContent: 'start', overflowY: 'auto', paddingRight: '4px' }}>
             {activeThread?.messages.map(msg => {
               const checkRes = answerResults[msg.id];
               return (

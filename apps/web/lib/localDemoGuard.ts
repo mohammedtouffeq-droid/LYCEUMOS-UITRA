@@ -15,6 +15,7 @@ export const LOCAL_DEMO_STORAGE_DISCLAIMER =
   'Temporary local demo store (persists across normal page reloads on this host, resets on host replacement or demo reset; not production authentication).';
 
 export function isLocalDemoModeEnabled(): boolean {
+  if (process.env.VERCEL || process.env.RENDER_SERVICE_ID) return false;
   return process.env.LYCEUM_LOCAL_DEMO_MODE === 'true';
 }
 

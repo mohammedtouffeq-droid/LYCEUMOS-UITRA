@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { TransferPractice, TransferReport } from '../../components/TransferReview';
+import type { TransferView, classEvidence } from '../../lib/transferReview';
 import {
   DEMO_SECTIONS,
   type ClassroomStageId,
@@ -47,7 +49,9 @@ interface ClassroomApiState {
     stages: ApiActivityStage[];
   };
   myProgress: any | null;
+  transfer: TransferView | null;
   teacherReport: {
+    transfer: ReturnType<typeof classEvidence>;
     assigned: number;
     started: number;
     missing: number;
@@ -78,6 +82,9 @@ function makeSubId(prefix: string): string {
 }
 
 export default function PrivateClassroomDemoPage() {
+  const [, setReviewClock] = useState(0);
+  const currentActor = useRef<string | null>(null);
+  const readVersion = useRef(0);
   const [selectedSectionIdx, setSelectedSectionIdx] = useState<number>(0);
   const [activePersona, setActivePersona] = useState<DemoPersona | null>(null);
   const [state, setState] = useState<ClassroomApiState | null>(null);
@@ -108,6 +115,14 @@ export default function PrivateClassroomDemoPage() {
   const [replyInputs, setReplyInputs] = useState<Record<string, string>>({});
   const [aiDoubtHint, setAiDoubtHint] = useState<Record<string, string>>({});
 
+  const reviewStart = state?.myProgress?.independentExit?.submittedAt;
+  useEffect(() => {
+    if (!reviewStart) return;
+    const due = Date.parse(reviewStart) + 48 * 3600_000;
+    const timer = window.setTimeout(() => setReviewClock(Date.now()), Math.max(0, due - Date.now() + 25));
+    return () => window.clearTimeout(timer);
+  }, [reviewStart]);
+
   const currentSection = DEMO_SECTIONS[selectedSectionIdx] || DEMO_SECTIONS[0];
   const allSectionPersonas = useMemo(
     () => [currentSection.instructor, ...currentSection.learners],
@@ -128,6 +143,8 @@ export default function PrivateClassroomDemoPage() {
 
   const refreshAll = useCallback(
     async (persona: DemoPersona) => {
+      if (persona.actorId !== currentActor.current) return;
+      const version = ++readVersion.current;
       setLoading(true);
       setErrorMsg('');
       setDemoDisabledMsg('');
@@ -139,6 +156,7 @@ export default function PrivateClassroomDemoPage() {
         ]);
 
         const clsData = await clsRes.json();
+        if (version !== readVersion.current) return;
         if (clsRes.status === 403 && clsData?.code === 'LOCAL_DEMO_DISABLED') {
           setDemoDisabledMsg(clsData.error || 'Local demo API is disabled.');
           setState(null);
@@ -153,12 +171,13 @@ export default function PrivateClassroomDemoPage() {
 
         if (dbtRes.ok) {
           const dbtData = await dbtRes.json();
+          if (version !== readVersion.current) return;
           setDoubts(Array.isArray(dbtData?.doubts) ? dbtData.doubts : []);
         }
       } catch {
-        setErrorMsg('Unable to connect to local classroom demo API.');
+        if (version === readVersion.current) setErrorMsg('Unable to connect to local classroom demo API.');
       } finally {
-        setLoading(false);
+        if (version === readVersion.current) setLoading(false);
       }
     },
     [buildHeaders]
@@ -174,7 +193,11 @@ export default function PrivateClassroomDemoPage() {
         );
         if (secIdx >= 0) {
           setSelectedSectionIdx(secIdx);
-          setActivePersona(parsed);
+          const group = DEMO_SECTIONS[secIdx];
+          const member = [group.instructor,...group.learners].find(entry => entry.actorId === parsed.actorId);
+          if (!member) return;
+          currentActor.current = member.actorId;
+          setActivePersona(member);
           return;
         }
       }
@@ -192,6 +215,12 @@ export default function PrivateClassroomDemoPage() {
   }, [activePersona, refreshAll]);
 
   function selectPersona(p: DemoPersona) {
+    currentActor.current = p.actorId;
+    readVersion.current++;
+    setTeacherTab('activity');
+    setShowAnonymizedPrintPreview(false);
+    setDoubtTitle('Matrices: Why does the second product reduce the total?');
+    setDoubtDesc('In [3, -2] multiplied by [4, 5]^T, why does (-2)(5) subtract from 12 instead of adding?');
     setState(null);
     setDoubts([]);
     setStageInputs({});
@@ -212,6 +241,9 @@ export default function PrivateClassroomDemoPage() {
   }
 
   function signOutDemoPersona() {
+    currentActor.current = null;
+    readVersion.current++;
+    setLoading(false);
     setActivePersona(null);
     setState(null);
     setDoubts([]);
@@ -224,24 +256,31 @@ export default function PrivateClassroomDemoPage() {
     if (!activePersona) return null;
     setErrorMsg('');
     setNoticeMsg('');
-    const res = await fetch('/api/classroom-demo', {
-      method: 'POST',
-      headers: buildHeaders(activePersona),
-      body: JSON.stringify(payload),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setErrorMsg(data?.error || 'Action failed.');
+    const actorId = activePersona.actorId;
+    try {
+      const res = await fetch('/api/classroom-demo', {
+        method: 'POST',
+        headers: buildHeaders(activePersona),
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (actorId !== currentActor.current) return null;
+      if (!res.ok) {
+        setErrorMsg(data?.error || 'Action failed.');
+        return null;
+      }
+      setState(data);
+      if (successMsg) setNoticeMsg(successMsg);
+      await refreshAll(activePersona);
+      return actorId === currentActor.current ? data : null;
+    } catch {
+      if (actorId === currentActor.current) setErrorMsg('Could not confirm submission. Refresh before retrying.');
       return null;
     }
-    setState(data);
-    if (successMsg) setNoticeMsg(successMsg);
-    await refreshAll(activePersona);
-    return data;
   }
 
   async function handlePublishActivity() {
-    await postClassroom({ action: 'publish_activity' }, 'Activity published once to Section A (3 learners assigned).');
+    await postClassroom({ action: 'publish_activity' }, 'Activity published for the selected section.');
   }
 
   async function handleResetDemo() {
@@ -804,6 +843,7 @@ export default function PrivateClassroomDemoPage() {
                   )}
                 </div>
 
+                {state.teacherReport.transfer && <TransferReport data={state.teacherReport.transfer} />}
                 {/* Teacher Roster Breakdown (with review button) */}
                 {state.teacherRosterProgress && (
                   <div style={{ overflowX: 'auto' }}>
@@ -895,6 +935,10 @@ export default function PrivateClassroomDemoPage() {
                 </div>
 
                 <div style={{ padding: '10px', border: '1px solid #d1d5db', borderRadius: '8px', fontSize: '13px' }}>
+                  <div data-testid="print-transfer-summary" style={{marginBottom:6}}>
+                    Fresh practice · {state.teacherReport.transfer.tried} tried · {state.teacherReport.transfer.recovered} first missed, latest correct.
+                    {' '}48-hour checks · {state.teacherReport.transfer.held} both correct · {state.teacherReport.transfer.improved} later correct only · {state.teacherReport.transfer.slipped} exit correct only · {state.teacherReport.transfer.revisit} both missed · {state.teacherReport.transfer.due} due.
+                  </div>
                   <strong>Suggested 5-Minute Reteach:</strong> {state.teacherReport.suggestedReteach}
                   {state.teacherReport.reteachEvidence.length > 0 && (
                     <ul style={{ margin: '4px 0 0', paddingLeft: '18px' }}>
@@ -1189,6 +1233,10 @@ export default function PrivateClassroomDemoPage() {
                       );
                     })()}
 
+                    {state.transfer && <TransferPractice key={state.actor.actorId} view={state.transfer}
+                      send={async values => Boolean(await postClassroom({
+                        action: 'submit_transfer', ...values, submissionId: makeSubId('transfer')
+                      }))} />}
                     {/* Stage 6: Optional 48-Hour Follow-Up (Recorded ONLY once attempted) */}
                     {(() => {
                       const st = state.activity.stages.find(s => s.id === 'followup_48h');
@@ -1198,7 +1246,7 @@ export default function PrivateClassroomDemoPage() {
                       const due = exitTime + 48 * 3600_000;
                       if (!saved && (!Number.isFinite(due) || Date.now() < due)) {
                         return <p>{Number.isFinite(due)
-                          ? 'Review opens ' + new Date(due).toLocaleString() + '. Refresh then to begin.'
+                          ? 'Review opens ' + new Date(due).toLocaleString() + '. Keep this page open to begin then.'
                           : 'Review opens 48 hours after the independent exit.'}</p>;
                       }
                       return (

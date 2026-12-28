@@ -44,3 +44,7 @@ To verify fail-closed mode (demo APIs disabled by default), unset `LYCEUM_LOCAL_
    - Open **3. Class Report & Print**: verify counts (**Assigned 3, Started 2, Missing 1, Assisted 1, Independent Exit 1 of 2**) and the 5-minute reteach recommendation (*predict signs before calculating*) with supporting evidence.
    - Click **Preview 1-Page Anonymized Report** / **Print 1-Page Report** to verify zero learner names and zero private conversations appear on the printed page.
    - Use **Reset Section Demo** to reset ONLY Section A demo data cleanly.
+
+## Check independent practice
+
+After the first exit, try a new row and column. The original exit stays on the report. See [practice design and tests](docs/TRANSFER_REVIEW.md) for the 80-item bank and the 48-hour comparison.
