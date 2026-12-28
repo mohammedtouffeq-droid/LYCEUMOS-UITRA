@@ -18,12 +18,19 @@ from database import core
 from database.schema_core import users
 from database.schema_platform import institutions, institution_memberships as members
 from database.school import (
+    email_otp_codes,
     institution_invites,
     learning_sync,
     onboarding_requests,
+    privacy_audit_log,
+    questions as school_questions,
     recovery_tokens,
+    roster as school_roster,
+    sections as school_sections,
+    work as school_work,
 )
 from deps import get_current_user
+from services import email_delivery
 
 router = APIRouter(prefix="/api/school", tags=["school-sync-onboarding-recovery"])
 Identity = Annotated[dict, Depends(get_current_user)]
@@ -197,6 +204,7 @@ class InviteCreateInput(BaseModel):
     role: str = Field(pattern="^(teacher|student)$")
     max_uses: StrictInt = Field(default=30, ge=1, le=500)
     expires_hours: StrictInt = Field(default=168, ge=1, le=720)
+    recipient_email: str | None = Field(default=None, max_length=254)
 
 
 class InviteRedeemInput(BaseModel):
@@ -338,7 +346,24 @@ def create_institution_invite(iid: int, body: InviteCreateInput, response: Respo
                 created_at=now,
             )
         )
-    return {"code": code, "institution_id": iid, "role": body.role, "max_uses": body.max_uses, "expires_at": expires}
+    email_sent = False
+    if body.recipient_email:
+        res = email_delivery.send_email(
+            body.recipient_email,
+            "Your Lyceum Institution Invite Code",
+            f"You have been invited to join a Lyceum institution as a {body.role}.\n\n"
+            f"Invite code: {code}\nExpires: {expires}\n\n"
+            "Sign in at /school and redeem this code under Institutional onboarding & invite codes.",
+        )
+        email_sent = bool(res.get("delivered"))
+    return {
+        "code": code,
+        "institution_id": iid,
+        "role": body.role,
+        "max_uses": body.max_uses,
+        "expires_at": expires,
+        "email_sent": email_sent,
+    }
 
 
 @router.post("/onboarding/redeem")
@@ -415,6 +440,13 @@ def request_account_recovery(body: RecoveryRequestInput, response: Response):
             )
             if _recovery_delivery_hook is not None:
                 _recovery_delivery_hook(u["user_id"], email_norm, raw_token)
+            email_delivery.send_email(
+                email_norm,
+                "Lyceum Password Recovery Token",
+                f"A password recovery request was received for your Lyceum account ({u['user_id']}).\n\n"
+                f"Recovery token (valid 15 minutes, single-use): {raw_token}\n\n"
+                "Open /school -> Account recovery to set a new password. If you did not request this, ignore this email.",
+            )
 
     # Always return generic response — never reveal account existence or raw token!
     return {
@@ -450,3 +482,161 @@ def confirm_account_recovery(body: RecoveryConfirmInput, response: Response):
             .values(used_at=now.isoformat())
         )
     return {"recovered": True, "message": "Password updated cleanly. Please sign in with your new password."}
+
+
+# ==================== 4. EMAIL STATUS & GDPR / DPDP PRIVACY COMPLIANCE ====================
+
+@router.get("/email-status")
+def email_provider_status(response: Response, user: Identity):
+    _ensure_postgres_in_prod(response)
+    return email_delivery.get_email_delivery_status()
+
+
+@router.get("/privacy/export")
+def export_my_personal_data(response: Response, user: Identity):
+    """GDPR / DPDP data portability export across account, cloud learning sync, school records, and study rooms."""
+    _ensure_postgres_in_prod(response)
+    uid = user["user_id"]
+    now = _now_iso()
+
+    with core.engine.begin() as db:
+        acct = db.execute(
+            select(users.c.user_id, users.c.name, users.c.email, users.c.email_verified, users.c.role, users.c.created_at)
+            .where(users.c.user_id == uid)
+        ).mappings().first()
+        if not acct:
+            raise HTTPException(404, "Account not found.")
+
+        sync_row = db.execute(select(learning_sync).where(learning_sync.c.user_id == uid)).mappings().first()
+        sync_payload = {}
+        if sync_row:
+            try:
+                sync_payload = json.loads(sync_row["payload_json"])
+            except Exception:
+                sync_payload = {}
+
+        mem_rows = [dict(r) for r in db.execute(select(members).where(members.c.user_id == uid)).mappings().all()]
+        roster_rows = [dict(r) for r in db.execute(select(school_roster).where(school_roster.c.student == uid)).mappings().all()]
+        work_rows = [dict(r) for r in db.execute(select(school_work).where(school_work.c.student == uid)).mappings().all()]
+        q_rows = [dict(r) for r in db.execute(select(school_questions).where(school_questions.c.student == uid)).mappings().all()]
+        onb_rows = [dict(r) for r in db.execute(select(onboarding_requests).where(onboarding_requests.c.requester_user_id == uid)).mappings().all()]
+
+        study_rooms_joined: list[dict] = []
+        sr_members = core.metadata.tables.get("study_room_members")
+        if sr_members is not None:
+            study_rooms_joined = [dict(r) for r in db.execute(select(sr_members).where(sr_members.c.user_id == uid)).mappings().all()]
+
+        db.execute(
+            insert(privacy_audit_log).values(
+                actor_hash=_sha256(uid),
+                action="data_export",
+                details_json=json.dumps({"tables_exported": 7}),
+                created_at=now,
+            )
+        )
+
+    return {
+        "schema_version": "lyceum-privacy-export-v1",
+        "exported_at": now,
+        "account": dict(acct),
+        "cloud_learning_sync": {
+            "version": int(sync_row["version"]) if sync_row else 0,
+            "updated_at": sync_row["updated_at"] if sync_row else None,
+            "payload": sync_payload,
+        },
+        "institution_memberships": mem_rows,
+        "school_enrollments": roster_rows,
+        "school_work": work_rows,
+        "school_questions": q_rows,
+        "onboarding_requests": onb_rows,
+        "study_room_memberships": study_rooms_joined,
+    }
+
+
+class DeleteAccountInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    confirm_phrase: str = Field(min_length=5, max_length=64)
+    password: str | None = Field(default=None, max_length=128)
+
+
+@router.post("/privacy/delete-account")
+def delete_my_account(body: DeleteAccountInput, request: Request, response: Response, user: Identity):
+    """GDPR / DPDP right-to-erasure across all user-owned tables, including cloud sync and school records."""
+    _ensure_postgres_in_prod(response)
+    uid = user["user_id"]
+    if body.confirm_phrase.strip() != "DELETE MY ACCOUNT":
+        raise HTTPException(400, "Type exact confirmation phrase: DELETE MY ACCOUNT")
+
+    now = _now_iso()
+    actor_hash = _sha256(uid)
+
+    with core.engine.begin() as db:
+        acct = db.execute(
+            select(users.c.user_id, users.c.email, users.c.password_hash, users.c.salt)
+            .where(users.c.user_id == uid)
+        ).mappings().first()
+        if not acct:
+            raise HTTPException(404, "Account not found.")
+
+        if body.password is not None and body.password != "":
+            if not auth.verify_password(body.password, acct["password_hash"], acct["salt"]):
+                raise HTTPException(401, "Current password is incorrect.")
+        elif acct["password_hash"] and not body.password:
+            raise HTTPException(400, "Current password is required to delete this account.")
+
+        # Protect institutional integrity: owners / active section teachers must transfer ownership first
+        owned_inst = db.execute(select(institutions.c.id).where(institutions.c.owner_id == uid).limit(1)).first()
+        if owned_inst:
+            raise HTTPException(409, "Transfer institution ownership before deleting this account.")
+        taught_sec = db.execute(select(school_sections.c.id).where(school_sections.c.teacher == uid).limit(1)).first()
+        if taught_sec:
+            raise HTTPException(409, "Reassign active teaching sections before deleting this account.")
+
+        # Delete OTP codes matching user's email
+        if acct["email"]:
+            db.execute(delete(email_otp_codes).where(email_otp_codes.c.email == acct["email"].lower()))
+
+        # Cascade-safe deletion in reverse FK topological order across all tables referencing users.user_id
+        deleted_tables = 0
+        for tbl in reversed(core.metadata.sorted_tables):
+            if tbl.name in ("users", "privacy_audit_log"):
+                continue
+            user_fk_cols = [
+                col for col in tbl.columns
+                if any(fk.column.table.name == "users" for fk in col.foreign_keys)
+            ]
+            if not user_fk_cols:
+                continue
+            for col in user_fk_cols:
+                if col.nullable:
+                    res = db.execute(update(tbl).where(col == uid).values({col.name: None}))
+                else:
+                    res = db.execute(delete(tbl).where(col == uid))
+                if res.rowcount and res.rowcount > 0:
+                    deleted_tables += 1
+
+        db.execute(delete(users).where(users.c.user_id == uid))
+        db.execute(
+            insert(privacy_audit_log).values(
+                actor_hash=actor_hash,
+                action="account_deleted",
+                details_json=json.dumps({"tables_scrubbed": deleted_tables}),
+                created_at=now,
+            )
+        )
+
+    # Revoke active token & clear cookies
+    token_header = request.headers.get("authorization", "")
+    token = token_header[7:].strip() if token_header.startswith("Bearer ") else request.cookies.get("lyceum_session")
+    if token:
+        try:
+            auth.revoke_token(token)
+        except Exception:
+            pass
+    response.delete_cookie("lyceum_session")
+    return {
+        "deleted": True,
+        "receipt_hash": actor_hash[:16],
+        "tables_scrubbed": deleted_tables,
+        "message": "Your Lyceum account and personal learning records have been permanently erased.",
+    }

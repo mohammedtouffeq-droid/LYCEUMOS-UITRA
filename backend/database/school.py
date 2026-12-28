@@ -85,3 +85,21 @@ recovery_tokens = Table(
     Column("used_at", String),
     Column("created_at", String, nullable=False),
 )
+email_otp_codes = Table(
+    "email_otp_codes", metadata,
+    Column("id", Integer, primary_key=True),
+    Column("email", String(254), nullable=False, index=True),
+    Column("code_hash", String(64), nullable=False),
+    Column("expires_at", String, nullable=False),
+    Column("used_at", String),
+    Column("attempts", Integer, nullable=False, server_default="0"),
+    Column("created_at", String, nullable=False),
+)
+privacy_audit_log = Table(
+    "privacy_audit_log", metadata,
+    Column("id", Integer, primary_key=True),
+    Column("actor_hash", String(64), nullable=False, index=True),
+    Column("action", String(40), nullable=False),
+    Column("details_json", Text, nullable=False),
+    Column("created_at", String, nullable=False),
+)

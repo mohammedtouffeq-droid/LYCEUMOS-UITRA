@@ -10,7 +10,7 @@ test('Great Lyceum pillars E2E: account recovery UI, cloud progress sync round-t
   const guestPage = await ctxGuest.newPage();
   await guestPage.goto('/school');
   await guestPage.locator('summary', { hasText: 'Account recovery' }).click();
-  await guestPage.locator('input[name="email"]').fill('nonexistent.student@example.test');
+  await guestPage.getByLabel('Account email').fill('nonexistent.student@example.test');
   await guestPage.getByRole('button', { name: 'Request recovery token' }).click();
   await expect(guestPage.locator('#main-content').getByRole('status')).toContainText('recovery instructions have been issued');
   await ctxGuest.close();
@@ -84,5 +84,17 @@ test('Great Lyceum pillars E2E: account recovery UI, cloud progress sync round-t
   await kimPage.locator('input[name="code"]').fill(inviteCode);
   await kimPage.getByRole('button', { name: 'Join institution' }).click();
   await expect(kimPage.locator('#main-content').getByRole('status')).toContainText('Institution invite redeemed.');
+
+  // 4. GDPR / DPDP Data Portability Export + Right-to-Erasure (Account Deletion)
+  await kimPage.locator('summary', { hasText: 'Privacy, data export & account deletion' }).click();
+  await kimPage.getByRole('button', { name: 'Export my data (.json)' }).click();
+  await expect(kimPage.locator('#main-content').getByRole('status')).toContainText('Personal data export downloaded (.json).');
+
+  await kimPage.locator('input[name="confirm_phrase"]').fill('DELETE MY ACCOUNT');
+  const deleteForm = kimPage.locator('form', { hasText: 'Permanently delete my account' });
+  await deleteForm.locator('input[name="password"]').fill(PASSWORD);
+  await deleteForm.getByRole('button', { name: 'Permanently delete my account' }).click();
+  await expect(kimPage.locator('#main-content').getByRole('status')).toContainText('permanently erased');
+  await expect(kimPage.getByRole('button', { name: 'Sign in to school' })).toBeVisible();
   await ctxKim.close();
 });

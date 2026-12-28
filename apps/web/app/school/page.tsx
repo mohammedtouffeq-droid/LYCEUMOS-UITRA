@@ -205,6 +205,53 @@ export default function School() {
     }
   }
 
+  async function handleExportMyData() {
+    if (!identity) return;
+    setError('');
+    setNotice('');
+    try {
+      const payload = await request<Record<string, unknown>>('privacy/export', undefined, identity.user);
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const href = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = href;
+      a.download = `lyceum-personal-data-${identity.user}.json`;
+      a.click();
+      URL.revokeObjectURL(href);
+      setNotice('Personal data export downloaded (.json).');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not export personal data.');
+    }
+  }
+
+  async function handleDeleteMyAccount(ev: FormEvent<HTMLFormElement>) {
+    ev.preventDefault();
+    if (!identity) return;
+    const form = ev.currentTarget;
+    const fields: Record<string, string> = {};
+    new FormData(form).forEach((value, key) => { fields[key] = String(value); });
+    setError('');
+    setNotice('');
+    try {
+      const res = await request<{ deleted: boolean; receipt_hash?: string; message?: string }>(
+        'privacy/delete-account',
+        fields,
+        identity.user
+      );
+      form.reset();
+      try { localStorage.clear(); } catch {}
+      broadcast.current?.postMessage('session');
+      clear();
+      setNotice(
+        res.message
+          ? `${res.message} (Receipt: ${res.receipt_hash ?? 'recorded'})`
+          : 'Your account and personal records have been deleted.'
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not delete account.');
+    }
+  }
+
   async function handleCreateInvite(ev: FormEvent<HTMLFormElement>, institutionId: number) {
     ev.preventDefault();
     if (!identity) return;
@@ -247,6 +294,19 @@ export default function School() {
           <label>Password<input type="password" required name="password" autoComplete="current-password" maxLength={128}/></label>
           <button className={css.primary}>Sign in to school</button>
         </form>
+        <details className={css.card}>
+          <summary>Sign in with 6-digit email code (OTP)</summary>
+          <form onSubmit={(ev) => void handlePublicRecovery(ev, 'otp-request', 'If email delivery is active, a 6-digit code was sent to your inbox.')}>
+            <label>Email address<input type="email" name="email" required maxLength={254} placeholder="student@school.edu"/></label>
+            <button>Send 6-digit code</button>
+          </form>
+          <form onSubmit={action('otp-verify', 'Email verified and signed in.')}>
+            <label>Email address<input type="email" name="email" required maxLength={254}/></label>
+            <label>6-digit code<input name="code" required pattern="\d{6}" maxLength={6} placeholder="123456"/></label>
+            <button className={css.primary}>Verify code & sign in</button>
+          </form>
+          <p><Link href="/login?next=/school">Or sign in with Google on the unified login page →</Link></p>
+        </details>
         <details className={css.card}>
           <summary>Account recovery</summary>
           <form onSubmit={(ev) => void handlePublicRecovery(ev, 'recovery/request', 'If an account matches this email, recovery instructions have been issued.')}>
@@ -311,6 +371,18 @@ export default function School() {
           </form>
         ))}
         {inviteCodeOut && <p>Latest generated invite code: <strong>{inviteCodeOut}</strong></p>}
+      </details>
+      <details className={css.card}>
+        <summary>Privacy, data export & account deletion (GDPR / DPDP)</summary>
+        <p>Download a complete copy of your account, cloud learning sync, school records and memberships, or permanently erase your account.</p>
+        <div className={css.row}>
+          <button type="button" onClick={() => void handleExportMyData()}>Export my data (.json)</button>
+        </div>
+        <form onSubmit={(ev) => void handleDeleteMyAccount(ev)}>
+          <label>Type <strong>DELETE MY ACCOUNT</strong> to confirm<input name="confirm_phrase" required maxLength={64} placeholder="DELETE MY ACCOUNT"/></label>
+          <label>Current password<input type="password" name="password" required maxLength={128}/></label>
+          <button>Permanently delete my account</button>
+        </form>
       </details>
       {!space && <div className={css.card}><h2>No assigned sections</h2>
         <p>Ask your school to confirm active membership and section enrollment for <strong>{identity.user}</strong>. Refresh after enrollment.</p></div>}
