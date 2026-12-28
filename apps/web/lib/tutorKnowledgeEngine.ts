@@ -626,6 +626,30 @@ export function generateGroundedTutorReply(opts: {
     );
   }
 
+  // Guard: NEVER substitute an unrelated worked example for an unsupported specific calculation request!
+  const looksLikeSpecificCalculation =
+    /\[\s*\[/.test(query) ||
+    /=/.test(query) ||
+    (/\b(solve|differentiate|integrate|calculate|compute|evaluate|find\s+(?:the\s+)?(?:determinant|inverse|roots|max|min|derivative|integral|cross\s+product|value))\b/i.test(
+      query
+    ) &&
+      (/\d/.test(query) || /\([^)]*[xX][^)]*\)/.test(query)));
+
+  if (looksLikeSpecificCalculation) {
+    return {
+      topicId: 'unsupported-calculation',
+      topicTitle: 'Unsupported Calculation in Offline Engine',
+      mode,
+      language,
+      sourceLabel: 'Honest Coverage Notice · Unsupported Calculation (No Unrelated Example Substituted)',
+      grounded: false,
+      answer:
+        `${ctxPrefix}Lyceum's offline deterministic solver cannot compute "${query}" reliably yet.\n\n` +
+        `Rather than substituting an unrelated worked example, please check the expression syntax or switch to a supported calculation type (basic arithmetic, 2×2 determinants/inverses, polynomial derivatives/integrals, linear/quadratic equations, trig extrema, 3D cross products, unit-validated Physics, or Chemistry moles/pH/Gibbs).`,
+      followUps: ['Find the determinant of [[1,2],[3,4]] + 9', 'Solve x^2 - 5x + 6 = 0', 'What is 2+2?'],
+    };
+  }
+
   const pack = detectReviewedMathTopic(query);
   const frame = LANGUAGE_FRAMING[language] || LANGUAGE_FRAMING.English;
 

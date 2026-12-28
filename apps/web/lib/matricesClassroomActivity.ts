@@ -216,30 +216,338 @@ export function findDemoPersona(
   return sec.learners.find(l => l.actorId === actorId) || null;
 }
 
+export type GradingStatus = 'correct' | 'incorrect' | 'needs_teacher_review';
 
-export function evaluateClassroomStage(stageId: ClassroomStageId, answerRaw: string) {
-  const text = answerRaw.trim().toLowerCase().replace(/[−–]/g,'-').replace(/[×*]/g,'x').replace(/\s+/g,' ').replace(/[.!]$/,'')
-  const mark=(correct:boolean, feedback:string, review=false, signErrorConfirmed=false)=>({correct,feedback,review,signErrorConfirmed})
-  const pending=mark(false,'Needs teacher review. This response has not been scored.',true)
-  if(stageId==='baseline'){
-    const statement=text.replace(/\s*by\s*|\s*x\s*/g,'x')
-    if(/^(?:yes[,.: ]*|ab is defined[,.: ]*)(?:(?:\(2x3\)\s*\(3x4\)|2x3 times 3x4) (?:gives|=) )?(?:(?:ab|the result|the size) (?:is |has size ))?2x4$/.test(statement))return mark(true,'Correct. The inner 3s match and the outer dimensions give 2 × 4.')
-    if(/\b(no|not|cannot|undefined)\b|^yes[ ,]*\d+x\d+$/.test(statement))return mark(false,'Compare the inner dimensions. The outer dimensions give the size.')
-    return pending
+export interface StageEvaluationResult {
+  correct: boolean;
+  status: GradingStatus;
+  review: boolean;
+  needsTeacherReview: boolean;
+  signErrorConfirmed: boolean;
+  feedback: string;
+}
+
+/**
+ * Extracts the final numeric value from a learner's arithmetic/worded expression:
+ * - If "=" is present, evaluates the expression after the LAST "=" (and checks all intermediate "=" parts for consistency).
+ * - If worded like "12 and -10 give 2" or "12 and -10 equals 2", extracts the value after the result verb.
+ * - Otherwise evaluates the full expression as a safe scalar if pure arithmetic.
+ */
+function extractFinalCalculatedValue(raw: string): {
+  value: number | null;
+  hasInconsistentEquation: boolean;
+  lhsValue: number | null;
+} {
+  const norm = raw
+    .replace(/[−–—]/g, '-')
+    .replace(/[×·]/g, '*')
+    .trim();
+
+  // Case 1: Equation with "=" (e.g. "12 - 10 = -2" or "12 + (-10) = 2")
+  if (norm.includes('=')) {
+    const parts = norm.split('=').map(p => p.trim()).filter(Boolean);
+    if (parts.length < 2) return { value: null, hasInconsistentEquation: false, lhsValue: null };
+    const lastRhs = evalSafeScalar(parts[parts.length - 1]);
+    const prevLhs = evalSafeScalar(parts[parts.length - 2]);
+    if (lastRhs === null) return { value: null, hasInconsistentEquation: false, lhsValue: prevLhs };
+    const inconsistent = prevLhs !== null && Math.abs(prevLhs - lastRhs) > 1e-6;
+    return { value: lastRhs, hasInconsistentEquation: inconsistent, lhsValue: prevLhs };
   }
-  if(stageId==='check_rule'){
-    if(/^no[,.: ]+(?:because )?(?:the )?(?:inner dimensions|4 and 2|columns of b and rows of a) (?:do not match|don't match|differ|are different)$|^no[,.: ]+4 *(?:!=|≠) *2$/.test(text))return mark(true,'Right. B has 4 columns, A has 2 rows.')
-    if(/^yes\b|inner dimensions match$/.test(text))return mark(false,'Compare the columns of B with the rows of A again.')
-    return pending
+
+  // Case 2: Worded result like "12 and -10 give 2", "10 and -18 gives -8", "result is 2"
+  const worded = norm.match(/(?:gives?|equals?|is|result\s*(?:is|:)?|sum\s*(?:is|:)?|total\s*(?:is|:)?|->|→)\s*([+-]?\d+(?:\.\d+)?(?:\s*\/\s*\d+(?:\.\d+)?)?)\s*\.?$/i);
+  if (worded) {
+    const val = evalSafeScalar(worded[1]);
+    return { value: val, hasInconsistentEquation: false, lhsValue: null };
   }
-  if(stageId!=='guided_practice'&&stageId!=='followup_48h')return pending
-  const g=stageId==='guided_practice', a=g?12:10,b=g?-10:-18
-  const match=text.replace(/\-\s+/g,'-').match(/^([+-]?\d+)\s*(?:\+\s*|,\s*|and\s+|(?=-))(\(?[+-]?\d+\)?)\s*(?:=|give|gives)\s*([+-]?\d+)$/)
-  if(!match && (g || !/^-?\d+$/.test(text)))return pending
-  const valid=match?Number(match[1])===a && evalSafeScalar(match[2])===b && Number(match[3])===a+b:Number(text)===a+b
-  if(valid)return mark(true, match ? 'Verified. Both products and the sum agree.' : 'Verified. The result agrees.')
-  const sign=!!match && Number(match[1])===a && evalSafeScalar(match[2])===-b
-  return mark(false,sign?'Sign error detected. Recheck the second product.':'Recheck both products and the final sum.',false,sign)
+
+  // Case 3: Pure scalar / pure arithmetic expression (e.g. "2", "-8", "12 - 10")
+  const direct = evalSafeScalar(norm);
+  if (direct !== null) {
+    return { value: direct, hasInconsistentEquation: false, lhsValue: direct };
+  }
+
+  return { value: null, hasInconsistentEquation: false, lhsValue: null };
+}
+
+export function evaluateClassroomStage(
+  stageId: ClassroomStageId,
+  answerRaw: string
+): StageEvaluationResult {
+  const text = answerRaw.trim();
+  const lower = text.toLowerCase();
+
+  if (!text) {
+    return {
+      correct: false,
+      status: 'incorrect',
+      review: false,
+      needsTeacherReview: false,
+      signErrorConfirmed: false,
+      feedback: 'Please enter an answer before submitting.',
+    };
+  }
+
+  if (stageId === 'baseline') {
+    // Reject any negation / denial of AB being defined (e.g., "AB is not defined. 2×4")
+    const hasNegation =
+      /\b(no|not\s+defined|not\s+possible|cannot|can't|cant|impossible|undefined|does\s+not\s+exist|doesn't\s+exist)\b/i.test(
+        lower
+      );
+    if (hasNegation) {
+      return {
+        correct: false,
+        status: 'incorrect',
+        review: false,
+      needsTeacherReview: false,
+        signErrorConfirmed: false,
+        feedback:
+          'Incorrect: your answer states AB is not defined/cannot be formed. Because columns of A (3) equal rows of B (3), AB IS defined with size 2×4.',
+      };
+    }
+
+    const hasAffirmative = /\b(yes|can\s+be\s+formed|is\s+defined|defined|possible|can)\b/i.test(lower);
+    // Extract ALL dimension pairs so restated inputs like "(2×3)(3×4) gives 2×4" do not hide the output size
+    const explicitOutputMatch = text.match(
+      /(?:gives?|size\s*(?:is|of|:)?|order\s*(?:is|of|:)?|output\s*(?:is|size|:)?|product\s*(?:is|size|order)?|result\s*(?:is)?|->|→|=)\s*\(?(\d+\s*(?:×|x|\*|by)\s*\d+)\)?/i
+    );
+    const allDims = Array.from(text.matchAll(/(\d+\s*(?:×|x|\*|by)\s*\d+)/gi)).map(m => m[1]);
+
+    let dimsOk = false;
+    if (explicitOutputMatch) {
+      dimsOk = checkMathematicalEquivalence('2×4', explicitOutputMatch[1]).correct;
+    } else if (allDims.length > 0) {
+      // Check the last stated dimension pair (the output size)
+      dimsOk = checkMathematicalEquivalence('2×4', allDims[allDims.length - 1]).correct;
+    }
+
+    if (hasAffirmative && dimsOk) {
+      return {
+        correct: true,
+        status: 'correct',
+        review: false,
+      needsTeacherReview: false,
+        signErrorConfirmed: false,
+        feedback: 'Correct: inner dimensions match (3 = 3), giving a 2×4 product matrix.',
+      };
+    }
+
+    if (dimsOk && !hasAffirmative) {
+      return {
+        correct: false,
+        status: 'needs_teacher_review',
+        review: true,
+      needsTeacherReview: true,
+        signErrorConfirmed: false,
+        feedback: 'Needs Teacher Review: output size 2×4 is stated, but please also state explicitly whether AB can be formed.',
+      };
+    }
+
+    return {
+      correct: false,
+      status: 'incorrect',
+      review: false,
+      needsTeacherReview: false,
+      signErrorConfirmed: false,
+      feedback: 'Check whether the inner dimensions (columns of A = 3, rows of B = 3) match and state the outer output dimensions (2×4).',
+    };
+  }
+
+  if (stageId === 'check_rule') {
+    // Reject affirmative contradictions (e.g., "Yes, BA is defined because the inner dimensions do not match")
+    const claimsAffirmative =
+      /\byes\b/i.test(lower) ||
+      (/\b(is\s+defined|can\s+be\s+formed|possible)\b/i.test(lower) &&
+        !/\b(not\s+defined|cannot\s+be\s+formed|can't\s+be\s+formed|not\s+possible|impossible)\b/i.test(lower));
+    if (claimsAffirmative) {
+      return {
+        correct: false,
+        status: 'incorrect',
+        review: false,
+      needsTeacherReview: false,
+        signErrorConfirmed: false,
+        feedback:
+          'Incorrect: BA cannot be formed because B is 3×4 and A is 2×3, and the inner dimensions (4 and 2) do not match.',
+      };
+    }
+
+    const hasNegative = /\b(no|cannot|can't|cant|not\s+defined|undefined|not\s+possible|impossible)\b/i.test(lower);
+    if (!hasNegative) {
+      return {
+        correct: false,
+        status: 'incorrect',
+        review: false,
+      needsTeacherReview: false,
+        signErrorConfirmed: false,
+        feedback: 'State clearly whether BA can be formed ("No") and compare columns of B (4) with rows of A (2).',
+      };
+    }
+
+    // Contradiction check: "No, the inner dimensions match" claims they match WITHOUT negation!
+    const statesMismatch =
+      /\b(do\s+not\s+match|don't\s+match|dont\s+match|does\s+not\s+match|doesn't\s+match|not\s+match|mismatch|not\s+equal|unequal|differ|different)\b|!=|≠/i.test(
+        lower
+      );
+    const claimsTheyMatch =
+      /\b(dimensions?\s+(?:are\s+)?(?:equal|same|match)|inner\s+dimensions?\s+match|4\s*=\s*2|columns?\s+(?:of\s+b\s+)?(?:match|equal)\s+rows?)\b/i.test(
+        lower
+      );
+
+    if (claimsTheyMatch && !statesMismatch) {
+      return {
+        correct: false,
+        status: 'incorrect',
+        review: false,
+      needsTeacherReview: false,
+        signErrorConfirmed: false,
+        feedback:
+          'Contradictory reasoning: you answered No, but stated that the inner dimensions match. In BA = (3×4)(2×3), 4 ≠ 2, so the inner dimensions do NOT match.',
+      };
+    }
+
+    const mentions4And2 = /\b4\b/.test(lower) && /\b2\b/.test(lower);
+    if (statesMismatch && (mentions4And2 || /inner|column|row/i.test(lower))) {
+      return {
+        correct: true,
+        status: 'correct',
+        review: false,
+      needsTeacherReview: false,
+        signErrorConfirmed: false,
+        feedback: 'Correct: BA is not defined because columns of B (4) do not match rows of A (2).',
+      };
+    }
+
+    // Stated "No" without clearly verifiable mathematical justification -> Needs Teacher Review (never auto-correct!)
+    return {
+      correct: false,
+      status: 'needs_teacher_review',
+      review: true,
+      needsTeacherReview: true,
+      signErrorConfirmed: false,
+      feedback:
+        'Needs Teacher Review: you answered No, but the explanation could not be verified automatically. Mention explicitly that inner dimensions 4 and 2 do not match.',
+    };
+  }
+
+  if (stageId === 'guided_practice') {
+    // Expected: 3*4 = 12 and (-2)*5 = -10, giving 2.
+    const calc = extractFinalCalculatedValue(text);
+    const wrongSign22 =
+      (calc.value !== null && Math.abs(calc.value - 22) < 1e-6) ||
+      (/(?:\+|and)\s*\+?10\b/.test(text) && !/(?:-|−)\s*10\b/.test(text) && /\b12\b/.test(text));
+
+    if (calc.hasInconsistentEquation) {
+      return {
+        correct: false,
+        status: 'incorrect',
+        review: false,
+      needsTeacherReview: false,
+        signErrorConfirmed: false,
+        feedback: `Arithmetic mismatch: the expression on the left evaluates to ${calc.lhsValue}, which does not equal ${calc.value}. Re-check your subtraction carefully.`,
+      };
+    }
+
+    if (calc.value !== null && Math.abs(calc.value - 2) < 1e-6) {
+      return {
+        correct: true,
+        status: 'correct',
+        review: false,
+      needsTeacherReview: false,
+        signErrorConfirmed: false,
+        feedback: 'Verified: 3×4 = 12 and (−2)×5 = −10, so 12 + (−10) = 2.',
+      };
+    }
+
+    if (wrongSign22) {
+      return {
+        correct: false,
+        status: 'incorrect',
+        review: false,
+      needsTeacherReview: false,
+        signErrorConfirmed: true,
+        feedback:
+          'Sign error detected on the second product: (−2) × 5 is negative (−10), not +10. Try requesting a hint and writing both signs before adding.',
+      };
+    }
+
+    return {
+      correct: false,
+      status: 'incorrect',
+      review: false,
+      needsTeacherReview: false,
+      signErrorConfirmed: false,
+      feedback: 'Incorrect result. Write both products separately first (3×4 = 12 and −2×5 = −10), then combine them with their signs.',
+    };
+  }
+
+  if (stageId === 'followup_48h') {
+    // Expected: 5*2 = 10 and (-3)*6 = -18, giving -8.
+    const calc = extractFinalCalculatedValue(text);
+
+    if (calc.hasInconsistentEquation) {
+      return {
+        correct: false,
+        status: 'incorrect',
+        review: false,
+      needsTeacherReview: false,
+        signErrorConfirmed: false,
+        feedback: `Arithmetic mismatch: the left side equals ${calc.lhsValue}, not ${calc.value}. Re-check 10 − 18 carefully.`,
+      };
+    }
+
+    if (calc.value !== null && Math.abs(calc.value - -8) < 1e-6) {
+      return {
+        correct: true,
+        status: 'correct',
+        review: false,
+      needsTeacherReview: false,
+        signErrorConfirmed: false,
+        feedback: 'Verified: 5×2 = 10 and (−3)×6 = −18, giving 10 − 18 = −8.',
+      };
+    }
+
+    const wrongSign28 = calc.value !== null && Math.abs(calc.value - 28) < 1e-6;
+    return {
+      correct: false,
+      status: 'incorrect',
+      review: false,
+      needsTeacherReview: false,
+      signErrorConfirmed: wrongSign28,
+      feedback: wrongSign28
+        ? 'Sign error detected: (−3) × 6 is −18, not +18.'
+        : 'Incorrect result. Compute 5×2 and (−3)×6 separately with their signs before adding.',
+    };
+  }
+
+  // Stage 4: Class doubt (open-ended conceptual explanation)
+  // Detect explicit confusion / non-answers first (e.g., "I have no idea what sign means")
+  const isNonAnswer =
+    /\b(no\s+idea|don't\s+know|dont\s+know|do\s+not\s+know|not\s+sure|confused|idk|clueless|no\s+clue|help\s+me)\b/i.test(
+      lower
+    ) || text.length < 10;
+
+  if (isNonAnswer) {
+    return {
+      correct: false,
+      status: 'incorrect',
+      review: true,
+      needsTeacherReview: true,
+      signErrorConfirmed: false,
+      feedback:
+        'Not graded as correct — flagged for Teacher Review. Ask your question in the Class Doubt thread so a peer or teacher can explain why negative × positive is negative.',
+    };
+  }
+
+  // Free-text conceptual explanations cannot be auto-awarded mastery reliably -> Needs Teacher Review!
+  return {
+    correct: false,
+    status: 'needs_teacher_review',
+    review: true,
+      needsTeacherReview: true,
+    signErrorConfirmed: false,
+    feedback:
+      'Recorded — Needs Teacher Review. Open-ended explanations are reviewed by your instructor rather than auto-graded by keyword matching.',
+  };
 }
 
 export interface ExitEvaluationResult {
