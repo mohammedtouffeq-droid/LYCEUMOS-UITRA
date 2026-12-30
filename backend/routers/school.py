@@ -13,6 +13,7 @@ from database.schema_core import users
 from database.schema_platform import institutions, institution_memberships as members
 from database.school import sections, roster, tasks, work, questions
 from deps import get_current_user
+from .school_matrix import templates, summaries
 
 
 def storage_ready(request: Request, response: Response, user=Depends(get_current_user)):
@@ -171,7 +172,9 @@ def workspace(sid: int, user: Identity):
         messages = db.execute(select(questions).where(questions.c.section_id == sid,
             questions.c.student.in_(allowed)).order_by(questions.c.id.desc())).mappings().all()
         scores = [row["score"] for row in submissions if row["score"] is not None]
-        return {"id": sid, "role": actor, "roster": people, "tasks": activities,
+        return {"templates": templates() if teacher else [],
+                "diagnostics": summaries(activities, submissions, len(people)) if teacher else [],
+                "id": sid, "role": actor, "roster": people, "tasks": activities,
                 "work": submissions, "drafts": drafts, "questions": messages,
                 "report": {"assigned": len(activities) * len(allowed), "submitted": len(submissions),
                            "graded": len(scores), "mean": round(sum(scores)/len(scores), 1) if scores else None}}

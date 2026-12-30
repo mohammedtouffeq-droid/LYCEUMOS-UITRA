@@ -72,6 +72,25 @@ test('school login, enrollment, work, private Q&A and teacher report across sess
     }
     await click(student,'Private questions');
     await see(student,'Yes, for these two numbers.');
+    await click(teacher,'Assignments');
+    await teacher.getByText('Matrices · ready-to-review activities').click();
+    const selector=teacher.getByLabel('Activity and language');
+    await selector.selectOption({label:'B · Español'});
+    await expect(teacher.getByText(/Multiplica la fila/)).toBeVisible();
+    await selector.selectOption({label:'A · Roman Hindi'});
+    await teacher.getByLabel(/I checked the question/).check();
+    await click(teacher,'Assign to section');
+    await see(teacher,'Activity published.');
+    await click(student,'Assignments');
+    await click(student,'Refresh');
+    await expect(student.getByText(/Row ko column/)).toBeVisible();
+    await student.getByLabel('Your answer').fill('8,15,23,1x1');
+    await click(student,'Submit answer');
+    await see(student,'Answer submitted.');
+    await click(teacher,'Refresh');
+    await click(teacher,'Report');
+    await expect(teacher.getByText(/Sign mismatch 1/)).toBeVisible();
+    await expect(teacher.getByText(/Five-minute warm-up/)).toBeVisible();
     await click(student,'Sign out of school');
     await see(student,'School sign in');
     await student.reload();

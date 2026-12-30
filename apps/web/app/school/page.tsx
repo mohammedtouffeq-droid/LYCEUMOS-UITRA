@@ -8,6 +8,8 @@ type School = { id: number; name: string; role: 'teacher'|'student'|'institution
 type Group = School & { institution_id: number; subject: string };
 type Identity = { user: string; name: string; schools: School[]; sections: Group[] };
 type Workspace = {
+  templates: {language:string; form:string; title:string; prompt:string}[];
+  diagnostics: {id:number; title:string; counts:Record<string, number>; missing:number; key:string}[];
   id: number; role: 'teacher'|'student';
   roster: {student: string; name: string}[];
   tasks: {id: number; title: string; prompt: string}[];
@@ -207,6 +209,13 @@ export default function School() {
         </div>}
         {tab==='Report' && <div className={css.card}>
           <h2>Class report</h2>
+          {space.diagnostics?.map(item=><div key={item.id} className={css.answer}>
+            <strong>{item.title} · #{item.id}</strong>
+            <p>Teacher key · {item.key}</p>
+            <p>Correct {item.counts.correct ?? 0} · Sign mismatch {item.counts.sign ?? 0} · Product mismatch {item.counts.products ?? 0} · Sum error {item.counts.sum ?? 0} · Shape error {item.counts.shape ?? 0} · Review {item.counts.review ?? 0} · Missing {item.missing}</p>
+            <p>First mismatch only. Check the working before grading.</p>
+            {(item.counts.sign ?? 0)>0 && <p>Five-minute warm-up · Predict both signs before multiplying. Move the negative to the other position and try again.</p>}
+          </div>)}
           {space.roster.length===0 && <p>Enroll a student to start the report.</p>}
           {space.roster.map(p=>{
             const work = space.work.filter(w=>w.student===p.student);
@@ -217,6 +226,12 @@ export default function School() {
           })}
         </div>}
         {tab==='Assignments' && <>
+          {teacher && space.templates?.length>0 && <details className={css.card}>
+            <summary>Matrices · ready-to-review activities</summary>
+            <p>Preview the wording and check the language before publishing. Use A first. Assign B manually two days later. These are practice prompts, not certified assessments.</p>
+            <MatrixPublisher key={space.id+':'+space.tasks.length} space={space}
+              publish={body=>void send(url+'/tasks',body,'Activity published.')}/>
+          </details>}
           {teacher && <form className={css.card} onSubmit={action(url+'/tasks','Assignment published.')}>
             <h2>New assignment</h2>
             <label>Assignment title<input name="title" required maxLength={140}/></label>
@@ -268,4 +283,27 @@ export default function School() {
       </div>}
     </fieldset>}
   </div>;
+}
+
+
+function MatrixPublisher({space,publish}:{space:Workspace;publish:(body:{title:string;prompt:string})=>void}) {
+  const [index,setIndex]=useState(0);
+  const item=space.templates[index];
+  const exists=space.tasks.some(t=>t.title===item.title && t.prompt===item.prompt);
+  return <form key={index} onSubmit={e=>{
+    e.preventDefault();
+    if (!exists) publish({title:item.title,prompt:item.prompt});
+  }}>
+    <label>Activity and language
+      <select value={index} onChange={e=>setIndex(Number(e.target.value))}>
+        {space.templates.map((v,i)=><option key={v.title} value={i}>{v.form} · {v.language}</option>)}
+      </select>
+    </label>
+    <strong>{item.title}</strong>
+    <p lang={item.language==='Español'?'es':item.language==='Roman Hindi'?'hi-Latn':'en'}>{item.prompt}</p>
+    {exists ? <p>Already published in this section.</p> : <>
+      <label className={css.review}><input type="checkbox" required/>I checked the question and language for my class.</label>
+      <button className={css.primary}>Assign to section</button>
+    </>}
+  </form>;
 }

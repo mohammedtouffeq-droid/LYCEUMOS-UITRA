@@ -5,15 +5,18 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 PY="${PY:-python}"
 tmp="$(mktemp -d)"
+redis_pid=''
+pg_started=no
 api_pid=''
 web_pid=''
 finish() {
-  for pid in "$web_pid" "$api_pid"; do
+  for pid in "$web_pid" "$api_pid" "$redis_pid"; do
     if [[ -n "$pid" ]]; then
       kill "$pid" 2>/dev/null || true
       wait "$pid" 2>/dev/null || true
     fi
   done
+  if [[ "$pg_started" == yes ]]; then pg_ctl -D "$tmp/db" -m fast stop; fi
   rm -rf -- "$tmp"
 }
 trap finish EXIT
@@ -24,6 +27,11 @@ export LYCEUM_BACKEND_URL=http://127.0.0.1:8168 BASE_URL=http://127.0.0.1:3158
 export NODE_PATH="$PWD/apps/web/node_modules" NEXT_TELEMETRY_DISABLED=1
 export LYCEUM_LOCAL_DEMO_MODE=false NEXT_PUBLIC_LYCEUM_LOCAL_DEMO_MODE=false
 unset REDIS_URL
+export REQUIRE_REDIS=0
+if [[ ${1:-} == --postgres ]]; then
+  source scripts/school_pg.sh
+  school_pg_start
+fi
 "$PY" - <<'PY'
 import socket
 for port in [8168,3158]:
@@ -51,5 +59,8 @@ for i in {1..60}; do
   sleep 1
 done
 if [[ "$ready" != true ]]; then echo 'Local servers unavailable' >&2; exit 1; fi
+if [[ "$pg_started" == yes ]]; then school_pg_check; fi
 apps/web/node_modules/.bin/playwright test --config="${PLAYWRIGHT_CONFIG:-playwright.config.ts}" \
   --project=chromium --workers=1 --trace=off --output="$tmp/results" e2e/school.spec.ts
+
+if [[ "$pg_started" == yes ]]; then school_pg_restore; fi

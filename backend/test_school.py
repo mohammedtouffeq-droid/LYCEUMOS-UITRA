@@ -16,9 +16,14 @@ from database.school import work
 
 
 def fixtures(password):
-    if db.engine.dialect.name != "sqlite" or os.environ["ENVIRONMENT"] != "test":
-        raise RuntimeError("Fictional accounts require an isolated SQLite test database.")
-    db.init_db()
+    url = db.engine.url
+    isolated = (db.engine.dialect.name == "postgresql" and url.host == "127.0.0.1"
+                and url.port == 55441 and url.database == "school_test" and url.username == "lyceum_test"
+                and os.getenv("LYCEUM_STRICT_POSTGRES") == "1")
+    if (db.engine.dialect.name != "sqlite" and not isolated) or os.environ["ENVIRONMENT"] != "test":
+        raise RuntimeError("Fictional accounts require an isolated test database.")
+    if not isolated:
+        db.init_db()
     hashed, salt = auth.hash_password(password)
     people = {"teacher": "teacher", "tutor": "teacher", "sam": "student", "lee": "student",
               "kim": "student", "admin": "institution_admin"}
@@ -107,6 +112,7 @@ def test_school_round_trip(cohort):
     send("teacher",reply,{"text":"Use ad minus bc."})
     assert send("teacher",url)["report"] == {"assigned":2,"submitted":1,"graded":1,"mean":0}
     report = send("sam",url)
+    assert report["templates"] == report["diagnostics"] == []
     assert report["roster"] == [] and report["questions"][0]["reply"] == "Use ad minus bc."
     assert report["work"][0]["answer"] == "44" and report["work"][0]["score"] == 0
     peer = send("lee",url)
@@ -121,3 +127,24 @@ def test_school_round_trip(cohort):
     assert send("lee","/me")["sections"] == []
     with db.engine.connect() as conn:
         assert conn.execute(work.select().where(work.c.task_id==tid)).scalar() == tid
+
+
+@pytest.mark.parametrize("answer, expected", [
+    ("−8, 15, 7, 1 × 1", "correct"), ("23", "review"), ("8,15,23,1x1","sign"),
+    ("-7,15,8,1x1","products"), ("-8,15,8,1x1","sum"), ("-8,15,7,2x2","shape"),
+    ("-8,15,7,wrong","review"), ("-8,15,7,1x1,0","review")
+])
+def test_matrix_review(answer, expected):
+    from routers.school_matrix import classify
+    assert classify(answer,-8,15) == expected
+
+
+def test_all_matrix_forms():
+    from routers.school_matrix import templates, summaries
+    assert len(templates()) == 6
+    for task in templates():
+        task["id"] = 7
+        key = "-8, 15, 7, 1×1" if task["form"] == "A" else "10, -18, -8, 1×1"
+        result = summaries([task], [{"task_id": 7, "answer": key}], 2)[0]
+        assert result["key"] == key and result["counts"] == {"correct":1} and result["missing"] == 1
+        assert not summaries([dict(task,prompt="changed")], [], 2)

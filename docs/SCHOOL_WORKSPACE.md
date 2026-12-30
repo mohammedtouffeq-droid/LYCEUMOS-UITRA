@@ -21,3 +21,15 @@ Before a production rollout, back up and restore to an isolated target, rehearse
 ## Boundaries
 
 This release covers section assignments, submitted scores, private drafts and teacher questions. It does not merge device-local Matrices activity, bookmarks or watch history into the school account. Live peer rooms, verified institutional onboarding, account recovery, grade amendments and public deployment require separate work. Record retention and account deletion must include these new tables before using real student data.
+
+## Matrices pilot • v1
+
+In **Assignments**, open **Matrices**, choose A or B in English, Roman Hindi or Spanish, then check the actual wording before assigning. Publish A first. B is an optional second independent check that the instructor can publish manually about two days later. The activity language changes the question, not the entire interface. Translations need local educator review.
+
+Submit the two signed products, sum and dimensions in order, separated by commas. The teacher report shows the first discrepancy by category, missing work and the key. It recognises exact v1 title and prompt combinations. Edited or unfamiliar questions do not acquire an automatic mark. A bare number is sent for review. Only the assigned teacher can issue a grade. Counts reflect the active roster. They are not paired learning outcomes. The UI hides a previously published language and form in the picker, but this is not a transactional duplicate lock.
+
+## Disposable PostgreSQL rehearsal
+
+Run `bash scripts/check_school.sh --postgres` as a non-root user with compatible PostgreSQL server/client binaries, redis-server and the browser dependencies on PATH. Use a clean local test environment. The harness starts temporary loopback services on ports 55441 and 16393 in addition to the app ports. It requires Redis, sets strict PostgreSQL, applies migrations, checks both API health endpoints and web backend health, runs the two-session browser test with synthetic accounts and restores a custom-format dump to a second database in the same temporary cluster. It checks five school table counts and reads back a grade joined to its roster. The cluster and sample dump are temporary. This test neither connects to a hosted database nor establishes production recovery.
+
+Run the existing SQLite path without the flag. An isolated local rehearsal on PostgreSQL 16.2 and Redis 6.2 passed in development. Production version parity, an independent backup on a separate host, release permissions, concurrent submissions and the production rollback rehearsal remain separate checks.

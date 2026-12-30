@@ -32,3 +32,6 @@
 .answer {border-left:3px solid var(--mint);padding:4px 0 4px 14px;display:grid;gap:10px}
 .error {background:#44242f;color:#ffd4cf;padding:14px;border-radius:10px}
 @media(max-width:850px){.entry{grid-template-columns:1fr;padding:0}.metrics{grid-template-columns:repeat(2,1fr)}}
+
+.school label.review {display:flex; align-items:center; gap:10px}
+.school .review input {width:20px; min-height:20px; flex-shrink:0; accent-color:var(--mint)}
