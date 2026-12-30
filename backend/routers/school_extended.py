@@ -90,6 +90,7 @@ class SyncPayload(BaseModel):
     watch_history: list[Any] | None = None
     saved_concepts: list[Any] | None = None
     flashcards: list[Any] | None = None
+    fsrs_mastery_graph: dict[str, Any] | None = None
 
 
 @router.get("/sync")

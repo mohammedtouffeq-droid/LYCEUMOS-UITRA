@@ -37,6 +37,7 @@ import {
   logStudyActivity,
   type MasteryState,
 } from '../../lib/masteryStore';
+import { CHAPTER_JOURNEYS } from '../../lib/chapterJourneys';
 
 export default function UnifiedLearnPage() {
   const [hydrated, setHydrated] = useState(false);
@@ -398,9 +399,18 @@ export default function UnifiedLearnPage() {
                 Learn: Chapters, Lectures &amp; Guided Journeys
               </h1>
               <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                Discover relevant educational lectures for Telangana SSC, Intermediate MPC, CBSE, and foundational STEM.
-                Take timestamped notes, save flashcards, and test mastery through independent practice.
+                Discover verified English, Hindi &amp; Telugu lectures for Telangana SSC, Intermediate MPC/BiPC, CBSE, JEE &amp; NEET.
+                Take timestamped notes, save flashcards, and test mastery through independent FSRS practice.
               </p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '10px', alignItems: 'center' }}>
+                <span style={{ fontSize: '11.5px', fontWeight: 700, color: 'var(--text-muted)' }}>Interactive Mastery Journeys:</span>
+                <Link href="/learn/matrices" style={{ ...btnStyle, padding: '5px 10px', fontSize: '12px' }}>Matrices</Link>
+                {CHAPTER_JOURNEYS.map((c) => (
+                  <Link key={c.id} href={`/learn/${c.id}`} style={{ ...btnStyle, padding: '5px 10px', fontSize: '12px' }}>
+                    {c.subject}: {c.title.split(':')[0]}
+                  </Link>
+                ))}
+              </div>
             </div>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
               <Link href="/learn/matrices" data-testid="learn-open-matrices" style={primaryBtnStyle}>

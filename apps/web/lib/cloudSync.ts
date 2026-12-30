@@ -17,6 +17,7 @@ export interface CloudSyncSnapshot {
     watch_history?: unknown[];
     saved_concepts?: unknown[];
     flashcards?: unknown[];
+    fsrs_mastery_graph?: Record<string, unknown>;
   };
 }
 
@@ -38,6 +39,7 @@ export function collectLocalLearningSnapshot(): CloudSyncSnapshot['payload'] {
     watch_history: readJsonKey('lyceum_watch_history_v1'),
     saved_concepts: readJsonKey('lyceum_saved_concepts_v1'),
     flashcards: readJsonKey('lyceum_flashcards_v26'),
+    fsrs_mastery_graph: readJsonKey('lyceum_fsrs_mastery_graph_v1'),
   };
 }
 
@@ -67,6 +69,9 @@ export function applyCloudSnapshotToDevice(payload: CloudSyncSnapshot['payload']
     }
     if (payload.flashcards) {
       localStorage.setItem('lyceum_flashcards_v26', JSON.stringify(payload.flashcards));
+    }
+    if (payload.fsrs_mastery_graph) {
+      localStorage.setItem('lyceum_fsrs_mastery_graph_v1', JSON.stringify(payload.fsrs_mastery_graph));
     }
   } catch {}
 }

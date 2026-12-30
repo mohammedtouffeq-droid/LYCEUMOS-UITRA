@@ -14,18 +14,26 @@ import {
   loadMatricesProgress,
   type MatricesJourneyProgress,
 } from '../../lib/matricesJourney';
+import {
+  computeExamReadiness,
+  loadFsrsMasteryGraph,
+  type ExamReadinessReport,
+} from '../../lib/fsrsMasteryEngine';
+import { CHAPTER_JOURNEYS } from '../../lib/chapterJourneys';
 
 export default function ProgressPage() {
   const [hydrated, setHydrated] = useState(false);
   const [profile, setProfile] = useState<StudentProfile | null>(null);
   const [mastery, setMastery] = useState<MasteryState | null>(null);
   const [matrices, setMatrices] = useState<MatricesJourneyProgress | null>(null);
+  const [readiness, setReadiness] = useState<ExamReadinessReport | null>(null);
   const [dueCards, setDueCards] = useState(0);
 
   useEffect(() => {
     setProfile(loadStudentProfile());
     setMastery(loadMasteryState());
     setMatrices(loadMatricesProgress());
+    setReadiness(computeExamReadiness(loadFsrsMasteryGraph()));
     setDueCards(getDueFlashcardCount());
     setHydrated(true);
   }, []);
@@ -106,6 +114,18 @@ export default function ProgressPage() {
         </section>
 
         <section style={cardStyle}>
+          <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>FSRS Exam Readiness (Independent Only)</span>
+          <strong data-testid="progress-exam-readiness" style={{ fontSize: '24px' }}>
+            {readiness?.assessed ? `${readiness.readinessPercent}%` : '0%'}
+          </strong>
+          <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-primary)' }}>
+            {readiness?.assessed
+              ? `${readiness.totalChaptersTracked} chapter(s) assessed · ${readiness.dueNowCount} due now`
+              : 'Not yet assessed — complete an independent retry'}
+          </span>
+        </section>
+
+        <section style={cardStyle}>
           <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Revision Due</span>
           <strong style={{ fontSize: '24px' }}>{dueCards}</strong>
           <Link href="/flashcards" style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-primary)' }}>
@@ -113,6 +133,55 @@ export default function ProgressPage() {
           </Link>
         </section>
       </div>
+
+      <section style={cardStyle}>
+        <h2 style={{ margin: 0, fontSize: '17px', fontWeight: 700 }}>FSRS-4.5 Adaptive Mastery Graph &amp; Forgetting-Curve Schedule</h2>
+        {!readiness || !readiness.assessed ? (
+          <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-secondary)' }}>
+            No independent FSRS assessments recorded yet. Watching videos or viewing hints never inflates Exam Readiness. Start any reviewed chapter mastery journey below:
+          </p>
+        ) : (
+          <div style={{ display: 'grid', gap: '10px' }}>
+            {readiness.chapterMetrics.map((m) => (
+              <div
+                key={m.chapterId}
+                style={{
+                  padding: '12px 14px',
+                  borderRadius: '10px',
+                  border: '1px solid var(--border)',
+                  background: 'var(--bg-primary)',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: '8px',
+                }}
+              >
+                <div>
+                  <strong style={{ fontSize: '14px' }}>{m.subject} · {m.title}</strong>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                    Independent accuracy {m.independentAccuracyPct}% · Retrievability R(t,S) {m.retrievabilityPct}% · Stability {m.stabilityDays}d · Assisted {m.assistedAttempts}
+                  </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <strong style={{ fontSize: '15px' }}>{m.effectiveMasteryPct}%</strong>
+                  <Link href={`/learn/${m.chapterId}`} style={{ fontSize: '12px', fontWeight: 600 }}>
+                    {m.dueNow ? 'Review Now' : 'Practice'}
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '4px' }}>
+          <Link href="/learn/matrices" style={{ fontSize: '12px', fontWeight: 600 }}>Matrices</Link>
+          {CHAPTER_JOURNEYS.map((c) => (
+            <Link key={c.id} href={`/learn/${c.id}`} style={{ fontSize: '12px', fontWeight: 600 }}>
+              {c.title}
+            </Link>
+          ))}
+        </div>
+      </section>
 
       <section style={cardStyle}>
         <h2 style={{ margin: 0, fontSize: '17px', fontWeight: 700 }}>Subject Accuracy (Verified Attempts)</h2>
