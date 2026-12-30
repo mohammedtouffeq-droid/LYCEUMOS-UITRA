@@ -375,6 +375,8 @@ from routers import academic_leagues
 app.include_router(academic_leagues.router)
 from routers import channels_social
 app.include_router(channels_social.router)
+from routers import blueprint_core
+app.include_router(blueprint_core.router)
 from routers import codex
 app.include_router(codex.router)
 

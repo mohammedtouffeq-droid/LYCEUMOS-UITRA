@@ -35,7 +35,7 @@ test('Tier 3 live multiplayer E2E: server-persisted Doubt World, #study-channels
 
   // 4. Open Academic Leagues tab -> verify Bronze Scholar standing & School Challenge section render
   await page.getByRole('button', { name: /Academic Leagues/i }).click();
-  await expect(page.getByText(/Bronze Scholar/i)).toBeVisible();
+  await expect(page.getByText(/Bronze Scholar/i).first()).toBeVisible();
   await expect(page.getByRole('heading', { name: /School-vs-School Weekly Challenge/i })).toBeVisible();
 
   await ctx.close();

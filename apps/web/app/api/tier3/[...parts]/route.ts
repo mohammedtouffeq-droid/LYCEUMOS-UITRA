@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-const ALLOWED_PREFIX = /^(doubt-world|leagues|channels|study-rooms)(\/[A-Za-z0-9._-]+)*$/;
+const ALLOWED_PREFIX = /^(doubt-world|leagues|channels|study-rooms|blueprint)(\/[A-Za-z0-9._-]+)*$/;
 
 /**
  * Secure Next.js proxy for Tier 3 PostgreSQL-persisted Multiplayer APIs

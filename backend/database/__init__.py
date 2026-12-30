@@ -34,6 +34,7 @@ from .schema_core import *
 from .schema_platform import *
 from . import school
 from . import tier3
+from . import blueprint
 from .global_services import *
 from .lms_core import *
 from .gamification import *
