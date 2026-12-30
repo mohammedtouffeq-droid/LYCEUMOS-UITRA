@@ -41,6 +41,7 @@ export default function ThemePicker() {
         type="button"
         className="btn btn-ghost theme-button"
         onClick={() => setOpen(o => !o)}
+        title="Theme and wallpaper"
         aria-expanded={open}
         aria-haspopup="dialog"
         style={{
@@ -53,6 +54,9 @@ export default function ThemePicker() {
           borderRadius: 999,
         }}
       >
+        <svg className="compact-tool-icon" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 2-2c0-1-1-1.4-1-2.5S15 15 16 15h2a4 4 0 0 0 4-4c0-4-5-8-10-8Z M7 11h.5 M10 7.8h.5 M15 8h.5 M18 11h.5" />
+        </svg>
         <span
           style={{
             width: 10,
