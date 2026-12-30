@@ -23,10 +23,9 @@ test('Tier 2 learning engine E2E: multi-chapter mastery journey -> FSRS readines
   // 3. Verify Timed Mock Exam with NTA JEE +4/-1 negative marking & chapter heatmap on /exams
   await page.goto('/exams');
   await page.getByLabel('Exam marking pattern').selectOption('jee_nta');
-  // Select 1st MCQ option (wrong -> -1 penalty) and submit
-  const firstRadio = page.locator('input[type="radio"]').first();
-  await firstRadio.check();
-  await page.getByRole('button', { name: /Submit & Grade Paper/i }).click();
+  // Select wrong MCQ option A. 0 degrees (-> -1 negative mark) and review answers
+  await page.getByRole('button', { name: /A\.\s*0 degrees/i }).click();
+  await page.getByRole('button', { name: /Review my answers/i }).click();
   await expect(page.getByText(/Negative marks deducted/i)).toBeVisible();
   await expect(page.getByText(/Fix in Adaptive Mastery/i).first()).toBeVisible();
 });

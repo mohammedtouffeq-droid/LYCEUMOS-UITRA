@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 const cookie = 'lyceum_school_session';
+const unifiedCookie = 'lyceum_session';
 const options = { httpOnly: true, sameSite: 'strict' as const, path: '/api/school' };
+const unifiedOptions = { httpOnly: true, sameSite: 'lax' as const, path: '/api' };
 const routes = /^(me|login|logout|google-login|otp-request|otp-verify|email-status|privacy\/(?:export|delete-account)|sync(?:\/reset)?|onboarding\/(?:request|requests|redeem|[1-9]\d*\/approve)|recovery\/(?:request|confirm)|institutions\/[1-9]\d*\/(?:sections|invites)|sections\/[1-9]\d*(?:\/enroll|\/remove|\/tasks(?:\/[1-9]\d*\/(?:submit|draft|grade))?|\/questions(?:\/[1-9]\d*\/reply)?)?)$/;
 
 function respond(data: unknown, status: number) {
@@ -29,6 +31,7 @@ async function school(request: NextRequest, context: {params: Promise<{parts: st
   const unavailable = () => respond({detail: 'School service unavailable. Check the connection before retrying.'}, 503);
   const clear = (result: NextResponse) => {
     result.cookies.set(cookie, '', {...options, maxAge: 0});
+    result.cookies.set(unifiedCookie, '', {...unifiedOptions, maxAge: 0});
     return result;
   };
   if (!login && !isPublicAuth && !token) return respond({detail: 'Sign in with your school account.'}, 401);
@@ -70,7 +73,9 @@ async function school(request: NextRequest, context: {params: Promise<{parts: st
     if (login) {
       if (typeof data.token !== 'string' || !data.token) return unavailable();
       const result = respond({signedIn:true}, 200);
-      result.cookies.set(cookie, data.token, {...options, secure: !local || request.nextUrl.protocol === 'https:'});
+      const sec = !local || request.nextUrl.protocol === 'https:';
+      result.cookies.set(cookie, data.token, {...options, secure: sec});
+      result.cookies.set(unifiedCookie, data.token, {...unifiedOptions, secure: sec});
       return result;
     }
     if (deleteAccount) {
