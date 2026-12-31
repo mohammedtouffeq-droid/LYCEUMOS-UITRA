@@ -2,6 +2,8 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import ui from '../home.module.css';
+import { isClientDemoModeFlagged } from '../../lib/localDemoGuard';
 import { TransferPractice, TransferReport } from '../../components/TransferReview';
 import type { TransferView, classEvidence } from '../../lib/transferReview';
 import {
@@ -82,6 +84,22 @@ function makeSubId(prefix: string): string {
 }
 
 export default function PrivateClassroomDemoPage() {
+  if (isClientDemoModeFlagged()) return <ClassroomDemo />;
+  return (
+    <div className={ui.home}>
+      <header>
+        <h1>Classroom</h1>
+        <p>Use your school account to open your classes and assignments.</p>
+      </header>
+      <div className={ui.actions}>
+        <Link className={ui.setup} href="/school">Open school workspace</Link>
+        <Link href="/learn">Study independently</Link>
+      </div>
+    </div>
+  );
+}
+
+function ClassroomDemo() {
   const [, setReviewClock] = useState(0);
   const currentActor = useRef<string | null>(null);
   const readVersion = useRef(0);

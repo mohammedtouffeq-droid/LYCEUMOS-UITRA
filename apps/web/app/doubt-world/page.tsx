@@ -2,6 +2,8 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import ui from '../home.module.css';
+import { isClientDemoModeFlagged } from '../../lib/localDemoGuard';
 import LearningContextBar from '../../components/LearningContextBar';
 import {
   findSimilarDoubts,
@@ -30,6 +32,36 @@ const CURRICULUM_OPTIONS = [
 const GRADE_OPTIONS = ['All', 'Class 10', 'First Year', 'Second Year', 'Class 11–12'];
 
 export default function AdvancedDoubtWorldPage() {
+  const [tutorHref, setTutorHref] = useState('/tutor');
+  if (isClientDemoModeFlagged()) return <DoubtDemo />;
+  return (
+    <div className={ui.home}>
+      <LearningContextBar currentModule="doubt-world" onContextReady={ctx => setTutorHref(buildContextHref('/tutor', ctx))} />
+      <header>
+        <h1>Doubt World</h1>
+        <p>Stuck on a step? Ask for a hint or bring your question to class.</p>
+      </header>
+      <section className={ui.lesson}>
+        <h2>Work through it</h2>
+        <p>Open your current topic in Tutor. Share the step you tried and ask for a hint before checking the answer.</p>
+        <div className={ui.actions}>
+          <Link className={ui.setup} href={tutorHref}>Ask Tutor</Link>
+          <Link href="/learn">Review a lesson</Link>
+        </div>
+      </section>
+      <section>
+        <h2>Ask your school</h2>
+        <p>Class discussions require a connected school account. If your school is offline, you can still use Tutor.</p>
+        <div className={ui.actions}>
+          <Link href="/school">School sign-in</Link>
+          <Link href="/arena">Open discussions</Link>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function DoubtDemo() {
   const [actor, setActor] = useState<DoubtActor | null>(null);
   const [loginName, setLoginName] = useState('');
   const [loginRole, setLoginRole] = useState<DoubtRole>('student');
