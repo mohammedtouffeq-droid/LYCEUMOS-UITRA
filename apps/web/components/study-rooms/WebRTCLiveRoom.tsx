@@ -750,7 +750,7 @@ export default function WebRTCLiveRoom({
               const link =
                 typeof window !== 'undefined'
                   ? `${window.location.origin}/live-class?room=${encodeURIComponent(roomCode)}`
-                  : `/live-class?room=${roomCode}`;
+                  : `/study-rooms?room=${roomCode}`;
               navigator.clipboard?.writeText(link);
               setCopiedInvite(true);
               setTimeout(() => setCopiedInvite(false), 2000);

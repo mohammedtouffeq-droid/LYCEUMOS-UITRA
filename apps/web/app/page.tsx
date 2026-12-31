@@ -187,7 +187,7 @@ export default function PersonalizedHomePage() {
     {
       label: 'Recommended Lectures',
       detail: `${activeCtx.subject || 'MPC'} · ${activeCtx.language}`,
-      href: buildContextHref('/video-lectures', activeCtx),
+      href: buildContextHref('/learn', activeCtx),
     },
     {
       label: 'Ask AI Tutor',
@@ -322,7 +322,7 @@ export default function PersonalizedHomePage() {
             {matricesPercent > 0 ? 'Resume Matrices Journey' : 'Start Matrices Journey'}
           </Link>
           <Link href="/school" style={secondaryBtnStyle}>My school</Link>
-          <Link href="/classroom" data-testid="home-open-classroom-demo" style={secondaryBtnStyle}>
+          <Link href="/school" data-testid="home-open-classroom-demo" style={secondaryBtnStyle}>
             Teacher &amp; Class Demo
           </Link>
           <Link href={buildContextHref('/learn', activeCtx)} style={secondaryBtnStyle}>
@@ -347,7 +347,7 @@ export default function PersonalizedHomePage() {
                   href={
                     profile.curriculumId === 'ts-inter-mpc' && subj === 'Mathematics'
                       ? '/learn/matrices'
-                      : buildContextHref('/curriculum', { ...activeCtx, subject: subj })
+                      : buildContextHref('/learn', { ...activeCtx, subject: subj })
                   }
                   onClick={() => activateSubjectContext(subj)}
                   style={{

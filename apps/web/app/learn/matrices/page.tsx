@@ -526,7 +526,7 @@ export default function MatricesLearningJourneyPage() {
           >
             {progress.lectureReviewed ? 'Walkthrough Completed' : 'Mark Walkthrough Completed'}
           </button>
-          <Link href={buildContextHref('/video-lectures', sharedCtx)} style={btnStyle}>
+          <Link href={buildContextHref('/learn', sharedCtx)} style={btnStyle}>
             Browse Related Video Lectures
           </Link>
         </div>

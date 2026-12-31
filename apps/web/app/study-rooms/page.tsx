@@ -474,7 +474,7 @@ export default function StudyRoomsHubPage() {
           ) : (
             <>
               <Link
-                href="/classroom"
+                href="/school"
                 data-testid="study-rooms-open-classroom-demo"
                 className="btn btn-primary"
                 style={{ padding: '7px 14px', fontSize: 12, textDecoration: 'none' }}
@@ -541,7 +541,7 @@ export default function StudyRoomsHubPage() {
               'Open Rooms to create a group or join with an invite code.'}</span>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <button type="button" className="btn btn-primary" onClick={() => void bootstrapWorkspace()}>Retry rooms</button>
-              <a className="btn btn-ghost" href="/curriculum#topics">Study a lesson</a>
+              <a className="btn btn-ghost" href="/learn#topics">Study a lesson</a>
             </div>
           </>}
         </section>

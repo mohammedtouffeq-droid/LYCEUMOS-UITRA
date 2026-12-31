@@ -586,7 +586,12 @@ export function queryChemistryEngine(query: string, lang: TutorLanguage): Chemis
 
   const q = query.toLowerCase();
   for (const item of REVIEWED_CHEMISTRY_TOPICS) {
-    if (item.keywords.some(kw => q.includes(kw))) {
+    if (
+      item.keywords.some(kw => {
+        const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return new RegExp(`\\b${escaped}\\b`, 'i').test(q);
+      })
+    ) {
       return {
         topicId: item.id,
         topicTitle: item.title,

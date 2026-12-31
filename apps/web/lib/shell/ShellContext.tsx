@@ -34,9 +34,6 @@ function getInitialLayoutMode(pathname: string | null): LayoutMode {
   if (pathname === '/login' || pathname.startsWith('/login/')) {
     return 'minimal';
   }
-  if (pathname.startsWith('/call/') || pathname === '/camera-canvas') {
-    return 'immersive';
-  }
   return 'default';
 }
 

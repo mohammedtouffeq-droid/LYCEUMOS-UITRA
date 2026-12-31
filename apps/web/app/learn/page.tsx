@@ -416,7 +416,7 @@ export default function UnifiedLearnPage() {
               <Link href="/learn/matrices" data-testid="learn-open-matrices" style={primaryBtnStyle}>
                 Matrices Recovery Journey
               </Link>
-              <Link href="/curriculum" style={btnStyle}>
+              <Link href="/learn" style={btnStyle}>
                 Full Syllabus Atlas
               </Link>
             </div>

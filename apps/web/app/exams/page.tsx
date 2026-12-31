@@ -232,7 +232,7 @@ export default function GlobalExamsPage() {
             >
               Offline Pack (.json)
             </button>
-            <Link href="/scanner" className="btn btn-ghost" style={{ padding: '9px 14px', fontSize: 12, textDecoration: 'none' }}>
+            <Link href="/exams" className="btn btn-ghost" style={{ padding: '9px 14px', fontSize: 12, textDecoration: 'none' }}>
               Scan Handwritten Answer
             </Link>
           </div>
@@ -354,7 +354,7 @@ export default function GlobalExamsPage() {
             <button type="button" className="btn btn-primary" style={{ padding: '8px 14px', fontSize: 12 }} onClick={saveMissesToFlashcards}>
               Save Missed Qs to Flashcards
             </button>
-            <Link href={`/curriculum`} className="btn btn-ghost" style={{ padding: '8px 14px', fontSize: 12, textDecoration: 'none' }}>
+            <Link href={`/learn`} className="btn btn-ghost" style={{ padding: '8px 14px', fontSize: 12, textDecoration: 'none' }}>
               Review Textbook Breakdown
             </Link>
           </div>

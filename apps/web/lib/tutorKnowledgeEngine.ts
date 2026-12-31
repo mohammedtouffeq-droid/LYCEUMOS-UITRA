@@ -652,18 +652,66 @@ export function generateGroundedTutorReply(opts: {
   const pack = detectReviewedMathTopic(query);
   const frame = LANGUAGE_FRAMING[language] || LANGUAGE_FRAMING.English;
 
+  // Natural conversational greetings & mentor onboarding (no robotic error wall for "yoo" / "hi" / "whats up")
+  const trimmedLower = query.trim().toLowerCase().replace(/[!?.,]+$/g, '').trim();
+  const isGreeting =
+    /^(yo+|yoo+|hey+|hi+|hello+|hii+|heyy+|sup|whats\s*up|what'?s\s*up|wassup|how\s+are\s+you|good\s+(morning|afternoon|evening)|namaste|salam|assalam\s*alaikum|bro+|bhai+)$/i.test(
+      trimmedLower
+    ) ||
+    /^(who\s+are\s+you|what\s+can\s+you\s+do|help\s+me|start|menu)$/i.test(trimmedLower);
+
+  if (!pack && isGreeting) {
+    const greetingMap: Record<TutorLanguage, string> = {
+      English:
+        `${ctxPrefix}Hey! I'm your Lyceum Academic Tutor — ready to help you actually master your syllabus.\n\n` +
+        `Tell me what you're studying right now, or try one of these:\n` +
+        `• Paste any Math, Physics, or Chemistry problem (works 100% offline with zero key)\n` +
+        `• Connect a free Gemini or Groq key above for live worldwide syllabus tutoring (any country, board, Biology, CS, History, JEE, NEET, SAT, or University)\n` +
+        `• Pick a teaching mode above (Hint, Find my mistake, Exam prep, or Test my understanding)`,
+      'Roman Hindi':
+        `${ctxPrefix}Hey! Main hoon tera Lyceum Academic Tutor — chal aaj sach mein padhai aasan banate hain.\n\n` +
+        `Bata kaunsa subject ya chapter padhna hai:\n` +
+        `• Maths, Physics, ya Chemistry ka koi bhi sawal bhej (bina API key ke offline verified solver turant solve karega)\n` +
+        `• Upar apni free Gemini ya Groq key jod kar duniya ke kisi bhi syllabus (CBSE, TSBIE, JEE, NEET, Biology, CS, University) ke liye live AI tutor chala sakta hai\n` +
+        `• Upar se Hint, Step-by-Step, ya Find My Mistake mode choose kar`,
+      Hindi:
+        `${ctxPrefix}नमस्ते! मैं आपका Lyceum Academic Tutor हूँ — चलिए आज पढ़ाई को आसान बनाते हैं।\n\n` +
+        `बताइए आप कौन-सा विषय या अध्याय पढ़ना चाहते हैं:\n` +
+        `• गणित, भौतिकी या रसायन विज्ञान का कोई भी प्रश्न पूछें (बिना API key के ऑफलाइन Verified Solver तुरंत मदद करेगा)\n` +
+        `• ऊपर अपनी मुफ़्त Gemini या Groq कुंजी जोड़कर किसी भी देश या बोर्ड के पूरे पाठ्यक्रम के लिए लाइव AI ट्यूटर चलाएँ`,
+      Telugu:
+        `${ctxPrefix}హాయ్! నేను మీ Lyceum Academic Tutor — ఈరోజు ఏ సబ్జెక్ట్ లేదా చాప్టర్ చదువుదామో చెప్పండి.\n\n` +
+        `• Maths, Physics, లేదా Chemistry ప్రశ్న అడగండి (API key లేకుండానే ఆఫ్‌లైన్ Verified Solver పనిచేస్తుంది)\n` +
+        `• పైన ఉచిత Gemini లేదా Groq key కలిపితే ప్రపంచంలోని ఏ సిలబస్ అయినా లైవ్ AI ట్యూటర్‌తో చదువుకోవచ్చు`,
+    };
+    return {
+      topicId: 'mentor-greeting',
+      topicTitle: 'Lyceum Tutor Ready',
+      mode,
+      language,
+      sourceLabel: `Lyceum Study Mentor · Ready (${language})`,
+      grounded: true,
+      answer: greetingMap[language] || greetingMap.English,
+      followUps: [
+        'Explain Matrices determinant and 2x2 inverse',
+        'Solve x^2 - 5x + 6 = 0',
+        "Explain Newton's second law",
+      ],
+    };
+  }
+
   if (!pack) {
     return {
       topicId: 'unsupported',
-      topicTitle: 'Topic Outside Reviewed Offline Bank',
+      topicTitle: 'Connect Live AI or Ask Verified STEM',
       mode,
       language,
-      sourceLabel: 'Honest Coverage Notice · Unsupported in Reviewed Offline Engine (Zero Paid APIs)',
+      sourceLabel: 'Offline Verified STEM Mode · Connect Free Gemini/Groq Key for All Subjects',
       grounded: false,
       answer:
-        `${ctxPrefix}This topic is not yet in Lyceum's reviewed offline Math/Physics/Chemistry engine. Lyceum does not invent textbook citations, page numbers, or unsupported answer keys.\n\n` +
-        `Supported offline domains:\n` +
-        `• Mathematics: Linear & Quadratic Equations, AP, Coordinate Geometry, Matrices/Determinants, Vectors, Trigonometry, Differentiation, Basic Integration, Probability, Statistics, Mensuration\n` +
+        `${ctxPrefix}This question is outside the offline verified STEM bank. Connect a free Gemini or Groq API key in the "Live Global AI" bar above to answer ANY subject, country board, textbook, or university question with live streaming.\n\n` +
+        `What works right now with zero key (100% offline verified):\n` +
+        `• Mathematics: Linear & Quadratic Equations, AP, Coordinate Geometry, Matrices/Determinants, Vectors, Trigonometry, Differentiation, Integration, Probability, Statistics, Mensuration\n` +
         `• Physics: Units, Motion, Newton's Laws, Work/Energy/Power, Gravitation, Oscillations, Waves, Electricity, Optics\n` +
         `• Chemistry: Atomic Structure, Periodic Table, Bonding, Mole Concept, Equations, Acids/Bases/pH, Thermodynamics, Organic Fundamentals`,
       followUps: ['Explain Matrices inverse step by step', "Explain Newton's second law", 'Explain ionic and covalent bonding'],

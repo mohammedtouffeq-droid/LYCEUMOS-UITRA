@@ -377,7 +377,7 @@ export default function AdvancedDoubtWorldPage() {
             <p style={{ margin: 0, fontSize: '13.5px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
               Ask curriculum-linked academic doubts, share your attempted steps, get AI hints before full solutions, and
               collaborate safely within your institution (no public contact exposure or stranger messaging).{' '}
-              <Link href="/classroom" style={{ color: 'var(--text-primary)', fontWeight: 600 }}>
+              <Link href="/school" style={{ color: 'var(--text-primary)', fontWeight: 600 }}>
                 Open Teacher &amp; Section A Demo
               </Link>
             </p>

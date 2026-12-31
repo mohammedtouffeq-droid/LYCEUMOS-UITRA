@@ -23,8 +23,8 @@ const CONNECTED_LINKS: Array<{
   href: string;
 }> = [
   { id: 'matrices', label: 'Matrices Journey', href: '/learn/matrices' },
-  { id: 'curriculum', label: 'Curriculum', href: '/curriculum' },
-  { id: 'video-lectures', label: 'Lectures', href: '/video-lectures' },
+  { id: 'curriculum', label: 'Curriculum', href: '/learn' },
+  { id: 'video-lectures', label: 'Lectures', href: '/learn' },
   { id: 'tutor', label: 'Tutor', href: '/tutor' },
   { id: 'practice', label: 'Practice', href: '/practice' },
   { id: 'doubt-world', label: 'Doubts', href: '/doubt-world' },
