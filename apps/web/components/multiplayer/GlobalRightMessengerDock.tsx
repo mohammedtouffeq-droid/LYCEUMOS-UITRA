@@ -69,10 +69,10 @@ const FOCUSED_NO_FLOATING_PILL_PREFIXES = [
   '/doubt-world',
   '/practice',
   '/progress',
-  '/classroom',
+  '/school',
   '/study-rooms',
-  '/teacher',
-  '/school-admin',
+  '/school',
+  '/school',
   '/onboarding',
 ];
 
@@ -709,7 +709,7 @@ export default function GlobalRightMessengerDock() {
             </strong>
             {me && (
               <Link
-                href="/profile"
+                href="/account"
                 style={{
                   fontSize: 11,
                   fontFamily: 'var(--ly-font-family-mono)',
@@ -972,7 +972,7 @@ export default function GlobalRightMessengerDock() {
                       >
                         <div style={{ minWidth: 0 }}>
                           <Link
-                            href={`/profile/${encodeURIComponent(sc.username)}`}
+                            href={`/account/${encodeURIComponent(sc.username)}`}
                             style={{ fontSize: 12.5, fontWeight: 600, color: 'inherit', textDecoration: 'none', display: 'block' }}
                           >
                             {sc.display_name}
@@ -1546,7 +1546,7 @@ export default function GlobalRightMessengerDock() {
                   </div>
                 ))}
 
-              <Link href="/profile" className="btn btn-ghost" style={{ padding: '8px 12px', fontSize: 12, textDecoration: 'none', textAlign: 'center' }}>
+              <Link href="/account" className="btn btn-ghost" style={{ padding: '8px 12px', fontSize: 12, textDecoration: 'none', textAlign: 'center' }}>
                 Open Full Instagram-Style Scholar Profile
               </Link>
             </div>

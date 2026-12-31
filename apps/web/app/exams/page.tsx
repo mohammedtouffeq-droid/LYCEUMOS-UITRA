@@ -7,6 +7,12 @@ import {
   buildStructuredExamPaper,
   type StructuredExamPaper,
 } from '../../lib/globalExamPapers';
+import {
+  EXAM_MARKING_SCHEMES,
+  evaluateTimedExam,
+  type ExamMarkingScheme,
+  type TimedExamEvaluation,
+} from '../../lib/timedExamEngine';
 import { RichAcademicMarkdown } from '../../lib/richMarkdown';
 import { addFlashcardToDeck, logStudyActivity } from '../../lib/masteryStore';
 import { downloadTextFile } from '../../lib/workspaceBackup';
@@ -28,7 +34,9 @@ export default function GlobalExamsPage() {
   const yearLabel = 'Practice';
   const [mcqAnswers, setMcqAnswers] = useState<Record<string, number>>({});
   const [textAnswers, setTextAnswers] = useState<Record<string, string>>({});
+  const [markingSchemeId, setMarkingSchemeId] = useState<ExamMarkingScheme['id']>('board');
   const [graded, setGraded] = useState<GradedItem[] | null>(null);
+  const [timedEval, setTimedEval] = useState<TimedExamEvaluation | null>(null);
   const [showAllRubrics, setShowAllRubrics] = useState<boolean>(false);
   const [savedNotice, setSavedNotice] = useState<string>('');
 
@@ -55,22 +63,57 @@ export default function GlobalExamsPage() {
     [boardId, subject, yearLabel]
   );
 
-  useEffect(() => {
+  const deadline = React.useRef<number | null>(null);
+  const submitted = React.useRef(false);
+  function resetAttempt() {
+    submitted.current = false;
+    deadline.current = null;
+    setSavedNotice('');
+    setShowAllRubrics(false);
     setMcqAnswers({});
     setTextAnswers({});
     setGraded(null);
+    setTimedEval(null);
     setTimerRunning(false);
     setSecondsLeft(paper.durationMinutes * 60);
     setAiPaperMd('');
-  }, [paper.id, paper.durationMinutes]);
+  }
+
+  useEffect(resetAttempt, [paper.id, paper.durationMinutes]);
+
+  function toggleClock() {
+    if (deadline.current !== null) {
+      setSecondsLeft(Math.max(0, Math.ceil((deadline.current - Date.now()) / 1000)));
+      deadline.current = null;
+      setTimerRunning(false);
+    } else if (secondsLeft > 0 && !submitted.current) {
+      deadline.current = Date.now() + secondsLeft * 1000;
+      setTimerRunning(true);
+    }
+  }
 
   useEffect(() => {
     if (!timerRunning) return;
-    const id = setInterval(() => {
-      setSecondsLeft(s => (s > 0 ? s - 1 : 0));
-    }, 1000);
-    return () => clearInterval(id);
+    function tick() {
+      if (deadline.current !== null) {
+        setSecondsLeft(Math.max(0, Math.ceil((deadline.current - Date.now()) / 1000)));
+      }
+    }
+    const id = setInterval(tick, 500);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', tick);
+    };
   }, [timerRunning]);
+
+  useEffect(() => {
+    if (secondsLeft === 0 && !graded) submitAndGrade();
+  }, [secondsLeft, graded]);
+
+  function acceptsAnswers() {
+    return !submitted.current && (deadline.current === null || Date.now() < deadline.current);
+  }
 
   function formatTime(sec: number) {
     const m = Math.floor(sec / 60);
@@ -79,63 +122,25 @@ export default function GlobalExamsPage() {
   }
 
   function submitAndGrade() {
-    const results: GradedItem[] = paper.questions.map(q => {
-      if (q.options && typeof q.correctOptionIndex === 'number') {
-        const picked = mcqAnswers[q.id];
-        if (picked === q.correctOptionIndex) {
-          return {
-            qId: q.id,
-            qNo: q.qNo,
-            awarded: q.marks,
-            max: q.marks,
-            status: 'FULL MARKS',
-            feedback: `Correct choice selected. ${q.markingScheme}`,
-          };
-        }
-        return {
-          qId: q.id,
-          qNo: q.qNo,
-          awarded: 0,
-          max: q.marks,
-          status: 'NEEDS REVIEW',
-          feedback: `Correct answer: ${q.options[q.correctOptionIndex]}. ${q.markingScheme}`,
-        };
-      }
-
-      const raw = (textAnswers[q.id] || '').trim().toLowerCase();
-      if (!raw) {
-        return {
-          qId: q.id,
-          qNo: q.qNo,
-          awarded: 0,
-          max: q.marks,
-          status: 'NEEDS REVIEW',
-          feedback: `Unattempted. Practice rubric: ${q.markingScheme}`,
-        };
-      }
-      const matched = q.keyRubricTerms.filter(t => raw.includes(t.toLowerCase())).length;
-      const ratio = q.keyRubricTerms.length > 0 ? matched / q.keyRubricTerms.length : 0.5;
-      const lengthBonus = raw.length >= 60 ? 0.15 : 0;
-      const score = Math.min(q.marks, Math.round(q.marks * Math.min(1, ratio + lengthBonus)));
-      const status: GradedItem['status'] =
-        score >= q.marks ? 'FULL MARKS' : score >= Math.ceil(q.marks * 0.5) ? 'PARTIAL CREDIT' : 'NEEDS REVIEW';
-      return {
-        qId: q.id,
-        qNo: q.qNo,
-        awarded: score,
-        max: q.marks,
-        status,
-        feedback: `Matched ${matched}/${q.keyRubricTerms.length} core rubric terms. Suggested answer: ${q.markingScheme}`,
-      };
-    });
+    if (submitted.current) return;
+    submitted.current = true;
+    deadline.current = null;
+    const evalOut = evaluateTimedExam(paper, mcqAnswers, textAnswers, markingSchemeId);
+    setTimedEval(evalOut);
+    const results: GradedItem[] = evalOut.items.map((it) => ({
+      qId: it.qId,
+      qNo: it.qNo,
+      awarded: it.awarded,
+      max: it.max,
+      status: it.status === 'FULL MARKS' ? 'FULL MARKS' : it.status === 'PARTIAL CREDIT' ? 'PARTIAL CREDIT' : 'NEEDS REVIEW',
+      feedback: it.feedback,
+    }));
 
     setGraded(results);
     setTimerRunning(false);
-    const totalGot = results.reduce((s, r) => s + r.awarded, 0);
-    const pct = Math.round((totalGot / Math.max(1, paper.maxMarks)) * 100);
     logStudyActivity(
       'Exam Paper',
-      `${paper.country} ${paper.subject} (${paper.year}): ${pct}%`,
+      `${paper.country} ${paper.subject} (${evalOut.scheme.id}): ${evalOut.totalEarned}/${evalOut.totalMax} (${evalOut.percentage}%)`,
       4
     );
   }
@@ -207,8 +212,27 @@ export default function GlobalExamsPage() {
               Practise under a timer and review your answers.
             </h1>
             <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.6, color: 'var(--ly-color-text-secondary)' }}>
-              These sample questions are shared across boards. Written feedback uses keyword matches and may miss valid methods.
+              {EXAM_MARKING_SCHEMES[markingSchemeId].honestSourceNote} Written feedback uses rubric keyword checks and may miss valid alternate methods.
             </p>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10, alignItems: 'center' }}>
+              <label style={{ fontSize: 12, fontWeight: 600 }}>
+                Marking Pattern:{' '}
+                <select
+                  disabled={!!graded || timerRunning} aria-label="Exam marking pattern"
+                  value={markingSchemeId}
+                  onChange={(e) => {
+                    setMarkingSchemeId(e.target.value as ExamMarkingScheme['id']);
+                    setGraded(null);
+                    setTimedEval(null);
+                  }}
+                  style={{ padding: '6px 10px', borderRadius: 8, border: '1px solid var(--ly-color-border-subtle)', background: 'var(--ly-color-bg-canvas)', color: 'var(--ly-color-text-primary)', fontSize: 12 }}
+                >
+                  <option value="board">Board Model (TSBIE / SSC / CBSE · No Negative)</option>
+                  <option value="jee_nta">JEE Main NTA (+4 Correct / −1 Wrong MCQ)</option>
+                  <option value="neet_nta">NEET UG NTA (+4 Correct / −1 Wrong MCQ)</option>
+                </select>
+              </label>
+            </div>
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             <div className="card" style={{ padding: '9px 14px', textAlign: 'center', minWidth: 112 }}>
@@ -219,7 +243,7 @@ export default function GlobalExamsPage() {
               type="button"
               className={timerRunning ? 'btn btn-ghost' : 'btn btn-primary'}
               style={{ padding: '9px 14px', fontSize: 12 }}
-              onClick={() => setTimerRunning(v => !v)}
+              disabled={!!graded} onClick={toggleClock}
             >
               {timerRunning ? 'Pause Timer' : 'Start Timed Exam'}
             </button>
@@ -245,8 +269,8 @@ export default function GlobalExamsPage() {
             >
               Offline Pack (.json)
             </button>
-            <Link href="/scanner" className="btn btn-ghost" style={{ padding: '9px 14px', fontSize: 12, textDecoration: 'none' }}>
-              Scan Handwritten Answer
+            <Link href="/practice" className="btn btn-ghost" style={{ padding: '9px 14px', fontSize: 12, textDecoration: 'none' }}>
+              Open practice
             </Link>
           </div>
         </div>
@@ -331,17 +355,43 @@ export default function GlobalExamsPage() {
               PRACTICE REVIEW · ESTIMATED SCORE
             </div>
             <div style={{ fontSize: 24, fontWeight: 700, fontFamily: 'var(--ly-font-family-mono)', marginTop: 4 }}>
-              {totalObtained} / {paper.maxMarks} Marks ({totalPct}%)
+              {timedEval ? `${timedEval.totalEarned} / ${timedEval.totalMax} Marks (${timedEval.percentage}%)` : `${totalObtained} / ${paper.maxMarks} Marks (${totalPct}%)`}
             </div>
+            {timedEval && (
+              <div style={{ fontSize: 12.5, color: 'var(--ly-color-text-secondary)', marginTop: 4 }}>
+                MCQs: <strong>{timedEval.mcqCorrect}</strong> correct · <strong>{timedEval.mcqWrong}</strong> wrong · <strong>{timedEval.mcqUnattempted}</strong> skipped
+                {timedEval.negativeMarksDeducted > 0 && ` · Negative marks deducted: −${timedEval.negativeMarksDeducted}`}
+              </div>
+            )}
             <div style={{ fontSize: 12.5, color: 'var(--ly-color-text-secondary)', marginTop: 2 }}>
               Review your written answers against the suggested solutions. Keyword matches do not verify each step.
             </div>
           </div>
+          {timedEval && timedEval.chapterHeatmap.length > 0 && (
+            <div style={{ width: '100%', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 8, marginTop: 6 }}>
+              {timedEval.chapterHeatmap.map((ch) => (
+                <div key={ch.chapter} style={{ padding: 10, borderRadius: 9, border: '1px solid var(--ly-color-border-subtle)', background: 'var(--ly-color-surface-inset)', display: 'grid', gap: 4 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 700 }}>
+                    <span>{ch.chapter}</span>
+                    <span>{ch.band} ({ch.accuracyPct}%)</span>
+                  </div>
+                  <div style={{ fontSize: 11.5, color: 'var(--ly-color-text-muted)' }}>
+                    Score: {ch.earned} / {ch.max}
+                  </div>
+                  {ch.recoveryHref && (
+                    <Link href={ch.recoveryHref} style={{ fontSize: 12, fontWeight: 600 }}>
+                      Fix in Adaptive Mastery →
+                    </Link>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button type="button" className="btn btn-primary" style={{ padding: '8px 14px', fontSize: 12 }} onClick={saveMissesToFlashcards}>
               Save Missed Qs to Flashcards
             </button>
-            <Link href={`/curriculum`} className="btn btn-ghost" style={{ padding: '8px 14px', fontSize: 12, textDecoration: 'none' }}>
+            <Link href="/learn" className="btn btn-ghost" style={{ padding: '8px 14px', fontSize: 12, textDecoration: 'none' }}>
               Review Textbook Breakdown
             </Link>
           </div>
@@ -382,7 +432,7 @@ export default function GlobalExamsPage() {
                       <button
                         key={idx}
                         type="button"
-                        onClick={() => setMcqAnswers(prev => ({ ...prev, [q.id]: idx }))}
+                        disabled={!!graded} aria-pressed={picked} onClick={() => acceptsAnswers() && setMcqAnswers(prev => ({ ...prev, [q.id]: idx }))}
                         style={{
                           textAlign: 'left',
                           padding: '9px 12px',
@@ -407,7 +457,7 @@ export default function GlobalExamsPage() {
                   className="input"
                   rows={4}
                   value={textAnswers[q.id] || ''}
-                  onChange={e => setTextAnswers(prev => ({ ...prev, [q.id]: e.target.value }))}
+                  readOnly={!!graded} onChange={e => acceptsAnswers() && setTextAnswers(prev => ({ ...prev, [q.id]: e.target.value }))}
                   placeholder="Write your full step-by-step derivation, formula, substitution, and final units here for examiner rubric grading..."
                   style={{ width: '100%', fontFamily: 'var(--ly-font-family-sans)', fontSize: 13, lineHeight: 1.55 }}
                 />
@@ -436,8 +486,8 @@ export default function GlobalExamsPage() {
         <div style={{ fontSize: 12, color: 'var(--ly-color-text-muted)' }}>
           Compare answers with the practice key.
         </div>
-        <button type="button" className="btn btn-primary" style={{ padding: '10px 22px', fontSize: 13.5 }} onClick={submitAndGrade}>
-          Review my answers
+        <button type="button" className="btn btn-primary" style={{ padding: '10px 22px', fontSize: 13.5 }} onClick={graded ? resetAttempt : submitAndGrade}>
+          {graded ? "Start new attempt" : "Review my answers"}
         </button>
       </div>
 

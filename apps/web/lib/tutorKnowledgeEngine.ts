@@ -565,7 +565,6 @@ export function generateGroundedTutorReply(opts: {
       explanation:ok?expr+' = '+value:'Check the expression, brackets, number size and division by zero.',isValidationOrClarification:!ok},{query,mode,language,ctxPrefix,directNote})
   }
   const solved = tryDeterministicMathSolve(normalized, language);
-  if(!solved && /\[\s*\[/.test(normalized))return {topicId:'unsupported',topicTitle:'Check matrix notation',mode,language,sourceLabel:'Offline',grounded:false,answer:'I could not verify this expression. Use det([[a,b],[c,d]]) with numbers or ask a teacher.',followUps:[]}
 
   if (solved) {
     return applySharedTeachingModePolicy(
@@ -626,21 +625,93 @@ export function generateGroundedTutorReply(opts: {
     );
   }
 
+  // Guard: NEVER substitute an unrelated worked example for an unsupported specific calculation request!
+  const looksLikeSpecificCalculation =
+    /\[\s*\[/.test(query) ||
+    /=/.test(query) ||
+    (/\b(solve|differentiate|integrate|calculate|compute|evaluate|find\s+(?:the\s+)?(?:determinant|inverse|roots|max|min|derivative|integral|cross\s+product|value))\b/i.test(
+      query
+    ) &&
+      (/\d/.test(query) || /\([^)]*[xX][^)]*\)/.test(query)));
+
+  if (looksLikeSpecificCalculation) {
+    return {
+      topicId: 'unsupported-calculation',
+      topicTitle: 'Unsupported Calculation in Offline Engine',
+      mode,
+      language,
+      sourceLabel: 'Honest Coverage Notice · Unsupported Calculation (No Unrelated Example Substituted)',
+      grounded: false,
+      answer:
+        `${ctxPrefix}Lyceum's offline deterministic solver cannot compute "${query}" reliably yet.\n\n` +
+        `Rather than substituting an unrelated worked example, please check the expression syntax or switch to a supported calculation type (basic arithmetic, 2×2 determinants/inverses, polynomial derivatives/integrals, linear/quadratic equations, trig extrema, 3D cross products, unit-validated Physics, or Chemistry moles/pH/Gibbs).`,
+      followUps: ['Find the determinant of [[1,2],[3,4]] + 9', 'Solve x^2 - 5x + 6 = 0', 'What is 2+2?'],
+    };
+  }
+
   const pack = detectReviewedMathTopic(query);
   const frame = LANGUAGE_FRAMING[language] || LANGUAGE_FRAMING.English;
+
+  // Natural conversational greetings & mentor onboarding (no robotic error wall for "yoo" / "hi" / "whats up")
+  const trimmedLower = query.trim().toLowerCase().replace(/[!?.,]+$/g, '').trim();
+  const isGreeting =
+    /^(yo+|yoo+|hey+|hi+|hello+|hii+|heyy+|sup|whats\s*up|what'?s\s*up|wassup|how\s+are\s+you|good\s+(morning|afternoon|evening)|namaste|salam|assalam\s*alaikum|bro+|bhai+)$/i.test(
+      trimmedLower
+    ) ||
+    /^(who\s+are\s+you|what\s+can\s+you\s+do|help\s+me|start|menu)$/i.test(trimmedLower);
+
+  if (!pack && isGreeting) {
+    const greetingMap: Record<TutorLanguage, string> = {
+      English:
+        `${ctxPrefix}Hey! I'm your Lyceum Academic Tutor — ready to help you actually master your syllabus.\n\n` +
+        `Tell me what you're studying right now, or try one of these:\n` +
+        `• Try a supported Math, Physics or Chemistry question offline\n` +
+        `• For other topics, you can use a personal AI key. Provider limits and charges may apply.\n` +
+        `• Pick a teaching mode above (Hint, Find my mistake, Exam prep, or Test my understanding)`,
+      'Roman Hindi':
+        `${ctxPrefix}Hey! Main hoon tera Lyceum Academic Tutor — chal aaj sach mein padhai aasan banate hain.\n\n` +
+        `Bata kaunsa subject ya chapter padhna hai:\n` +
+        `• Maths, Physics aur Chemistry ke kuch topics bina key ke padh sakta hai\n` +
+        `• Dusre topics ke liye apni AI key use kar sakta hai. Provider ke charges lag sakte hain.\n` +
+        `• Upar se Hint, Step-by-Step, ya Find My Mistake mode choose kar`,
+      Hindi:
+        `${ctxPrefix}नमस्ते! मैं आपका Lyceum Academic Tutor हूँ — चलिए आज पढ़ाई को आसान बनाते हैं।\n\n` +
+        `बताइए आप कौन-सा विषय या अध्याय पढ़ना चाहते हैं:\n` +
+        `• गणित, भौतिकी और रसायन विज्ञान के चुनिंदा विषय ऑफलाइन पढ़ें\n` +
+        `• दूसरे विषयों के लिए अपनी AI कुंजी इस्तेमाल कर सकते हैं। शुल्क लग सकता है।`,
+      Telugu:
+        `${ctxPrefix}హాయ్! నేను మీ Lyceum Academic Tutor — ఈరోజు ఏ సబ్జెక్ట్ లేదా చాప్టర్ చదువుదామో చెప్పండి.\n\n` +
+        `• Maths, Physics, Chemistryలో కొన్ని అంశాలను ఆఫ్‌లైన్‌లో చదవండి\n` +
+        `• ఇతర అంశాలకు మీ AI కీ వాడవచ్చు. ఛార్జీలు వర్తించవచ్చు.`,
+    };
+    return {
+      topicId: 'mentor-greeting',
+      topicTitle: 'Lyceum Tutor Ready',
+      mode,
+      language,
+      sourceLabel: `Lyceum Study Mentor · Ready (${language})`,
+      grounded: true,
+      answer: greetingMap[language] || greetingMap.English,
+      followUps: [
+        'Explain Matrices determinant and 2x2 inverse',
+        'Solve x^2 - 5x + 6 = 0',
+        "Explain Newton's second law",
+      ],
+    };
+  }
 
   if (!pack) {
     return {
       topicId: 'unsupported',
-      topicTitle: 'Topic Outside Reviewed Offline Bank',
+      topicTitle: 'Outside offline coverage',
       mode,
       language,
-      sourceLabel: 'Honest Coverage Notice · Unsupported in Reviewed Offline Engine (Zero Paid APIs)',
+      sourceLabel: 'Offline STEM · Topic unavailable',
       grounded: false,
       answer:
-        `${ctxPrefix}This topic is not yet in Lyceum's reviewed offline Math/Physics/Chemistry engine. Lyceum does not invent textbook citations, page numbers, or unsupported answer keys.\n\n` +
-        `Supported offline domains:\n` +
-        `• Mathematics: Linear & Quadratic Equations, AP, Coordinate Geometry, Matrices/Determinants, Vectors, Trigonometry, Differentiation, Basic Integration, Probability, Statistics, Mensuration\n` +
+        `${ctxPrefix}This question is not yet in Lyceum's reviewed offline material. Try one of the supported topics below, or use a personal AI key for a live response. Provider charges may apply.\n\n` +
+        `Some topics you can explore offline\n` +
+        `• Mathematics: Linear & Quadratic Equations, AP, Coordinate Geometry, Matrices/Determinants, Vectors, Trigonometry, Differentiation, Integration, Probability, Statistics, Mensuration\n` +
         `• Physics: Units, Motion, Newton's Laws, Work/Energy/Power, Gravitation, Oscillations, Waves, Electricity, Optics\n` +
         `• Chemistry: Atomic Structure, Periodic Table, Bonding, Mole Concept, Equations, Acids/Bases/pH, Thermodynamics, Organic Fundamentals`,
       followUps: ['Explain Matrices inverse step by step', "Explain Newton's second law", 'Explain ionic and covalent bonding'],

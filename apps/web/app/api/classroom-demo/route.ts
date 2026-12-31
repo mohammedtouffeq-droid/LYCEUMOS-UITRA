@@ -40,6 +40,8 @@ interface StageSubmissionRecord {
   answer: string;
   correct: boolean;
   review?: boolean;
+  status: 'correct' | 'incorrect' | 'needs_teacher_review';
+  needsTeacherReview: boolean;
   signErrorConfirmed: boolean;
   feedback: string;
   submissionId: string;
@@ -294,9 +296,11 @@ function buildTeacherReport(state: SectionClassroomState, roster: DemoSectionRos
       firstGuidedResult: guidedFirst
         ? guidedFirst.review ? 'Needs teacher review' : guidedFirst.correct
           ? 'Correct'
-          : guidedFirst.signErrorConfirmed
-            ? 'Wrong sign (confirmed)'
-            : 'Incorrect'
+          : guidedFirst.status === 'needs_teacher_review'
+            ? 'Needs Teacher Review'
+            : guidedFirst.signErrorConfirmed
+              ? 'Wrong sign (confirmed)'
+              : 'Incorrect'
         : '—',
       assistanceRequested:
         l.assistanceRequests.length > 0
@@ -550,7 +554,9 @@ export async function POST(req: NextRequest) {
       stageId,
       answer,
       correct: evalRes.correct,
-      review: evalRes.review,
+      review: evalRes.needsTeacherReview,
+      status: evalRes.status,
+      needsTeacherReview: evalRes.needsTeacherReview,
       signErrorConfirmed: evalRes.signErrorConfirmed,
       feedback: evalRes.feedback,
       submissionId: submissionId || `sub_${Date.now()}`,

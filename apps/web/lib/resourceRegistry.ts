@@ -59,7 +59,7 @@ function yt(
   examTypes: string[],
   description: string,
   lowBandwidthOutline: string[],
-  extra?: { nextResourceId?: string; relatedJourneyHref?: string; educationLevel?: string }
+  extra?: { nextResourceId?: string; relatedJourneyHref?: string; educationLevel?: string; language?: string }
 ): ResourceRecord {
   return {
     id,
@@ -69,7 +69,7 @@ function yt(
     provider: 'YouTube',
     educator,
     educatorProfileUrl,
-    language: 'English',
+    language: extra?.language || 'English',
     subject,
     chapter,
     topic,
@@ -96,6 +96,8 @@ const B3_URL = 'https://www.youtube.com/@3blue1brown';
 const MIT_URL = 'https://www.youtube.com/@mitocw';
 const CC_URL = 'https://www.youtube.com/@crashcourse';
 const OCT_URL = 'https://www.youtube.com/@TheOrganicChemistryTutor';
+const KA_HI_URL = 'https://www.youtube.com/@khanacademyindia';
+const KA_TE_URL = 'https://www.youtube.com/@KhanAcademyTelugu';
 const MA_URL = 'https://www.youtube.com/@mathantics';
 
 export const RESOURCE_REGISTRY: ResourceRecord[] = [
@@ -180,6 +182,52 @@ export const RESOURCE_REGISTRY: ResourceRecord[] = [
   // --- COMPUTER SCIENCE ---
   yt('lec-cs-algo', 'rL8X2mlNHPM', 'Intro to Algorithms: Crash Course Computer Science #13', 'CrashCourse', CC_URL, 'Computer Science', 'Algorithms', 'Sorting & Search Complexity', ['in-cbse', 'global-ib'], 'Class 11–12', 'Beginner', ['CBSE Board'],
     'Foundational sorting and graph search algorithms with Big-O intuition.', ['Compare O(n²) vs O(n log n) sorting algorithms.']),
+
+  // --- HINDI OFFICIAL LECTURES (Live-verified HTTP 200 via YouTube oEmbed on 2026-12-28) ---
+  yt('lec-hi-matrices-intro', '7i0rxZYRS2o', 'Introduction to Matrices [Hindi] | Grade 12 Maths', 'Khan Academy India - Hindi medium', KA_HI_URL, 'Mathematics', 'Matrices', 'Order & Notation (Hindi)', ['ts-inter-mpc', 'in-cbse', 'in-jee'], 'First Year / Class 12', 'Beginner', ['TSBIE Inter', 'CBSE Board', 'JEE/EAPCET'],
+    'Official Khan Academy India Hindi introduction to matrices, rows, columns, and element indexing.', ['आव्यूह (Matrix) का क्रम m × n होता है।'], { language: 'Hindi', relatedJourneyHref: '/learn/matrices', nextResourceId: 'lec-hi-matrices-types' }),
+  yt('lec-hi-matrices-types', '1o_XKrAMWCs', 'Types of Matrices [Hindi] | Class 12 Mathematics', 'Khan Academy India - Hindi medium', KA_HI_URL, 'Mathematics', 'Matrices', 'Types of Matrices (Hindi)', ['ts-inter-mpc', 'in-cbse', 'in-jee'], 'First Year / Class 12', 'Beginner', ['TSBIE Inter', 'CBSE Board'],
+    'Explains row, column, square, diagonal, scalar, and identity matrices in Hindi.', ['वर्ग आव्यूह में पंक्तियाँ और स्तंभ बराबर होते हैं।'], { language: 'Hindi', relatedJourneyHref: '/learn/matrices', nextResourceId: 'lec-hi-matrices-eq' }),
+  yt('lec-hi-matrices-eq', '_-AopFfkHRY', 'Equality of Matrices [Hindi] | Class 12 Mathematics', 'Khan Academy India - Hindi medium', KA_HI_URL, 'Mathematics', 'Matrices', 'Equality of Matrices (Hindi)', ['ts-inter-mpc', 'in-cbse'], 'First Year / Class 12', 'Intermediate', ['TSBIE Inter', 'CBSE Board'],
+    'Solving for unknown entries using equality of corresponding matrix elements in Hindi.', ['दो आव्यूह बराबर हैं यदि उनका क्रम और संगत अवयव समान हों।'], { language: 'Hindi', relatedJourneyHref: '/learn/matrices' }),
+  yt('lec-hi-quad-factor', '0ZODKVDAdoE', 'Solve Quadratic (a≠1) by Factoring [Hindi]', 'Khan Academy India - Hindi medium', KA_HI_URL, 'Mathematics', 'Quadratic Equations', 'Factoring Quadratics (Hindi)', ['ts-ssc', 'ts-inter-mpc', 'in-cbse'], 'Class 10 / Inter 1st Year', 'Beginner', ['Telangana SSC', 'CBSE Board'],
+    'Middle-term splitting and factoring quadratics when leading coefficient a ≠ 1 in Hindi.', ['ax² + bx + c में मध्य पद को गुणनखंड द्वारा तोड़ें।'], { language: 'Hindi', relatedJourneyHref: '/learn/quadratics', educationLevel: 'Secondary (Class 9–10)' }),
+  yt('lec-hi-quad-structure', 'vSjXtDy71co', 'Solving Quadratics Using Structure [Hindi]', 'Khan Academy India', KA_HI_URL, 'Mathematics', 'Quadratic Equations', 'Quadratic Structure (Hindi)', ['ts-ssc', 'ts-inter-mpc', 'in-cbse', 'in-jee'], 'Class 10 / Inter 1st Year', 'Intermediate', ['Telangana SSC', 'CBSE Board', 'JEE/EAPCET'],
+    'Recognizing algebraic structure and substitution patterns in quadratic equations (Hindi).', ['समान व्यंजक को एक चर मानकर द्विघात समीकरण सरल करें।'], { language: 'Hindi', relatedJourneyHref: '/learn/quadratics' }),
+  yt('lec-hi-kinematics', 'YzloIH1JQ3M', 'Choosing Kinematic Equations [Hindi]', 'Khan Academy India', KA_HI_URL, 'Physics', 'Kinematics', 'Selecting SUVAT Equations (Hindi)', ['ts-inter-mpc', 'in-cbse', 'in-jee', 'in-neet'], 'Class 11 / Inter 1st Year', 'Intermediate', ['TSBIE Inter', 'CBSE Board', 'JEE/EAPCET', 'NEET UG'],
+    'How to select the right constant-acceleration kinematic equation from given quantities in Hindi.', ['दिए गए और अज्ञात चर के आधार पर v = u + at या s = ut + ½at² चुनें।'], { language: 'Hindi', relatedJourneyHref: '/learn/kinematics' }),
+  yt('lec-hi-chem-mole-fraction', '0D0fRNESUJg', 'Mole Fraction & Concentration Terms [Hindi]', 'Khan Academy India - Hindi medium', KA_HI_URL, 'Chemistry', 'Stoichiometry & Moles', 'Mole Fraction & Concentration (Hindi)', ['ts-inter-mpc', 'in-cbse', 'in-jee', 'in-neet'], 'Class 11 / Inter 1st Year', 'Intermediate', ['TSBIE Inter', 'CBSE Board', 'NEET UG'],
+    'Explains mole fraction and its relationship with molarity and molality in Hindi.', ['मोल अंश = घटक के मोल / कुल मोल।'], { language: 'Hindi', relatedJourneyHref: '/learn/stoichiometry' }),
+  yt('lec-hi-chem-molarity', 'owYlgn6qAw8', 'Strength & Molarity [Hindi] | Basic Concepts of Chemistry', 'Khan Academy India - Hindi medium', KA_HI_URL, 'Chemistry', 'Stoichiometry & Moles', 'Molarity & Solution Strength (Hindi)', ['ts-inter-mpc', 'in-cbse', 'in-jee', 'in-neet'], 'Class 11 / Inter 1st Year', 'Beginner', ['TSBIE Inter', 'CBSE Board', 'NEET UG'],
+    'Step-by-step Hindi explanation of molarity (mol/L) and solution strength calculations.', ['मोलरता (M) = विलेय के मोल / विलयन का आयतन (लीटर में)।'], { language: 'Hindi', relatedJourneyHref: '/learn/stoichiometry' }),
+  yt('lec-hi-chem-neutralization', 'aTzjyfWPFrE', 'Acid-Base Neutralization Reaction [Hindi]', 'Khan Academy India - Hindi medium', KA_HI_URL, 'Chemistry', 'Acids, Bases and Salts', 'Neutralization Reactions (Hindi)', ['ts-ssc', 'in-cbse'], 'Class 10', 'Beginner', ['Telangana SSC', 'CBSE Board'],
+    'How acids and bases react to form salt and water explained clearly in Hindi.', ['अम्ल + क्षार → लवण + जल।'], { language: 'Hindi', relatedJourneyHref: '/learn/stoichiometry', educationLevel: 'Secondary (Class 9–10)' }),
+  yt('lec-hi-chem-strong-weak', '7CkIlgbUzSw', 'Strong and Weak Acids & Bases [Hindi]', 'Khan Academy India - Hindi medium', KA_HI_URL, 'Chemistry', 'Acids, Bases and Salts', 'Strong vs Weak Acids & Bases (Hindi)', ['ts-ssc', 'ts-inter-mpc', 'in-cbse', 'in-neet'], 'Class 10 / 11', 'Intermediate', ['Telangana SSC', 'CBSE Board', 'NEET UG'],
+    'Distinguishes complete vs partial ionization of strong and weak acids/bases in Hindi.', ['प्रबल अम्ल जल में पूर्णतः आयनित होते हैं।'], { language: 'Hindi', relatedJourneyHref: '/learn/stoichiometry', educationLevel: 'Secondary (Class 9–10)' }),
+
+  // --- TELUGU OFFICIAL LECTURES (Live-verified HTTP 200 via YouTube oEmbed on 2026-12-28) ---
+  yt('lec-te-bio-cell-membrane', 'IfYWT0RmmWE', 'Structure of Cell Membrane [Telugu] | Cell Structure & Function', 'Khan Academy India Telugu', KA_TE_URL, 'Biology', 'Cell Biology', 'Plasma Membrane Structure (Telugu)', ['ts-ssc', 'ts-inter-bipc', 'in-cbse', 'in-neet'], 'Class 9–11 / BiPC', 'Beginner', ['Telangana SSC', 'TSBIE BiPC', 'NEET UG'],
+    'Official Khan Academy Telugu lesson on plasma membrane structure and selective permeability.', ['ప్లాస్మా పొర ఎంపిక చేసిన పదార్థాలను మాత్రమే లోపలికి అనుమతిస్తుంది.'], { language: 'Telugu', relatedJourneyHref: '/learn/cell-biology', educationLevel: 'Secondary (Class 9–10)' }),
+  yt('lec-te-bio-mitochondria', 'WK7he2fxoEk', 'Mitochondria and Plastids [Telugu] | Cell Structure & Function', 'Khan Academy India Telugu', KA_TE_URL, 'Biology', 'Cell Biology', 'Mitochondria & Plastids (Telugu)', ['ts-ssc', 'ts-inter-bipc', 'in-cbse', 'in-neet'], 'Class 9–11 / BiPC', 'Intermediate', ['Telangana SSC', 'TSBIE BiPC', 'NEET UG'],
+    'Explains semi-autonomous organelles (mitochondria and chloroplasts/plastids) in Telugu.', ['మైటోకాండ్రియా ATP శక్తిని ఉత్పత్తి చేస్తుంది.'], { language: 'Telugu', relatedJourneyHref: '/learn/cell-biology', educationLevel: 'Secondary (Class 9–10)' }),
+  yt('lec-te-bio-cell-cycle', 'coR1C-jACwM', 'Cell Cycle [Telugu] | Reproduction & Cell Division', 'Khan Academy India Telugu', KA_TE_URL, 'Biology', 'Cell Biology', 'Cell Cycle & Mitosis (Telugu)', ['ts-ssc', 'ts-inter-bipc', 'in-cbse', 'in-neet'], 'Class 10–11 / BiPC', 'Intermediate', ['Telangana SSC', 'TSBIE BiPC', 'NEET UG'],
+    'Walks through interphase (G1, S, G2) and M-phase of the eukaryotic cell cycle in Telugu.', ['కణ చక్రం దశలు: G1 → S → G2 → M.'], { language: 'Telugu', relatedJourneyHref: '/learn/cell-biology', educationLevel: 'Secondary (Class 9–10)' }),
+  yt('lec-te-trig-intro', 'PN_8dEKn0LE', 'Intro to Trigonometric Ratios [Telugu] | Class 10 Maths', 'Khan Academy India Telugu', KA_TE_URL, 'Mathematics', 'Trigonometry', 'Trigonometric Ratios (Telugu)', ['ts-ssc', 'ts-inter-mpc', 'in-cbse'], 'Class 10 / Inter 1st Year', 'Beginner', ['Telangana SSC', 'TSBIE Inter'],
+    'Introduces sin, cos, and tan in right-angled triangles clearly in Telugu.', ['sin θ = ఎదుటి భుజం / కర్ణం, cos θ = ఆసన్న భుజం / కర్ణం.'], { language: 'Telugu', educationLevel: 'Secondary (Class 9–10)' }),
+  yt('lec-te-trig-triangles', 'uLLivC8wYWA', 'Trigonometric Ratios in Right Triangles [Telugu]', 'Khan Academy India Telugu', KA_TE_URL, 'Mathematics', 'Trigonometry', 'Right Triangle Ratios (Telugu)', ['ts-ssc', 'ts-inter-mpc', 'in-cbse'], 'Class 10 / Inter 1st Year', 'Intermediate', ['Telangana SSC', 'TSBIE Inter'],
+    'Worked examples computing trig ratios in right triangles in Telugu.', ['లంబకోణ త్రిభుజంలో పైథాగరస్ సిద్ధాంతం ద్వారా భుజాలను కనుగొనండి.'], { language: 'Telugu', educationLevel: 'Secondary (Class 9–10)' }),
+  yt('lec-te-trig-heights', '0RkrK6FISuM', 'Intro to Heights and Distances [Telugu]', 'Khan Academy India Telugu', KA_TE_URL, 'Mathematics', 'Trigonometry', 'Heights & Distances (Telugu)', ['ts-ssc', 'in-cbse'], 'Class 10', 'Intermediate', ['Telangana SSC', 'CBSE Board'],
+    'Applications of trigonometry: angle of elevation and angle of depression in Telugu.', ['ఊర్ధ్వ కోణం మరియు నిమ్న కోణం సమస్యలను tan θ తో సాధించండి.'], { language: 'Telugu', educationLevel: 'Secondary (Class 9–10)' }),
+
+  // --- ENGLISH BIOLOGY OFFICIAL LECTURES (CrashCourse Biology, live-verified HTTP 200 on 2026-12-28) ---
+  yt('lec-bio-photosynthesis', '-ZRsLhaukn8', 'Photosynthesis: The Original Solar Power (Crash Course Biology #28)', 'CrashCourse', CC_URL, 'Biology', 'Cell Biology', 'Photosynthesis & Chloroplasts', ['ts-inter-bipc', 'in-cbse', 'in-neet', 'global-ib'], 'Class 11 / BiPC', 'Intermediate', ['TSBIE BiPC', 'CBSE Board', 'NEET UG'],
+    'Light-dependent reactions and Calvin cycle inside chloroplasts.', ['6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂.'], { relatedJourneyHref: '/learn/cell-biology' }),
+  yt('lec-bio-mitosis-cycle', 'skPOXcVvS5c', 'Mitosis & the Cell Cycle (Crash Course Biology #29)', 'CrashCourse', CC_URL, 'Biology', 'Cell Biology', 'Mitosis & Cell Cycle', ['ts-inter-bipc', 'in-cbse', 'in-neet', 'global-ib'], 'Class 11 / BiPC', 'Intermediate', ['TSBIE BiPC', 'CBSE Board', 'NEET UG'],
+    'Covers checkpoints, S-phase DNA replication, and mitotic chromosome separation.', ['Mitosis preserves chromosome count (2n → 2n).'], { relatedJourneyHref: '/learn/cell-biology' }),
+  yt('lec-bio-mitosis-classic', 'L0k-enzoeOM', 'Mitosis: Splitting Up is Complicated (Crash Course Biology #12)', 'CrashCourse', CC_URL, 'Biology', 'Cell Biology', 'Phases of Mitosis (PMAT)', ['ts-ssc', 'ts-inter-bipc', 'in-cbse', 'in-neet'], 'Class 10–11 / BiPC', 'Beginner', ['Telangana SSC', 'NEET UG'],
+    'Step-by-step walkthrough of Prophase, Metaphase, Anaphase, and Telophase.', ['PMAT: Prophase → Metaphase → Anaphase → Telophase.'], { relatedJourneyHref: '/learn/cell-biology' }),
+  yt('lec-bio-dna-replication', '4YNDB_zSzfE', 'DNA Structure & Replication (Crash Course Biology #33)', 'CrashCourse', CC_URL, 'Biology', 'Genetics & DNA', 'DNA Structure & Replication', ['ts-inter-bipc', 'in-cbse', 'in-neet', 'global-ib'], 'Class 12 / BiPC', 'Advanced', ['TSBIE BiPC', 'CBSE Board', 'NEET UG'],
+    'Antiparallel double helix, base pairing (A-T, G-C), and semi-conservative replication.', ['DNA polymerase synthesizes 5′ → 3′ continuously on the leading strand.'], { relatedJourneyHref: '/learn/cell-biology' }),
 
   // --- HONEST TEXT-ONLY / UNAVAILABLE VIDEO RESOURCES ---
   {

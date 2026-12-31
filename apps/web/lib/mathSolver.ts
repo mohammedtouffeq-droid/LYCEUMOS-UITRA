@@ -11,6 +11,7 @@ import type { TutorLanguage } from './tutorKnowledgeEngine';
 
 export interface DeterministicSolveResult {
   topicId:
+    | 'arithmetic'
     | 'matrices'
     | 'derivatives'
     | 'vectors'
@@ -326,9 +327,9 @@ function trySolveMatrix2x2(raw: string, lang: TutorLanguage): DeterministicSolve
 
   if (!wantsDet) return null;
 
-  // Case B: Compound scalar determinant expression like det([[1,2],[3,4]])+5 or det(A)-det(B)
+  // Case B: Compound scalar determinant expression — supports BOTH det([[...]]) AND natural-language "determinant of [[1,2],[3,4]] + 9"
   const detCallRegex =
-    /(?:det|determinant)\s*\(\s*\[\s*\[\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\]\s*,\s*\[\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\]\s*\]\s*\)/gi;
+    /(?:(?:the\s+)?(?:det|determinant)\s*\(\s*\[\s*\[\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\]\s*,\s*\[\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\]\s*\]\s*\)|(?:the\s+)?(?:det|determinant)\s+(?:of\s+)?(?:matrix\s+)?(?:[A-Za-z]\s*=\s*)?\[\s*\[\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\]\s*,\s*\[\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\]\s*\])/gi;
   const detCalls = Array.from(s.matchAll(detCallRegex));
 
   if (detCalls.length > 0) {
@@ -340,9 +341,14 @@ function trySolveMatrix2x2(raw: string, lang: TutorLanguage): DeterministicSolve
     const stepLines: string[] = [];
     let substituted = strippedExpr;
     let callIdx = 0;
-    substituted = substituted.replace(detCallRegex, (_, aS, bS, cS, dS) => {
+    substituted = substituted.replace(detCallRegex, (_, a1, b1, c1, d1, a2, b2, c2, d2) => {
       callIdx += 1;
-      const [a, b, c, d] = [Number(aS), Number(bS), Number(cS), Number(dS)];
+      const [a, b, c, d] = [
+        Number(a1 ?? a2),
+        Number(b1 ?? b2),
+        Number(c1 ?? c2),
+        Number(d1 ?? d2),
+      ];
       const val = a * d - b * c;
       stepLines.push(
         `• Determinant #${callIdx}: |[[${a}, ${b}], [${c}, ${d}]]| = (${a})(${d}) − (${b})(${c}) = ${fmtNum(val)}`
@@ -355,13 +361,13 @@ function trySolveMatrix2x2(raw: string, lang: TutorLanguage): DeterministicSolve
     if (finalVal === null) return null;
     const ansStr = fmtNum(finalVal);
 
-    // If it was a single plain det([[a,b],[c,d]]) with no extra operators, keep full localized explanation
+    // If it was a single plain determinant with no extra operators, keep full localized explanation
     if (detCalls.length === 1 && strippedExpr.replace(/\s+/g, '') === detCalls[0][0].replace(/\s+/g, '')) {
       const [a, b, c, d] = [
-        Number(detCalls[0][1]),
-        Number(detCalls[0][2]),
-        Number(detCalls[0][3]),
-        Number(detCalls[0][4]),
+        Number(detCalls[0][1] ?? detCalls[0][5]),
+        Number(detCalls[0][2] ?? detCalls[0][6]),
+        Number(detCalls[0][3] ?? detCalls[0][7]),
+        Number(detCalls[0][4] ?? detCalls[0][8]),
       ];
       return buildSingleDetResult(a, b, c, d, finalVal, lang);
     }
@@ -928,6 +934,105 @@ function trySolveMensuration(raw: string, lang: TutorLanguage): DeterministicSol
   return null;
 }
 
+// 12. Basic Arithmetic & Natural-Language Arithmetic Expressions (e.g., "What is 2+2?", "Calculate (12 - 5) * 3")
+function evalPureArithmeticWithPowers(expr: string): number | null {
+  const s = normalizeMathInput(expr).replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/\s+/g, '');
+  if (!s || /[^0-9.+\-*/()^]/.test(s)) return null;
+  let pos = 0;
+
+  function parseAddSub(): number | null {
+    let left = parseMulDiv();
+    if (left === null) return null;
+    while (pos < s.length && (s[pos] === '+' || s[pos] === '-')) {
+      const op = s[pos++];
+      const right = parseMulDiv();
+      if (right === null) return null;
+      left = op === '+' ? left + right : left - right;
+    }
+    return left;
+  }
+
+  function parseMulDiv(): number | null {
+    let left = parseUnary();
+    if (left === null) return null;
+    while (pos < s.length && (s[pos] === '*' || s[pos] === '/')) {
+      const op = s[pos++];
+      const right = parseUnary();
+      if (right === null) return null;
+      if (op === '/' && Math.abs(right) < 1e-15) return null;
+      left = op === '*' ? left * right : left / right;
+    }
+    return left;
+  }
+
+  function parseUnary(): number | null {
+    let sign = 1;
+    while (pos < s.length && (s[pos] === '+' || s[pos] === '-')) {
+      if (s[pos] === '-') sign *= -1;
+      pos++;
+    }
+    const val = parsePower();
+    if (val === null) return null;
+    return sign * val;
+  }
+
+  function parsePower(): number | null {
+    const base = parseAtom();
+    if (base === null) return null;
+    if (pos < s.length && s[pos] === '^') {
+      pos++;
+      const exp = parseUnary();
+      if (exp === null || Math.abs(exp) > 50) return null;
+      const out = Math.pow(base, exp);
+      return Number.isFinite(out) ? out : null;
+    }
+    return base;
+  }
+
+  function parseAtom(): number | null {
+    if (pos < s.length && s[pos] === '(') {
+      pos++;
+      const inner = parseAddSub();
+      if (inner === null || pos >= s.length || s[pos] !== ')') return null;
+      pos++;
+      return inner;
+    }
+    const m = s.slice(pos).match(/^\d+(?:\.\d+)?/);
+    if (!m) return null;
+    pos += m[0].length;
+    return Number(m[0]);
+  }
+
+  const out = parseAddSub();
+  if (out === null || pos !== s.length || !Number.isFinite(out)) return null;
+  return out;
+}
+
+function trySolveBasicArithmetic(raw: string, lang: TutorLanguage): DeterministicSolveResult | null {
+  const s = normalizeMathInput(raw)
+    .replace(/^(?:what\s+is|what's|calculate|compute|evaluate|find|solve|simplify)\s+(?:the\s+value\s+of\s+)?/i, '')
+    .replace(/[=?.\s]+$/, '')
+    .trim();
+  // Require at least one operator so bare numbers or prose sentences don't trigger arithmetic
+  if (!/[+\-*/×÷^]/.test(s)) return null;
+  // Must NOT contain letters or units
+  if (/[a-zA-Z]/.test(s)) return null;
+  const val = evalPureArithmeticWithPowers(s);
+  if (val === null) return null;
+  const ansStr = fmtNum(val);
+  return {
+    topicId: 'arithmetic',
+    topicTitle: 'Arithmetic Evaluation',
+    finalAnswer: ansStr,
+    formulaUsed: 'Standard Order of Operations (BODMAS / PEMDAS)',
+    hint: `Hint (Answer withheld): Evaluate parentheses and exponents first, then multiplication/division, then addition/subtraction for ${s}.`,
+    commonMistakes: 'Common arithmetic mistake: adding or subtracting before completing multiplication, division, or parentheses.',
+    basicsIntro: 'Evaluate arithmetic expressions step by step following standard order of operations (parentheses, exponents, multiplication/division, addition/subtraction).',
+    explanation: `Deterministic Arithmetic Evaluation:\nExpression: ${s}\nResult: ${s} = ${ansStr}.`,
+    sourceLabel: `Deterministic Computation · Arithmetic Solver (${lang})`,
+  };
+}
+
 export function tryDeterministicMathSolve(
   query: string,
   lang: TutorLanguage
@@ -943,6 +1048,7 @@ export function tryDeterministicMathSolve(
     trySolveCoordinateGeometry(query, lang) ||
     trySolveStatistics(query, lang) ||
     trySolveProbability(query, lang) ||
-    trySolveMensuration(query, lang)
+    trySolveMensuration(query, lang) ||
+    trySolveBasicArithmetic(query, lang)
   );
 }

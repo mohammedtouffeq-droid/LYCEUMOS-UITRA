@@ -541,7 +541,7 @@ const REVIEWED_CHEMISTRY_TOPICS: Array<{
   {
     id: 'chem-equations',
     title: 'Chemical Equations & Reaction Types',
-    keywords: ['chemical equation', 'balancing', 'redox', 'combination', 'decomposition', 'displacement'],
+    keywords: ['chemical equation', 'chemical equations', 'balancing', 'redox', 'combination', 'decomposition', 'displacement'],
     formula: 'Total atoms of each element on LHS = Total atoms on RHS',
     body: 'By the Law of Conservation of Mass, balance equations by adjusting stoichiometric coefficients — NEVER by altering chemical subscripts. Core types: combination, decomposition, single/double displacement, and redox.',
     hint: 'Balance atoms that appear in only one compound on each side first, leaving pure elements like O₂ or H₂ for last.',
@@ -586,7 +586,12 @@ export function queryChemistryEngine(query: string, lang: TutorLanguage): Chemis
 
   const q = query.toLowerCase();
   for (const item of REVIEWED_CHEMISTRY_TOPICS) {
-    if (item.keywords.some(kw => q.includes(kw))) {
+    if (
+      item.keywords.some(kw => {
+        const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return new RegExp(`\\b${escaped}\\b`, 'i').test(q);
+      })
+    ) {
       return {
         topicId: item.id,
         topicTitle: item.title,

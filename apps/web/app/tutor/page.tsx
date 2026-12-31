@@ -39,6 +39,8 @@ interface TutorThread {
 
 const THREADS_KEY = 'lyceum_tutor_threads_v27';
 const SCRATCHPAD_KEY = 'lyceum_tutor_scratchpad_v4';
+const BYOK_KEY_STORAGE = 'lyceum_tutor_byok_key_v1';
+const BYOK_PROVIDER_STORAGE = 'lyceum_tutor_byok_provider_v1';
 
 const QUICK_MATH_PROMPTS = [
   'Explain Matrices determinant and 2x2 inverse',
@@ -59,9 +61,8 @@ function createWelcomeThread(): TutorThread {
         role: 'tutor',
         text:
           'Welcome to Lyceum AI Academic Tutor.\n\n' +
-          'Choose any of the 10 teaching modes (Explain from basics, Step-by-step, Give me a hint, Find my mistake, Test my understanding, and more). ' +
-          'Reviewed Mathematics, Physics, and Chemistry engines operate 100% offline with zero paid API keys.',
-        sourceLabel: 'Reviewed Offline Engine · Ready',
+          'Try a supported Math, Physics or Chemistry problem offline. For example, ask me to solve x² − 5x + 6 = 0. You can also use a personal AI key for other topics. Provider charges may apply.',
+        sourceLabel: 'Lyceum Tutor · Ready',
         grounded: true,
         time: 'Ready',
       },
@@ -85,7 +86,7 @@ function parseSseDataLine(rawData: string): {
     try {
       const parsed = JSON.parse(data);
       return {
-        textDelta: typeof parsed.text === 'string' ? parsed.text : undefined,
+        textDelta: typeof parsed.text === 'string' ? parsed.text : typeof parsed.token === 'string' ? parsed.token : undefined,
         done: Boolean(parsed.done),
         live: typeof parsed.live === 'boolean' ? parsed.live : undefined,
         grounded: typeof parsed.grounded === 'boolean' ? parsed.grounded : undefined,
@@ -134,9 +135,28 @@ export default function PersonalAiTutorPage() {
     }
   }
   const [offlineOnly, setOfflineOnly] = useState<boolean>(true);
+  const [byokKey, setByokKey] = useState<string>('');
+  const [byokProvider, setByokProvider] = useState<'gemini' | 'groq' | 'openrouter'>('gemini');
+  const [showKeyBox, setShowKeyBox] = useState<boolean>(false);
   const [streamEndpoint, setStreamEndpoint] = useState<'/api/ai-tutor/stream' | '/api/ai-tutor/test-stream'>(
     '/api/ai-tutor/stream'
   );
+
+  // A key belongs only to the currently mounted tutor and its selected provider.
+  const lesson = useRef({ subject: '', chapter: '' });
+  useEffect(() => {
+    try {
+      localStorage.removeItem(BYOK_KEY_STORAGE);
+      localStorage.removeItem(BYOK_PROVIDER_STORAGE);
+    } catch {}
+  }, []);
+
+  function saveByokKey(nextKey: string, nextProv: 'gemini' | 'groq' | 'openrouter') {
+    const clean = nextProv === byokProvider ? nextKey.trim() : '';
+    setByokKey(clean);
+    setByokProvider(nextProv);
+    setOfflineOnly(!clean);
+  }
   const [input, setInput] = useState<string>('');
   const [busy, setBusy] = useState<boolean>(false);
 
@@ -329,12 +349,24 @@ export default function PersonalAiTutorPage() {
       let isTestStream = streamEndpoint === '/api/ai-tutor/test-stream';
 
       try {
+        const reqHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+        if (byokKey.trim()) {
+          reqHeaders['x-user-api-key'] = byokKey.trim();
+          reqHeaders['x-user-provider'] = byokProvider;
+        }
         const res = await fetch(streamEndpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: reqHeaders,
           body: JSON.stringify({
-            question: `[Mode: ${useMode} | Language: ${language}${curriculumLabel ? ` | ${curriculumLabel}` : ''}] ${q}`,
-            message: `[Mode: ${useMode} | Language: ${language}${curriculumLabel ? ` | ${curriculumLabel}` : ''}] ${q}`,
+            question: q,
+            message: q,
+            teaching_mode: useMode,
+            mode: useMode,
+            language,
+            curriculum: curriculumLabel || '',
+            subject: lesson.current.subject || profile?.subjects?.[0] || 'General',
+            chapter: lesson.current.chapter,
+            preferred_provider: byokKey.trim() ? byokProvider : undefined,
             level: useMode === 'basics' || useMode === 'simpler' ? 'basic' : 'intermediate',
             explain_level: useMode === 'basics' || useMode === 'simpler' ? 'basic' : 'intermediate',
           }),
@@ -577,6 +609,7 @@ export default function PersonalAiTutorPage() {
       <LearningContextBar
         currentModule="tutor"
         onContextReady={ctx => {
+          lesson.current = { subject: ctx.subject || '', chapter: ctx.chapter || '' };
           if (ctx.chapter || ctx.subject) {
             const topicLabel = ctx.chapter ? `${ctx.chapter} (${ctx.subject})` : ctx.subject;
             const currSuffix = ctx.curriculumLabel ? ` for ${ctx.curriculumLabel}` : '';
@@ -655,9 +688,71 @@ export default function PersonalAiTutorPage() {
               onChange={e => setOfflineOnly(e.target.checked)}
               data-testid="tutor-offline-toggle"
             />
-            Reviewed offline mode (zero paid APIs)
+            Offline STEM only
           </label>
+
+          <button
+            type="button"
+            onClick={() => setShowKeyBox(prev => !prev)}
+            style={{
+              ...btnStyle,
+              padding: '6px 12px',
+              minHeight: '36px',
+              fontSize: '12.5px',
+              borderColor: byokKey ? '#22c55e' : 'var(--border)',
+            }}
+          >
+            {byokKey ? `Key entered (${byokProvider.toUpperCase()} · ••••${byokKey.slice(-4)})` : 'Use personal AI key'}
+          </button>
         </div>
+
+        {showKeyBox && (
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '8px',
+              alignItems: 'center',
+              padding: '10px 12px',
+              borderRadius: '10px',
+              border: '1px solid var(--border)',
+              background: 'var(--bg-primary)',
+            }}
+          >
+            <select
+              aria-label="Live AI Provider"
+              value={byokProvider}
+              onChange={e => saveByokKey(byokKey, e.target.value as 'gemini' | 'groq' | 'openrouter')}
+              style={selectStyle}
+            >
+              <option value="gemini">Google Gemini</option>
+              <option value="groq">Groq Llama 3.3</option>
+              <option value="openrouter">OpenRouter</option>
+            </select>
+            <input
+              type="password"
+              value={byokKey}
+              onChange={e => saveByokKey(e.target.value, byokProvider)}
+              placeholder="Enter key for this session"
+              autoComplete="off" aria-label="Personal AI API Key"
+              style={{ ...selectStyle, flex: '1 1 240px' }}
+            />
+            {byokKey && (
+              <button type="button" onClick={() => saveByokKey('', byokProvider)} style={btnStyle}>
+                Remove Key
+              </button>
+            )}
+            <a
+              href={byokProvider === 'groq' ? 'https://console.groq.com/keys' : byokProvider === 'openrouter' ? 'https://openrouter.ai/keys' : 'https://aistudio.google.com/apikey'}
+              target="_blank"
+              rel="noreferrer"
+              style={{ ...btnStyle, fontSize: '12px' }}
+            >
+              Provider settings ↗
+            </a>
+            <small>Live questions and your key pass through Lyceum to the selected provider. Changing providers or leaving this page clears the key. Provider usage limits may apply.</small>
+          </div>
+        )}
       </header>
 
       {/* Main Layout */}

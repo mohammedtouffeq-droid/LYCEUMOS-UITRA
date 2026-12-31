@@ -28,6 +28,7 @@ def get_current_user(request: Request, authorization: Optional[str] = Header(Non
     record = database.get_user_auth(user["user_id"])
     if not record:
         raise HTTPException(status_code=401, detail="Account no longer exists.")
+    user["role"] = record["role"]
     user.update({"email": record.get("email"), "name": record.get("name"), "email_verified": record.get("email_verified")})
     # Server-side daily learning limit. Premium/admin accounts are unlimited.
     # Auth/session/access/usage endpoints remain reachable so a limited user can

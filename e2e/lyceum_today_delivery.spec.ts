@@ -310,7 +310,9 @@ test.describe('Lyceum Today Delivery — Integrated Classroom Demo, Security, St
     await expect(page.getByTestId('global-right-messenger-pill')).toHaveCount(0);
     await shot(page, 'today-home-desktop.png', true);
 
-    await page.goto('/tutor');
+    await page.goto('/tutor', { waitUntil: 'networkidle' });
+    await expect(page.getByTestId('tutor-messages')).toContainText('Welcome to Lyceum AI Academic Tutor');
+    await expect(page.getByTestId('tutor-composer-input')).toBeVisible();
     await expect(page.getByTestId('global-right-messenger-pill')).toHaveCount(0);
     await shot(page, 'today-tutor-desktop.png', true);
 
@@ -345,7 +347,8 @@ test.describe('Lyceum Today Delivery — Integrated Classroom Demo, Security, St
       if (vp.width === 390) await shot(page, 'today-home-mobile.png', true);
 
       // Tutor check
-      await page.goto('/tutor');
+      await page.goto('/tutor', { waitUntil: 'networkidle' });
+      await expect(page.getByTestId('tutor-messages')).toContainText('Welcome to Lyceum AI Academic Tutor');
       await expect(page.getByTestId('global-right-messenger-pill')).toHaveCount(0);
       const tutorOverflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth

@@ -157,7 +157,7 @@ export default function PersonalizedHomePage() {
     {
       label: 'Recommended Lectures',
       detail: `${activeCtx.subject || 'MPC'} · ${activeCtx.language}`,
-      href: buildContextHref('/video-lectures', activeCtx),
+      href: buildContextHref('/learn', activeCtx),
     },
     {
       label: 'Ask AI Tutor',
@@ -194,7 +194,7 @@ export default function PersonalizedHomePage() {
           <Link className={ui.setup} href="/onboarding" data-testid="home-onboarding-cta">
             {profile ? 'Edit Preferences' : 'Start Onboarding'}
           </Link>
-          {profile && <button type="button" onClick={handleClearGuestData} data-testid="clear-guest-data-btn">Clear Guest Data</button>}
+          
         </div>
       </header>
       <section className={ui.lesson} aria-label="Continue learning" data-testid="home-continue-learning">
@@ -215,11 +215,17 @@ export default function PersonalizedHomePage() {
       <section aria-label="Secondary study tools">
         <div className={ui.row}>
           <h2>Study Tools</h2>
+          <div className={ui.actions}>
+            <Link href="/today">Today &amp; Galti Notebook</Link>
+            <Link href="/learn/journeys">Chapter journeys</Link>
+            <Link href="/exams">Mock exams</Link>
+            <Link href="/knowledge-world">Knowledge World</Link>
+          </div>
           {profile && profile.subjects.length > 0 && (
             <div data-testid="home-subjects" className={ui.actions}>
               {profile.subjects.map(subj => (
                 <Link key={subj} href={profile.curriculumId === 'ts-inter-mpc' && subj === 'Mathematics'
-                  ? '/learn/matrices' : buildContextHref('/curriculum', { ...activeCtx, subject: subj, chapter: '', lessonSlug: '', lessonTitle: '' })}
+                  ? '/learn/matrices' : buildContextHref('/learn', { ...activeCtx, subject: subj, chapter: '', lessonSlug: '', lessonTitle: '' })}
                   onClick={() => activateSubjectContext(subj)}>{subj}</Link>
               ))}
             </div>
@@ -238,9 +244,11 @@ export default function PersonalizedHomePage() {
       <aside className={ui.row}>
         <div className={ui.actions}>
           <Link href="/school"><Icon name="cap" size={19}/>My school</Link>
-          <Link href="/classroom" data-testid="home-open-classroom-demo">Teacher &amp; Class Demo</Link>
+          {process.env.NEXT_PUBLIC_LYCEUM_LOCAL_DEMO_MODE === 'true'
+            ? <Link href="/classroom" data-testid="home-open-classroom-demo">Teacher &amp; Class Demo</Link>
+            : <Link href="/arena">Arena &amp; Channels</Link>}
         </div>
-        <small>{LOCAL_DEMO_NOTICE}</small>
+        <small>{process.env.NEXT_PUBLIC_LYCEUM_LOCAL_DEMO_MODE === 'true' ? LOCAL_DEMO_NOTICE : 'School tools require a connected school account.'}</small>
       </aside>
       <div className={ui.summary}>
         <section aria-label="Today's study plan" data-testid="home-today-plan">
@@ -309,6 +317,12 @@ export default function PersonalizedHomePage() {
           </div>
         </section>
       </div>
+      <footer className={ui.row}>
+        <small>Lyceum · Study workspace {process.env.NEXT_PUBLIC_LYCEUM_BUILD}</small>
+        <div className={ui.actions}>
+          <button type="button" onClick={handleClearGuestData} data-testid="clear-guest-data-btn">Clear Guest Data</button>
+        </div>
+      </footer>
     </main>
   );
 }
