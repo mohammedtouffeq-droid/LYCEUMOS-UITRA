@@ -1,627 +1,1041 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import ui from '../home.module.css';
+import { isClientDemoModeFlagged } from '../../lib/localDemoGuard';
+import LearningContextBar from '../../components/LearningContextBar';
 import {
-  ensureQuickGuestScholar,
-  fetchCurrentScholar,
-  listDoubtAnswers,
-  type DoubtAnswerRecord,
-  type VideoDoubtRecord,
-} from '../../lib/supabaseStudyRooms';
-import {
-  acceptGlobalDoubtSolution,
-  compressAndUploadChatMedia,
-  computeRankProgress,
-  listDiscoverScholars,
-  listGlobalWorldDoubts,
-  publishGlobalWorldDoubt,
-  solveGlobalWorldDoubt,
-  type ExtendedScholarProfile,
-} from '../../lib/supabaseMultiplayer';
-import { RankCrestSvg } from '../../components/multiplayer/RankCrestSvg';
-import { logStudyActivity } from '../../lib/masteryStore';
+  findSimilarDoubts,
+  loadLocalDoubtActor,
+  loadSavedDoubtIds,
+  saveLocalDoubtActor,
+  toggleSavedDoubtId,
+  validateDoubtImageFile,
+  type DoubtActor,
+  type DoubtAnswer,
+  type DoubtQuestion,
+  type DoubtRole,
+} from '../../lib/doubtWorldClient';
+import { RESOURCE_REGISTRY } from '../../lib/resourceRegistry';
+import { generateGroundedTutorReply } from '../../lib/tutorKnowledgeEngine';
+import { addFlashcardToDeck, logStudyActivity } from '../../lib/masteryStore';
+import { buildContextHref, loadStudentProfile } from '../../lib/studentProfile';
 
-const SUBJECTS = ['All', 'Physics', 'Mathematics', 'Chemistry', 'Biology', 'Computer Science'];
+const SUBJECT_OPTIONS = ['All', 'Mathematics', 'Physics', 'Chemistry', 'Computer Science'];
+const CURRICULUM_OPTIONS = [
+  'All',
+  'Telangana Intermediate (TSBIE) — MPC',
+  'Telangana SSC (BSE Telangana)',
+  'CBSE (NCERT)',
+];
+const GRADE_OPTIONS = ['All', 'Class 10', 'First Year', 'Second Year', 'Class 11–12'];
 
-export default function GlobalDoubtWorldPage() {
-  const [me, setMe] = useState<ExtendedScholarProfile | null>(null);
-  const [doubts, setDoubts] = useState<
-    Array<VideoDoubtRecord & { bounty_rp?: number; image_url?: string | null; author_rank?: string }>
-  >([]);
-  const [leaderboard, setLeaderboard] = useState<ExtendedScholarProfile[]>([]);
-  const [subjectFilter, setSubjectFilter] = useState('All');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'answered' | 'resolved'>('all');
-  const [expandedDoubtId, setExpandedDoubtId] = useState<string | null>(null);
-  const [answersMap, setAnswersMap] = useState<Record<string, DoubtAnswerRecord[]>>({});
-
-  // Post Doubt Composer
-  const [composerOpen, setComposerOpen] = useState(false);
-  const [title, setTitle] = useState('');
-  const [subject, setSubject] = useState('Physics');
-  const [chapter, setChapter] = useState('');
-  const [board, setBoard] = useState('Global · JEE / IB / AP / CBSE');
-  const [bountyRp, setBountyRp] = useState(120);
-  const [description, setDescription] = useState('');
-  const [attachedMedia, setAttachedMedia] = useState<{ url: string; kind: 'photo' | 'video' | 'voice' } | null>(null);
-
-  // Solve Doubt Composer
-  const [solutionText, setSolutionText] = useState('');
-  const [solutionMedia, setSolutionMedia] = useState<{ url: string; kind: 'photo' | 'video' | 'voice' } | null>(null);
-
-  const [busy, setBusy] = useState(false);
-  const [rpBanner, setRpBanner] = useState('');
-
-  const postFileRef = useRef<HTMLInputElement | null>(null);
-  const solveFileRef = useRef<HTMLInputElement | null>(null);
-
-  async function refreshArena(subj = subjectFilter, st = statusFilter) {
-    const [scholar, dList, topRankers] = await Promise.all([
-      fetchCurrentScholar(),
-      listGlobalWorldDoubts(subj, st),
-      listDiscoverScholars('', 15),
-    ]);
-    setMe(scholar as ExtendedScholarProfile | null);
-    setDoubts(dList);
-    setLeaderboard(topRankers);
-    if (dList.length > 0 && !expandedDoubtId) {
-      setExpandedDoubtId(dList[0].id);
-      const ans = await listDoubtAnswers(dList[0].id);
-      setAnswersMap(prev => ({ ...prev, [dList[0].id]: ans }));
-    }
-  }
-
-  useEffect(() => {
-    refreshArena(subjectFilter, statusFilter);
-  }, [subjectFilter, statusFilter]);
-
-  useEffect(() => {
-    if (!expandedDoubtId) return;
-    listDoubtAnswers(expandedDoubtId).then(ans => {
-      setAnswersMap(prev => ({ ...prev, [expandedDoubtId]: ans }));
-    });
-  }, [expandedDoubtId]);
-
-  const myRank = useMemo(() => computeRankProgress(me?.rp_points ?? 150), [me?.rp_points]);
-
-  async function ensureScholar(): Promise<ExtendedScholarProfile> {
-    if (me) return me;
-    const g = (await ensureQuickGuestScholar()) as ExtendedScholarProfile;
-    setMe(g);
-    return g;
-  }
-
-  async function handleAttachFile(
-    e: React.ChangeEvent<HTMLInputElement>,
-    target: 'post' | 'solve'
-  ) {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    setBusy(true);
-    try {
-      await ensureScholar();
-      const uploaded = await compressAndUploadChatMedia(f);
-      if (target === 'post') setAttachedMedia(uploaded);
-      else setSolutionMedia(uploaded);
-    } catch (err: any) {
-      setRpBanner(err?.message || 'Attachment upload failed.');
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function handlePublishWorldDoubt(e: React.FormEvent) {
-    e.preventDefault();
-    if (!title.trim() || !description.trim()) return;
-    setBusy(true);
-    setRpBanner('');
-    try {
-      await ensureScholar();
-      const created = await publishGlobalWorldDoubt({
-        title,
-        description,
-        subject,
-        chapter: chapter || 'Core Chapter',
-        board,
-        bountyRp,
-        imageUrl: attachedMedia?.kind === 'photo' ? attachedMedia.url : null,
-        videoUrl: attachedMedia?.kind === 'video' ? attachedMedia.url : null,
-      });
-      setTitle('');
-      setChapter('');
-      setDescription('');
-      setAttachedMedia(null);
-      setComposerOpen(false);
-      setRpBanner(`+15 WORLD RANK RP EARNED! Your doubt "${created.title}" is now live globally.`);
-      logStudyActivity('Video Doubts', `Posted World Doubt: ${created.title.slice(0, 28)}`, 3);
-      await refreshArena();
-    } catch (err: any) {
-      setRpBanner(err?.message || 'Could not post doubt.');
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function handleSolveDoubt(
-    e: React.FormEvent,
-    doubt: VideoDoubtRecord & { bounty_rp?: number }
-  ) {
-    e.preventDefault();
-    if (!solutionText.trim()) return;
-    setBusy(true);
-    setRpBanner('');
-    try {
-      await ensureScholar();
-      const { answer, awardedRp, newTier } = await solveGlobalWorldDoubt({
-        doubt,
-        body: solutionText,
-        answerType: solutionMedia?.kind === 'video' ? 'video' : 'text',
-        imageUrl: solutionMedia?.kind === 'photo' ? solutionMedia.url : null,
-        videoUrl: solutionMedia?.kind === 'video' ? solutionMedia.url : null,
-      });
-      setAnswersMap(prev => ({
-        ...prev,
-        [doubt.id]: [...(prev[doubt.id] || []), answer],
-      }));
-      setSolutionText('');
-      setSolutionMedia(null);
-      setRpBanner(
-        awardedRp > 0
-          ? `+${awardedRp} WORLD RANK RP EARNED! Current Rank: ${newTier || myRank.label}. If accepted as MVP, you earn +${doubt.bounty_rp || 120} Bonus RP!`
-          : 'Solution posted cleanly to Global Doubt World!'
-      );
-      logStudyActivity('Doubt Clinic', `Cleared Global Doubt (+${awardedRp} RP)`, 4);
-      await refreshArena();
-    } catch (err: any) {
-      setRpBanner(err?.message || 'Unable to submit solution.');
-    } finally {
-      setBusy(false);
-    }
-  }
-
+export default function AdvancedDoubtWorldPage() {
+  const [tutorHref, setTutorHref] = useState('/tutor');
+  if (isClientDemoModeFlagged()) return <DoubtDemo />;
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      {/* PUBG-STYLE WORLD RANK & DOUBT ARENA HUD */}
-      <section className="card" style={{ padding: '20px 22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
-        <div style={{ maxWidth: 650 }}>
-          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
-            GLOBAL DOUBT WORLD · SEASON 01 COMPETITIVE RANK ARENA
-          </div>
-          <h1 className="ly-serif" style={{ fontSize: 30, fontWeight: 500, margin: '5px 0 6px', letterSpacing: '-0.02em' }}>
-            Clear Doubts Worldwide. Climb from Bronze to Conqueror.
-          </h1>
-          <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: 'var(--ly-color-text-secondary)' }}>
-            Anyone in the world can post or solve doubts here — no mutual-follow required. Earn <strong>+45 RP</strong> per solution, <strong>+90 to +150 RP</strong> for an accepted solution.
-          </p>
-        </div>
-
-        {/* Personal Live Rank Badge Box */}
-        <div
-          style={{
-            minWidth: 250,
-            padding: '12px 16px',
-            borderRadius: 12,
-            background: 'var(--ly-color-surface-inset)',
-            border: '1.5px solid var(--ly-color-border-strong)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 12,
-          }}
-        >
-          <RankCrestSvg rp={myRank.rp} size={50} />
-          <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 10, fontFamily: 'var(--ly-font-family-mono)', color: 'var(--ly-color-text-muted)' }}>
-              {me ? `@${me.username}` : 'GUEST RANK PREVIEW'}
-            </div>
-            <strong data-testid="my-world-rank-tier" style={{ fontSize: 16, fontFamily: 'var(--ly-font-family-mono)' }}>
-              {myRank.label} · {myRank.rp} RP
-            </strong>
-            <div style={{ height: 5, borderRadius: 999, background: 'var(--ly-color-bg-canvas)', overflow: 'hidden', marginTop: 5 }}>
-              <div style={{ width: `${myRank.pctToNext}%`, height: '100%', background: 'var(--ly-color-text-primary)' }} />
-            </div>
-            <div style={{ fontSize: 10, fontFamily: 'var(--ly-font-family-mono)', color: 'var(--ly-color-text-muted)', marginTop: 3 }}>
-              Next: {myRank.nextLabel} ({myRank.nextAtRp} RP)
-            </div>
-          </div>
+    <div className={ui.home}>
+      <LearningContextBar currentModule="doubt-world" onContextReady={ctx => setTutorHref(buildContextHref('/tutor', ctx))} />
+      <header>
+        <h1>Doubt World</h1>
+        <p>Stuck on a step? Ask for a hint or bring your question to class.</p>
+      </header>
+      <section className={ui.lesson}>
+        <h2>Work through it</h2>
+        <p>Open your current topic in Tutor. Share the step you tried and ask for a hint before checking the answer.</p>
+        <div className={ui.actions}>
+          <Link className={ui.setup} href={tutorHref}>Ask Tutor</Link>
+          <Link href="/learn">Review a lesson</Link>
         </div>
       </section>
+      <section>
+        <h2>Ask your school</h2>
+        <p>Class discussions require a connected school account. If your school is offline, you can still use Tutor.</p>
+        <div className={ui.actions}>
+          <Link href="/school">School sign-in</Link>
+          <Link href="/arena">Open discussions</Link>
+        </div>
+      </section>
+    </div>
+  );
+}
 
-      {rpBanner && (
-        <div
-          data-testid="doubt-world-rp-banner"
-          className="card"
-          style={{
-            padding: '11px 16px',
-            fontSize: 13,
-            fontWeight: 600,
-            border: '1.5px solid var(--ly-color-text-primary)',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: 10,
-          }}
-        >
-          <span>{rpBanner}</span>
-          <button type="button" className="btn btn-ghost" style={{ padding: '3px 8px', fontSize: 11 }} onClick={() => setRpBanner('')}>
-            Dismiss
-          </button>
+function DoubtDemo() {
+  const [actor, setActor] = useState<DoubtActor | null>(null);
+  const [loginName, setLoginName] = useState('');
+  const [loginRole, setLoginRole] = useState<DoubtRole>('student');
+  const [loginInst, setLoginInst] = useState('ts-demo-college');
+
+  const [doubts, setDoubts] = useState<DoubtQuestion[]>([]);
+  const [persistenceMode, setPersistenceMode] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(false);
+  const [errorMsg, setErrorMsg] = useState<string>('');
+  const [noticeMsg, setNoticeMsg] = useState<string>('');
+  const [savedIds, setSavedIds] = useState<string[]>([]);
+
+  // Discovery filters
+  const [tab, setTab] = useState<'latest' | 'unanswered' | 'resolved' | 'mine' | 'saved'>('latest');
+  const [subjectFilter, setSubjectFilter] = useState<string>('All');
+  const [chapterFilter, setChapterFilter] = useState<string>('');
+  const [curriculumFilter, setCurriculumFilter] = useState<string>('All');
+  const [gradeFilter, setGradeFilter] = useState<string>('All');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+
+  // Composer state
+  const [composerOpen, setComposerOpen] = useState<boolean>(false);
+  const [previewMode, setPreviewMode] = useState<boolean>(false);
+  const [title, setTitle] = useState<string>('');
+  const [description, setDescription] = useState<string>('');
+  const [attemptedSolution, setAttemptedSolution] = useState<string>('');
+  const [subject, setSubject] = useState<string>('Mathematics');
+  const [chapter, setChapter] = useState<string>('Matrices');
+  const [curriculum, setCurriculum] = useState<string>('Telangana Intermediate (TSBIE) — MPC');
+  const [grade, setGrade] = useState<string>('First Year');
+  const [lectureId, setLectureId] = useState<string>('');
+  const [lectureTimestamp, setLectureTimestamp] = useState<string>('');
+  const [imageDataUrl, setImageDataUrl] = useState<string | null>(null);
+
+  // Selected doubt & collaboration state
+  const [activeDoubtId, setActiveDoubtId] = useState<string | null>(null);
+  const [answerBody, setAnswerBody] = useState<string>('');
+  const [answerStepsText, setAnswerStepsText] = useState<string>('');
+  const [followUpInputs, setFollowUpInputs] = useState<Record<string, string>>({});
+  const [reportTarget, setReportTarget] = useState<{ doubtId: string; answerId?: string } | null>(null);
+  const [reportReason, setReportReason] = useState<string>('');
+
+  // AI Hint Assistance state (hint first, never fabricated verification)
+  const [aiAssist, setAiAssist] = useState<{ mode: 'hint' | 'step-by-step'; text: string; label: string } | null>(null);
+
+  useEffect(() => {
+    setSavedIds(loadSavedDoubtIds());
+    const existingActor = loadLocalDoubtActor();
+    if (existingActor) {
+      setActor(existingActor);
+    }
+    const profile = loadStudentProfile();
+    if (profile) {
+      if (profile.board) setCurriculum(profile.board);
+      if (profile.gradeOrYear) setGrade(profile.gradeOrYear);
+      if (profile.subjects[0]) setSubject(profile.subjects[0]);
+    }
+  }, []);
+
+  function actorHeaders(a: DoubtActor): Record<string, string> {
+    return {
+      'Content-Type': 'application/json',
+      'x-lyceum-actor-id': a.actorId,
+      'x-lyceum-actor-name': a.displayName,
+      'x-lyceum-actor-role': a.role,
+      'x-lyceum-institution-id': a.institutionId,
+      'x-lyceum-institution-name': a.institutionName,
+    };
+  }
+
+  async function fetchDoubts(currentActor: DoubtActor | null = actor) {
+    if (!currentActor) return;
+    setLoading(true);
+    setErrorMsg('');
+    try {
+      const res = await fetch('/api/doubts', {
+        headers: actorHeaders(currentActor),
+        cache: 'no-store',
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data?.error || 'Could not load doubts.');
+      } else {
+        setDoubts(Array.isArray(data.doubts) ? data.doubts : []);
+        setPersistenceMode(String(data.persistenceMode || 'isolated-local-server'));
+      }
+    } catch {
+      setErrorMsg('Unable to reach local doubt server.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (actor) fetchDoubts(actor);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [actor]);
+
+  function handleJoinSession(e: React.FormEvent) {
+    e.preventDefault();
+    const cleanName = loginName.trim();
+    const cleanInst = loginInst.trim() || 'ts-demo-college';
+    if (cleanName.length < 2) {
+      setErrorMsg('Enter a display name (at least 2 characters).');
+      return;
+    }
+    const slug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const nextActor: DoubtActor = {
+      actorId: `${loginRole}-${slug}-${cleanInst}`,
+      displayName: cleanName,
+      role: loginRole,
+      institutionId: cleanInst,
+      institutionName: cleanInst,
+    };
+    saveLocalDoubtActor(nextActor);
+    setActor(nextActor);
+    setErrorMsg('');
+  }
+
+  function handleSignOutSession() {
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.removeItem('lyceum_doubt_actor_v1');
+      } catch {}
+    }
+    setActor(null);
+    setDoubts([]);
+    setActiveDoubtId(null);
+  }
+
+  async function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const err = validateDoubtImageFile(file);
+    if (err) {
+      setErrorMsg(err);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setImageDataUrl(typeof reader.result === 'string' ? reader.result : null);
+      setErrorMsg('');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function handlePublishDoubt() {
+    if (!actor) return;
+    setErrorMsg('');
+    const lec = RESOURCE_REGISTRY.find(r => r.id === lectureId);
+    const res = await fetch('/api/doubts', {
+      method: 'POST',
+      headers: actorHeaders(actor),
+      body: JSON.stringify({
+        action: 'create_doubt',
+        title,
+        description,
+        attemptedSolution,
+        subject,
+        chapter,
+        curriculum,
+        grade,
+        lectureId: lec?.id || '',
+        lectureTitle: lec?.title || '',
+        lectureTimestamp,
+        imageDataUrl,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setErrorMsg(data?.error || 'Could not publish doubt.');
+      return;
+    }
+    setDoubts(prev => [data.doubt, ...prev]);
+    setActiveDoubtId(data.doubt.id);
+    setComposerOpen(false);
+    setPreviewMode(false);
+    setTitle('');
+    setDescription('');
+    setAttemptedSolution('');
+    setLectureId('');
+    setLectureTimestamp('');
+    setImageDataUrl(null);
+    setNoticeMsg('Doubt published to your private institution workspace.');
+    logStudyActivity('Doubt Clinic', `Posted doubt: ${data.doubt.title.slice(0, 50)}`);
+  }
+
+  async function runDoubtAction(payload: Record<string, unknown>, successText?: string) {
+    if (!actor) return null;
+    setErrorMsg('');
+    const res = await fetch('/api/doubts', {
+      method: 'POST',
+      headers: actorHeaders(actor),
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setErrorMsg(data?.error || 'Action failed.');
+      return null;
+    }
+    if (data.doubt) {
+      setDoubts(prev => prev.map(d => (d.id === data.doubt.id ? data.doubt : d)));
+    }
+    if (data.deleted && data.doubtId) {
+      setDoubts(prev => prev.filter(d => d.id !== data.doubtId));
+      setActiveDoubtId(null);
+    }
+    if (successText) setNoticeMsg(successText);
+    return data;
+  }
+
+  async function handleSubmitAnswer(e: React.FormEvent, doubtId: string) {
+    e.preventDefault();
+    const steps = answerStepsText
+      .split('\n')
+      .map(s => s.trim())
+      .filter(Boolean);
+    const ok = await runDoubtAction(
+      { action: 'add_answer', doubtId, body: answerBody, steps },
+      'Answer posted.'
+    );
+    if (ok) {
+      setAnswerBody('');
+      setAnswerStepsText('');
+      logStudyActivity('Doubt Clinic', 'Contributed a step-by-step doubt solution');
+    }
+  }
+
+  function handleRequestAiAssistance(doubt: DoubtQuestion, mode: 'hint' | 'step-by-step') {
+    const reply = generateGroundedTutorReply({
+      query: `${doubt.title} ${doubt.description}`,
+      mode,
+      language: 'English',
+      curriculumLabel: `${doubt.curriculum} · ${doubt.grade}`,
+    });
+    setAiAssist({
+      mode,
+      text: reply.answer,
+      label:
+        mode === 'hint'
+          ? 'AI Hint Assistance (Automated · Answer Withheld · Not Educator-Verified)'
+          : 'AI Step-by-Step Assistance (Automated · Not Educator-Verified)',
+    });
+  }
+
+  function handleSaveForRevision(doubt: DoubtQuestion, answer?: DoubtAnswer) {
+    addFlashcardToDeck(
+      doubt.subject,
+      `${doubt.chapter}: ${doubt.title}`,
+      answer ? `${answer.body}${answer.steps.length ? `\nSteps: ${answer.steps.join(' -> ')}` : ''}` : doubt.description
+    );
+    setNoticeMsg('Saved doubt and solution as an SM-2 revision flashcard.');
+  }
+
+  const similarDoubts = useMemo(() => findSimilarDoubts(title, doubts), [title, doubts]);
+
+  const filteredDoubts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const ch = chapterFilter.trim().toLowerCase();
+    return doubts.filter(d => {
+      if (tab === 'unanswered' && d.answers.length > 0) return false;
+      if (tab === 'resolved' && d.status !== 'resolved') return false;
+      if (tab === 'mine' && d.authorId !== actor?.actorId) return false;
+      if (tab === 'saved' && !savedIds.includes(d.id)) return false;
+      if (subjectFilter !== 'All' && d.subject !== subjectFilter) return false;
+      if (curriculumFilter !== 'All' && d.curriculum !== curriculumFilter) return false;
+      if (gradeFilter !== 'All' && d.grade !== gradeFilter) return false;
+      if (ch && !d.chapter.toLowerCase().includes(ch)) return false;
+      if (q && !`${d.title} ${d.description} ${d.subject} ${d.chapter}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [doubts, tab, actor, savedIds, subjectFilter, curriculumFilter, gradeFilter, chapterFilter, searchQuery]);
+
+  const activeDoubt = useMemo(
+    () => doubts.find(d => d.id === activeDoubtId) || null,
+    [doubts, activeDoubtId]
+  );
+
+  const cardStyle: React.CSSProperties = {
+    padding: '18px',
+    borderRadius: '14px',
+    border: '1px solid var(--border)',
+    background: 'var(--bg-elevated)',
+    display: 'grid',
+    gap: '12px',
+  };
+
+  const btnStyle: React.CSSProperties = {
+    padding: '8px 12px',
+    borderRadius: '8px',
+    border: '1px solid var(--border)',
+    background: 'transparent',
+    color: 'var(--text-primary)',
+    fontSize: '12.5px',
+    fontWeight: 600,
+    cursor: 'pointer',
+    textDecoration: 'none',
+  };
+
+  const primaryBtnStyle: React.CSSProperties = {
+    ...btnStyle,
+    border: '1px solid var(--text-primary)',
+    background: 'var(--text-primary)',
+    color: 'var(--bg-primary)',
+  };
+
+  const inputStyle: React.CSSProperties = {
+    width: '100%',
+    padding: '9px 11px',
+    borderRadius: '8px',
+    border: '1px solid var(--border)',
+    background: 'var(--bg-primary)',
+    color: 'var(--text-primary)',
+    fontSize: '13px',
+  };
+
+  return (
+    <main
+      id="main-content"
+      style={{
+        maxWidth: '1120px',
+        margin: '0 auto',
+        padding: '20px 16px 96px',
+        display: 'grid',
+        gap: '16px',
+      }}
+    >
+      <LearningContextBar
+        currentModule="doubt-world"
+        onContextReady={ctx => {
+          if (ctx.subject && SUBJECT_OPTIONS.includes(ctx.subject)) setSubject(ctx.subject);
+          if (ctx.chapter) setChapter(ctx.chapter);
+        }}
+      />
+
+      {/* Header */}
+      <header style={cardStyle}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
+          <div>
+            <p style={{ margin: '0 0 4px', fontSize: '11px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+              Local demo • fictional accounts • temporary data ·{' '}
+              {persistenceMode === 'isolated-local-server' ? 'Local Server Persistence' : 'Sign In Required'}
+            </p>
+            <h1 style={{ margin: '0 0 6px', fontSize: '26px', fontWeight: 700 }}>Lyceum Doubt World</h1>
+            <p style={{ margin: 0, fontSize: '13.5px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+              Ask curriculum-linked academic doubts, share your attempted steps, get AI hints before full solutions, and
+              collaborate safely within your institution (no public contact exposure or stranger messaging).{' '}
+              <Link href="/school" style={{ color: 'var(--text-primary)', fontWeight: 600 }}>
+                Open Teacher &amp; Section A Demo
+              </Link>
+            </p>
+          </div>
+          {actor && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+              <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+                {actor.displayName} ({actor.role}) · {actor.institutionName}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setComposerOpen(prev => !prev);
+                  setAiAssist(null);
+                }}
+                data-testid="doubt-open-composer-btn"
+                style={primaryBtnStyle}
+              >
+                {composerOpen ? 'Close Composer' : 'Ask a Doubt'}
+              </button>
+              <button type="button" onClick={handleSignOutSession} data-testid="doubt-signout-btn" style={btnStyle}>
+                Switch Account
+              </button>
+            </div>
+          )}
+        </div>
+      </header>
+
+      {errorMsg && (
+        <div role="alert" data-testid="doubt-error-banner" style={{ padding: '12px 14px', borderRadius: '10px', border: '1px solid #ef4444', background: 'rgba(239,68,68,0.1)', fontSize: '13px' }}>
+          {errorMsg}
         </div>
       )}
 
-      {/* MAIN 2-COLUMN GRID: LEFT = GLOBAL DOUBT FEED | RIGHT = CONQUEROR WORLD LEADERBOARD */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.75fr) minmax(280px, 1fr)', gap: 14, alignItems: 'start' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {/* Filter + Post Global Doubt Bar */}
-          <div className="card" style={{ padding: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-            <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
-              {SUBJECTS.map(s => (
-                <button
-                  key={s}
-                  type="button"
-                  className={subjectFilter === s ? 'btn btn-primary' : 'btn btn-ghost'}
-                  style={{ padding: '5px 10px', fontSize: 11.5 }}
-                  onClick={() => setSubjectFilter(s)}
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
+      {noticeMsg && (
+        <div role="status" data-testid="doubt-notice-banner" style={{ padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--border)', background: 'var(--bg-elevated)', fontSize: '13px' }}>
+          {noticeMsg}
+        </div>
+      )}
 
-            <button
-              type="button"
-              data-testid="open-world-doubt-btn"
-              className="btn btn-primary"
-              style={{ padding: '7px 14px', fontSize: 12 }}
-              onClick={() => setComposerOpen(v => !v)}
-            >
-              {composerOpen ? 'Close Composer' : '+ Post Global Doubt (+15 RP)'}
-            </button>
-          </div>
-
-          {/* Status Sub-filter */}
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            {(['all', 'open', 'answered', 'resolved'] as const).map(st => (
-              <button
-                key={st}
-                type="button"
-                className={statusFilter === st ? 'btn btn-primary' : 'btn btn-ghost'}
-                style={{ padding: '4px 11px', fontSize: 11, textTransform: 'uppercase' }}
-                onClick={() => setStatusFilter(st)}
+      {/* Session Sign-In Gate (Required — Never Bypasses Auth) */}
+      {!actor ? (
+        <section aria-label="Institution session sign in" data-testid="doubt-auth-gate" style={{ ...cardStyle, maxWidth: '520px' }}>
+          <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>Sign in to Your Institution Doubt Room</h2>
+          <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-secondary)' }}>
+            Discussions are private to your institution by default. No email, phone number, or public contact profile is shared.
+          </p>
+          <form onSubmit={handleJoinSession} style={{ display: 'grid', gap: '10px' }}>
+            <input
+              type="text"
+              value={loginName}
+              onChange={e => setLoginName(e.target.value)}
+              placeholder="Display name (e.g., Aarav S. or Ms. Rao)"
+              aria-label="Display name"
+              data-testid="doubt-login-name"
+              style={inputStyle}
+            />
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+              <select
+                value={loginRole}
+                onChange={e => setLoginRole(e.target.value as DoubtRole)}
+                aria-label="Account role"
+                data-testid="doubt-login-role"
+                style={inputStyle}
               >
-                {st}
-              </button>
-            ))}
-          </div>
-
-          {/* POST GLOBAL DOUBT COMPOSER */}
-          {composerOpen && (
-            <form
-              onSubmit={handlePublishWorldDoubt}
-              className="card"
-              style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10, border: '1.5px solid var(--ly-color-border-strong)' }}
-            >
-              <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.12em', color: 'var(--ly-color-text-muted)' }}>
-                ASK THE ENTIRE WORLD · SET AN MVP RANK BOUNTY
-              </div>
+                <option value="student">Student</option>
+                <option value="teacher">Teacher (Authorized Verifier)</option>
+              </select>
               <input
-                className="input"
-                data-testid="world-doubt-title"
-                value={title}
-                onChange={e => setTitle(e.target.value)}
-                placeholder="Exact doubt headline (e.g. How to choose Gaussian surface for non-uniform cylinder?)"
-                required
+                type="text"
+                value={loginInst}
+                onChange={e => setLoginInst(e.target.value)}
+                placeholder="Institution code"
+                aria-label="Institution code"
+                data-testid="doubt-login-inst"
+                style={inputStyle}
               />
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8 }}>
-                <select className="select" value={subject} onChange={e => setSubject(e.target.value)}>
-                  {SUBJECTS.filter(s => s !== 'All').map(s => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  className="input"
-                  value={chapter}
-                  onChange={e => setChapter(e.target.value)}
-                  placeholder="Chapter (e.g. Electrostatics)"
-                />
-                <select className="select" value={bountyRp} onChange={e => setBountyRp(Number(e.target.value))}>
-                  <option value={60}>+60 RP MVP Bounty</option>
-                  <option value={90}>+90 RP MVP Bounty</option>
-                  <option value={120}>+120 RP MVP Bounty</option>
-                  <option value={150}>+150 RP Olympiad Bounty</option>
-                </select>
-              </div>
-              <textarea
-                className="input"
-                data-testid="world-doubt-desc"
-                rows={3}
-                value={description}
-                onChange={e => setDescription(e.target.value)}
-                placeholder="Show your attempted working steps so top rankers can pinpoint the exact conceptual gap..."
-                required
-              />
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-                <div>
-                  <input
-                    ref={postFileRef}
-                    type="file"
-                    accept="image/*,video/*"
-                    style={{ display: 'none' }}
-                    onChange={e => handleAttachFile(e, 'post')}
-                  />
-                  <button
-                    type="button"
-                    className="btn btn-ghost"
-                    style={{ padding: '6px 12px', fontSize: 11.5 }}
-                    onClick={() => postFileRef.current?.click()}
-                  >
-                    {attachedMedia ? `Attached ${attachedMedia.kind.toUpperCase()}` : 'Attach Notebook Photo / 60s Clip'}
-                  </button>
-                </div>
+            </div>
+            <button type="submit" data-testid="doubt-login-submit" style={primaryBtnStyle}>
+              Enter Institution Doubt World
+            </button>
+          </form>
+        </section>
+      ) : (
+        <>
+          {/* Ask a Doubt Composer */}
+          {composerOpen && (
+            <section aria-label="Ask a doubt composer" data-testid="doubt-composer" style={cardStyle}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>Ask an Academic Doubt</h2>
                 <button
-                  type="submit"
-                  data-testid="submit-world-doubt-btn"
-                  className="btn btn-primary"
-                  disabled={busy}
-                  style={{ padding: '8px 18px', fontSize: 12.5 }}
+                  type="button"
+                  onClick={() => setPreviewMode(p => !p)}
+                  data-testid="doubt-preview-toggle"
+                  style={btnStyle}
                 >
-                  {busy ? 'Publishing...' : 'Publish to Global Doubt World (+15 RP)'}
+                  {previewMode ? 'Back to Edit' : 'Preview Before Publishing'}
                 </button>
               </div>
-            </form>
+
+              {previewMode ? (
+                <div data-testid="doubt-preview-card" style={{ padding: '14px', borderRadius: '10px', border: '1px solid var(--border)', background: 'var(--bg-primary)', display: 'grid', gap: '8px' }}>
+                  <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                    PREVIEW · {curriculum} · {grade} · {subject} · {chapter} · Institution-Private
+                  </span>
+                  <h3 style={{ margin: 0, fontSize: '17px' }}>{title || '(Untitled question)'}</h3>
+                  <pre style={{ margin: 0, whiteSpace: 'pre-wrap', fontFamily: 'inherit', fontSize: '13px' }}>{description}</pre>
+                  {attemptedSolution && (
+                    <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)' }}>
+                      <strong>My Attempt:</strong> {attemptedSolution}
+                    </div>
+                  )}
+                  {lectureId && (
+                    <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                      Linked Lecture: {RESOURCE_REGISTRY.find(r => r.id === lectureId)?.title} {lectureTimestamp ? `@ ${lectureTimestamp}` : ''}
+                    </div>
+                  )}
+                  <div>
+                    <button type="button" onClick={handlePublishDoubt} data-testid="doubt-publish-btn" style={primaryBtnStyle}>
+                      Publish Doubt
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div style={{ display: 'grid', gap: '10px' }}>
+                  <input
+                    type="text"
+                    value={title}
+                    onChange={e => setTitle(e.target.value)}
+                    placeholder="Question title (e.g., How to find inverse of [[1,2],[3,4]]?)"
+                    data-testid="doubt-title-input"
+                    style={inputStyle}
+                  />
+
+                  {similarDoubts.length > 0 && (
+                    <div data-testid="similar-doubts-box" style={{ padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-primary)', fontSize: '12px' }}>
+                      <strong>Similar existing doubts in your institution:</strong>
+                      <ul style={{ margin: '6px 0 0', paddingLeft: '18px' }}>
+                        {similarDoubts.map(sd => (
+                          <li key={sd.id}>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setActiveDoubtId(sd.id);
+                                setComposerOpen(false);
+                              }}
+                              style={{ background: 'transparent', border: 0, color: 'var(--text-primary)', textDecoration: 'underline', cursor: 'pointer', padding: 0, fontSize: '12px' }}
+                            >
+                              {sd.title} ({sd.status})
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  <textarea
+                    value={description}
+                    onChange={e => setDescription(e.target.value)}
+                    rows={3}
+                    placeholder="Describe your question clearly (supports math notation like [[1,2],[3,4]], x² - 5x + 6 = 0)..."
+                    data-testid="doubt-desc-input"
+                    style={{ ...inputStyle, resize: 'vertical' }}
+                  />
+
+                  <textarea
+                    value={attemptedSolution}
+                    onChange={e => setAttemptedSolution(e.target.value)}
+                    rows={2}
+                    placeholder="Your attempted solution / where you got stuck (recommended)..."
+                    data-testid="doubt-attempt-input"
+                    style={{ ...inputStyle, resize: 'vertical' }}
+                  />
+
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '8px' }}>
+                    <select value={subject} onChange={e => setSubject(e.target.value)} aria-label="Subject" style={inputStyle}>
+                      {SUBJECT_OPTIONS.filter(s => s !== 'All').map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                    <input type="text" value={chapter} onChange={e => setChapter(e.target.value)} placeholder="Chapter" aria-label="Chapter" style={inputStyle} />
+                    <select value={curriculum} onChange={e => setCurriculum(e.target.value)} aria-label="Curriculum" style={inputStyle}>
+                      {CURRICULUM_OPTIONS.filter(c => c !== 'All').map(c => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                    <select value={grade} onChange={e => setGrade(e.target.value)} aria-label="Grade" style={inputStyle}>
+                      {GRADE_OPTIONS.filter(g => g !== 'All').map(g => <option key={g} value={g}>{g}</option>)}
+                    </select>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '8px' }}>
+                    <select value={lectureId} onChange={e => setLectureId(e.target.value)} aria-label="Relevant lecture" style={inputStyle}>
+                      <option value="">Link a lecture (optional)</option>
+                      {RESOURCE_REGISTRY.map(r => (
+                        <option key={r.id} value={r.id}>
+                          {r.subject}: {r.title}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="text"
+                      value={lectureTimestamp}
+                      onChange={e => setLectureTimestamp(e.target.value)}
+                      placeholder="Lecture timestamp (e.g., 04:20)"
+                      aria-label="Lecture timestamp"
+                      style={inputStyle}
+                    />
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      onChange={handleImageUpload}
+                      aria-label="Attach question image"
+                      style={{ ...inputStyle, padding: '6px' }}
+                    />
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <button type="button" onClick={handlePublishDoubt} data-testid="doubt-publish-btn" style={primaryBtnStyle}>
+                      Publish Doubt
+                    </button>
+                    <button type="button" onClick={() => setPreviewMode(true)} style={btnStyle}>
+                      Preview
+                    </button>
+                  </div>
+                </div>
+              )}
+            </section>
           )}
 
-          {/* GLOBAL DOUBT CARDS */}
-          {doubts.map(d => {
-            const expanded = expandedDoubtId === d.id;
-            const answers = answersMap[d.id] || [];
-            const canAccept = me && d.author_id === me.id;
+          {/* Discovery Controls */}
+          <section style={cardStyle}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                {([
+                  ['latest', `Latest (${doubts.length})`],
+                  ['unanswered', 'Unanswered'],
+                  ['resolved', 'Resolved'],
+                  ['mine', 'My Doubts'],
+                  ['saved', `Saved (${savedIds.length})`],
+                ] as const).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    data-testid={`doubt-tab-${key}`}
+                    onClick={() => setTab(key)}
+                    style={tab === key ? primaryBtnStyle : btnStyle}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                placeholder="Search doubts, chapters, formulas..."
+                aria-label="Search doubts"
+                data-testid="doubt-search-input"
+                style={{ ...inputStyle, maxWidth: '260px' }}
+              />
+            </div>
 
-            return (
-              <article
-                key={d.id}
-                className="card"
-                style={{
-                  padding: 18,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 10,
-                  border: expanded ? '1.5px solid var(--ly-color-border-strong)' : '1px solid var(--ly-color-border-subtle)',
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-                  <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
-                    <span
-                      className="badge"
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '8px' }}>
+              <select value={subjectFilter} onChange={e => setSubjectFilter(e.target.value)} aria-label="Filter subject" style={inputStyle}>
+                {SUBJECT_OPTIONS.map(s => <option key={s} value={s}>Subject: {s}</option>)}
+              </select>
+              <input type="text" value={chapterFilter} onChange={e => setChapterFilter(e.target.value)} placeholder="Filter chapter..." aria-label="Filter chapter" style={inputStyle} />
+              <select value={curriculumFilter} onChange={e => setCurriculumFilter(e.target.value)} aria-label="Filter curriculum" style={inputStyle}>
+                {CURRICULUM_OPTIONS.map(c => <option key={c} value={c}>Curriculum: {c}</option>)}
+              </select>
+              <select value={gradeFilter} onChange={e => setGradeFilter(e.target.value)} aria-label="Filter grade" style={inputStyle}>
+                {GRADE_OPTIONS.map(g => <option key={g} value={g}>Grade: {g}</option>)}
+              </select>
+            </div>
+          </section>
+
+          {/* Feed + Selected Detail */}
+          <div style={{ display: 'grid', gridTemplateColumns: activeDoubt ? 'repeat(auto-fit, minmax(300px, 1fr))' : '1fr', gap: '16px', alignItems: 'start' }}>
+            <section aria-label="Doubt feed" data-testid="doubt-feed" style={{ display: 'grid', gap: '10px' }}>
+              {loading ? (
+                <div style={cardStyle}>Loading institution doubts...</div>
+              ) : filteredDoubts.length === 0 ? (
+                <div style={cardStyle} data-testid="doubt-empty-state">
+                  <strong>No doubts match this filter yet.</strong>
+                  <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-secondary)' }}>
+                    Lyceum does not display fabricated users or fake Q&amp;A activity. Click &ldquo;Ask a Doubt&rdquo; to post a real question.
+                  </p>
+                </div>
+              ) : (
+                filteredDoubts.map(d => {
+                  const isSaved = savedIds.includes(d.id);
+                  return (
+                    <article
+                      key={d.id}
+                      data-testid={`doubt-card-${d.id}`}
                       style={{
-                        fontSize: 10,
-                        textTransform: 'uppercase',
-                        background: d.status === 'resolved' ? 'var(--ly-color-primary-base)' : undefined,
-                        color: d.status === 'resolved' ? 'var(--ly-color-primary-contrast)' : undefined,
+                        ...cardStyle,
+                        border: activeDoubtId === d.id ? '2px solid var(--text-primary)' : '1px solid var(--border)',
                       }}
                     >
-                      {d.status}
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)' }}>
+                          {d.subject} · {d.chapter} · {d.grade}
+                        </span>
+                        <span
+                          data-testid={`doubt-status-${d.id}`}
+                          style={{
+                            fontSize: '11px',
+                            fontWeight: 700,
+                            padding: '2px 8px',
+                            borderRadius: '999px',
+                            border: '1px solid var(--border)',
+                          }}
+                        >
+                          {d.status === 'resolved' ? 'Resolved' : 'Open'} · {d.answers.length} answer{d.answers.length === 1 ? '' : 's'}
+                        </span>
+                      </div>
+                      <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700 }}>{d.title}</h3>
+                      <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-secondary)' }}>{d.description}</p>
+                      <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
+                        Asked by {d.authorName} ({d.authorRole}) · Private to {d.institutionId}
+                      </div>
+                      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveDoubtId(d.id);
+                            setAiAssist(null);
+                          }}
+                          data-testid={`open-doubt-${d.id}`}
+                          style={primaryBtnStyle}
+                        >
+                          Open Discussion
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setSavedIds(toggleSavedDoubtId(d.id))}
+                          style={btnStyle}
+                        >
+                          {isSaved ? 'Saved' : 'Save'}
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })
+              )}
+            </section>
+
+            {/* Active Doubt Discussion */}
+            {activeDoubt && (
+              <section aria-label="Doubt discussion" data-testid="doubt-detail" style={cardStyle}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', flexWrap: 'wrap' }}>
+                  <div>
+                    <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)' }}>
+                      {activeDoubt.curriculum} · {activeDoubt.subject} · {activeDoubt.chapter}
                     </span>
-                    <span className="badge" style={{ fontSize: 10, fontFamily: 'var(--ly-font-family-mono)' }}>
-                      +{d.bounty_rp || 120} RP MVP BOUNTY
-                    </span>
-                    <span className="badge" style={{ fontSize: 10 }}>
-                      {d.subject} · {d.chapter}
-                    </span>
+                    <h2 style={{ margin: '4px 0 0', fontSize: '19px', fontWeight: 700 }}>{activeDoubt.title}</h2>
                   </div>
-                  <span style={{ fontSize: 11.5, fontFamily: 'var(--ly-font-family-mono)', color: 'var(--ly-color-text-muted)' }}>
-                    {d.author_name} [{d.author_rank || 'SCHOLAR'}]
-                  </span>
+                  <div style={{ display: 'flex', gap: '6px' }}>
+                    {activeDoubt.authorId === actor.actorId && (
+                      <button
+                        type="button"
+                        onClick={() => runDoubtAction({ action: 'delete_doubt', doubtId: activeDoubt.id }, 'Doubt deleted.')}
+                        style={btnStyle}
+                      >
+                        Delete
+                      </button>
+                    )}
+                    <button type="button" onClick={() => setActiveDoubtId(null)} style={btnStyle}>
+                      Close
+                    </button>
+                  </div>
                 </div>
 
-                <h3 style={{ margin: 0, fontSize: 16.5, fontWeight: 700, lineHeight: 1.35 }}>{d.title}</h3>
-                <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: 'var(--ly-color-text-secondary)', whiteSpace: 'pre-wrap' }}>
-                  {d.description}
-                </p>
+                <pre style={{ margin: 0, whiteSpace: 'pre-wrap', fontFamily: 'inherit', fontSize: '13.5px', lineHeight: 1.55 }}>
+                  {activeDoubt.description}
+                </pre>
 
-                {(d as any).image_url && (
-                  <img
-                    src={(d as any).image_url}
-                    alt={d.title}
-                    style={{ maxWidth: '100%', maxHeight: 260, objectFit: 'contain', borderRadius: 10 }}
-                  />
-                )}
-                {d.video_url && (
-                  <video src={d.video_url} controls playsInline style={{ width: '100%', maxHeight: 260, borderRadius: 10 }} />
+                {activeDoubt.attemptedSolution && (
+                  <div style={{ padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg-primary)', fontSize: '12.5px' }}>
+                    <strong>Student&apos;s Attempted Solution:</strong> {activeDoubt.attemptedSolution}
+                  </div>
                 )}
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pt: 4 } as any}>
-                  <button
-                    type="button"
-                    className={expanded ? 'btn btn-primary' : 'btn btn-ghost'}
-                    style={{ padding: '6px 13px', fontSize: 12 }}
-                    onClick={() => setExpandedDoubtId(expanded ? null : d.id)}
-                  >
-                    {expanded
-                      ? `Hide Solutions (${d.answers_count || answers.length})`
-                      : `Solve & Earn +45 RP (${d.answers_count || answers.length} solutions)`}
-                  </button>
-                  <span style={{ fontSize: 11, color: 'var(--ly-color-text-muted)' }}>{d.board}</span>
+                {activeDoubt.lectureTitle && (
+                  <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+                    Linked Lecture: <strong>{activeDoubt.lectureTitle}</strong>{' '}
+                    {activeDoubt.lectureTimestamp ? `@ ${activeDoubt.lectureTimestamp}` : ''} ·{' '}
+                    <Link href="/learn" style={{ color: 'var(--text-primary)' }}>Open Learn</Link>
+                  </div>
+                )}
+
+                {/* AI Doubt Assistance (Hint First!) */}
+                <div style={{ padding: '12px', borderRadius: '10px', border: '1px solid var(--border)', background: 'var(--bg-primary)', display: 'grid', gap: '8px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                    <strong style={{ fontSize: '13px' }}>AI Doubt Assistance (Hint First)</strong>
+                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        onClick={() => handleRequestAiAssistance(activeDoubt, 'hint')}
+                        data-testid="doubt-ai-hint-btn"
+                        style={btnStyle}
+                      >
+                        Get AI Hint
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRequestAiAssistance(activeDoubt, 'step-by-step')}
+                        style={btnStyle}
+                      >
+                        Show Full AI Steps
+                      </button>
+                      <Link
+                        href={buildContextHref('/tutor', {
+                          subject: activeDoubt.subject,
+                          chapter: activeDoubt.chapter,
+                          curriculumLabel: activeDoubt.curriculum,
+                        })}
+                        style={btnStyle}
+                      >
+                        Open in Tutor
+                      </Link>
+                    </div>
+                  </div>
+                  {aiAssist && (
+                    <div data-testid="doubt-ai-assist-output" style={{ fontSize: '12.5px', display: 'grid', gap: '4px' }}>
+                      <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)' }}>{aiAssist.label}</span>
+                      <pre style={{ margin: 0, whiteSpace: 'pre-wrap', fontFamily: 'inherit', color: 'var(--text-secondary)' }}>
+                        {aiAssist.text}
+                      </pre>
+                    </div>
+                  )}
                 </div>
 
-                {expanded && (
-                  <div style={{ marginTop: 6, paddingTop: 12, borderTop: '1px solid var(--ly-color-border-subtle)', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    {answers.map(a => (
+                {/* Answers List */}
+                <div style={{ display: 'grid', gap: '10px' }} data-testid="doubt-answers-list">
+                  <strong style={{ fontSize: '14px' }}>Answers ({activeDoubt.answers.length})</strong>
+                  {activeDoubt.answers.map(ans => {
+                    const isAccepted = activeDoubt.acceptedAnswerId === ans.id;
+                    return (
                       <div
-                        key={a.id}
+                        key={ans.id}
+                        data-testid={`answer-card-${ans.id}`}
                         style={{
-                          padding: 12,
-                          borderRadius: 10,
-                          background: 'var(--ly-color-surface-inset)',
-                          border: a.is_accepted ? '1.5px solid var(--ly-color-text-primary)' : '1px solid var(--ly-color-border-subtle)',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: 6,
+                          padding: '12px',
+                          borderRadius: '10px',
+                          border: isAccepted ? '2px solid var(--text-primary)' : '1px solid var(--border)',
+                          background: 'var(--bg-primary)',
+                          display: 'grid',
+                          gap: '8px',
                         }}
                       >
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
-                          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                            <strong style={{ fontSize: 12.5 }}>{a.author_name}</strong>
-                            <span className="badge" style={{ fontSize: 9.5, fontFamily: 'var(--ly-font-family-mono)' }}>
-                              {(a as any).author_rank || 'SOLVER'}
-                            </span>
-                            {a.is_accepted && (
-                              <span
-                                className="badge"
-                                style={{
-                                  fontSize: 9.5,
-                                  background: 'var(--ly-color-primary-base)',
-                                  color: 'var(--ly-color-primary-contrast)',
-                                }}
-                              >
-                                MVP ACCEPTED (+{d.bounty_rp || 120} RP)
+                        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px', fontSize: '12px' }}>
+                          <strong>
+                            {ans.authorName} ({ans.authorRole})
+                          </strong>
+                          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                            {isAccepted && <span data-testid="accepted-solution-badge" style={{ fontWeight: 700 }}>Accepted Solution</span>}
+                            {ans.teacherReviewed && (
+                              <span data-testid="teacher-reviewed-badge" style={{ fontWeight: 700 }}>
+                                Teacher-Reviewed ({ans.teacherReviewerName})
                               </span>
                             )}
                           </div>
-                          {canAccept && a.author_id && a.author_id !== me.id && d.status !== 'resolved' && !a.is_accepted && (
+                        </div>
+
+                        <pre style={{ margin: 0, whiteSpace: 'pre-wrap', fontFamily: 'inherit', fontSize: '13px' }}>{ans.body}</pre>
+                        {ans.steps.length > 0 && (
+                          <ol style={{ margin: 0, paddingLeft: '18px', fontSize: '12.5px', color: 'var(--text-secondary)' }}>
+                            {ans.steps.map((st, idx) => <li key={idx}>{st}</li>)}
+                          </ol>
+                        )}
+
+                        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                          <button
+                            type="button"
+                            onClick={() => runDoubtAction({ action: 'vote_helpful', doubtId: activeDoubt.id, answerId: ans.id })}
+                            data-testid={`vote-answer-${ans.id}`}
+                            style={btnStyle}
+                          >
+                            Helpful ({ans.helpfulVoterIds.length})
+                          </button>
+
+                          {activeDoubt.authorId === actor.actorId && !isAccepted && (
                             <button
                               type="button"
-                              className="btn btn-primary"
-                              style={{ padding: '4px 10px', fontSize: 11 }}
-                              onClick={async () => {
-                                try {
-                                  const points = await acceptGlobalDoubtSolution(d, a);
-                                  setRpBanner(points ? 'Solution accepted. +' + points + ' RP to ' + a.author_name : 'Solution accepted. No new points confirmed.');
-                                } catch (e) {
-                                  setRpBanner(e instanceof Error ? e.message : 'Could not accept this answer.');
-                                }
-                                const freshAns = await listDoubtAnswers(d.id);
-                                setAnswersMap(prev => ({ ...prev, [d.id]: freshAns }));
-                                refreshArena();
-                              }}
+                              onClick={() => runDoubtAction({ action: 'accept_answer', doubtId: activeDoubt.id, answerId: ans.id }, 'Solution accepted and doubt marked resolved.')}
+                              data-testid={`accept-answer-${ans.id}`}
+                              style={primaryBtnStyle}
                             >
-                              Accept MVP Solution (+{d.bounty_rp || 120} RP)
+                              Accept Solution
                             </button>
                           )}
-                        </div>
-                        <div style={{ fontSize: 13, lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>{a.body}</div>
-                        {(a as any).image_url && (
-                          <img src={(a as any).image_url} alt="Solution diagram" style={{ maxWidth: '100%', maxHeight: 220, borderRadius: 8 }} />
-                        )}
-                        {a.video_url && (
-                          <video src={a.video_url} controls playsInline style={{ width: '100%', maxHeight: 220, borderRadius: 8 }} />
-                        )}
-                      </div>
-                    ))}
 
-                    <form onSubmit={e => handleSolveDoubt(e, d)} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                      <textarea
-                        className="input"
-                        data-testid={`world-solve-input-${d.id}`}
-                        rows={3}
-                        value={solutionText}
-                        onChange={e => setSolutionText(e.target.value)}
-                        placeholder="Write a clear step-by-step derivation or explanation to earn +45 World Rank RP..."
-                        required
-                      />
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-                        <div>
+                          {actor.role === 'teacher' && !ans.teacherReviewed && (
+                            <button
+                              type="button"
+                              onClick={() => runDoubtAction({ action: 'teacher_verify', doubtId: activeDoubt.id, answerId: ans.id }, 'Answer marked Teacher-Reviewed.')}
+                              data-testid={`teacher-verify-${ans.id}`}
+                              style={btnStyle}
+                            >
+                              Verify as Teacher
+                            </button>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={() => handleSaveForRevision(activeDoubt, ans)}
+                            style={btnStyle}
+                          >
+                            Save for Revision
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setReportTarget({ doubtId: activeDoubt.id, answerId: ans.id })}
+                            data-testid={`report-answer-${ans.id}`}
+                            style={btnStyle}
+                          >
+                            Report ({ans.reportsCount})
+                          </button>
+                        </div>
+
+                        {/* Follow-ups */}
+                        {ans.followUps.length > 0 && (
+                          <div style={{ paddingLeft: '12px', borderLeft: '2px solid var(--border)', display: 'grid', gap: '4px', fontSize: '12px' }}>
+                            {ans.followUps.map(fu => (
+                              <div key={fu.id}>
+                                <strong>{fu.authorName}:</strong> {fu.text}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                        <div style={{ display: 'flex', gap: '6px' }}>
                           <input
-                            ref={solveFileRef}
-                            type="file"
-                            accept="image/*,video/*"
-                            style={{ display: 'none' }}
-                            onChange={e => handleAttachFile(e, 'solve')}
+                            type="text"
+                            value={followUpInputs[ans.id] || ''}
+                            onChange={e => setFollowUpInputs(prev => ({ ...prev, [ans.id]: e.target.value }))}
+                            placeholder="Ask a follow-up question..."
+                            style={{ ...inputStyle, padding: '6px 8px', fontSize: '12px' }}
                           />
                           <button
                             type="button"
-                            className="btn btn-ghost"
-                            style={{ padding: '5px 11px', fontSize: 11.5 }}
-                            onClick={() => solveFileRef.current?.click()}
+                            onClick={async () => {
+                              const ok = await runDoubtAction({
+                                action: 'add_followup',
+                                doubtId: activeDoubt.id,
+                                answerId: ans.id,
+                                text: followUpInputs[ans.id] || '',
+                              });
+                              if (ok) setFollowUpInputs(prev => ({ ...prev, [ans.id]: '' }));
+                            }}
+                            style={{ ...btnStyle, padding: '6px 10px', fontSize: '12px' }}
                           >
-                            {solutionMedia ? `Attached ${solutionMedia.kind.toUpperCase()}` : 'Attach Photo / Video Walkthrough'}
+                            Reply
                           </button>
                         </div>
-                        <button
-                          type="submit"
-                          data-testid={`world-solve-submit-${d.id}`}
-                          className="btn btn-primary"
-                          disabled={busy}
-                          style={{ padding: '7px 16px', fontSize: 12 }}
-                        >
-                          {busy ? 'Submitting...' : 'Submit Solution (+45 RP)'}
-                        </button>
                       </div>
-                    </form>
+                    );
+                  })}
+                </div>
+
+                {/* Report Inline Box */}
+                {reportTarget && (
+                  <div data-testid="doubt-report-box" style={{ padding: '12px', borderRadius: '10px', border: '1px solid #ef4444', background: 'var(--bg-primary)', display: 'grid', gap: '8px' }}>
+                    <strong style={{ fontSize: '13px' }}>Report Incorrect or Inappropriate Content</strong>
+                    <input
+                      type="text"
+                      value={reportReason}
+                      onChange={e => setReportReason(e.target.value)}
+                      placeholder="Describe the mathematical error or concern..."
+                      data-testid="doubt-report-reason"
+                      style={inputStyle}
+                    />
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const ok = await runDoubtAction(
+                            { action: 'report', doubtId: reportTarget.doubtId, answerId: reportTarget.answerId, reason: reportReason },
+                            'Report submitted for institution moderation.'
+                          );
+                          if (ok) {
+                            setReportTarget(null);
+                            setReportReason('');
+                          }
+                        }}
+                        data-testid="doubt-report-submit"
+                        style={primaryBtnStyle}
+                      >
+                        Submit Report
+                      </button>
+                      <button type="button" onClick={() => setReportTarget(null)} style={btnStyle}>
+                        Cancel
+                      </button>
+                    </div>
                   </div>
                 )}
-              </article>
-            );
-          })}
-        </div>
 
-        {/* RIGHT SIDEBAR: WORLD CONQUEROR LEADERBOARD & ROYAL PASS MISSIONS */}
-        <aside style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <section className="card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
-                WORLD CONQUEROR LEADERBOARD
-              </span>
-              <Link href="/profile" style={{ fontSize: 11, color: 'var(--ly-color-text-secondary)' }}>
-                My Profile
-              </Link>
-            </div>
-
-            {leaderboard.slice(0, 10).map((sc, idx) => (
-              <Link
-                key={sc.id}
-                href={`/profile/${encodeURIComponent(sc.username)}`}
-                style={{
-                  padding: '9px 11px',
-                  borderRadius: 10,
-                  background: idx === 0 ? 'var(--ly-color-surface-active)' : 'var(--ly-color-surface-inset)',
-                  border: idx === 0 ? '1.5px solid var(--ly-color-text-primary)' : '1px solid var(--ly-color-border-subtle)',
-                  textDecoration: 'none',
-                  color: 'inherit',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 10,
-                }}
-              >
-                <span style={{ width: 22, fontFamily: 'var(--ly-font-family-mono)', fontSize: 12, fontWeight: 800 }}>
-                  #{idx + 1}
-                </span>
-                <RankCrestSvg rp={sc.rp_points || 150} size={34} />
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <strong style={{ fontSize: 12.5, display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {sc.display_name}
-                  </strong>
-                  <span style={{ fontSize: 10.5, fontFamily: 'var(--ly-font-family-mono)', color: 'var(--ly-color-text-muted)' }}>
-                    {sc.rank_tier || 'BRONZE IV'} · {sc.doubts_solved_count || 0} clears
-                  </span>
-                </div>
-                <strong style={{ fontSize: 12, fontFamily: 'var(--ly-font-family-mono)' }}>
-                  {sc.rp_points || 150}
-                </strong>
-              </Link>
-            ))}
-          </section>
-
-          <section className="card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
-              DAILY RANK-UP MISSIONS
-            </div>
-            <div style={{ fontSize: 12, lineHeight: 1.5, color: 'var(--ly-color-text-secondary)' }}>
-              1. Solve 2 global doubts in Doubt World (<strong>+90 RP</strong>)
-            </div>
-            <div style={{ fontSize: 12, lineHeight: 1.5, color: 'var(--ly-color-text-secondary)' }}>
-              2. Review a related lesson before answering.
-            </div>
-            <div style={{ fontSize: 12, lineHeight: 1.5, color: 'var(--ly-color-text-secondary)' }}>
-              3. Earn 1 MVP Accepted Solution badge (<strong>+120 RP</strong>)
-            </div>
-            <Link href="/video-lectures" className="btn btn-ghost" style={{ marginTop: 4, padding: '8px 12px', fontSize: 12, textDecoration: 'none', textAlign: 'center' }}>
-              Browse lectures
-            </Link>
-          </section>
-        </aside>
-      </div>
-    </div>
+                {/* Write Answer Composer */}
+                <form onSubmit={e => handleSubmitAnswer(e, activeDoubt.id)} style={{ display: 'grid', gap: '8px', paddingTop: '8px', borderTop: '1px solid var(--border)' }}>
+                  <strong style={{ fontSize: '14px' }}>Write an Answer</strong>
+                  <textarea
+                    value={answerBody}
+                    onChange={e => setAnswerBody(e.target.value)}
+                    rows={3}
+                    placeholder="Explain the solution clearly..."
+                    data-testid="doubt-answer-input"
+                    style={{ ...inputStyle, resize: 'vertical' }}
+                  />
+                  <textarea
+                    value={answerStepsText}
+                    onChange={e => setAnswerStepsText(e.target.value)}
+                    rows={2}
+                    placeholder="Optional step-by-step lines (one step per line)..."
+                    data-testid="doubt-answer-steps-input"
+                    style={{ ...inputStyle, resize: 'vertical' }}
+                  />
+                  <div>
+                    <button type="submit" data-testid="doubt-answer-submit" style={primaryBtnStyle}>
+                      Post Answer
+                    </button>
+                  </div>
+                </form>
+              </section>
+            )}
+          </div>
+        </>
+      )}
+    </main>
   );
 }

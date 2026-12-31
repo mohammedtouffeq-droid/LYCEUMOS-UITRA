@@ -245,6 +245,7 @@ export default function FocusSoundscapes() {
         type="button"
         className={active !== 'off' ? 'btn btn-primary' : 'btn btn-ghost'}
         onClick={() => setOpen(o => !o)}
+        title="Focus Audio"
         aria-expanded={open}
         aria-haspopup="dialog"
         style={{
@@ -257,6 +258,9 @@ export default function FocusSoundscapes() {
           borderRadius: 999,
         }}
       >
+        <svg className="compact-tool-icon" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 16v-4a9 9 0 1 1 18 0v4 M3 14h4v7H5a2 2 0 0 1-2-2Z M21 14h-4v7h2a2 2 0 0 0 2-2Z" />
+        </svg>
         <span className={active !== 'off' ? 'ly-eq-bars playing' : 'ly-eq-bars'} aria-hidden="true">
           <i />
           <i />

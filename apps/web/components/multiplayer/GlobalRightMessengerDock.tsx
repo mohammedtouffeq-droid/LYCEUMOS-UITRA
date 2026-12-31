@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import {
   connectStudyRoomRealtime,
   ensureQuickGuestScholar,
@@ -62,9 +63,35 @@ const DEFAULT_ADMIN_SEC: BigGroupAdminSecurity = {
   allow_calls: true,
 };
 
+const FOCUSED_NO_FLOATING_PILL_PREFIXES = [
+  '/tutor',
+  '/learn',
+  '/doubt-world',
+  '/practice',
+  '/progress',
+  '/school',
+  '/study-rooms',
+  '/school',
+  '/school',
+  '/onboarding',
+];
+
 export default function GlobalRightMessengerDock() {
+  const pathname = usePathname() || '/';
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState<boolean>(true);
   const [me, setMe] = useState<ExtendedScholarProfile | null>(null);
   const [dockMode, setDockMode] = useState<'compact' | 'half' | 'full'>('compact');
+
+  useEffect(() => {
+    function syncViewport() {
+      if (typeof window !== 'undefined') {
+        setIsMobileOrTablet(window.innerWidth <= 900);
+      }
+    }
+    syncViewport();
+    window.addEventListener('resize', syncViewport);
+    return () => window.removeEventListener('resize', syncViewport);
+  }, []);
   const [navTab, setNavTab] = useState<'dms' | 'groups' | 'requests' | 'whatsapp'>('dms');
 
   // Social Graph & Peers
@@ -577,8 +604,14 @@ export default function GlobalRightMessengerDock() {
     </div>
   );
 
-  // MODE 1: COMPACT INSTAGRAM RIGHT-SIDE PILL (Visible on EVERY page of Lyceum!)
+  // MODE 1: COMPACT RIGHT-SIDE PILL — hidden on mobile/tablet (<=900px) and focused learning routes to prevent overlap
   if (dockMode === 'compact') {
+    const isFocusedRoute =
+      pathname === '/' ||
+      FOCUSED_NO_FLOATING_PILL_PREFIXES.some(prefix => pathname === prefix || pathname.startsWith(`${prefix}/`));
+    if (isMobileOrTablet || isFocusedRoute) {
+      return incomingCallOverlay;
+    }
     return (
       <>
         {incomingCallOverlay}
@@ -596,6 +629,7 @@ export default function GlobalRightMessengerDock() {
         >
           <button
             type="button"
+            aria-label="Open Messages and Calls"
             data-testid="expand-right-messenger-btn"
             className="btn btn-primary"
             onClick={() => changeDockMode('half')}
@@ -675,7 +709,7 @@ export default function GlobalRightMessengerDock() {
             </strong>
             {me && (
               <Link
-                href="/profile"
+                href="/account"
                 style={{
                   fontSize: 11,
                   fontFamily: 'var(--ly-font-family-mono)',
@@ -938,7 +972,7 @@ export default function GlobalRightMessengerDock() {
                       >
                         <div style={{ minWidth: 0 }}>
                           <Link
-                            href={`/profile/${encodeURIComponent(sc.username)}`}
+                            href={`/account/${encodeURIComponent(sc.username)}`}
                             style={{ fontSize: 12.5, fontWeight: 600, color: 'inherit', textDecoration: 'none', display: 'block' }}
                           >
                             {sc.display_name}
@@ -1512,7 +1546,7 @@ export default function GlobalRightMessengerDock() {
                   </div>
                 ))}
 
-              <Link href="/profile" className="btn btn-ghost" style={{ padding: '8px 12px', fontSize: 12, textDecoration: 'none', textAlign: 'center' }}>
+              <Link href="/account" className="btn btn-ghost" style={{ padding: '8px 12px', fontSize: 12, textDecoration: 'none', textAlign: 'center' }}>
                 Open Full Instagram-Style Scholar Profile
               </Link>
             </div>

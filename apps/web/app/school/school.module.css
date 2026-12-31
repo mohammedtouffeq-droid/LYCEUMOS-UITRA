@@ -1,0 +1,37 @@
+.school { --ink:#ecf3ff; --muted:#b5c2d6; --line:#344156; --mint:#8be5cd; background:#0d1522; color:var(--ink); max-width:1020px; margin:12px auto 96px; padding:clamp(15px,3vw,38px); border:1px solid var(--line); border-radius:22px; font-size:15px; overflow-wrap:anywhere; line-height:1.55 }
+.school * { min-width:0; box-sizing:border-box }
+.school :is(h1,h2,p) {margin:0; color:var(--ink); letter-spacing:-.025em}
+.school h1 {font-size:clamp(26px,4vw,46px); line-height:1.1; margin-top:6px}
+.school h2 {font-size:21px}
+.school p {white-space:pre-wrap; color:var(--muted); letter-spacing:0}
+.school a,.school summary {color:var(--mint); cursor:pointer}
+.school fieldset,.stack,.school form,.card,.school label {display:grid; gap:16px; grid-template-columns:minmax(0,1fr)}
+.school fieldset {border:0;padding:0;margin:16px 0}
+.school label {gap:6px; font-weight:600; color:var(--ink)}
+.school .card {background:#151f30;border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2vw,24px)}
+.school details:not([open]) {display:block}
+.school details form {margin-top:15px}
+.school :is(input,select,textarea,button) {font:inherit; color:var(--ink); background:#0d1522; border:1px solid #51647e; border-radius:10px; padding:10px 14px; min-height:44px; max-width:100%}
+.school :is(input,select,textarea){width:100%; color-scheme:dark}
+.school textarea {min-height:100px;resize:vertical}
+.school button {cursor:pointer;justify-self:start; font-weight:600}
+.school button:hover {border-color:var(--mint)}
+.school :is(button.primary,button[aria-pressed=true]) {background:var(--mint);color:#102c2a;border-color:transparent}
+.school :focus-visible {outline:3px solid #ffc979;outline-offset:3px}
+.school button:disabled {opacity:.55;cursor:wait}
+.row,.top {display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.top {justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:16px}
+.row label {flex:1 1 230px}
+.row:has(select) {align-items:end}
+.entry {display:grid;grid-template-columns:1fr 1fr; align-items:center;gap:clamp(20px,4vw,52px);padding:26px 0}
+.entry p {margin:12px 0}
+.kicker {text-transform:uppercase;color:var(--mint);letter-spacing:.12em;font-size:12px;font-weight:700}
+.metrics {display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.metrics div {padding:14px;background:#1d3041;border-radius:12px;color:#c5d3e5;font-size:13px}
+.metrics strong {font-size:24px;color:var(--mint);display:block}
+.answer {border-left:3px solid var(--mint);padding:4px 0 4px 14px;display:grid;gap:10px}
+.error {background:#44242f;color:#ffd4cf;padding:14px;border-radius:10px}
+@media(max-width:850px){.entry{grid-template-columns:1fr;padding:0}.metrics{grid-template-columns:repeat(2,1fr)}}
+
+.school label.review {display:flex; align-items:center; gap:10px}
+.school .review input {width:20px; min-height:20px; flex-shrink:0; accent-color:var(--mint)}

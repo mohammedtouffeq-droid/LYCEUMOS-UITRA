@@ -1,7 +1,7 @@
-const CACHE = 'lyceum-shell-v29';
-const RUNTIME = 'lyceum-runtime-v29';
+const CACHE = 'lyceum-shell-v30';
+const RUNTIME = 'lyceum-runtime-v30';
 const SHARE_CACHE = 'lyceum-share-v29';
-const SHELL = ['/', '/manifest.webmanifest', '/share', '/tier-runtime'];
+const SHELL = ['/', '/manifest.webmanifest', '/learn', '/practice'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -15,7 +15,7 @@ self.addEventListener('activate', (e) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys.map((k) => {
-          if (![CACHE, RUNTIME, SHARE_CACHE].includes(k)) {
+          if (/^lyceum-(shell|runtime)-v/.test(k) && ![CACHE, RUNTIME].includes(k)) {
             return caches.delete(k);
           }
         })
@@ -28,7 +28,8 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
 
   // 1. NEVER intercept or cache API requests
-  if (url.pathname.startsWith('/api/')) {
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/') ||
+      e.request.headers.has('RSC') || url.searchParams.has('_rsc')) {
     return;
   }
 
@@ -58,7 +59,7 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(
       fetch(e.request)
         .then((res) => {
-          if (res.ok) {
+          if (res.ok && !res.redirected && !url.search && SHELL.includes(url.pathname) && res.headers.get('Content-Type')?.includes('text/html')) {
             const copy = res.clone();
             caches.open(CACHE).then((c) => c.put(e.request, copy));
           }
@@ -69,6 +70,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
+  if (!url.pathname.startsWith('/_next/static/') && !['image', 'font'].includes(e.request.destination)) return;
   // 4. Static assets: Stale-While-Revalidate
   e.respondWith(
     caches.match(e.request).then((cached) => {

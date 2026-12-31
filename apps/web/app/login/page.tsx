@@ -38,12 +38,12 @@ export default function LoginPage() {
   const [msg, setMsg] = useState('');
 
   function getRedirectTarget(isNewProfile = false): string {
-    if (isNewProfile) return '/profile?setup=1';
+    if (isNewProfile) return '/account?setup=1';
     if (typeof window !== 'undefined') {
       const next = new URLSearchParams(window.location.search).get('next');
       if (next && /^\/(?![\/\\])/.test(next)) return next;
     }
-    return '/profile';
+    return '/account';
   }
 
   // Handle Google OAuth 2.0 callback (?code=...&state=...) automatically on return from accounts.google.com
@@ -225,7 +225,7 @@ export default function LoginPage() {
     setMsg('');
     try {
       await ensureQuickGuestScholar();
-      window.location.assign('/profile');
+      window.location.assign('/account');
     } catch {
       setBusy(false);
       setMsg('Guest sign-in is temporarily unavailable. Please try again later.');

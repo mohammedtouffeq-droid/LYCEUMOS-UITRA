@@ -13,6 +13,41 @@ export async function POST(req: NextRequest) {
     const { code, idToken } = body || {};
 
     if (!otpAvailable()) {
+      // Unified backend Google ID-Token exchange fallback when LYCEUM_BACKEND_URL is active
+      const backendBase = process.env.LYCEUM_BACKEND_URL;
+      if (idToken && backendBase) {
+        const up = await fetch(backendBase.replace(/\/$/, '') + '/api/auth/google/exchange', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id_token: String(idToken) }),
+          cache: 'no-store',
+          signal: AbortSignal.timeout(10000),
+        });
+        const data = await up.json();
+        if (!up.ok || !data?.token) {
+          return NextResponse.json({ error: data?.detail || 'Google authentication failed.' }, { status: up.status || 401 });
+        }
+        const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])/i.test(backendBase);
+        const res = NextResponse.json({
+          ok: true,
+          token: data.token,
+          isNew: Boolean(data.is_new),
+          profile: {
+            id: data.user_id,
+            username: data.user_id,
+            display_name: data.name,
+            email: data.email,
+            role: data.role,
+          },
+        });
+        res.cookies.set('lyceum_school_session', data.token, {
+          httpOnly: true,
+          sameSite: 'strict',
+          path: '/api/school',
+          secure: !isLocal || req.nextUrl.protocol === 'https:',
+        });
+        return res;
+      }
       return NextResponse.json({ error: 'Email verification is not configured. Use an existing password or study as a guest.' }, { status: 503 });
     }
     let verifiedEmail = '';

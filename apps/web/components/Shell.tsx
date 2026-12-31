@@ -101,6 +101,16 @@ function ShellContent({children}: {children: ReactNode}) {
       },
     })),
     {
+      id: 'nav-graphing',
+      label: 'Graphing & Calculus Lab',
+      group: 'Studio',
+      hint: 'Plot a function or explore derivatives',
+      action: () => {
+        setCmdOpen(false);
+        router.push('/graphing');
+      },
+    },
+    {
       id: 'act-zen',
       label: layoutMode === 'minimal' ? 'Exit Zen Fullscreen Mode (Show Sidebar)' : 'Activate Zen Fullscreen Mode (Hide Sidebar)',
       group: 'Action',
@@ -301,6 +311,9 @@ function ShellContent({children}: {children: ReactNode}) {
 }
 
 export default function Shell({children}: {children: ReactNode}) {
+  // The school route has its own session. Keep guest identity, chat and navigation separate.
+  const path = usePathname();
+  if (path === '/school') return <main id="main-content">{children}</main>;
   return (
     <ShellProvider>
       <ShellContent>{children}</ShellContent>
