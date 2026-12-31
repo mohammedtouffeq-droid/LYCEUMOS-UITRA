@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import ui from './home.module.css';
+import Icon from '../components/Icons';
 import Link from 'next/link';
 import {
   computeCurrentStreak,
@@ -151,38 +153,6 @@ export default function PersonalizedHomePage() {
     setDueCards(0);
   }
 
-  const surfaceStyle: React.CSSProperties = {
-    padding: '20px',
-    borderRadius: '14px',
-    border: '1px solid var(--border)',
-    background: 'var(--bg-elevated)',
-    display: 'grid',
-    gap: '12px',
-  };
-
-  const secondaryBtnStyle: React.CSSProperties = {
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '10px 15px',
-    borderRadius: '10px',
-    border: '1px solid var(--border)',
-    color: 'var(--text-primary)',
-    textDecoration: 'none',
-    fontSize: '14px',
-    fontWeight: 600,
-    background: 'var(--bg-primary)',
-    minHeight: '42px',
-    cursor: 'pointer',
-  };
-
-  const primaryBtnStyle: React.CSSProperties = {
-    ...secondaryBtnStyle,
-    border: '1px solid var(--text-primary)',
-    background: 'var(--text-primary)',
-    color: 'var(--bg-primary)',
-  };
-
   const secondaryTools = [
     {
       label: 'Recommended Lectures',
@@ -211,201 +181,75 @@ export default function PersonalizedHomePage() {
     },
   ];
 
+  const icons = ['video', 'sparkles', 'message', 'users', 'layers'];
   return (
-    <main
-      id="main-content"
-      data-hydrated={hydrated ? 'true' : 'false'}
-      style={{
-        maxWidth: '960px',
-        margin: '0 auto',
-        padding: '20px 16px 88px',
-        display: 'grid',
-        gap: '18px',
-      }}
-    >
-      {/* 1. Compact Welcome Bar */}
-      <header
-        aria-label="Personalized welcome"
-        data-testid="home-welcome"
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '12px',
-          paddingBottom: '12px',
-          borderBottom: '1px solid var(--border)',
-        }}
-      >
-        <div style={{ display: 'grid', gap: '4px' }}>
-          <p
-            style={{
-              fontSize: '12px',
-              fontWeight: 700,
-              letterSpacing: '0.07em',
-              textTransform: 'uppercase',
-              color: 'var(--text-muted)',
-              margin: 0,
-            }}
-          >
-            Lyceum Personalized Learning ·{' '}
-            {profile?.storageScope === 'authenticated' ? 'Synced Account' : 'Device-Local Guest Progress'}
-          </p>
-          <h1 style={{ fontSize: '26px', fontWeight: 700, margin: 0, color: 'var(--text-primary)', lineHeight: 1.25 }}>
-            {profile ? `${profile.board} · ${profile.gradeOrYear}` : 'Your Next Study Step'}
-          </h1>
-          <p style={{ margin: 0, fontSize: '14.5px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-            {profile
-              ? `${profile.subjects.join(', ')} · ${profile.language} · ${profile.dailyMinutes} min/day target`
-              : 'Focus on one verified topic at a time, or set up your syllabus preferences in under a minute.'}
-          </p>
-          {curriculumMeta?.coverageStatus === 'partial' && (
-            <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted)' }}>
-              {curriculumMeta.coverageNote}
-            </p>
-          )}
+    <main id="main-content" className={ui.home} data-hydrated={hydrated}>
+      <header className={ui.row} data-testid="home-welcome">
+        <div>
+          <h1>{profile ? `${profile.board} · ${profile.gradeOrYear}` : 'Your study space'}</h1>
+          <p>{profile ? `${profile.language} · ${profile.dailyMinutes} min/day` : 'Personalized Learning'} · {profile?.storageScope === 'authenticated' ? 'Synced account' : 'Progress saved on this device'}</p>
+          {curriculumMeta?.coverageStatus === 'partial' && <p>{curriculumMeta.coverageNote}</p>}
         </div>
-
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-          <Link
-            href="/onboarding"
-            data-testid="home-onboarding-cta"
-            style={profile ? secondaryBtnStyle : primaryBtnStyle}
-          >
+        <div className={ui.actions}>
+          <Link className={ui.setup} href="/onboarding" data-testid="home-onboarding-cta">
             {profile ? 'Edit Preferences' : 'Start Onboarding'}
           </Link>
-          {profile && (
-            <button
-              type="button"
-              onClick={handleClearGuestData}
-              data-testid="clear-guest-data-btn"
-              style={secondaryBtnStyle}
-            >
-              Clear Guest Data
-            </button>
-          )}
+          
         </div>
       </header>
-
-      {/* 2. ONE Clear Primary Next Action & Resume */}
-      <section
-        aria-label="Continue learning"
-        data-testid="home-continue-learning"
-        style={{
-          ...surfaceStyle,
-          padding: '22px',
-          borderWidth: '1.5px',
-        }}
-      >
-        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
-            Continue Learning · Next Action
-          </span>
-          <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>
-            {matricesPercent > 0 ? `${matricesPercent}% complete` : 'Ready to start'}
-          </span>
-        </div>
-
-        <div style={{ display: 'grid', gap: '6px' }}>
-          <h2 style={{ margin: 0, fontSize: '21px', fontWeight: 700, color: 'var(--text-primary)' }}>
-            Telangana Intermediate 1st Year MPC · Matrices
-          </h2>
-          <p style={{ margin: 0, fontSize: '14.5px', color: 'var(--text-secondary)', lineHeight: 1.55, maxWidth: '68ch' }}>
-            {matricesPercent > 0
-              ? 'Pick up where you left off with guided sign checks, independent retry, and spaced revision.'
-              : 'Reviewed Paper 1A walkthrough, offline contextual tutor, guided practice, and independent exit check.'}
-          </p>
-        </div>
-
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', paddingTop: '4px' }}>
-          <Link href="/learn/matrices" data-testid="home-start-matrices" style={primaryBtnStyle}>
+      <section className={ui.lesson} aria-label="Continue learning" data-testid="home-continue-learning">
+        <div className={ui.kicker}><Icon name="book" size={16}/> Continue Learning</div>
+        <h2>Matrices</h2>
+        <p>Telangana Intermediate 1st Year MPC · Paper 1A</p>
+        {matricesPercent > 0 && <div className={ui.meter}>
+          <progress value={matricesPercent} max={100} aria-label="Matrices progress"/> {matricesPercent}% complete
+        </div>}
+        <div className={ui.actions}>
+          <Link href="/learn/matrices" data-testid="home-start-matrices" className={ui.start}>
+            <svg aria-hidden="true" width="13" height="14" viewBox="0 0 13 14"><path fill="currentColor" d="M1 0L13 7L1 14Z"/></svg>
             {matricesPercent > 0 ? 'Resume Matrices Journey' : 'Start Matrices Journey'}
           </Link>
-          <Link href="/school" style={secondaryBtnStyle}>My school</Link>
-          <Link href="/classroom" data-testid="home-open-classroom-demo" style={secondaryBtnStyle}>
-            Teacher &amp; Class Demo
-          </Link>
-          <Link href={buildContextHref('/learn', activeCtx)} style={secondaryBtnStyle}>
-            Browse Chapters
-          </Link>
+          <Link href={buildContextHref('/learn', activeCtx)}>Browse Chapters</Link>
         </div>
-
-        <p style={{ margin: 0, fontSize: '12.5px', color: 'var(--text-muted)' }}>
-          {LOCAL_DEMO_NOTICE} — open Teacher &amp; Class Demo for the fictional MPC Section A activity and report.
-        </p>
       </section>
-
-      {/* 3. Compact Secondary Tools Strip */}
-      <section aria-label="Secondary study tools" style={{ display: 'grid', gap: '10px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h2 style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: 'var(--text-primary)' }}>Study Tools</h2>
+      <section aria-label="Secondary study tools">
+        <div className={ui.row}>
+          <h2>Study Tools</h2>
+          <div className={ui.actions}>
+            <Link href="/today">Today &amp; Galti Notebook</Link>
+            <Link href="/learn/journeys">Chapter journeys</Link>
+            <Link href="/exams">Mock exams</Link>
+            <Link href="/knowledge-world">Knowledge World</Link>
+          </div>
           {profile && profile.subjects.length > 0 && (
-            <div data-testid="home-subjects" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+            <div data-testid="home-subjects" className={ui.actions}>
               {profile.subjects.map(subj => (
-                <Link
-                  key={subj}
-                  href={
-                    profile.curriculumId === 'ts-inter-mpc' && subj === 'Mathematics'
-                      ? '/learn/matrices'
-                      : buildContextHref('/curriculum', { ...activeCtx, subject: subj })
-                  }
-                  onClick={() => activateSubjectContext(subj)}
-                  style={{
-                    fontSize: '12.5px',
-                    fontWeight: 600,
-                    padding: '4px 10px',
-                    borderRadius: '999px',
-                    border: '1px solid var(--border)',
-                    color: 'var(--text-primary)',
-                    textDecoration: 'none',
-                  }}
-                >
-                  {subj}
-                </Link>
+                <Link key={subj} href={profile.curriculumId === 'ts-inter-mpc' && subj === 'Mathematics'
+                  ? '/learn/matrices' : buildContextHref('/curriculum', { ...activeCtx, subject: subj, chapter: '', lessonSlug: '', lessonTitle: '' })}
+                  onClick={() => activateSubjectContext(subj)}>{subj}</Link>
               ))}
             </div>
           )}
         </div>
-
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
-            gap: '10px',
-          }}
-        >
-          {secondaryTools.map(tool => (
-            <Link
-              key={tool.label}
-              href={tool.href}
-              style={{
-                padding: '13px 14px',
-                borderRadius: '12px',
-                border: '1px solid var(--border)',
-                background: 'var(--bg-elevated)',
-                textDecoration: 'none',
-                color: 'var(--text-primary)',
-                display: 'grid',
-                gap: '3px',
-                minHeight: '44px',
-              }}
-            >
-              <strong style={{ fontSize: '14px' }}>{tool.label}</strong>
-              <span style={{ fontSize: '12.5px', color: 'var(--text-secondary)' }}>{tool.detail}</span>
+        <div className={ui.tools}>
+          {secondaryTools.map((tool, index) => (
+            <Link key={tool.label} href={tool.href}>
+              <span><Icon name={icons[index]} size={21}/></span>
+              <strong>{tool.label}</strong>
+              <small>{tool.detail}</small>
             </Link>
           ))}
         </div>
       </section>
-
-      {/* 4. Compact Genuine Status Summary (Plan · Progress · Exam & Weak Areas) */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-          gap: '12px',
-        }}
-      >
-        <section aria-label="Today's study plan" data-testid="home-today-plan" style={surfaceStyle}>
+      <aside className={ui.row}>
+        <div className={ui.actions}>
+          <Link href="/school"><Icon name="cap" size={19}/>My school</Link>
+          <Link href="/classroom" data-testid="home-open-classroom-demo">Teacher &amp; Class Demo</Link>
+        </div>
+        <small>{LOCAL_DEMO_NOTICE}</small>
+      </aside>
+      <div className={ui.summary}>
+        <section aria-label="Today's study plan" data-testid="home-today-plan">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <h2 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>Today&apos;s Study Plan</h2>
             {profile && <span style={{ fontSize: '12.5px', color: 'var(--text-muted)' }}>{profile.dailyMinutes} min</span>}
@@ -422,7 +266,7 @@ export default function PersonalizedHomePage() {
           )}
         </section>
 
-        <section aria-label="Learning progress" data-testid="home-progress" style={surfaceStyle}>
+        <section aria-label="Learning progress" data-testid="home-progress">
           <h2 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>Learning Progress</h2>
           {totalRecordedEvents === 0 && matricesPercent === 0 ? (
             <p style={{ margin: 0, fontSize: '13.5px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
@@ -441,7 +285,7 @@ export default function PersonalizedHomePage() {
           )}
         </section>
 
-        <section aria-label="Upcoming examinations" data-testid="home-exams" style={surfaceStyle}>
+        <section aria-label="Upcoming examinations" data-testid="home-exams">
           <h2 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>Exam &amp; Focus Areas</h2>
           {profile?.examDate && daysToExam !== null ? (
             <p style={{ margin: 0, fontSize: '13.5px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
@@ -471,6 +315,12 @@ export default function PersonalizedHomePage() {
           </div>
         </section>
       </div>
+      <footer className={ui.row}>
+        <small>Clear learning history and preferences on this device.</small>
+        <div className={ui.actions}>
+          <button type="button" onClick={handleClearGuestData} data-testid="clear-guest-data-btn">Clear Guest Data</button>
+        </div>
+      </footer>
     </main>
   );
 }

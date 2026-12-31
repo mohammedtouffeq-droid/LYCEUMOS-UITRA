@@ -29,3 +29,42 @@ test('Tier 2 learning engine E2E: multi-chapter mastery journey -> FSRS readines
   await expect(page.getByText(/Negative marks deducted/i)).toBeVisible();
   await expect(page.getByText(/Fix in Adaptive Mastery/i).first()).toBeVisible();
 });
+
+test('Guest readiness counts a submission once and clears without an onboarding profile', async ({page}) => {
+  const key = 'lyceum_fsrs_mastery_graph_v1';
+  await page.goto('/learn/kinematics');
+  const diagnostic = page.getByRole('button', {name:'Check Diagnostic'}).first();
+  await expect(diagnostic).toBeDisabled();
+  await page.getByRole('button', {name:/Guided Hint/}).first().click();
+  await page.getByLabel('Answer for SI Unit Conversion in Force').fill('1.5');
+  await diagnostic.click();
+  await expect(diagnostic).toBeDisabled();
+  const verify = page.getByRole('button',{name:'Verify Independent Mastery'}).first();
+  await page.getByLabel('Independent retry for SI Unit Conversion in Force').fill('2');
+  await verify.click();
+  await expect(verify).toBeDisabled();
+  await page.getByRole('button',{name:/Practice again without/}).click();
+  await page.getByLabel('Independent retry for SI Unit Conversion in Force').fill('2');
+  await page.getByRole('button',{name:'Check practice answer'}).click();
+  expect(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)!).nodes.kinematics,key))
+    .toMatchObject({independentAttempts:1, assistedAttempts:1});
+  await page.goto('/');
+  await expect(page.locator('#main-content[data-hydrated=true]')).toBeVisible();
+  await page.getByTestId('clear-guest-data-btn').click();
+  expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBeNull();
+});
+
+test('Mock exam grades once after a background time jump and resets cleanly', async ({page}) => {
+  await page.clock.install();
+  await page.goto('/exams');
+  const option = page.getByRole('button', {name:/A\.\s*0 degrees/i});
+  await option.click();
+  await page.getByRole('button', {name:'Start Timed Exam'}).click();
+  await expect(page.getByRole('button',{name:'Pause Timer'})).toBeVisible();
+  await page.clock.fastForward('04:00:00');
+  await expect(option).toBeDisabled();
+  await expect(page.getByText('00:00',{exact:true}).first()).toBeVisible();
+  await page.getByRole('button',{name:'Start new attempt'}).click();
+  await expect(option).toBeEnabled();
+  await expect(option).toHaveAttribute('aria-pressed','false');
+});

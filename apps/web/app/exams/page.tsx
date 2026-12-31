@@ -63,7 +63,13 @@ export default function GlobalExamsPage() {
     [boardId, subject, yearLabel]
   );
 
-  useEffect(() => {
+  const deadline = React.useRef<number | null>(null);
+  const submitted = React.useRef(false);
+  function resetAttempt() {
+    submitted.current = false;
+    deadline.current = null;
+    setSavedNotice('');
+    setShowAllRubrics(false);
     setMcqAnswers({});
     setTextAnswers({});
     setGraded(null);
@@ -71,15 +77,43 @@ export default function GlobalExamsPage() {
     setTimerRunning(false);
     setSecondsLeft(paper.durationMinutes * 60);
     setAiPaperMd('');
-  }, [paper.id, paper.durationMinutes]);
+  }
+
+  useEffect(resetAttempt, [paper.id, paper.durationMinutes]);
+
+  function toggleClock() {
+    if (deadline.current !== null) {
+      setSecondsLeft(Math.max(0, Math.ceil((deadline.current - Date.now()) / 1000)));
+      deadline.current = null;
+      setTimerRunning(false);
+    } else if (secondsLeft > 0 && !submitted.current) {
+      deadline.current = Date.now() + secondsLeft * 1000;
+      setTimerRunning(true);
+    }
+  }
 
   useEffect(() => {
     if (!timerRunning) return;
-    const id = setInterval(() => {
-      setSecondsLeft(s => (s > 0 ? s - 1 : 0));
-    }, 1000);
-    return () => clearInterval(id);
+    function tick() {
+      if (deadline.current !== null) {
+        setSecondsLeft(Math.max(0, Math.ceil((deadline.current - Date.now()) / 1000)));
+      }
+    }
+    const id = setInterval(tick, 500);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', tick);
+    };
   }, [timerRunning]);
+
+  useEffect(() => {
+    if (secondsLeft === 0 && !graded) submitAndGrade();
+  }, [secondsLeft, graded]);
+
+  function acceptsAnswers() {
+    return !submitted.current && (deadline.current === null || Date.now() < deadline.current);
+  }
 
   function formatTime(sec: number) {
     const m = Math.floor(sec / 60);
@@ -88,6 +122,9 @@ export default function GlobalExamsPage() {
   }
 
   function submitAndGrade() {
+    if (submitted.current) return;
+    submitted.current = true;
+    deadline.current = null;
     const evalOut = evaluateTimedExam(paper, mcqAnswers, textAnswers, markingSchemeId);
     setTimedEval(evalOut);
     const results: GradedItem[] = evalOut.items.map((it) => ({
@@ -181,7 +218,7 @@ export default function GlobalExamsPage() {
               <label style={{ fontSize: 12, fontWeight: 600 }}>
                 Marking Pattern:{' '}
                 <select
-                  aria-label="Exam marking pattern"
+                  disabled={!!graded || timerRunning} aria-label="Exam marking pattern"
                   value={markingSchemeId}
                   onChange={(e) => {
                     setMarkingSchemeId(e.target.value as ExamMarkingScheme['id']);
@@ -206,7 +243,7 @@ export default function GlobalExamsPage() {
               type="button"
               className={timerRunning ? 'btn btn-ghost' : 'btn btn-primary'}
               style={{ padding: '9px 14px', fontSize: 12 }}
-              onClick={() => setTimerRunning(v => !v)}
+              disabled={!!graded} onClick={toggleClock}
             >
               {timerRunning ? 'Pause Timer' : 'Start Timed Exam'}
             </button>
@@ -395,7 +432,7 @@ export default function GlobalExamsPage() {
                       <button
                         key={idx}
                         type="button"
-                        onClick={() => setMcqAnswers(prev => ({ ...prev, [q.id]: idx }))}
+                        disabled={!!graded} aria-pressed={picked} onClick={() => acceptsAnswers() && setMcqAnswers(prev => ({ ...prev, [q.id]: idx }))}
                         style={{
                           textAlign: 'left',
                           padding: '9px 12px',
@@ -420,7 +457,7 @@ export default function GlobalExamsPage() {
                   className="input"
                   rows={4}
                   value={textAnswers[q.id] || ''}
-                  onChange={e => setTextAnswers(prev => ({ ...prev, [q.id]: e.target.value }))}
+                  readOnly={!!graded} onChange={e => acceptsAnswers() && setTextAnswers(prev => ({ ...prev, [q.id]: e.target.value }))}
                   placeholder="Write your full step-by-step derivation, formula, substitution, and final units here for examiner rubric grading..."
                   style={{ width: '100%', fontFamily: 'var(--ly-font-family-sans)', fontSize: 13, lineHeight: 1.55 }}
                 />
@@ -449,8 +486,8 @@ export default function GlobalExamsPage() {
         <div style={{ fontSize: 12, color: 'var(--ly-color-text-muted)' }}>
           Compare answers with the practice key.
         </div>
-        <button type="button" className="btn btn-primary" style={{ padding: '10px 22px', fontSize: 13.5 }} onClick={submitAndGrade}>
-          Review my answers
+        <button type="button" className="btn btn-primary" style={{ padding: '10px 22px', fontSize: 13.5 }} onClick={graded ? resetAttempt : submitAndGrade}>
+          {graded ? "Start new attempt" : "Review my answers"}
         </button>
       </div>
 

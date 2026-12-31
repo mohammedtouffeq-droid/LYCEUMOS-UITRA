@@ -19,50 +19,27 @@ if (!(Test-Path $SourceRowCountsJson)) { throw "Source rowcounts JSON not found:
 $psql = Join-Path $Pg17Bin "psql.exe"
 if (!(Test-Path $psql)) { throw "PostgreSQL 17 psql.exe not found at $psql" }
 
-# 1. Verify target is strictly empty BEFORE restore
-Write-Host "[Stage 0.4] 1/4 Re-confirming target public schema is empty..." -ForegroundColor Cyan
-$existingTables = @((& $psql $dst "-tAc" "SELECT tablename FROM pg_tables WHERE schemaname = 'public';") | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
-if ($existingTables.Count -gt 0) {
-  throw "TARGET_NOT_EMPTY_STOPPED: Target already contains $($existingTables.Count) table(s). Refusing to overwrite or drop anything."
+# Require matching artifact names and integrity sidecars before opening a connection.
+$expectedCountsPath = $SqlFile -replace '\.pg17\.sql$', '.rowcounts.json'
+if ($SqlFile -eq $expectedCountsPath -or
+    (Resolve-Path -LiteralPath $SourceRowCountsJson).Path -ne (Resolve-Path -LiteralPath $expectedCountsPath).Path) {
+  throw "Select SQL and counts from the same Stage 0 backup."
 }
-
-# 2. Restore SQL cleanly with ON_ERROR_STOP=1
-Write-Host "[Stage 0.4] 2/4 Restoring verified PG17 SQL backup into target..." -ForegroundColor Cyan
-& $psql $dst "-v" "ON_ERROR_STOP=1" "-f" $SqlFile
-if ($LASTEXITCODE -ne 0) { throw "psql restore failed with exit code $LASTEXITCODE" }
-
-# 3. Re-apply anon + RLS lockdown across all restored tables
-Write-Host "[Stage 0.4] 3/4 Applying anon + RLS lockdown to all restored tables..." -ForegroundColor Cyan
-$lockSql = Join-Path $PSScriptRoot "stage0_2_lockdown_supabase.sql"
-& $psql $dst "-v" "ON_ERROR_STOP=1" "-f" $lockSql
-if ($LASTEXITCODE -ne 0) { throw "Post-restore lockdown failed." }
-
-# 4. Exact table-by-table row-count parity verification (zero PII)
-Write-Host "[Stage 0.4] 4/4 Comparing exact row counts across EVERY table..." -ForegroundColor Cyan
-$srcObj = Get-Content $SourceRowCountsJson -Raw | ConvertFrom-Json
-$mismatches = @()
-$checked = 0
-$totalRows = 0
-foreach ($prop in $srcObj.PSObject.Properties) {
-  $tbl = $prop.Name
-  $expected = [int]$prop.Value
-  $actualRaw = (& $psql $dst "-tAc" "SELECT count(*) FROM public.`"$tbl`";").Trim()
-  if ($LASTEXITCODE -ne 0) {
-    $mismatches += "$tbl (missing on target!)"
-    continue
-  }
-  $actual = [int]$actualRaw
-  $checked += 1
-  $totalRows += $actual
-  if ($actual -ne $expected) {
-    $mismatches += "$tbl (source=$expected vs target=$actual)"
-  }
+foreach ($file in @($SqlFile, $SourceRowCountsJson)) {
+  $hash = (Get-Content -LiteralPath "$file.sha256" -Raw).Trim().Split(' ')[0]
+  if ($hash -ne (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash) { throw "Checksum mismatch." }
 }
-
-Write-Host "  Tables checked: $checked | Total rows verified: $totalRows | Mismatches: $($mismatches.Count)"
-if ($mismatches.Count -gt 0) {
-  Write-Host "  MISMATCHES FOUND: $($mismatches -join '; ')" -ForegroundColor Red
-  exit 1
+$counts = (Get-Content -LiteralPath $SourceRowCountsJson -Raw).Trim()
+# Only the metadata format emitted by stage0_3 is allowed into the SQL literal.
+if ($counts -cnotmatch '^\{\s*"[a-z_][a-z0-9_]*"\s*:\s*[0-9]+(\s*,\s*"[a-z_][a-z0-9_]*"\s*:\s*[0-9]+)*\s*\}$') {
+  throw "Empty or invalid row count inventory."
 }
-
+$counts64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($counts))
+$loadCounts = "DO `$`$ BEGIN PERFORM set_config('lyceum.expected_counts', convert_from(decode('$counts64','base64'),'UTF8'), true); END `$`$;"
+$guard = Join-Path $PSScriptRoot "stage0_empty_target.sql"
+$lock = Join-Path $PSScriptRoot "stage0_2_lockdown_supabase.sql"
+$verify = Join-Path $PSScriptRoot "stage0_verify_roles.sql"
+$parity = Join-Path $PSScriptRoot "stage0_parity.sql"
+& $psql -X -v ON_ERROR_STOP=1 --single-transaction -d $dst -f $guard -f $SqlFile -f $lock -f $verify -c $loadCounts -f $parity
+if ($LASTEXITCODE -ne 0) { throw "Restore did not verify. Stop and inspect the isolated target before retrying." }
 Write-Host "STAGE0_PG17_RESTORE_PARITY_VERIFIED=TRUE" -ForegroundColor Green

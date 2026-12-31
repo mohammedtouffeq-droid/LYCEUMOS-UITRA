@@ -1,12 +1,8 @@
-﻿<#
-.SYNOPSIS
-  Stage 0.2 — Applies PostgreSQL schema/table/RLS lockdown against anon & authenticated roles,
-  then verifies at BOTH PostgreSQL role level AND (when Supabase URL/key provided) live PostgREST API
-  that anon CANNOT read or write any table.
-#>
+﻿# Apply only to an empty target. Post-restore verification never changes privileges.
 param(
   [string]$PgBin = "C:\Users\hp\tools\pgsql-17\pgsql\bin",
-  [string]$SupabaseRestUrl = "https://uyjjjlycamkuexlcobzs.supabase.co"
+  [switch]$VerifyOnly,
+  [string]$SupabaseRestUrl
 )
 $ErrorActionPreference = "Stop"
 
@@ -18,44 +14,31 @@ $psql = Join-Path $PgBin "psql.exe"
 if (!(Test-Path $psql)) { $psql = "C:\Users\hp\tools\pgsql-18\pgsql\bin\psql.exe" }
 $sqlFile = Join-Path $PSScriptRoot "stage0_2_lockdown_supabase.sql"
 
-Write-Host "[Stage 0.2] Applying anon/authenticated schema + RLS lockdown..." -ForegroundColor Cyan
-& $psql $dst "-v" "ON_ERROR_STOP=1" "-f" $sqlFile
-if ($LASTEXITCODE -ne 0) { throw "Lockdown SQL failed." }
-
-# Verify at DB level: anon has ZERO schema usage or table privileges in public
-$checkSql = @"
-SELECT
-  CASE WHEN EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon')
-    THEN has_schema_privilege('anon', 'public', 'USAGE')::text
-    ELSE 'no_anon_role'
-  END AS anon_schema_usage,
-  (SELECT count(*) FROM information_schema.role_table_grants
-   WHERE grantee IN ('anon','authenticated') AND table_schema = 'public') AS granted_table_privs,
-  (SELECT count(*) FROM pg_tables WHERE schemaname = 'public' AND rowsecurity = false) AS tables_without_rls;
-"@
-$res = (& $psql $dst "-tAc" $checkSql).Trim()
-if ($LASTEXITCODE -ne 0) { throw "Failed to verify DB lockdown." }
-Write-Host "  DB Lockdown Check (anon_usage|granted_privs|tables_without_rls): $res"
-$parts = $res.Split("|")
-if ($parts[0] -eq "true" -or [int]$parts[1] -gt 0 -or [int]$parts[2] -gt 0) {
-  throw "LOCKDOWN VERIFICATION FAILED: $res"
+$guard = Join-Path $PSScriptRoot "stage0_empty_target.sql"
+$verify = Join-Path $PSScriptRoot "stage0_verify_roles.sql"
+if ($VerifyOnly) {
+  & $psql -X -v ON_ERROR_STOP=1 -d $dst -f $verify
+} else {
+  & $psql -X -v ON_ERROR_STOP=1 --single-transaction -d $dst -f $guard -f $sqlFile -f $verify
 }
+if ($LASTEXITCODE -ne 0) { throw "Database lockdown check failed." }
+Write-Host "DATABASE_ROLE_CHECK_PASSED=TRUE"
 
-# Optional live HTTP check against Supabase PostgREST Data API (never prints key!)
-if (-not [string]::IsNullOrWhiteSpace($env:SUPABASE_ANON_KEY)) {
-  Write-Host "  Testing live Supabase PostgREST Data API with anon key (read + write must fail)..." -ForegroundColor Cyan
+# This optional check observes GET responses only. No writes or row downloads.
+if ($VerifyOnly -and $SupabaseRestUrl -and $env:SUPABASE_ANON_KEY) {
+  if ($SupabaseRestUrl -notmatch '^https://[a-z0-9]+\.supabase\.co/?$') { throw "Invalid Supabase URL." }
   foreach ($tbl in @("users", "school_work", "user_learning_sync")) {
-    $uri = "$($SupabaseRestUrl.TrimEnd('/'))/rest/v1/${tbl}?select=*&limit=1"
-    $code = 0
+    $uri = "$($SupabaseRestUrl.TrimEnd('/'))/rest/v1/${tbl}?limit=0"
     try {
-      $resp = Invoke-WebRequest -Uri $uri -Method Get -Headers @{ apikey = $env:SUPABASE_ANON_KEY; Authorization = "Bearer $($env:SUPABASE_ANON_KEY)" } -UseBasicParsing -TimeoutSec 10
+      $resp = Invoke-WebRequest -Uri $uri -Method Get -Headers @{ apikey = $env:SUPABASE_ANON_KEY; Authorization = "Bearer $($env:SUPABASE_ANON_KEY)" } -UseBasicParsing -MaximumRedirection 0 -TimeoutSec 10
       $code = [int]$resp.StatusCode
     } catch {
-      if ($_.Exception.Response) { $code = [int]$_.Exception.Response.StatusCode } else { throw }
+      if (!$_.Exception.Response) { throw }
+      $code = [int]$_.Exception.Response.StatusCode
     }
-    Write-Host "    GET /rest/v1/$tbl -> HTTP $code"
-    if ($code -eq 200) { throw "SECURITY FAILURE: anon GET /rest/v1/$tbl returned HTTP 200!" }
+    if ($code -notin @(401,403)) { throw "Unexpected or inconclusive HTTP response for $tbl ($code)." }
+    Write-Host "GET $tbl returned $code. Confirm project and key separately."
   }
+} else {
+  Write-Host "REST_READ_CHECK_SKIPPED"
 }
-
-Write-Host "ANON_LOCKDOWN_VERIFIED=TRUE" -ForegroundColor Green

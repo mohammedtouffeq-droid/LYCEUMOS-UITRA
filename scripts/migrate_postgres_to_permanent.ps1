@@ -1,14 +1,5 @@
-<#
-.SYNOPSIS
-  Zero-secret PostgreSQL 18 backup & migration script for LyceumOS.
-  Migrates Render lyceum-db (expiring 7 Jan 2027) -> Permanent PostgreSQL (Supabase / Neon)
-  with SHA-256 verification, Alembic upgrade head, and aggregate table/row parity check.
-
-.USAGE (run privately in PowerShell; NEVER paste credentials in chat):
-  $env:SOURCE_DATABASE_URL = "<render-external-postgres-url>"
-  $env:TARGET_DATABASE_URL = "<supabase-or-neon-postgres-url>"
-  powershell -ExecutionPolicy Bypass -File "C:\Users\hp\lyceum-wt-great\scripts\migrate_postgres_to_permanent.ps1"
-#>
+# Legacy PG18 rehearsal only, on a fresh isolated PG18 target.
+# For the PG17 cutover follow docs/STAGE0_CUTOVER_PLAN.md instead.
 param(
   [string]$PgBin = "C:\Users\hp\tools\pgsql-18\pgsql\bin",
   [string]$BackupDir = "C:\Users\hp\lyceum-backups\pg-migration",
@@ -54,10 +45,11 @@ if ($LASTEXITCODE -ne 0 -or $toc.Count -lt 5) { throw "Archive verification fail
 Write-Host "      Archive verified ($($toc.Count) TOC entries)." -ForegroundColor Green
 
 Write-Host "[3/5] Restoring verified dump into permanent target PostgreSQL..." -ForegroundColor Cyan
-& $pgRestore "--no-owner" "--no-privileges" "--clean" "--if-exists" "--dbname=$dst" $dumpFile
-if ($LASTEXITCODE -ne 0) {
-  Write-Host "      Note: pg_restore exited $LASTEXITCODE (non-fatal clean warnings possible on fresh DB); verifying parity next." -ForegroundColor Yellow
-}
+$preflight = "SELECT current_setting('server_version_num')::int / 10000 = 18 AND to_regnamespace('public') IS NOT NULL AND NOT EXISTS (SELECT FROM pg_class WHERE relnamespace = 'public'::regnamespace) AND NOT EXISTS (SELECT FROM pg_proc WHERE pronamespace = 'public'::regnamespace) AND NOT EXISTS (SELECT FROM pg_type WHERE typnamespace = 'public'::regnamespace);"
+$empty = & $psql -X -v ON_ERROR_STOP=1 -d $dst -tAc $preflight
+if ($LASTEXITCODE -ne 0 -or "$empty" -ne "t") { throw "Expected empty PG18 target. For PG17 use Stage 0." }
+& $pgRestore "--no-owner" "--no-privileges" "--single-transaction" "--exit-on-error" "--dbname=$dst" $dumpFile
+if ($LASTEXITCODE -ne 0) { throw "Restore failed. Do not run migrations or switch traffic." }
 
 if (-not $SkipAlembic) {
   Write-Host "[4/5] Running Alembic upgrade head against target database..." -ForegroundColor Cyan
@@ -79,26 +71,15 @@ if (-not $SkipAlembic) {
 }
 
 Write-Host "[5/5] Verifying aggregate table & row parity (zero PII printed)..." -ForegroundColor Cyan
-$tableSql = "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public';"
-$srcTables = (& $psql $src "-tAc" $tableSql).Trim()
-$dstTables = (& $psql $dst "-tAc" $tableSql).Trim()
-Write-Host "      Public tables: source=$srcTables | target=$dstTables"
-if ([int]$dstTables -lt [int]$srcTables) {
-  throw "Target table count ($dstTables) is less than source ($srcTables)!"
+$inventory = "SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY tablename"
+$tables = @(& $psql -X -v ON_ERROR_STOP=1 -d $src -tAc $inventory)
+if ($LASTEXITCODE -ne 0 -or !$tables.Count) { throw "Source inventory unavailable." }
+foreach ($tbl in $tables) {
+  if ($tbl -cnotmatch '^[a-z_][a-z0-9_]*$') { throw "Unsupported table identifier." }
+  $query = "SELECT count(*) FROM public.$tbl"
+  $before = & $psql -X -v ON_ERROR_STOP=1 -d $src -tAc $query
+  if ($LASTEXITCODE -ne 0 -or "$before" -notmatch '^[0-9]+$') { throw "Source count failed." }
+  $after = & $psql -X -v ON_ERROR_STOP=1 -d $dst -tAc $query
+  if ($LASTEXITCODE -ne 0 -or "$after" -ne "$before") { throw "Count failed or mismatched for $tbl." }
 }
-
-foreach ($tbl in @("users", "institutions", "school_sections", "school_work", "user_learning_sync")) {
-  $existsSql = "SELECT to_regclass('public.$tbl') IS NOT NULL;"
-  $srcHas = (& $psql $src "-tAc" $existsSql).Trim()
-  $dstHas = (& $psql $dst "-tAc" $existsSql).Trim()
-  if ($srcHas -eq "t" -and $dstHas -eq "t") {
-    $cntSql = "SELECT count(*) FROM public.$tbl;"
-    $c1 = (& $psql $src "-tAc" $cntSql).Trim()
-    $c2 = (& $psql $dst "-tAc" $cntSql).Trim()
-    Write-Host "      Row count [$tbl]: source=$c1 | target=$c2"
-    if ($c1 -ne $c2) { throw "Row count mismatch for table $tbl ($c1 vs $c2)!" }
-  }
-}
-
-Write-Host "MIGRATION_VERIFIED=TRUE" -ForegroundColor Green
-Write-Host "Backup archive preserved at: $dumpFile" -ForegroundColor Green
+Write-Host "SOURCE_TABLE_COUNTS_MATCH=TRUE"

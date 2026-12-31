@@ -279,6 +279,7 @@ export const GUEST_DEVICE_STORAGE_KEYS = [
   'lyceum_lecture_bookmarks_v1',
   'lyceum_saved_concepts_v1',
   'lyceum_mastery_graph_v27',
+  'lyceum_fsrs_mastery_graph_v1',
   'lyceum_flashcards_v26',
   'lyceum_tutor_threads_v27',
   'lyceum_tutor_scratchpad_v4',

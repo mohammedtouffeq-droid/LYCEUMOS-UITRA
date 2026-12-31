@@ -23,6 +23,7 @@ export default function ChapterJourneyPage() {
   const [retryInputs, setRetryInputs] = useState<Record<string, string>>({});
   const [hintOpened, setHintOpened] = useState<Record<string, boolean>>({});
   const [results, setResults] = useState<Record<string, { correct: boolean; diagnosis: string }>>({});
+  const [practice, setPractice] = useState<Record<string, boolean>>({});
   const [retryResults, setRetryResults] = useState<Record<string, { correct: boolean; diagnosis: string }>>({});
   const [readinessSnapshot, setReadinessSnapshot] = useState(() =>
     computeExamReadiness(loadFsrsMasteryGraph())
@@ -33,7 +34,7 @@ export default function ChapterJourneyPage() {
       <main id="main-content" style={{ maxWidth: '880px', margin: '0 auto', padding: '28px 16px', display: 'grid', gap: '16px' }}>
         <h1>Choose a Reviewed Mastery Journey</h1>
         <p style={{ color: 'var(--text-muted)' }}>
-          Every journey below uses diagnostic mistake detection, guided correction, randomized independent retries, and FSRS-4.5 forgetting-curve scheduling.
+          Every journey below uses diagnostic mistake detection, guided correction, independent retries with different values, and FSRS-4.5 forgetting-curve scheduling.
         </p>
         <div style={{ display: 'grid', gap: '10px' }}>
           <Link href="/learn/matrices" style={{ padding: '14px 16px', borderRadius: '12px', border: '1px solid var(--border)', textDecoration: 'none', color: 'inherit' }}>
@@ -51,7 +52,7 @@ export default function ChapterJourneyPage() {
   }
 
   function handleCheckDiagnostic(qId: string) {
-    if (!spec) return;
+    if (!spec || results[qId] || !inputs[qId]?.trim()) return;
     const q = spec.questions.find((item) => item.id === qId);
     if (!q) return;
     const evalRes = evaluateChapterAnswer(q, inputs[qId] || '', false);
@@ -66,24 +67,18 @@ export default function ChapterJourneyPage() {
   }
 
   function handleRevealHint(qId: string) {
-    if (!spec) return;
+    if (!spec || hintOpened[qId]) return;
     setHintOpened((prev) => ({ ...prev, [qId]: true }));
-    const q = spec.questions.find((item) => item.id === qId);
-    if (!q) return;
-    const nextGraph = recordFsrsChapterAttempt(
-      { chapterId: spec.id, subject: spec.subject, title: spec.title, curriculumId: spec.curricula[0] || 'general' },
-      2,
-      { independent: false, errorTag: q.concept }
-    );
-    setReadinessSnapshot(computeExamReadiness(nextGraph));
+
   }
 
   function handleCheckIndependentRetry(qId: string) {
-    if (!spec) return;
+    if (!spec || retryResults[qId] || !retryInputs[qId]?.trim()) return;
     const q = spec.questions.find((item) => item.id === qId);
     if (!q) return;
     const evalRes = evaluateChapterAnswer(q, retryInputs[qId] || '', true);
     setRetryResults((prev) => ({ ...prev, [qId]: evalRes }));
+    if (practice[qId]) return;
     const nextGraph = recordFsrsChapterAttempt(
       { chapterId: spec.id, subject: spec.subject, title: spec.title, curriculumId: spec.curricula[0] || 'general' },
       evalRes.correct ? 4 : 1,
@@ -139,15 +134,15 @@ export default function ChapterJourneyPage() {
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
               <input
                 aria-label={`Answer for ${q.concept}`}
-                value={inputs[q.id] || ''}
+                readOnly={Boolean(res)} value={inputs[q.id] || ''}
                 onChange={(e) => setInputs((prev) => ({ ...prev, [q.id]: e.target.value }))}
                 placeholder="Enter your answer..."
                 style={{ flex: '1 1 220px', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg)' }}
               />
-              <button type="button" onClick={() => handleCheckDiagnostic(q.id)} style={{ padding: '10px 16px', borderRadius: '8px', fontWeight: 600 }}>
+              <button type="button" disabled={Boolean(results[q.id] || !inputs[q.id]?.trim())} onClick={() => handleCheckDiagnostic(q.id)} style={{ padding: '10px 16px', borderRadius: '8px', fontWeight: 600 }}>
                 Check Diagnostic
               </button>
-              <button type="button" onClick={() => handleRevealHint(q.id)} style={{ padding: '10px 14px', borderRadius: '8px' }}>
+              <button type="button" disabled={Boolean(hintOpened[q.id])} onClick={() => handleRevealHint(q.id)} style={{ padding: '10px 14px', borderRadius: '8px' }}>
                 Guided Hint (Assisted)
               </button>
             </div>
@@ -170,18 +165,27 @@ export default function ChapterJourneyPage() {
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                 <input
                   aria-label={`Independent retry for ${q.concept}`}
-                  value={retryInputs[q.id] || ''}
+                  readOnly={Boolean(retryRes)} value={retryInputs[q.id] || ''}
                   onChange={(e) => setRetryInputs((prev) => ({ ...prev, [q.id]: e.target.value }))}
                   placeholder="Solve independently..."
                   style={{ flex: '1 1 220px', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--bg)' }}
                 />
-                <button type="button" onClick={() => handleCheckIndependentRetry(q.id)} style={{ padding: '10px 16px', borderRadius: '8px', fontWeight: 600 }}>
-                  Verify Independent Mastery
+                <button type="button" disabled={Boolean(retryResults[q.id] || !retryInputs[q.id]?.trim())} onClick={() => handleCheckIndependentRetry(q.id)} style={{ padding: '10px 16px', borderRadius: '8px', fontWeight: 600 }}>
+                  {practice[q.id] ? 'Check practice answer' : 'Verify Independent Mastery'}
                 </button>
               </div>
               {retryRes && (
                 <div role="status" style={{ padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '14px' }}>
-                  <strong>{retryRes.correct ? 'Independent Mastery Confirmed:' : 'Retry Needs Review:'}</strong> {retryRes.diagnosis}
+                  <button type="button" onClick={() => {
+                    setPractice(prev => ({ ...prev, [q.id]: true }));
+                    setRetryInputs(prev => ({ ...prev, [q.id]: '' }));
+                    setRetryResults(prev => {
+                      const next = { ...prev };
+                      delete next[q.id];
+                      return next;
+                    });
+                  }}>Practice again without changing readiness</button>
+                  <strong>{retryRes.correct ? (practice[q.id] ? 'Correct in practice:' : 'Independent Mastery Confirmed:') : 'Retry Needs Review:'}</strong> {retryRes.diagnosis}
                 </div>
               )}
             </div>

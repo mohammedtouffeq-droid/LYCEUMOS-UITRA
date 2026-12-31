@@ -84,8 +84,13 @@ def test_bp_1_today_galti_notebook_and_knowledge_world():
     assert boss.status_code == 200 and boss.json()["passed"] is True and boss.json()["area_unlocked"] == "Matrices ka Darwaza"
     assert boss.json()["earned_coins_delta"] == 50
 
+    repeat = client.post("/api/blueprint/world/boss-attempt", headers=_hdr(tok), json={"chapter_id": "matrices", "answer": "17"})
+    assert repeat.json()["earned_coins_delta"] == 0
+    assert repeat.json()["defend_due_at"] == boss.json()["defend_due_at"]
     defend = client.post("/api/blueprint/world/defend", headers=_hdr(tok), json={"chapter_id": "matrices", "answer": "24", "used_hint": False})
     assert defend.status_code == 200 and defend.json()["defended"] is True
+    repeat = client.post("/api/blueprint/world/defend", headers=_hdr(tok), json={"chapter_id": "matrices", "answer": "24"})
+    assert repeat.json()["earned_coins_delta"] == 0
 
 
 def test_bp_2_teacher_reteach_attendance_csv_import_grade_amend_and_plans():
@@ -179,6 +184,12 @@ def test_bp_3_dpdp_coppa_au_consent_zero_surveillance_parent_digest_and_ai_flags
     tok_stranger = _mk_user("bp_stranger", "Stranger Adult", "stranger.bp@example.test", "parent")
     tok_teacher = _mk_user("bp_teacher_flag", "Mr Verma", "verma.bp@example.test", "teacher")
 
+    assert client.post("/api/blueprint/safety/consent", headers=_hdr(tok_child),
+                       json={"birth_year": 2011, "parent_user_id": "bp_minor_in"}).status_code == 422
+    assert client.post("/api/blueprint/safety/consent", headers=_hdr(tok_child),
+                       json={"birth_year": 2011, "parent_user_id": "bp_teacher_flag"}).status_code == 200
+    assert client.post("/api/blueprint/safety/verify-parent/bp_minor_in", headers=_hdr(tok_teacher)).status_code == 403
+
     # 1. India DPDP (<18 requires verifiable parental consent; zero ads, zero data selling)
     c = client.post(
         "/api/blueprint/safety/consent",
@@ -214,6 +225,11 @@ def test_bp_3_dpdp_coppa_au_consent_zero_surveillance_parent_digest_and_ai_flags
     assert flg.status_code == 201
     fid = flg.json()["id"]
     assert client.post(f"/api/blueprint/ai-flags/{fid}/review", headers=_hdr(tok_child), json={"review_status": "confirmed_error", "teacher_correction": "Self"}).status_code == 403
+    assert client.post(f"/api/blueprint/ai-flags/{fid}/review", headers=_hdr(tok_teacher),
+                       json={"review_status": "confirmed_error", "teacher_correction": "Unrelated school"}).status_code == 403
+    iid = database.create_institution("bp_teacher_flag", {"name": "Review school"})
+    database.add_institution_member(iid, "bp_teacher_flag", "teacher")
+    database.add_institution_member(iid, "bp_minor_in", "student")
     rev = client.post(
         f"/api/blueprint/ai-flags/{fid}/review",
         headers=_hdr(tok_teacher),

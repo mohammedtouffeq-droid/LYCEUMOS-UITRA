@@ -1,27 +1,23 @@
-# Stage 0 — Safe Zero-Loss Cutover Plan (Render PG 18 → Supabase `lyceum-db` PG 17.12)
+# Stage 0 migration rehearsal
 
-**Hard Target Completion Date:** **5 January 2027** (2 full days before Render `lyceum-db` expires on **7 January 2027, 21:06 IST**).
-**Scope:** Lyceum ONLY (`C:\Users\hp\lyceum-wt-great`). AURA is never touched.
+The recorded source expiry is 7 January 2027 at 21:06 IST. Ahmed should confirm it in the provider dashboard and choose a retention plan before 5 January. A passing rehearsal only qualifies the tested backup for review. Keep the original database and its previous backups intact.
 
-## Cutover Sequence (Step-by-Step — Zero Secrets In Chat)
+## Before maintenance
 
-1. **Step 0.1 — Confirm Target Supabase `lyceum-db` Is Empty (READ-ONLY)**
-   - Run `scripts/stage0_1_check_target_empty.ps1`.
-   - If ANY table exists in `public`, **STOP immediately** — delete nothing.
-2. **Step 0.2 — Lock Down Supabase Data API & `anon` Role BEFORE Any Data Enters**
-   - In Supabase Dashboard (`uyjjjlycamkuexlcobzs` → **Project Settings → Data API**): turn OFF Data API (or remove `public` from Exposed Schemas).
-   - Run `scripts/stage0_2_apply_and_test_lockdown.ps1` (revokes `public` schema/table privileges from `anon` & `authenticated`, sets `ALTER DEFAULT PRIVILEGES`, enables RLS, and tests live `GET /rest/v1/users` with `anon` key to prove read/write is blocked!).
-3. **Step 0.3 — Brief Write-Freeze & Final Backup of Render `lyceum-db`**
-   - Pause writes briefly on Render backend (maintenance window ~5–10 minutes so zero rows are lost mid-dump).
-   - Run `scripts/stage0_3_backup_render.ps1` to generate BOTH `.dump` (PG 18) and `.pg17.sql` (PG 17 compatible) + SHA-256 checksums + full `rowcounts.json` in `C:\Users\hp\lyceum-backups\stage0-render-backup\`.
-4. **Step 0.4 — Restore to Supabase `lyceum-db` (PG 17.12) & 100% Row-Count Parity Check**
-   - Run `scripts/stage0_4_restore_and_verify_pg17.ps1`.
-   - Confirms target is still empty, restores with `ON_ERROR_STOP=1`, re-applies RLS + `anon` revoke across every restored table, and compares exact row counts of **every single table** between Render and Supabase.
-   - Re-run `stage0_2_apply_and_test_lockdown.ps1` after restore to prove `anon` STILL gets blocked on `users`, `school_work`, and `user_learning_sync`!
-5. **Step 0.5 — Backend `DATABASE_URL` Switch (ONLY AFTER AHMED'S EXPLICIT "HAAN")**
-   - Update `DATABASE_URL` on Render `lyceum-backend-oregon` to Supabase `lyceum-db` connection string (Session Pooler IPv4 or Direct Postgres URL with `?sslmode=require`).
-   - Run `alembic upgrade head` if newer migrations are deployed in Stage 1.
-   - Resume traffic and verify live `/health/live`, `/health/ready`, and synthetic login/read/write check.
-6. **Instant Rollback Plan (Zero Data Loss)**
-   - Render `lyceum-db` is **NEVER modified or dropped** during migration (stays intact until 7 Jan 2027).
-   - If any issue occurs after Step 0.5: revert `DATABASE_URL` on Render backend back to Render `lyceum-db` immediately — service recovers in < 60 seconds!
+- Identify the exact source, destination, all writers, connection pools and any independent SQLite or Supabase stores. Never reuse the study rooms database. Require a fresh, dedicated PostgreSQL 17 target with an empty public schema. Inventory objects outside public and external dependencies separately.
+- Use a restricted encrypted directory outside Git for sensitive backups. Protect the terminal and local process list. Supply SOURCE_DATABASE_URL and TARGET_DATABASE_URL privately. Use current patched client binaries that support psql restricted mode. No credentials belong in tickets, screenshots, logs or commit history.
+- First rehearse the entire procedure with synthetic data, accented text, Telugu, multiline rows and failed restore cases. PostgreSQL 18 output may contain features PostgreSQL 17 cannot import. Stop on any error. Never remove safety directives or rewrite COPY text to force a restore.
+- Confirm the target project in its dashboard, disable its Data API or remove public from exposed schemas, and keep app traffic off the target. Use a dedicated maintenance connection.
+
+## Run in order from scripts
+
+1. Run stage0_1_check_target_empty.ps1. Resolve errors by choosing an appropriate new target. Never clear a populated schema.
+2. Run stage0_2_apply_and_test_lockdown.ps1. It checks for an empty schema again in the transaction before changing default privileges. The script checks database roles even when the optional REST check is disabled.
+3. Freeze every source writer before the final backup and keep writes paused through validation. Run stage0_3_backup_render.ps1 with PostgreSQL 18 client tools. It creates a custom archive, extracts public schema SQL from that same archive and separately samples table counts. Counts require the freeze. Preserve the three files and their checksum sidecars together. Trust only a backup from a known source. Sidecars alone cannot prove authenticity.
+4. Run stage0_4_restore_and_verify_pg17.ps1 with -SqlFile and -SourceRowCountsJson from the same run. It checks hashes before connecting, then checks the target, imports, applies lockdown and checks roles and table counts within a single transaction. A failed or interrupted client requires independent target inspection. Do not retry against an occupied schema.
+5. Run stage0_2_apply_and_test_lockdown.ps1 -VerifyOnly. The optional -SupabaseRestUrl and SUPABASE_ANON_KEY must refer to this same target. The optional GET probe requests zero records. A denial could also mean an invalid key. It does not test writes. Independently verify permissions before release.
+6. Compare schema revisions, constraints, indexes, sequence positions and representative synthetic app data. Verify isolated backend readiness and login, enrollment, submission and reporting before any production change. Row counts alone cannot establish content equality.
+
+## Decision and rollback
+
+Only Ahmed can approve production cutover. Keep writes frozen during endpoint change and initial smoke checks. Before reopening writes, rollback can redirect the backend to the intact source after checking connectivity. Once any new writes have reached the destination, stop writers and reconcile changes before reverting. A blind rollback can lose those writes. Record each decision, timings and redacted test results.

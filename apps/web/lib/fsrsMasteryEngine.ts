@@ -261,7 +261,21 @@ export function loadFsrsMasteryGraph(): AdaptiveMasteryGraphState {
     const raw = localStorage.getItem(FSRS_STORAGE_KEY);
     if (!raw) return { version: 1, desiredRetention: 0.9, nodes: {}, updatedAt: new Date().toISOString() };
     const parsed = JSON.parse(raw);
-    if (parsed && typeof parsed === 'object' && parsed.nodes) return parsed as AdaptiveMasteryGraphState;
+    if (parsed?.version === 1 && parsed.nodes && typeof parsed.nodes === 'object' && !Array.isArray(parsed.nodes)) {
+      const nodes: Record<string, FsrsChapterNode> = {};
+      for (const [id, node] of Object.entries(parsed.nodes as Record<string, FsrsChapterNode>)) {
+        if (!node || node.chapterId !== id || Object.prototype.hasOwnProperty.call(Object.prototype, id) ||
+            typeof node.title !== 'string' || typeof node.subject !== 'string' ||
+            ![node.reps, node.lapses, node.independentAttempts, node.independentCorrect, node.assistedAttempts]
+              .every(n => Number.isSafeInteger(n) && n >= 0) ||
+            node.independentCorrect > node.independentAttempts ||
+            !Number.isFinite(node.stabilityDays) || node.stabilityDays < 0 ||
+            !Number.isFinite(node.difficulty) ||
+            [node.lastReviewIso, node.nextReviewIso].some(d => d !== null && !Number.isFinite(Date.parse(d)))) continue;
+        nodes[id] = node;
+      }
+      return { ...parsed, nodes, desiredRetention: Number.isFinite(parsed.desiredRetention) ? parsed.desiredRetention : 0.9 };
+    }
   } catch {}
   return { version: 1, desiredRetention: 0.9, nodes: {}, updatedAt: new Date().toISOString() };
 }

@@ -178,3 +178,39 @@ html .app-shell .scholar-desk .scholar-cover.card {
   [data-studio="/voice-agent"] form button[type="submit"] { padding-inline:14px!important; }
   [data-studio="/voice-agent"] button[style*="nowrap"] { white-space:normal!important; max-width:100%; }
 }
+
+/* Shared study shell. Keep the selected canvas and text palette. */
+.app-shell .sidebar nav a {border-radius:11px;min-height:42px}
+.app-shell .sidebar nav a.active {
+  background:linear-gradient(110deg,#c0cbff,#ded9ff)!important;
+  color:#171731!important;
+  box-shadow:inset 0 1px #ffffff8c,0 5px 20px #7971ff24;
+}
+.app-shell .sidebar nav a.active svg {color:inherit!important}
+.app-shell .topbar h1 {font:600 21px/1.2 system-ui!important;letter-spacing:-.035em!important}
+.app-shell .topbar {border-top:0;gap:10px}
+.app-shell .topbar .top-actions {gap:7px}
+.app-shell .topbar .btn {border-radius:12px}
+.app-shell :is(.card,.resource,.action-card,.topic,.hero) {
+  border-radius:17px;
+  box-shadow:0 4px 12px #0001,inset 0 1px #ffffff0a;
+}
+.compact-tool-icon {display:none}
+@media (max-width:1250px) {
+  .app-shell .topbar .top-actions .compact-tool-icon {display:block}
+  .app-shell .topbar .top-actions .compact-tool-icon ~ span {
+    position:absolute!important;width:1px!important;height:1px!important;
+    clip-path:inset(50%);overflow:hidden;
+  }
+  .app-shell .topbar .top-actions :is(button:has(>.compact-tool-icon),button[title^="Quick Command"]) {
+    width:44px!important;height:44px;padding:0!important;justify-content:center;
+  }
+  .app-shell .topbar button[title^="Quick Command"] .desktop-only {display:none!important}
+  .app-shell .topbar .top-actions {width:auto;gap:6px}
+  .app-shell .topbar .top-actions a[href="/account"] span {max-width:100px;overflow:hidden;text-overflow:ellipsis}
+}
+@media (max-width:480px) {
+  .app-shell .topbar {padding-inline:0!important;gap:6px}
+  .app-shell .topbar .top-actions {justify-content:space-between}
+  .app-shell .topbar .top-actions a[href="/login"] {min-height:44px}
+}

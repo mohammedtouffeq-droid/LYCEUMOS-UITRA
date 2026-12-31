@@ -33,13 +33,16 @@ New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 
 $dumpFile = Join-Path $outDir "lyceum-db-$stamp.dump"
 Write-Host "Running PostgreSQL 18 custom-format backup to $dumpFile ..."
-& $pgDump --format=custom --no-owner --no-acl --file=$dumpFile $env:RENDER_DATABASE_URL
+& $pgDump "--format=custom" "--no-owner" "--no-acl" "--file=$dumpFile" $env:RENDER_DATABASE_URL
+if ($LASTEXITCODE -ne 0) { throw "Backup failed. Do not use partial output." }
 
 $hash = (Get-FileHash -Algorithm SHA256 -Path $dumpFile).Hash
 $tocFile = Join-Path $outDir "lyceum-db-$stamp.toc.txt"
-& $pgRestore --list $dumpFile | Out-File -FilePath $tocFile -Encoding utf8
+$toc = & $pgRestore "--list" $dumpFile
+if ($LASTEXITCODE -ne 0 -or $toc.Count -lt 3) { throw "Backup archive inventory failed." }
+$toc | Out-File -FilePath $tocFile -Encoding utf8
 
-Write-Host "Backup verified locally!"
+Write-Host "Archive inventory checked. Restore rehearsal still required."
 Write-Host "  Dump File : $dumpFile"
 Write-Host "  SHA-256   : $hash"
 Write-Host "  TOC File  : $tocFile"

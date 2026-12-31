@@ -7,25 +7,26 @@
  * 3. Timed Mock Exam Engine: NTA JEE/NEET +4/-1 negative marking, skipped=0, chapter weak-area heatmap + recovery links
  * 4. Multilingual Resource Registry: >=50 unique YouTube videos, English + Hindi + Telugu coverage, 0 validation errors
  */
+import './register-local-ts.mjs';
 import assert from 'node:assert/strict';
-import {
+const {
   computeExamReadiness,
   computeNextIntervalDays,
   computeRetrievability,
   scheduleFsrsReview,
-} from '../apps/web/lib/fsrsMasteryEngine.ts';
-import {
+} = await import('../apps/web/lib/fsrsMasteryEngine.ts');
+const {
   CHAPTER_JOURNEYS,
   evaluateChapterAnswer,
-} from '../apps/web/lib/chapterJourneys.ts';
-import {
+} = await import('../apps/web/lib/chapterJourneys.ts');
+const {
   evaluateTimedExam,
-} from '../apps/web/lib/timedExamEngine.ts';
-import { buildStructuredExamPaper } from '../apps/web/lib/globalExamPapers.ts';
-import {
+} = await import('../apps/web/lib/timedExamEngine.ts');
+const { buildStructuredExamPaper } = await import('../apps/web/lib/globalExamPapers.ts');
+const {
   RESOURCE_REGISTRY,
   validateResourceRegistry,
-} from '../apps/web/lib/resourceRegistry.ts';
+} = await import('../apps/web/lib/resourceRegistry.ts');
 
 let passed = 0;
 function check(name, fn) {

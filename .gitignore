@@ -102,3 +102,13 @@ Thumbs.db
 /universe_desktop.png
 /MASTER_LIVE_AUDIT_REPORT.json
 /SOURCE_SHA256_MANIFEST.txt
+
+# Database recovery artifacts can contain personal data.
+*.dump
+*.dump.sha256
+*.pg17.sql
+*.pg17.sql.sha256
+*.rowcounts.json
+*.rowcounts.json.sha256
+render-lyceum-*.raw.sql
+*.toc.txt

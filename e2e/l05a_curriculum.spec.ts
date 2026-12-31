@@ -1,11 +1,16 @@
 import { test, expect } from '@playwright/test';
 
+import { RESOURCE_REGISTRY } from '../apps/web/lib/resourceRegistry';
+
 test.describe('L05-A Curriculum & Content Expansion', () => {
-  test('36 curated resources (34 verified videos + 2 text guides), multi-publisher filtering & search', async ({ page }) => {
+  test('Curated video and text inventory, multi-publisher filtering & search', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/learn');
 
-    await expect(page.getByTestId('learn-tab-browse')).toContainText('All Lectures (36)');
+    const videos = RESOURCE_REGISTRY.filter(item => item.youtubeId);
+    expect(new Set(videos.map(item => item.youtubeId)).size).toBeGreaterThanOrEqual(54);
+    expect(RESOURCE_REGISTRY.length - videos.length).toBeGreaterThanOrEqual(2);
+    await expect(page.getByTestId('learn-tab-browse')).toHaveText(`All Lectures (${RESOURCE_REGISTRY.length})`);
 
     // Search for Calculus / Integration (3Blue1Brown)
     await page.getByTestId('learn-search-input').fill('fundamental theorem');

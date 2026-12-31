@@ -1,0 +1,94 @@
+.home {
+  display:grid;
+  gap:24px;
+  max-width:1180px;
+  margin:0 auto;
+  overflow-wrap:anywhere;
+  grid-template-columns:minmax(0,1fr);
+  color:var(--text-primary);
+}
+.row,.actions,.kicker,.meter {display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.row {justify-content:space-between}
+.home h1,.home h2,.home p {margin:0;letter-spacing:normal}
+.home h1 {font:650 clamp(23px,3cqi,32px)/1.2 var(--ly-font-family-sans,sans-serif);letter-spacing:-.04em}
+.home h2 {font-size:19px;letter-spacing:-.025em}
+.home p,.home small {font-size:13px;line-height:1.55;color:var(--text-secondary)}
+.home header p {margin-top:5px}
+.home a {text-decoration:none;color:inherit}
+.actions :is(a,button) {
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  border:1px solid var(--border);background:transparent;border-radius:12px;
+  min-height:44px;padding:10px 15px;color:inherit;
+  font-family:inherit;line-height:1.3;font-size:13px;font-weight:600;cursor:pointer;
+}
+.actions .setup {background:#e1e5ff;color:#171831;border-color:transparent}
+.home .lesson {
+  isolation:isolate;position:relative;overflow:hidden;
+  padding:clamp(24px,4.4cqi,58px);
+  color:#fff;background:linear-gradient(125deg,#1c224d,#101129 52%,#101025);
+  border:1px solid #adb3ff42;border-radius:24px;
+  box-shadow:inset 0 1px #ffffff15,0 5px 9px #0002,0 18px 44px #4f48c012;
+}
+.lesson::before {
+  content:'';position:absolute;inset:0;z-index:-1;
+  background:url('/matrix-night.webp') right center / min(66%,655px) auto no-repeat;
+  mask-image:linear-gradient(90deg,transparent 36%,black 65%);
+}
+.lesson .kicker {color:#bfceff;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.home .lesson h2 {color:white!important;font:600 clamp(42px,6.6cqi,78px)/1.1 system-ui;letter-spacing:-.055em;margin:14px 0 8px}
+.lesson p,.meter {color:#d9defc;font-size:14px;max-width:53%}
+.meter {margin-top:14px;font-size:12px}
+.meter progress {height:7px;accent-color:#83f0da;max-width:100%}
+.lesson .actions {margin-top:26px}
+.lesson a {border-color:#cbd4ff52;background:#101431d9;color:white}
+.lesson .start {background:#bfcaff;color:#101530;box-shadow:0 4px 20px #8496ff30}
+.tools,.summary {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:14px}
+.summary {grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));margin:0}
+.tools a,.summary section {
+  --tone:#7daaff;
+  display:flex;flex-direction:column;align-items:flex-start;gap:6px;
+  padding:clamp(14px,1.7cqi,22px);border-radius:18px;border:1px solid var(--border);
+  background:var(--bg-surface);position:relative;
+  box-shadow:0 3px 6px #0001,inset 0 1px #fff1;
+}
+.tools a {background:linear-gradient(145deg,color-mix(in srgb,var(--tone) 11%,transparent),transparent 82%),var(--bg-surface)}
+.tools a:nth-child(2){--tone:#be93ff}
+.tools a:nth-child(3){--tone:#69e1cd}
+.tools a:nth-child(4){--tone:#ffad80}
+.tools a:nth-child(5){--tone:#f898bf}
+.tools span {
+  display:grid;place-items:center;width:40px;height:40px;margin-bottom:10px;border-radius:13px;
+  color:#12172a;background:linear-gradient(140deg,color-mix(in srgb,var(--tone),white 36%),var(--tone));
+  box-shadow:inset 0 1px #fffa,0 5px 18px color-mix(in srgb,var(--tone) 17%,transparent);
+}
+.tools strong {font-size:15px;line-height:1.3}
+.tools a::after {content:'↗';position:absolute;top:15px;right:16px;color:var(--text-secondary)}
+.home aside small {font-size:12px}
+@container studio (max-width:850px) {
+  .tools {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .lesson::before {background-size:auto 100%;background-position:calc(100% + 55px) center;mask-image:linear-gradient(90deg,transparent 40%,black 69%)}
+}
+@container studio (max-width:580px) {
+  .home {gap:20px}
+  .tools {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .tools a:last-child {grid-column:span 2;display:grid;grid-template-columns:auto 1fr;column-gap:14px;padding-right:32px}
+  .tools a:last-child span {grid-row:span 2;margin:0}
+  .home .lesson {padding:22px 16px 16px}
+  .lesson::before {background-size:290px auto;background-position:calc(100% + 49px) 7px;mask-image:linear-gradient(90deg,transparent 42%,black 76%)}
+  .lesson .kicker {font-size:10px;letter-spacing:.06em}
+  .home .lesson h2 {font-size:clamp(29px,10cqi,42px)}
+  .lesson p {font-size:12px;max-width:49%}
+  .lesson .actions {margin-top:18px}
+  .actions a {flex:auto}
+  .home aside .actions {width:100%}
+  .tools strong {font-size:14px}
+  .tools small {font-size:12px}
+}
+@media (hover:hover) {
+  .home :is(a,button):hover {box-shadow:0 6px 18px #6366fa28;outline:1px solid var(--tone,#9caaff)}
+}
+@media (prefers-reduced-motion:no-preference) and (hover:hover) {
+  .home :is(a,button) {transition:transform .24s cubic-bezier(.2,.9,.32,1.38),box-shadow .2s}
+  .home :is(a,button):hover {transform:translateY(-3px)}
+  .home :is(a,button):active {transform:scale(.98)}
+}

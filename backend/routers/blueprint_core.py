@@ -403,6 +403,7 @@ def attempt_boss_battle(body: BossAttemptIn, user: Identity):
     defend_due = (now + timedelta(days=2)).isoformat()
 
     if passed:
+        delta = 50
         with core.engine.begin() as db:
             existing = db.execute(
                 select(knowledge_world_progress).where(
@@ -410,8 +411,11 @@ def attempt_boss_battle(body: BossAttemptIn, user: Identity):
                     knowledge_world_progress.c.chapter_id == spec["chapter_id"],
                 )
             ).mappings().first()
-            if existing:
-                new_coins = int(existing["earned_coins"]) + (0 if int(existing["boss_passed"]) == 1 else 50)
+            if existing and existing["boss_passed"]:
+                delta = 0
+                defend_due = existing["defend_due_at"]
+            elif existing:
+                new_coins = int(existing["earned_coins"]) + delta
                 db.execute(
                     update(knowledge_world_progress)
                     .where(
@@ -438,7 +442,7 @@ def attempt_boss_battle(body: BossAttemptIn, user: Identity):
         return {
             "passed": True,
             "area_unlocked": spec["area_name"],
-            "earned_coins_delta": 50,
+            "earned_coins_delta": delta,
             "defend_due_at": defend_due,
             "xp": xp,
         }
@@ -467,9 +471,13 @@ def defend_territory(body: BossAttemptIn, user: Identity):
             ).mappings().first()
             if not row or int(row["unlocked"]) != 1:
                 raise HTTPException(400, "Unlock this area via Boss Battle before defending it.")
-            db.execute(
+            # Repeat practice is allowed, but only one reward per review interval.
+            if row["defend_passed_count"] and row["defend_due_at"] and datetime.fromisoformat(row["defend_due_at"]) > now:
+                return {"defended": True, "next_defend_due_at": row["defend_due_at"], "earned_coins_delta": 0}
+            result = db.execute(
                 update(knowledge_world_progress)
                 .where(
+                    knowledge_world_progress.c.defend_passed_count == row["defend_passed_count"],
                     knowledge_world_progress.c.user_id == uid,
                     knowledge_world_progress.c.chapter_id == spec["chapter_id"],
                 )
@@ -480,6 +488,8 @@ def defend_territory(body: BossAttemptIn, user: Identity):
                     updated_at=now.isoformat(),
                 )
             )
+            if result.rowcount != 1:
+                raise HTTPException(409, "Progress changed. Refresh your chapter.")
         return {"defended": True, "next_defend_due_at": next_due, "earned_coins_delta": 25}
     return {"defended": False, "message": "Defend check missed — review the chapter concept and defend again."}
 
@@ -887,6 +897,8 @@ class SafetyConsentIn(BaseModel):
 def register_age_and_consent(body: SafetyConsentIn, user: Identity):
     """Evaluates DPDP (<18 IN), COPPA (<13 US), Australia (<15 AU) parental consent requirement."""
     uid = user["user_id"]
+    if body.parent_user_id and body.parent_user_id.strip() == uid:
+        raise HTTPException(422, "Choose a separate parent account.")
     age = _now_dt().year - body.birth_year
     threshold = CONSENT_AGE_BY_COUNTRY.get(body.country_code, 16)
     needs_parent = age < threshold
@@ -896,7 +908,8 @@ def register_age_and_consent(body: SafetyConsentIn, user: Identity):
         "birth_year": body.birth_year,
         "requires_parent_consent": 1 if needs_parent else 0,
         "consent_status": "pending" if needs_parent else "not_required",
-        "parent_user_id": body.parent_user_id,
+        "consent_verified_at": None,
+        "parent_user_id": body.parent_user_id.strip() if body.parent_user_id else None,
         "updated_at": now,
     }
     with core.engine.begin() as db:
@@ -919,16 +932,22 @@ def register_age_and_consent(body: SafetyConsentIn, user: Identity):
 def verify_parent_consent(student_id: str, user: Identity):
     """Linked parent verifies consent for their child account."""
     parent_uid = user["user_id"]
+    if parent_uid == student_id or user.get("role") != "parent":
+        raise HTTPException(403, "A separate parent account is required.")
     now = _now_iso()
     with core.engine.begin() as db:
         row = db.execute(select(child_safety_consents).where(child_safety_consents.c.user_id == student_id)).mappings().first()
-        if not row or row["parent_user_id"] != parent_uid:
+        if not row or row["parent_user_id"] != parent_uid or not row["requires_parent_consent"]:
             raise HTTPException(403, "Only the designated parent account can verify consent for this student.")
-        db.execute(
+        result = db.execute(
             update(child_safety_consents)
-            .where(child_safety_consents.c.user_id == student_id)
+            .where(child_safety_consents.c.user_id == student_id,
+                   child_safety_consents.c.parent_user_id == parent_uid,
+                   child_safety_consents.c.updated_at == row["updated_at"])
             .values(consent_status="verified", consent_verified_at=now, updated_at=now)
         )
+        if result.rowcount != 1:
+            raise HTTPException(409, "Consent request changed. Refresh before verifying.")
     return {"verified": True, "student_id": student_id, "parent_user_id": parent_uid}
 
 
@@ -936,6 +955,8 @@ def verify_parent_consent(student_id: str, user: Identity):
 def parent_weekly_digest_no_surveillance(student_id: str, user: Identity):
     """Weekly simple parent report ('bina jasoosi ke'): progress & pending work ONLY — ZERO private doubts or chats."""
     parent_uid = user["user_id"]
+    if parent_uid == student_id or user.get("role") != "parent":
+        raise HTTPException(403, "A separate parent account is required.")
     with core.engine.connect() as db:
         link = db.execute(
             select(child_safety_consents).where(
@@ -1046,6 +1067,12 @@ def review_ai_flag(flag_id: int, body: AiFlagReviewIn, user: Identity):
         row = db.execute(select(ai_answer_flags).where(ai_answer_flags.c.id == flag_id)).mappings().first()
         if not row:
             raise HTTPException(404, "Flag not found.")
+        reporter = row["reporter_user_id"]
+        if reporter == uid or (user.get("role") != "admin" and not any(
+            _inst_role(db, iid, uid) in ("teacher", "institution_admin")
+            for iid in _user_inst_ids(db, reporter)
+        )):
+            raise HTTPException(403, "Review requires a shared active school membership.")
         db.execute(
             update(ai_answer_flags)
             .where(ai_answer_flags.c.id == flag_id)
