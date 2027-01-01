@@ -1,3 +1,4 @@
+import { backendOrigin } from '../../../../lib/backendOrigin';
 import { NextRequest, NextResponse } from 'next/server';
 import { dispatchEmailOtp, otpAvailable } from '../email';
 
@@ -14,7 +15,7 @@ export async function POST(req: NextRequest) {
 
     if (!otpAvailable()) {
       // Unified backend Google ID-Token exchange fallback when LYCEUM_BACKEND_URL is active
-      const backendBase = process.env.LYCEUM_BACKEND_URL;
+      const backendBase = backendOrigin();
       if (idToken && backendBase) {
         const up = await fetch(backendBase.replace(/\/$/, '') + '/api/auth/google/exchange', {
           method: 'POST',

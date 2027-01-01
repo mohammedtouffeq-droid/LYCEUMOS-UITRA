@@ -83,3 +83,22 @@ if(process.env.LYCEUM_ISOLATED_E2E==='1'){
     await expect(page.locator('.topbar').getByText('@'+id)).toBeVisible();
   });
 }
+
+test('Server route selection preserves the previous configuration and requires an HTTPS origin',async()=>{
+  const {backendOrigin}=await import('../apps/web/lib/backendOrigin');
+  const key='LYCEUM_BACKEND_URL_OVERRIDE';
+  const before=process.env[key];
+  try{
+    delete process.env[key];
+    expect(backendOrigin()).toBe(process.env.LYCEUM_BACKEND_URL);
+    process.env[key]='https://api.example.invalid/';
+    expect(backendOrigin()).toBe('https://api.example.invalid');
+    for(const invalid of ['http://api.example.invalid','https://api.example.invalid/api','https://api.example.invalid/?q=1']){
+      process.env[key]=invalid;
+      expect(()=>backendOrigin()).toThrow();
+    }
+  }finally{
+    if(before===undefined)delete process.env[key];
+    else process.env[key]=before;
+  }
+});

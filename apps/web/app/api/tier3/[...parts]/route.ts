@@ -1,3 +1,4 @@
+import { backendOrigin } from '../../../../lib/backendOrigin';
 import { NextRequest, NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
@@ -20,7 +21,7 @@ async function proxyTier3(request: NextRequest, context: { params: Promise<{ par
   if (!token) {
     return NextResponse.json({ detail: 'Sign in at /school or /login to access live multiplayer collaboration.' }, { status: 401 });
   }
-  const base = process.env.LYCEUM_BACKEND_URL;
+  const base = backendOrigin();
   if (!base) {
     return NextResponse.json({ detail: 'Multiplayer backend service unavailable.' }, { status: 503 });
   }

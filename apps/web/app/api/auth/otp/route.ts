@@ -1,3 +1,4 @@
+import { backendOrigin } from '../../../../lib/backendOrigin';
 import { NextRequest, NextResponse } from 'next/server';
 import { dispatchEmailOtp, callAuthRpc, otpAvailable } from '../email';
 
@@ -12,7 +13,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (!otpAvailable()) {
-      const backendBase = process.env.LYCEUM_BACKEND_URL;
+      const backendBase = backendOrigin();
       if (backendBase) {
         const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])/i.test(backendBase);
         if (action === 'send') {

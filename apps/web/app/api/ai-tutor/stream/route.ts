@@ -1,3 +1,4 @@
+import { backendOrigin } from '../../../../lib/backendOrigin';
 import { NextRequest, NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
@@ -190,7 +191,7 @@ export async function POST(req: NextRequest) {
 
     // Leave server-managed provider access to the configured backend.
     // 3. FastAPI backend streaming proxy (if configured)
-    const backendBase = (process.env.LYCEUM_BACKEND_URL || '').trim();
+    const backendBase = (backendOrigin() || '').trim();
     if (backendBase) {
       const upstream = await fetch(backendBase.replace(/\/$/, '') + '/api/tutor/socratic/stream', {
         method: 'POST',
