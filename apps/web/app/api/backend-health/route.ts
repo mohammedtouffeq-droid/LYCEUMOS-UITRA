@@ -1,3 +1,4 @@
+import { backendOrigin } from '../../../lib/backendOrigin';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
@@ -6,7 +7,7 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   const headers = { 'Cache-Control': 'no-store' };
   const unavailable = () => NextResponse.json({ ready: false }, { status: 503, headers });
-  const base = process.env.LYCEUM_BACKEND_URL;
+  const base = backendOrigin();
   if (!base) return unavailable();
   try {
     const response = await fetch(base.replace(/\/$/, '') + '/health/ready', {

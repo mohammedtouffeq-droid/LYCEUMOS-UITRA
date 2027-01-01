@@ -1,3 +1,4 @@
+import { backendOrigin } from '../../../lib/backendOrigin';
 import { NextRequest, NextResponse } from 'next/server';
 import {
   getHomeSummaryData,
@@ -39,7 +40,7 @@ const inMemoryPracticeQuestions: Record<string, { correct_index: number; explana
 const inMemorySessionResults: Record<string, { correct: number; total: number }> = {};
 
 function backendBase() {
-  return (process.env.LYCEUM_BACKEND_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+  return (backendOrigin() || 'http://127.0.0.1:8000').replace(/\/$/, '');
 }
 
 function buildTarget(request: NextRequest, path: string[]) {
@@ -1927,7 +1928,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   }
 
   // If no external backend configured, immediately serve through autonomous edge engine (0ms latency)!
-  if (!process.env.LYCEUM_BACKEND_URL) {
+  if (!backendOrigin()) {
     return handleAutonomousFallback(pathParts, request);
   }
 

@@ -1,3 +1,4 @@
+import { backendOrigin } from '../../../../lib/backendOrigin';
 import { NextRequest, NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
@@ -37,7 +38,7 @@ async function school(request: NextRequest, context: {params: Promise<{parts: st
   if (logout && !token) return clear(respond({signedOut:true},200));
   if (!login && !isPublicAuth && !token) return respond({detail: 'Sign in with your school account.'}, 401);
   try {
-    const base = process.env.LYCEUM_BACKEND_URL;
+    const base = backendOrigin();
     if (!base) return logout ? clear(unavailable()) : unavailable();
     const url = new URL(base);
     const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);

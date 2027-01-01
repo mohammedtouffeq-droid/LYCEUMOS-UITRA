@@ -1,3 +1,4 @@
+import { backendOrigin } from './backendOrigin';
 function getDynamicApiBase(): string {
   if (process.env.NEXT_PUBLIC_API_URL) return process.env.NEXT_PUBLIC_API_URL;
   // Use relative path in browser so all requests go to http://localhost:3000/api/*
@@ -5,7 +6,7 @@ function getDynamicApiBase(): string {
   if (typeof window !== 'undefined') {
     return '';
   }
-  return process.env.LYCEUM_BACKEND_URL || 'http://127.0.0.1:8000';
+  return backendOrigin() || 'http://127.0.0.1:8000';
 }
 
 export function apiBase(): string {
