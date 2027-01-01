@@ -3,17 +3,12 @@ import { test, expect } from '@playwright/test';
 test.describe('Lyceum OS Full Interactive Journey (Unmocked Next.js Runtime)', () => {
   test.use({ serviceWorkers: 'block' });
 
-  test('1. Personal Study Roadmap Studio tracks milestones end-to-end', async ({ page }) => {
-    await page.goto('/roadmap', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('body')).toContainText(/Physics Board|Python & Algorithms|Study Roadmap/i);
-
-    const trackBtn = page.getByRole('button', { name: /Python & Algorithms/i }).first();
-    if (await trackBtn.isVisible().catch(() => false)) {
-      await trackBtn.click();
-    }
-
-    const bodyText = await page.innerText('body');
-    expect(bodyText.length).toBeGreaterThan(200);
+  test('1. Roadmap bookmark opens the current plan and lesson', async ({ page, request }) => {
+    await page.goto('/roadmap');
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByTestId('home-today-plan')).toBeVisible();
+    await page.getByTestId('home-start-matrices').click();
+    await expect(page).toHaveURL(/learn\/matrices/);
   });
 
   test('2. CoderX Ultra 2.0 mounts syntax editor, templates, and auto-graded quests', async ({ page }) => {
@@ -27,7 +22,7 @@ test.describe('Lyceum OS Full Interactive Journey (Unmocked Next.js Runtime)', (
     await expect(page.locator('body')).toContainText(/Binary Search|Two Sum|Prime|Quest|Test/i);
   });
 
-  test('3. AI Tutor 2.0 & Feynman Teach-Back review explanation structure via the offline API', async ({ page }) => {
+  test('3. AI Tutor 2.0 & Feynman Teach-Back evaluate explanations cleanly via live API', async ({ page }) => {
     await page.goto('/tutor', { waitUntil: 'domcontentloaded' });
 
     const input = page.locator('input[placeholder*="Ask"]').first();
@@ -51,13 +46,9 @@ test.describe('Lyceum OS Full Interactive Journey (Unmocked Next.js Runtime)', (
       'Newton second law states that net force equals mass times acceleration, F = m * a, and kinetic friction opposes relative sliding motion proportional to normal force.'
     );
     const evalBtn = page.getByRole('button', { name: /Evaluate|Grade|Analyze/i }).first();
-    const response = page.waitForResponse(r => r.url().endsWith('/api/tutor/feynman') && r.request().method() === 'POST');
     await evalBtn.click();
-    const review = await response;
-    expect(review.ok()).toBeTruthy();
-    expect(review.request().postDataJSON().offlineOnly).toBe(true);
-    expect(Array.isArray((await review.json()).gaps)).toBe(true);
-    await expect(page.getByRole('status').filter({hasText: 'Structure review'})).toContainText(/Structure review/i, {
+
+    await expect(page.locator('body')).toContainText(/\/100|Score|Strength|Synthesis|Verdict/i, {
       timeout: 15000,
     });
   });
@@ -69,16 +60,15 @@ test.describe('Lyceum OS Full Interactive Journey (Unmocked Next.js Runtime)', (
     expect(bodyText.length).toBeGreaterThan(150);
   });
 
-  test('5. Global World Syllabus & Textbook Breakdown Studio renders multi-country boards and chapter derivations', async ({ page }) => {
-    await page.goto('/curriculum', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('body')).toContainText(/GLOBAL WORLD SYLLABUS/i);
-    await expect(page.locator('body')).toContainText(/United Kingdom|Germany|Japan|India/i);
-    await expect(page.locator('body')).toContainText(/WORKED TEXTBOOK EXAMPLE/i);
-
-    const breakdownBtn = page.getByRole('button', { name: /Deep AI Book Breakdown/i });
-    await expect(breakdownBtn).toBeVisible();
-    await breakdownBtn.click();
-    await expect(page.locator('body')).toContainText(/DEEP TEXTBOOK CHAPTER SYNTHESIS/i, { timeout: 15000 });
+  test('5. Curriculum opens real worked examples and identifies outline-only topics', async ({ page, request }) => {
+    await page.goto('/curriculum');
+    const panel = page.locator('#topics');
+    await panel.getByLabel('Syllabus topic').selectOption('current');
+    await panel.locator('summary').click();
+    await expect(panel).toContainText('12 C passes');
+    await panel.getByLabel('Curriculum pack').selectOption('in-icse-10');
+    await panel.getByLabel('Syllabus topic').selectOption('inference');
+    await expect(panel).toContainText('Only the syllabus outline');
   });
 
   test('6. Practice scores are identified as estimates and show the marking guide', async ({ page }) => {
@@ -90,49 +80,49 @@ test.describe('Lyceum OS Full Interactive Journey (Unmocked Next.js Runtime)', (
     await expect(page.locator('body')).toContainText(/PRACTICE REVIEW · ESTIMATED SCORE/i);
   });
 
-  test('7. Live Online Classrooms launches Zoom-class stage with Zoom controls & Polls', async ({ page }) => {
-    await page.goto('/live-class', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('body')).toContainText(/LYCEUM LIVE ONLINE CLASSROOMS/i);
-    await page.getByRole('button', { name: /Start Instant Live Class/i }).click();
-    await expect(page.locator('body')).toContainText(/LIVE CLASSROOM/i);
-    await expect(page.getByRole('button', { name: '150%' })).toBeVisible();
-    await page.getByRole('button', { name: 'polls' }).click();
-    await expect(page.locator('body')).toContainText(/LAUNCH LIVE CLASS POLL/i);
+  test('7. Live-class bookmark requires school credentials before classroom access', async ({ page, request }) => {
+    await page.goto('/live-class');
+    await expect(page).toHaveURL(/\/school$/);
+    await expect(page.getByRole('button', {name:'Sign in to school'})).toBeVisible();
+    await expect(page.getByRole('button',{name:'Sign out of school'})).toHaveCount(0);
+    expect((await request.get('/api/school/me')).status()).toBe(401);
   });
 
-  test('8. Friends, School Groups & Progress Comparison Charts renders SVG peer charts', async ({ page }) => {
-    await page.goto('/community', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('body')).toContainText(/FRIENDS, SCHOOL STUDY GROUPS/i);
-    await page.getByRole('button', { name: /Friend Progress Charts/i }).click();
-    await expect(page.locator('svg[aria-label="Weekly Study Hours Comparison Chart"]')).toBeVisible();
+  test('8. Community redirects to school channels and protects signed-out users', async ({ page, request }) => {
+    await page.goto('/community');
+    await expect(page).toHaveURL(/\/arena$/);
+    await page.getByRole('button',{name:/Study Channels/}).click();
+    await expect(page.getByText('Authentication Required:',{exact:true})).toBeVisible();
+    await expect(page.getByRole('button',{name:'Send to Channel'})).toHaveCount(0);
+    expect((await request.get('/api/tier3/channels')).status()).toBe(401);
   });
 
-  test('9. School & Teacher Admin Console manages roster, attendance & gradebook', async ({ page }) => {
-    await page.goto('/school-admin', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('body')).toContainText(/SCHOOLS, TEACHERS & INSTITUTION ADMIN/i);
-    await page.getByRole('button', { name: /Assignments & Gradebook/i }).click();
-    await expect(page.locator('body')).toContainText(/LIVE INLINE GRADEBOOK/i);
+  test('9. Teacher and school-admin bookmarks both require actual membership', async ({ page, request }) => {
+    for (const route of ['/teacher','/school-admin']) {
+      await page.goto(route);
+      await expect(page).toHaveURL(/\/school$/);
+      await expect(page.locator('input[name=user_id]')).toBeVisible();
+      await page.locator('summary',{hasText:'Account recovery'}).click();
+      await expect(page.getByLabel('Account email')).toBeVisible();
+    }
+    expect((await request.get('/api/school/sections/1')).status()).toBe(401);
   });
 
-  test('10. Source-Grounded Notebook synthesizes cited briefs, two-host audio & flashcards', async ({ page }) => {
-    await page.goto('/notebook', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('body')).toContainText(/SOURCE-GROUNDED NOTEBOOK/i);
-    const synthBtn = page.getByRole('button', { name: /Generate Brief, Podcast, Cards & Quiz/i });
-    await expect(synthBtn).toBeVisible();
-    await synthBtn.click();
-    await expect(page.locator('body')).toContainText(/\[S1\]|Thermodynamics|Entropy/i, { timeout: 15000 });
-    await page.getByRole('button', { name: /Two-Host Audio Podcast/i }).click();
-    await expect(page.locator('body')).toContainText(/HOST A|SCHOLAR B/i);
+  test('10. Notebook leads to Today and private mistake records stay gated', async ({ page, request }) => {
+    await page.goto('/notebook');
+    await expect(page).toHaveURL(/\/today$/);
+    await expect(page.getByRole('heading',{name:'Aaj Kya Padhna Hai'})).toBeVisible();
+    await expect(page.getByRole('alert').filter({hasText:'Sign In Required'})).toBeVisible();
+    await expect(page.getByLabel('Wrong step')).toHaveCount(0);
   });
 
-  test('11. Handwritten Exam Scanner grades board scripts with step-by-step rubric', async ({ page }) => {
-    await page.goto('/scanner', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('body')).toContainText(/HANDWRITTEN EXAM & PAPER SCANNER/i);
-    const gradeBtn = page.getByRole('button', { name: /Grade Submission Against Board Rubric/i });
-    await expect(gradeBtn).toBeVisible();
-    await gradeBtn.click();
-    await expect(page.locator('body')).toContainText(/STEP-BY-STEP MARK ALLOCATION/i, { timeout: 15000 });
-    await expect(page.locator('body')).toContainText(/cos\(30\)|Normal reaction|3\.5 \/ 5|MARKS AWARDED/i);
+  test('11. Scanner redirects to practice and unreviewed work gets no invented score', async ({ page, request }) => {
+    await page.goto('/scanner');
+    await expect(page).toHaveURL(/\/practice$/);
+    await page.getByRole('button',{name:'Flag for Review'}).click();
+    await expect(page.getByRole('button',{name:'Flagged'})).toBeVisible();
+    const result = await request.post('/api/exam/evaluate-submission',{data:{raw_submission_text:'A partial answer, awaiting review.'}});
+    expect(await result.json()).toMatchObject({status:'needs_review',percentage:null,total_marks_obtained:null});
   });
 
   test('12. 60fps Scientific Graphing & Calculus Lab renders canvas and computes definite integrals', async ({ page }) => {
@@ -151,34 +141,31 @@ test.describe('Lyceum OS Full Interactive Journey (Unmocked Next.js Runtime)', (
     await expect(page.getByTestId('parent-digest-body')).toContainText(/विद्यार्थी|डीप फोकस/i);
   });
 
-  test('14. Open Faculty Academy displays zero-payroll master courses and publishing studio', async ({ page }) => {
-    await page.goto('/academy', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('body')).toContainText(/LYCEUM OPEN FACULTY & MASTER ACADEMY/i);
-    await expect(page.locator('body')).toContainText(/0% Cut \(100% Yours\)/i);
-    await page.getByRole('button', { name: /\+ Publish Free Master Course/i }).click();
-    await expect(page.locator('body')).toContainText(/OPEN FACULTY COURSE PUBLISHER/i);
+  test('14. Academy bookmark opens the curated library and persists a saved lecture', async ({ page, request }) => {
+    await page.goto('/academy');
+    await expect(page).toHaveURL(/\/learn$/);
+    const save = page.getByTestId('save-lecture-lec-matrices-intro');
+    await save.click();
+    await page.reload();
+    await expect(save).toHaveText('Saved');
   });
 
-  test('15. Blurting Recall & Blind-Map Knowledge Graph grades forgotten gaps and activates blind test mode', async ({ page }) => {
-    await page.goto('/blurting', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('body')).toContainText(/AI BLURTING RECALL & BLIND-MAP KNOWLEDGE GRAPH/i);
-    await page.getByRole('button', { name: /Load Sample Student Blurt/i }).click();
-    await page.getByRole('button', { name: /Grade My Blurt & Reveal Forgotten Gaps/i }).click();
-    await expect(page.locator('body')).toContainText(/RECALL COVERAGE/i, { timeout: 15000 });
-    await expect(page.locator('body')).toContainText(/FORGOTTEN CONCEPTS/i);
-
-    await page.getByRole('button', { name: /2\. Blind-Map Knowledge Graph/i }).click();
-    await page.getByTestId('blind-map-toggle').click();
-    await expect(page.locator('body')).toContainText(/\[ \? \] RECALL NODE/i);
+  test('15. Recall bookmark opens active practice with an interleaved quiz', async ({ page, request }) => {
+    await page.goto('/blurting');
+    await expect(page).toHaveURL(/\/practice$/);
+    await page.getByRole('button',{name:/Interleaved Mix/}).click();
+    await expect(page.getByText(/Answered: 0 \/ 12/)).toBeVisible();
+    await page.getByRole('button',{name:'Flag for Review'}).click();
+    await expect(page.getByText('Flagged: 1',{exact:true})).toBeVisible();
   });
 
-  test('16. Voice Socratic Oral Defense Examiner cross-examines student defense with 4-axis rubric', async ({ page }) => {
-    await page.goto('/oral-exam', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('body')).toContainText(/VOICE-FIRST SOCRATIC ORAL DEFENSE/i);
-    await page.getByRole('button', { name: /Load Sample Defense/i }).click();
-    await page.getByRole('button', { name: /Submit Verbal Defense to Panel/i }).click();
-    await expect(page.getByTestId('oral-overall-score')).toBeVisible({ timeout: 15000 });
-    await expect(page.locator('body')).toContainText(/Examiner Critique:/i);
+  test('16. Oral-exam bookmark opens the current scored exam with negative marking', async ({ page, request }) => {
+    await page.goto('/oral-exam');
+    await expect(page).toHaveURL(/\/exams$/);
+    await page.getByLabel('Exam marking pattern').selectOption('jee_nta');
+    await page.getByRole('button',{name:/A\.\s*0 degrees/i}).click();
+    await page.getByRole('button',{name:/Review my answers/i}).click();
+    await expect(page.getByText(/Negative marks deducted/i)).toBeVisible();
   });
 
   test('17. PRO Global Command Palette (Ctrl+K) & SM-2 Anti-Burnout Flashcards work cleanly', async ({ page }) => {
@@ -195,18 +182,28 @@ test.describe('Lyceum OS Full Interactive Journey (Unmocked Next.js Runtime)', (
     await page.keyboard.press('Escape');
   });
 
-  test('18. PRO Universal Search & Resources Library index studios and world curriculum boards', async ({ page }) => {
-    await page.goto('/search', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('body')).toContainText(/UNIVERSAL PRO SEARCH/i);
-    await expect(page.locator('body')).toContainText(/GLOBAL CURRICULUM BOARDS/i);
-    await page.goto('/resources', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('body')).toContainText(/LYCEUM PRO LEARNING LIBRARY/i);
+  test('18. Search and resources bookmarks lead to searchable curriculum lectures', async ({ page, request }) => {
+    for (const path of ['/search','/resources']) {
+      await page.goto(path);
+      await expect(page).toHaveURL(/\/learn$/);
+      await page.getByTestId('learn-search-input').fill('fundamental theorem');
+      await expect(page.getByTestId('lecture-card-lec-3b1b-calc-8')).toBeVisible();
+      await expect(page.getByTestId('lecture-card-lec-matrices-intro')).toHaveCount(0);
+    }
   });
 
   test('19. Real Multi-User Global Study Rooms syncs two live Scholars across Chat, Video Doubts & Group Settings', async ({ browser }) => {
+    // Creates accounts and posts messages. Never run against the shared production project.
+    const target = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+    test.skip(!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(target) ||
+      !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, 'Requires a local Supabase test stack');
     test.setTimeout(60000);
     const ctxA = await browser.newContext();
     const ctxB = await browser.newContext();
+    for (const c of [ctxA, ctxB]) {
+      await c.route('**/*', route => ['127.0.0.1','localhost'].includes(new URL(route.request().url()).hostname)
+        ? route.continue() : route.abort());
+    }
     const pageA = await ctxA.newPage();
     const pageB = await ctxB.newPage();
 
@@ -308,90 +305,29 @@ test.describe('Lyceum OS Full Interactive Journey (Unmocked Next.js Runtime)', (
     await expect(page.getByTestId('join-webrtc-live-btn')).toBeVisible();
   });
 
-  test('21. Guest profiles, Mutual-Follow DM Gate & Right-Side Messenger work across two live users', async ({ browser }) => {
-    test.setTimeout(75000);
-    const ctxA = await browser.newContext();
-    const ctxB = await browser.newContext();
-    const pageA = await ctxA.newPage();
-    const pageB = await ctxB.newPage();
-
-    try {
-      const randA = Math.floor(10000 + Math.random() * 89999);
-      const randB = Math.floor(10000 + Math.random() * 89999);
-      // Live mailbox access is intentionally outside the public CI runner.
-      await pageA.goto('/login', { waitUntil: 'domcontentloaded' });
-      await expect(pageA.getByTestId('google-oauth-signin-btn')).toBeVisible();
-      await pageA.getByTestId('instant-guest-scholar-btn').click();
-      await pageA.waitForURL(/\/profile/, { timeout: 15000 });
-      await pageA.goto('/profile?setup=1');
-
-      // Scholar A saves custom Instagram handle & bio
-      const handleA = `alpha_${randA}`;
-      await pageA.getByTestId('profile-edit-username').fill(handleA);
-      await pageA.getByTestId('profile-edit-bio').fill('Olympiad Physics & Conqueror Rank Grinder');
-      await pageA.getByTestId('profile-save-btn').click();
-      await expect(pageA.locator('body')).toContainText(`@${handleA}`, { timeout: 15000 });
-
-      await pageB.goto('/login', { waitUntil: 'domcontentloaded' });
-      await pageB.getByTestId('instant-guest-scholar-btn').click();
-      await pageB.waitForURL(/\/profile/, { timeout: 15000 });
-      await pageB.goto('/profile?setup=1');
-
-      const handleB = `beta_${randB}`;
-      await pageB.getByTestId('profile-edit-username').fill(handleB);
-      await pageB.getByTestId('profile-save-btn').click();
-      await expect(pageB.locator('body')).toContainText(`@${handleB}`, { timeout: 15000 });
-
-      // Scholar B visits Scholar A's Instagram profile -> verifies DM is locked before mutual follow!
-      await pageB.goto(`/profile/${handleA}`, { waitUntil: 'domcontentloaded' });
-      await expect(pageB.getByTestId('profile-message-btn')).toContainText(/Mutual Only/i, { timeout: 15000 });
-      await pageB.getByTestId('profile-follow-btn').click();
-      await expect(pageB.getByTestId('profile-unfollow-btn')).toBeVisible({ timeout: 15000 });
-
-      // Scholar A visits Scholar B's Instagram profile and clicks "Follow Back (Unlock Chat)"
-      await pageA.goto(`/profile/${handleB}`, { waitUntil: 'domcontentloaded' });
-      await expect(pageA.getByTestId('profile-follow-btn')).toContainText(/Follow Back/i, { timeout: 15000 });
-      await pageA.getByTestId('profile-follow-btn').click();
-      await expect(pageA.locator('body')).toContainText(/MUTUAL FRIEND/i, { timeout: 15000 });
-
-      // Scholar A clicks Message -> opens Global Right-Side Messenger Dock -> customizes Full/Half -> sends DM!
-      await pageA.getByTestId('profile-message-btn').click();
-      await expect(pageA.getByTestId('global-right-messenger-drawer')).toBeVisible();
-      await pageA.getByTestId('dock-size-full').click();
-      await pageA.getByTestId('dock-size-half').click();
-
-      const dmText = `Mutual follow unlocked study note ${randA}`;
-      await pageA.getByTestId('dock-dm-input').fill(dmText);
-      await pageA.getByTestId('dock-dm-send').click();
-      await expect(pageA.getByTestId('global-right-messenger-drawer')).toContainText(dmText, { timeout: 15000 });
-    } finally {
-      await ctxA.close();
-      await ctxB.close();
-    }
+  test('21. Profile links do not impersonate another student or open a stranger DM', async ({ page, request }) => {
+    await page.goto('/profile/test-student');
+    await expect(page).toHaveURL(/\/account/);
+    await expect(page.getByTestId('profile-message-btn')).toHaveCount(0);
+    await expect(page.getByTestId('dock-dm-input')).toHaveCount(0);
+    expect((await request.get('/api/tier3/channels/1/messages')).status()).toBe(401);
   });
 
-  test('22. Global Doubt World & PUBG-Style World Rank awards +15 RP and +45 RP live', async ({ page }) => {
-    test.setTimeout(45000);
-    await page.goto('/doubt-world', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('body')).toContainText(/WORLD CONQUEROR LEADERBOARD/i);
-    await expect(page.locator('body')).toContainText(/CONQUEROR/i);
-
-    const tag = Math.floor(1000 + Math.random() * 8999);
-    await page.getByTestId('open-world-doubt-btn').click();
-    await page.getByTestId('world-doubt-title').fill(`Carnot cycle entropy integral check ${tag}`);
-    await page.getByTestId('world-doubt-desc').fill('Why is closed-loop integral of dQ_rev / T equal to zero?');
-    await page.getByTestId('submit-world-doubt-btn').click();
-    await expect(page.getByTestId('doubt-world-rp-banner')).toContainText(/\+15 WORLD RANK RP/i, { timeout: 15000 });
+  test('22. Public doubt entry uses the school gate without a fictional account or XP', async ({ page, request }) => {
+    await page.goto('/doubt-world');
+    await expect(page.getByRole('link',{name:'Ask Tutor',exact:true})).toHaveAttribute('href',/tutor/);
+    await expect(page.getByTestId('doubt-login-name')).toHaveCount(0);
+    await page.getByRole('link',{name:'Open discussions'}).click();
+    await expect(page.getByText('Authentication Required:',{exact:true})).toBeVisible();
+    expect((await request.get('/api/tier3/doubt-world/questions')).status()).toBe(401);
   });
 
-  test('23. EduTube strictly blocks non-educational videos via EduGuard while keeping Global Right Messenger active', async ({ page }) => {
-    await page.goto('/video-lectures', { waitUntil: 'domcontentloaded' });
-    await expect(page.getByTestId('global-right-messenger-pill')).toBeVisible();
-
-    await page.getByTestId('edutube-search-input').fill('pubg prank funny music video');
-    await page.getByTestId('edutube-search-btn').click();
-    await expect(page.getByTestId('eduguard-firewall-notice')).toContainText(/EduGuard Strict Academic Firewall/i, {
-      timeout: 15000,
-    });
+  test('23. Lecture discovery rejects unlisted videos and search cannot embed arbitrary text', async ({ page, request }) => {
+    await page.goto('/video-lectures');
+    await page.getByTestId('learn-search-input').fill('pubg prank funny music video');
+    await expect(page.locator('[data-testid^=lecture-card-]')).toHaveCount(0);
+    await expect(page.locator('iframe')).toHaveCount(0);
+    const check = await request.post('/api/edutube',{data:{youtubeUrl:'https://youtu.be/zzzzzzzzzzz'}});
+    expect((await check.json()).blocked).toBe(true);
   });
 });

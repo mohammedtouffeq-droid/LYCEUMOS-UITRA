@@ -272,6 +272,8 @@ export const GUEST_DATA_CLEARED_EVENT = 'lyceum:guest-data-cleared';
 export const GUEST_DEVICE_STORAGE_KEYS = [
   STUDENT_PROFILE_KEY,
   LEARNING_CONTEXT_KEY,
+  'lyceum_story_checks_v1',
+  'lyceum_local_learning_v1',
   'lyceum_matrices_journey_v1',
   'lyceum_saved_lectures_v1',
   'lyceum_watch_history_v1',

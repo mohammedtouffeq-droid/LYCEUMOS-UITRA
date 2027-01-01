@@ -30,6 +30,7 @@ export const DEFAULT_NAV_GROUPS: NavigationGroup[] = [
     items: [
       {href: '/', labelKey: 'nav.dashboard', labelOverride: 'Home', icon: 'home'},
       {href: '/today', labelKey: 'nav.dashboard', labelOverride: 'Today Plan', icon: 'clock'},
+      {href: '/stories', labelKey: 'nav.curriculum', labelOverride: 'Study Stories', icon: 'video'},
       {href: '/learn', labelKey: 'nav.curriculum', labelOverride: 'Learn', icon: 'book'},
       {href: '/knowledge-world', labelKey: 'nav.curriculum', labelOverride: 'Knowledge World', icon: 'network'},
       {href: '/tutor', labelKey: 'nav.aiTutor', labelOverride: 'AI Tutor', icon: 'sparkles'},
