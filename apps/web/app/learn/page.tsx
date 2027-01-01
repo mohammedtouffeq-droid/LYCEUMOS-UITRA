@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import PackExplorer from '../../components/PackExplorer';
 import {
   addLectureTimestampNote,
   addTimestampBookmark,
@@ -393,7 +394,7 @@ export default function UnifiedLearnPage() {
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
             <div>
               <p style={{ margin: '0 0 6px', fontSize: '11px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
-                Verified Educational Video Library · Zero Fake Metrics
+                Lecture library
               </p>
               <h1 style={{ margin: '0 0 6px', fontSize: '28px', fontWeight: 700 }}>
                 Learn: Chapters, Lectures &amp; Guided Journeys
@@ -416,9 +417,8 @@ export default function UnifiedLearnPage() {
               <Link href="/learn/matrices" data-testid="learn-open-matrices" style={primaryBtnStyle}>
                 Matrices Recovery Journey
               </Link>
-              <Link href="/learn" style={btnStyle}>
-                Full Syllabus Atlas
-              </Link>
+              <a href="#topics" style={btnStyle}>Study by syllabus</a>
+              <Link href="/stories" style={btnStyle}>Study Stories</Link>
             </div>
           </div>
         </header>
@@ -1080,6 +1080,7 @@ export default function UnifiedLearnPage() {
           )}
         </section>
       )}
+      {!activeLecture && <PackExplorer />}
     </main>
   );
 }

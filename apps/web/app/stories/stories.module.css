@@ -1,0 +1,51 @@
+.page{max-width:1120px;margin:auto;container-type:inline-size;overflow-wrap:anywhere;color:var(--text-primary);font-size:15px;padding-bottom:50px}
+.page h1,.page h2,.page p{margin:0;letter-spacing:normal}
+.page h1{font-size:clamp(26px,4cqi,36px);letter-spacing:-.045em}
+.page p{font-size:14px;line-height:1.55;color:var(--text-secondary)}
+.page button,.page select{color:inherit;background:transparent;cursor:pointer;border:1px solid var(--border);font:inherit;font-weight:600;font-size:14px;min-height:44px;padding:9px 14px;border-radius:14px;max-width:100%}
+.page button:disabled{cursor:default}
+.page button:hover:not(:disabled){border-color:currentColor}
+.page :is(button,a,input,select):focus-visible{outline:3px solid #58b9fe;outline-offset:3px}
+.top,.controls,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top{justify-content:space-between}
+.reader{scroll-margin-top:70px}
+.page nav{margin:14px 0;flex-wrap:nowrap;font-size:13px;font-variant-numeric:tabular-nums}
+.page nav>button{font-size:18px;padding:4px;width:44px}
+.page nav>button:disabled{opacity:.36}
+.rail{flex:1;display:flex;gap:3px}
+.rail button{padding:0;flex:1;border:0;min-width:0}
+.rail button::after{content:'';height:5px;background:var(--text-secondary);opacity:.35;border-radius:4px;display:block}
+.rail button[aria-current]::after,.rail button:hover::after{opacity:1;background:var(--text-primary)}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.poster,.check{border:1px solid var(--border);padding:clamp(16px,3cqi,34px);border-radius:26px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.poster{color:#fff;box-shadow:0 18px 38px #0a0e281c;overflow:hidden}
+.poster h2{font:650 clamp(27px,4cqi,44px)/1.08 system-ui;letter-spacing:-.045em;color:white!important}
+.tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.14em}
+.poster .tag,.poster .media span{color:#95f5de}
+.poster button,.poster select{border-color:#ffffff4d;color:white;background:#191e40ad;font-size:13px}
+.poster select{min-width:0;flex:1}
+.poster option{background:#191e40}
+.art svg{display:block;max-height:190px}
+.player iframe{border:0;width:100%;aspect-ratio:16/9;border-radius:14px}
+.player a,.poster p,.poster .notice{color:#ebedff}
+.player a,.notice,.media span{font-size:13px}
+.rule{font:600 clamp(18px,2.6cqi,28px)/1.2 system-ui;color:#fff;letter-spacing:-.025em}
+.media{border-top:1px solid #ffffff33;padding-top:16px;display:grid;gap:8px}
+.media strong{line-height:1.4}
+.media .watch{background:#9af6d9;color:#092620}
+.check{background:var(--bg-elevated)}
+.check h2{font-size:clamp(20px,2.7cqi,30px);line-height:1.25;letter-spacing:-.02em}
+.check .row{border:1px solid var(--border);width:100%;padding:12px;border-radius:16px;text-align:left;font-size:16px;opacity:1}
+.row b{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--bg-muted);color:var(--text-primary);font-size:13px}
+.row small,.row input{margin-left:auto}
+.row input{width:76px;min-height:42px;padding:5px 8px;color:var(--text-primary);border:1px solid var(--border);border-radius:9px;background:var(--bg-muted);font-size:16px}
+.row[data-result=yes]{border-color:#28b395;background:#28b39521}
+.row[data-result=no]{border-color:#f78e5a;background:#f78e5a1a}
+.feedback{border-left:3px solid #9286f7;padding:6px 14px;display:grid;gap:5px}
+.page .accent{background:#d5d3ff;color:#19153b;border:1px solid #aaa5ef}
+.tutor{color:inherit;font-size:14px;padding:10px 0}
+.page footer{margin-top:20px;font-size:13px;color:var(--text-secondary)}
+@container (max-width:740px){.grid{grid-template-columns:minmax(0,1fr)}.art svg{max-height:133px}.page nav{margin:7px 0}.poster,.check{gap:10px;border-radius:20px}.controls{gap:7px}.page button,.page select{padding-inline:10px}.rail button{padding:0}.page .top{gap:7px}.media select{flex:auto}.page header button{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.art{animation:rise .32s ease-out}@keyframes rise{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}}
+.sheet{font-weight:600;font-size:14px;color:inherit;padding:11px 6px;text-decoration:underline;text-underline-offset:4px}
+@container(max-width:420px){.page h1{font-size:22px}.sheet{font-size:12px;padding:10px 0}.page header button{font-size:12px;padding:8px}.page header .controls{gap:6px}}

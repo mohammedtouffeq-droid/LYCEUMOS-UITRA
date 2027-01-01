@@ -191,6 +191,7 @@ export default function PersonalizedHomePage() {
           {curriculumMeta?.coverageStatus === 'partial' && <p>{curriculumMeta.coverageNote}</p>}
         </div>
         <div className={ui.actions}>
+          <Link href="/stories"><Icon name="video" size={17}/> Study Stories</Link>
           <Link className={ui.setup} href="/onboarding" data-testid="home-onboarding-cta">
             {profile ? 'Edit Preferences' : 'Start Onboarding'}
           </Link>

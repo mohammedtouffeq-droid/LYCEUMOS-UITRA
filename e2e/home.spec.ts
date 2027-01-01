@@ -3,15 +3,14 @@ import { test, expect } from '@playwright/test';
 test.describe('Lyceum OS Scholar Sanctuary — Command Home & Core Experience', () => {
   test.use({ serviceWorkers: 'block' });
 
-  test('1. Command Home renders Scholar Sanctuary studios, focus tools, and mastery stats', async ({ page }) => {
+  test('1. Home renders Personalized Student Workspace and core learning links', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
     await expect(page).toHaveTitle(/Lyceum/i);
-    await expect(page.locator('body')).toContainText(/Personal Study Roadmap/i);
-    await expect(page.locator('body')).toContainText(/CoderX Ultra/i);
-    await expect(page.locator('body')).toContainText(/STEM Visual Labs/i);
-    await expect(page.locator('body')).toContainText(/AI Tutor/i);
-    await expect(page.locator('body')).toContainText(/Video Lectures/i);
+    await expect(page.locator('body')).toContainText(/Personalized Learning|Today's Study Plan/i);
+    await expect(page.locator('body')).toContainText(/Continue Learning/i);
+    await expect(page.locator('body')).toContainText(/Ask AI Tutor/i);
+    await expect(page.locator('body')).toContainText(/Recommended Lectures/i);
   });
 
   test('2. Monochrome discipline: zero pictographic emojis rendered on Command Home', async ({ page }) => {
@@ -68,4 +67,25 @@ test.describe('Lyceum OS Scholar Sanctuary — Command Home & Core Experience', 
     const criticalViolations = results.violations.filter((v) => v.impact === 'critical');
     expect(criticalViolations).toEqual([]);
   });
+});
+
+test('Compact study controls work with reduced motion and a narrow viewport', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#main-content[data-hydrated="true"]')).toBeVisible();
+  const start = page.getByTestId('home-start-matrices');
+  await start.hover();
+  await expect(start).toHaveCSS('transform', 'none');
+  const theme = page.locator('.topbar .theme-button');
+  const audio = page.locator('.topbar button[title="Focus Audio"]');
+  for (const button of [theme, audio]) {
+    await expect(button).toHaveAccessibleName(/.+/);
+    await button.click();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press("Escape");
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+  }
+  await expect(page.locator('.topbar')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
