@@ -210,7 +210,7 @@ export function getSupabaseClient(): SupabaseClient {
   return cachedClient;
 }
 
-function persistScholarSession(token: string, profile: ScholarProfile) {
+export function persistScholarSession(token: string, profile: ScholarProfile) {
   if (typeof window === 'undefined') return;
   try {
     localStorage.setItem(SESSION_TOKEN_KEY, token);
@@ -219,7 +219,11 @@ function persistScholarSession(token: string, profile: ScholarProfile) {
     localStorage.setItem('lyceum_display_name', profile.display_name);
     localStorage.setItem('lyceum_user', JSON.stringify({ user_id: profile.username, id: profile.id, name: profile.display_name }));
     cachedClient = null;
-  } catch {}
+    window.dispatchEvent(new Event('lyceum-auth-changed'));
+  } catch {
+    signOutScholar();
+    throw new Error('Session could not be saved. Check your browser storage settings.');
+  }
 }
 
 export function getCachedScholar(): ScholarProfile | null {
@@ -304,13 +308,13 @@ export async function fetchCurrentScholar(): Promise<ScholarProfile | null> {
   try {
     const sb = getSupabaseClient();
     const { data, error } = await sb.rpc('rpc_get_me');
-    if (error || !data || !data.id) return getCachedScholar();
+    if (error || !data || !data.id || !data.username || getStoredSessionToken() !== tok) return null;
     try {
       localStorage.setItem(SCHOLAR_CACHE_KEY, JSON.stringify(data));
     } catch {}
     return data as ScholarProfile;
   } catch {
-    return getCachedScholar();
+    return null;
   }
 }
 
@@ -339,6 +343,8 @@ export function signOutScholar(): void {
     localStorage.removeItem(SCHOLAR_CACHE_KEY);
     localStorage.removeItem('lyceum_username');
     localStorage.removeItem('lyceum_user');
+    localStorage.removeItem('lyceum_display_name');
+    window.dispatchEvent(new Event('lyceum-auth-changed'));
     cachedClient = null;
   } catch {}
 }

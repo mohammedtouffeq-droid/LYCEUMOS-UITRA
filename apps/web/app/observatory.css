@@ -214,3 +214,37 @@ html .app-shell .scholar-desk .scholar-cover.card {
   .app-shell .topbar .top-actions {justify-content:space-between}
   .app-shell .topbar .top-actions a[href="/login"] {min-height:44px}
 }
+
+/* Navigation and content share a single width, including RTL layouts. */
+.app-shell {--shell-sidebar:248px}
+.app-shell .sidebar-bottom a {display:flex;align-items:center;gap:4px;text-decoration:none}
+.app-shell .sidebar .nav-group-toggle {min-height:40px;font-size:11px;letter-spacing:.08em}
+.app-shell .sidebar .nav-group-links a {min-height:44px;font-size:14px}
+.app-shell .topbar .eyebrow {display:none}
+.app-shell .topbar .nav-size {display:none;align-items:center;justify-content:center;font:600 13px system-ui;border:1px solid var(--line);border-radius:12px;color:var(--text);background:var(--control);height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+.app-shell .topbar .nav-size:hover {background:var(--control-hover)}
+.app-shell .topbar .top-actions .compact-tool-icon {display:block}
+.app-shell .topbar .top-actions .compact-tool-icon ~ span {position:absolute!important;width:1px!important;height:1px!important;clip-path:inset(50%);overflow:hidden}
+.app-shell .topbar .top-actions button:has(>.compact-tool-icon) {display:flex;align-items:center;justify-content:center;padding:0!important;width:44px!important;height:44px}
+.app-shell .topbar .top-actions>a {min-height:44px;max-width:172px}
+.app-shell .topbar .top-actions>a span {white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+@media(min-width:901px) {
+  .app-shell .topbar .nav-size {display:inline-flex}
+  .app-shell[data-navigation=hidden] {--shell-sidebar:0px}
+  .app-shell[data-navigation=hidden] .sidebar {display:none}
+  .app-shell[data-navigation=rail] {--shell-sidebar:68px}
+  .app-shell[data-navigation=rail] .sidebar {padding-inline:8px}
+  .app-shell[data-navigation=rail] .sidebar :is(.brand-copy,.nav-group-toggle,.sidebar-bottom span,.sidebar-language,.nav-group-links a span,.nav-group:not([data-group=student-core])) {display:none}
+  .app-shell[data-navigation=rail] .sidebar .nav-group-links {display:grid;gap:8px}
+  .app-shell[data-navigation=rail] .sidebar :is(.nav-group-links a,.sidebar-bottom a,.brand) {justify-content:center;padding-inline:0!important}
+  .app-shell[data-navigation=rail] .sidebar .nav-group-links svg {width:19px;height:19px}
+  .app-shell .topbar {max-width:1400px;margin-inline:auto}
+}
+@media(max-width:680px) {
+  .app-shell .topbar .workspace-heading {display:none}
+  .app-shell .topbar .menu-btn {width:44px;height:44px}
+  .app-shell .topbar .top-actions a[href="/account"] span {position:absolute;clip-path:inset(50%);width:1px;height:1px}
+  .app-shell .topbar {justify-content:space-between;flex-wrap:nowrap;min-height:58px;padding-inline:0!important;gap:4px}
+  .app-shell .topbar .top-actions {gap:4px;width:auto;justify-content:flex-end}
+  .app-shell .topbar .top-actions >a {max-width:88px}
+}

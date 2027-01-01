@@ -5,23 +5,27 @@ import Link from 'next/link';
 import { computeCurrentStreak, loadMasteryState } from '../../lib/masteryStore';
 import {
   deleteMyScholarAccount,
-  fetchCurrentScholar,
+  getStoredSessionToken,
   signOutScholar,
   updateMyPrivacyAndProfile,
   type ScholarProfile,
 } from '../../lib/supabaseStudyRooms';
 
+import {AccountControls} from '../../features/accounts/AccountControls';
+import {useSession} from '../../features/accounts/Session';
+
 export default function AccountPage() {
+  const {rooms}=useSession();
   const [scholar, setScholar] = useState<ScholarProfile | null>(null);
   const [name, setName] = useState('Scholar');
-  const [username, setUsername] = useState('scholar_pioneer');
-  const [track, setTrack] = useState('STEM · Computer Science & Engineering');
-  const [goalExam, setGoalExam] = useState('Board Exams / JEE / Olympiad');
+  const [username, setUsername] = useState('');
+  const [track, setTrack] = useState('');
+  const [goalExam, setGoalExam] = useState('');
   const [bio, setBio] = useState('');
   const [isMinor, setIsMinor] = useState(true);
   const [allowNonFriendDms, setAllowNonFriendDms] = useState(false);
   const [savedMsg, setSavedMsg] = useState('');
-  const [signedIn, setSignedIn] = useState(false);
+  const [stored, setStored] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const [stats, setStats] = useState({
@@ -37,33 +41,25 @@ export default function AccountPage() {
   });
 
   useEffect(() => {
+    setStored(Boolean(getStoredSessionToken()));
+    setScholar(rooms);
+    setName(rooms?.display_name || 'Scholar');
+    setUsername(rooms?.username || '');
+    setTrack(rooms?.country_board || '');
+    setBio(rooms?.bio || '');
+    setIsMinor(rooms?.is_minor ?? true);
+    setAllowNonFriendDms(false);
     try {
-      const u = localStorage.getItem('lyceum_username');
-      const dn = localStorage.getItem('lyceum_display_name');
-      const tr = localStorage.getItem('lyceum_academic_track');
-      const gx = localStorage.getItem('lyceum_goal_exam');
-      if (u) {
-        setUsername(u);
-        setSignedIn(true);
+      if(!rooms){
+        setUsername(localStorage.getItem('lyceum_guest_handle')||'');
+        setName(localStorage.getItem('lyceum_guest_name')||'Scholar');
+        setTrack(localStorage.getItem('lyceum_academic_track')||'');
       }
-      if (dn) setName(dn);
-      if (tr) setTrack(tr);
-      if (gx) setGoalExam(gx);
-    } catch {}
+      setGoalExam(localStorage.getItem('lyceum_goal_exam')||'');
+    }catch{}
+  },[rooms]);
 
-    fetchCurrentScholar().then(me => {
-      if (me) {
-        setScholar(me);
-        setSignedIn(true);
-        setName(me.display_name);
-        setUsername(me.username);
-        if (me.country_board) setTrack(me.country_board);
-        setBio(me.bio || '');
-        setIsMinor(Boolean(me.is_minor));
-        setAllowNonFriendDms(Boolean(me.allow_non_friend_dms));
-      }
-    });
-
+  useEffect(()=>{
     const m = loadMasteryState();
     let chapters = 0;
     let scans = 0;
@@ -93,8 +89,10 @@ export default function AccountPage() {
   async function saveProfile(e: React.FormEvent) {
     e.preventDefault();
     try {
-      localStorage.setItem('lyceum_display_name', name.trim() || 'Scholar');
-      localStorage.setItem('lyceum_username', username.trim().replace(/^@/, '') || 'scholar');
+      if(!scholar){
+        localStorage.setItem('lyceum_guest_name',name.trim());
+        localStorage.setItem('lyceum_guest_handle',username.trim().replace(/^@/,''));
+      }
       localStorage.setItem('lyceum_academic_track', track.trim());
       localStorage.setItem('lyceum_goal_exam', goalExam.trim());
       if (scholar) {
@@ -143,15 +141,15 @@ export default function AccountPage() {
   function signOut() {
     signOutScholar();
     setScholar(null);
-    setSignedIn(false);
-    setSavedMsg('Signed out cleanly.');
+    setStored(false);
+    window.location.replace('/account');
   }
 
   async function handleDeleteAccount() {
     try {
       await deleteMyScholarAccount();
       setScholar(null);
-      setSignedIn(false);
+      setStored(false);
       setConfirmDelete(false);
       setSavedMsg('Your cloud Scholar account and sessions have been permanently deleted.');
     } catch (err: any) {
@@ -169,9 +167,9 @@ export default function AccountPage() {
 
   return (
     <div style={{ maxWidth: 840, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 18 }}>
-      {/* Scholar Identity Banner */}
+      <AccountControls />
       <section className="card" style={{ padding: 24, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', overflowWrap: 'anywhere', alignItems: 'center', gap: 16 }}>
           <div
             style={{
               width: 56,
@@ -192,7 +190,7 @@ export default function AccountPage() {
           <div>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
               <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ly-color-text-muted)' }}>
-                LYCEUM SCHOLAR IDENTITY
+                STUDY ROOMS PROFILE
               </span>
               <span className="badge" style={{ fontSize: 9.5, textTransform: 'uppercase' }}>
                 {scholar ? `CLOUD VERIFIED · ${scholar.account_role}` : 'LOCAL GUEST'}
@@ -200,7 +198,7 @@ export default function AccountPage() {
             </div>
             <h2 style={{ fontSize: 22, fontWeight: 700, margin: '3px 0 2px' }}>{name}</h2>
             <div style={{ fontSize: 12.5, color: 'var(--ly-color-text-secondary)', fontFamily: 'var(--ly-font-family-mono)' }}>
-              @{username} · Free Forever Access
+              {username?'@'+username:'Guest on this device'}
             </div>
           </div>
         </div>
@@ -215,17 +213,17 @@ export default function AccountPage() {
             style={{ padding: '7px 14px', fontSize: 12 }}
             onClick={() => typeof window !== 'undefined' && window.print()}
           >
-            Print Official Transcript
+            Print progress
           </button>
           <button type="button" className="btn btn-ghost" style={{ padding: '7px 14px', fontSize: 12 }} onClick={exportPortfolio}>
             Export Portfolio (.json)
           </button>
-          {signedIn ? (
+          {scholar || stored ? (
             <button type="button" className="btn btn-ghost" style={{ padding: '7px 14px', fontSize: 12 }} onClick={signOut}>
-              Sign Out
+              Sign out of Study Rooms
             </button>
           ) : (
-            <Link href="/login" className="btn btn-primary" style={{ padding: '7px 14px', fontSize: 12 }}>
+            <Link href="/login?account=rooms" className="btn btn-primary" style={{ padding: '7px 14px', fontSize: 12 }}>
               Sign In
             </Link>
           )}
@@ -257,7 +255,7 @@ export default function AccountPage() {
           PROFILE, ACADEMIC TARGETS &amp; STUDY ROOM SAFETY SHIELD
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,240px), 1fr))', gap: 12 }}>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5 }}>
             <span>Display Name</span>
             <input className="input" value={name} onChange={e => setName(e.target.value)} style={{ padding: '9px 12px', borderRadius: 9 }} />

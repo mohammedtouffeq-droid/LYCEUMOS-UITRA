@@ -92,3 +92,30 @@
   .home :is(a,button):hover {transform:translateY(-3px)}
   .home :is(a,button):active {transform:scale(.98)}
 }
+
+/* Keep secondary destinations compact beside the current lesson. */
+.home {gap:clamp(22px,3.2cqi,38px)}
+.home .planLink {display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;min-height:42px;color:var(--brand);margin-top:auto}
+.home .resources {display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding-block:20px;border-block:1px solid var(--border)}
+.resources .actions a {padding:8px 4px;border:0;background:none;font-weight:500}
+.resources .actions {gap:16px}
+.tools a {background:var(--bg-surface);box-shadow:none;padding:18px 16px}
+.tools span {box-shadow:none;width:35px;height:35px;border-radius:11px;margin-bottom:7px}
+.tools a::after {font-size:15px}
+.summary section {background:transparent;box-shadow:none;gap:10px}
+@container studio (max-width:940px) {
+  .tools {grid-template-columns:repeat(6,minmax(0,1fr))}
+  .tools a {grid-column:span 2}
+  .tools a:nth-last-child(-n+2) {grid-column:span 3}
+}
+@container studio (max-width:580px) {
+  .home {gap:22px}
+  .home header .actions {width:100%}
+  .home header .actions a {font-size:12px;padding-inline:7px}
+  .tools {grid-template-columns:minmax(0,1fr);gap:0;border-radius:18px;border:1px solid var(--border);overflow:hidden;margin-top:6px}
+  .home .tools a:nth-child(n) {grid-column:1;display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:14px;row-gap:3px;border-radius:0;border:0;border-bottom:1px solid var(--border);padding:14px 32px 14px 14px}
+  .home .tools a:last-child {border-bottom:0}
+  .tools a span {grid-row:span 2;margin:0;align-self:center}
+  .tools a::after {top:calc(50% - 10px)}
+  .resources .actions {gap:6px 12px}
+}

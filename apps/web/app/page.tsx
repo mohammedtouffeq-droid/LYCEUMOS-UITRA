@@ -188,7 +188,7 @@ export default function PersonalizedHomePage() {
       <header className={ui.row} data-testid="home-welcome">
         <div>
           <h1>{profile ? `${profile.board} · ${profile.gradeOrYear}` : 'Your study space'}</h1>
-          <p>{profile ? `${profile.language} · ${profile.dailyMinutes} min/day` : 'Personalized Learning'} · {profile?.storageScope === 'authenticated' ? 'Synced account' : 'Progress saved on this device'}</p>
+          <p>{profile ? `${profile.language} · ${profile.dailyMinutes} min/day` : 'Personalized Learning'} · {'Progress saved on this device'}</p>
           {curriculumMeta?.coverageStatus === 'partial' && <p>{curriculumMeta.coverageNote}</p>}
         </div>
         <div className={ui.actions}>
@@ -215,17 +215,10 @@ export default function PersonalizedHomePage() {
           <Link href={buildContextHref('/learn', activeCtx)}>Browse Chapters</Link>
         </div>
       </section>
-      <section aria-label="Secondary study tools">
+      <section className={ui.shortcuts} aria-label="Secondary study tools">
         <div className={ui.row}>
           <h2>Study Tools</h2>
-          <div className={ui.actions}>
-            <Link href="/settings/timetable">My timetable</Link>
-            <Link href="/quest">Coding quest</Link>
-            <Link href="/today">Today &amp; Galti Notebook</Link>
-            <Link href="/learn/journeys">Chapter journeys</Link>
-            <Link href="/exams">Mock exams</Link>
-            <Link href="/knowledge-world">Knowledge World</Link>
-          </div>
+          <Link className={ui.planLink} href="/settings/timetable"><Icon name="clock" size={17}/>Timetable</Link>
           {profile && profile.subjects.length > 0 && (
             <div data-testid="home-subjects" className={ui.actions}>
               {profile.subjects.map(subj => (
@@ -246,15 +239,6 @@ export default function PersonalizedHomePage() {
           ))}
         </div>
       </section>
-      <aside className={ui.row}>
-        <div className={ui.actions}>
-          <Link href="/school"><Icon name="cap" size={19}/>My school</Link>
-          {process.env.NEXT_PUBLIC_LYCEUM_LOCAL_DEMO_MODE === 'true'
-            ? <Link href="/classroom" data-testid="home-open-classroom-demo">Teacher &amp; Class Demo</Link>
-            : <Link href="/arena">Arena &amp; Channels</Link>}
-        </div>
-        <small>{process.env.NEXT_PUBLIC_LYCEUM_LOCAL_DEMO_MODE === 'true' ? LOCAL_DEMO_NOTICE : 'School tools require a connected school account.'}</small>
-      </aside>
       <div className={ui.summary}>
         <section aria-label="Today's study plan" data-testid="home-today-plan">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -271,6 +255,7 @@ export default function PersonalizedHomePage() {
               {dueCards > 0 ? `${dueCards} revision card(s) due.` : 'No flashcards due right now.'}
             </p>
           )}
+          <Link className={ui.planLink} href="/today">Today &amp; Galti Notebook →</Link>
         </section>
 
         <section aria-label="Learning progress" data-testid="home-progress">
@@ -290,6 +275,7 @@ export default function PersonalizedHomePage() {
               <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Device-local progress only.</span>
             </div>
           )}
+          <Link className={ui.planLink} href="/progress">See progress →</Link>
         </section>
 
         <section aria-label="Upcoming examinations" data-testid="home-exams">
@@ -322,6 +308,21 @@ export default function PersonalizedHomePage() {
           </div>
         </section>
       </div>
+      <aside className={ui.resources}>
+        <div className={ui.actions}>
+          <Link href="/quest">Coding quest</Link>
+          <Link href="/knowledge-world">Knowledge World</Link>
+          <Link href="/exams">Mock exams</Link>
+          <Link href="/learn/journeys">Chapter journeys</Link>
+        </div>
+        <div className={ui.actions}>
+          <Link href="/school"><Icon name="cap" size={19}/>My school</Link>
+          {process.env.NEXT_PUBLIC_LYCEUM_LOCAL_DEMO_MODE === 'true'
+            ? <Link href="/classroom" data-testid="home-open-classroom-demo">Teacher &amp; Class Demo</Link>
+            : <Link href="/arena">Arena &amp; Channels</Link>}
+        </div>
+        <small>{process.env.NEXT_PUBLIC_LYCEUM_LOCAL_DEMO_MODE === 'true' ? LOCAL_DEMO_NOTICE : 'School tools require a connected school account.'}</small>
+      </aside>
       <footer className={ui.row}>
         <small>Lyceum · Study workspace {process.env.NEXT_PUBLIC_LYCEUM_BUILD}</small>
         <div className={ui.actions}>

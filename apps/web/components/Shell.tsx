@@ -33,7 +33,10 @@ export type Usage = {
 };
 
 export const NAV_GROUPS = DEFAULT_NAV_GROUPS;
-export const NAV_ITEMS = NAV_GROUPS.flatMap(group => group.items);
+export const NAV_ITEMS: NavigationItem[] = [
+  ...NAV_GROUPS.flatMap(group => group.items),
+  {href:'/settings',labelKey:'nav.controlCenter',labelOverride:'Settings',icon:'sliders'},
+];
 export type {NavigationItem, NavigationGroup};
 
 interface CommandEntry {
@@ -49,7 +52,7 @@ function ShellContent({children}: {children: ReactNode}) {
   const router = useRouter();
   const {t} = useI18n();
   const {setTheme, setWallpaper} = useTheme();
-  const {readingMode, toggleReadingMode, layoutMode, setLayoutMode} = useShell();
+  const {navigation, readingMode, toggleReadingMode, layoutMode, setLayoutMode} = useShell();
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdQuery, setCmdQuery] = useState('');
   const [selectedIdx, setSelectedIdx] = useState(0);
@@ -195,7 +198,7 @@ function ShellContent({children}: {children: ReactNode}) {
   const isImmersive = layoutMode === 'immersive';
 
   return (
-    <div className={shellClasses}>
+    <div className={shellClasses} data-navigation={navigation}>
       <SkipToContent />
       <SpaceBackground />
 

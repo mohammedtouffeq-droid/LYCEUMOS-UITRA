@@ -1,13 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import {type ReactNode, useRef, useState, useEffect} from 'react';
+import {usePathname} from 'next/navigation';
+import {type ReactNode, useRef} from 'react';
 import {useI18n} from '../../i18n';
+import {useSession} from '../../features/accounts/Session';
 import ThemePicker from '../../components/ThemePicker';
 import FocusSoundscapes from '../../components/FocusSoundscapes';
 import Icon from '../../components/Icons';
 import {useShell} from './useShell';
-import {computeCurrentStreak, getDueFlashcardCount, loadMasteryState} from '../masteryStore';
+
 
 export interface AppHeaderProps {
   title?: string;
@@ -28,21 +30,11 @@ export function AppHeader({
   onOpenCommandPalette,
 }: AppHeaderProps) {
   const {t} = useI18n();
-  const {sidebarOpen, setSidebarOpen, readingMode, toggleReadingMode, isMinimal, setLayoutMode} = useShell();
+  const path = usePathname();
+  const {navigation, chooseNavigation, sidebarOpen, setSidebarOpen, isMinimal, setLayoutMode} = useShell();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const [currentUsername, setCurrentUsername] = useState<string | null>(null);
-  const [liveStreak, setLiveStreak] = useState<number>(0);
-  const [liveDue, setLiveDue] = useState<number>(0);
-
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem('lyceum_username');
-      if (stored) setCurrentUsername(stored);
-      const m = loadMasteryState();
-      setLiveStreak(computeCurrentStreak(m.heatmap));
-      setLiveDue(getDueFlashcardCount());
-    } catch {}
-  }, []);
+  const {user,rooms}=useSession();
+  const currentUsername=user?.username||rooms?.username;
 
   const displayEyebrow = eyebrow ?? 'LYCEUM LEARNING OS';
   const displayTitle = title ?? 'Lyceum';
@@ -63,7 +55,18 @@ export function AppHeader({
             <Icon name="menu" size={20} />
           </button>
         )}
-        <div>
+        {!hideSidebarToggle && !isMinimal && (
+          <button className="nav-size" type="button" aria-controls="primary-navigation"
+            aria-label={navigation==='wide'?'Collapse sidebar':'Expand sidebar'}
+            title={navigation==='wide'?'Collapse sidebar':'Expand sidebar'}
+            onClick={()=>chooseNavigation(navigation==='wide'?'rail':'wide')}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>
+              <path d={navigation==='wide'?'M16 9l-3 3 3 3':'M13 9l3 3-3 3'}/>
+            </svg>
+          </button>
+        )}
+        <div className="workspace-heading">
           {displayEyebrow && <span className="eyebrow">{displayEyebrow}</span>}
           <h1>{displayTitle}</h1>
         </div>
@@ -75,7 +78,7 @@ export function AppHeader({
           type="button"
           className="btn btn-ghost"
           onClick={() => onOpenCommandPalette?.()}
-          title="Quick Command Palette (Ctrl+K)"
+          title="Quick Command Palette (Ctrl+K)" aria-label="Quick Jump · Search tools"
           style={{
             padding: '7px 12px',
             borderRadius: 999,
@@ -103,57 +106,18 @@ export function AppHeader({
           </kbd>
         </button>
 
-        <Link
-          href="/flashcards"
-          className="btn btn-ghost desktop-only"
-          title="Live Study Streak & SM-2 Due Cards"
-          style={{
-            padding: '7px 11px',
-            borderRadius: 999,
-            fontSize: 11.5,
-            fontWeight: 700,
-            fontFamily: 'var(--ly-font-family-mono)',
-            textDecoration: 'none',
-          }}
-        >
-          {liveStreak}D · {liveDue} DUE
-        </Link>
-
         <FocusSoundscapes />
         <ThemePicker />
 
-        <button
-          className={isMinimal ? 'btn btn-primary desktop-only' : 'btn btn-ghost desktop-only'}
-          type="button"
-          onClick={() => setLayoutMode(prev => (prev === 'minimal' ? 'default' : 'minimal'))}
-          title="Toggle Zen Fullscreen Mode (Hide Sidebar)"
-          style={{
-            padding: '7px 12px',
-            borderRadius: 999,
-            fontSize: 12,
-            fontWeight: 600,
-          }}
-        >
-          {isMinimal ? 'Exit Zen' : 'Zen'}
-        </button>
-
-        {!isMinimal && (
-          <button
-            className="btn btn-ghost desktop-only"
-            type="button"
-            onClick={toggleReadingMode}
-            aria-pressed={readingMode}
-            style={{
-              padding: '7px 12px',
-              borderRadius: 999,
-              fontSize: 12.5,
-              fontWeight: 600,
-            }}
-          >
-            {readingMode ? 'Focus On' : 'Focus'}
+        {!isMinimal && !hideSidebarToggle && (
+          <button className="nav-size" type="button" aria-pressed={navigation==='hidden'}
+            onClick={()=>chooseNavigation(navigation==='hidden'?'wide':'hidden')}
+            title={navigation==='hidden'?'Restore sidebar':'Hide sidebar'}>
+            {navigation==='hidden'?'Show sidebar':'Focus'}
           </button>
         )}
-
+        {isMinimal && path !== '/login' &&
+          <button type="button" className="btn btn-ghost" onClick={()=>setLayoutMode('default')}>Exit Zen</button>}
         {currentUsername ? (
           <Link
             href="/account"
