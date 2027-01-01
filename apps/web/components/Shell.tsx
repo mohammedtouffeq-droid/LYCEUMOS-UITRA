@@ -205,6 +205,7 @@ function ShellContent({children}: {children: ReactNode}) {
       {!isMinimal && <AppSidebar groups={NAV_GROUPS} />}
 
       <MainContent
+        pageOwnsLandmark={path === '/'}
         headerSlot={
           !isImmersive && (
             <AppHeader

@@ -10,6 +10,7 @@ export interface MainContentProps {
   usageBanner?: ReactNode;
   className?: string;
   as?: ElementType;
+  pageOwnsLandmark?: boolean;
 }
 
 export function MainContent({
@@ -19,11 +20,12 @@ export function MainContent({
   usageBanner,
   className,
   as,
+  pageOwnsLandmark = false,
 }: MainContentProps) {
   const {layoutMode, secondaryContent} = useShell();
 
   // In minimal mode (such as auth pages with their own <main>), default to <div> to prevent duplicate <main> landmarks
-  const Component: ElementType = as ?? (layoutMode === 'minimal' ? 'div' : 'main');
+  const Component: ElementType = as ?? (pageOwnsLandmark || layoutMode === 'minimal' ? 'div' : 'main');
 
   const modeClass =
     layoutMode === 'minimal'
@@ -37,7 +39,7 @@ export function MainContent({
   const combinedClass = className ? `${modeClass} ${className}` : modeClass;
 
   return (
-    <Component className={combinedClass} id="main-content" tabIndex={-1}>
+    <Component className={combinedClass} id={pageOwnsLandmark ? undefined : 'main-content'} tabIndex={pageOwnsLandmark ? undefined : -1}>
       {headerSlot}
 
       {noticeMessage && (

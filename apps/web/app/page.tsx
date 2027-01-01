@@ -184,7 +184,7 @@ export default function PersonalizedHomePage() {
 
   const icons = ['video', 'sparkles', 'message', 'users', 'layers'];
   return (
-    <main id="main-content" className={ui.home} data-hydrated={hydrated}>
+    <main id="main-content" tabIndex={-1} className={ui.home} data-hydrated={hydrated}>
       <header className={ui.row} data-testid="home-welcome">
         <div>
           <h1>{profile ? `${profile.board} · ${profile.gradeOrYear}` : 'Your study space'}</h1>
@@ -326,7 +326,7 @@ export default function PersonalizedHomePage() {
       <footer className={ui.row}>
         <small>Lyceum · Study workspace {process.env.NEXT_PUBLIC_LYCEUM_BUILD}</small>
         <div className={ui.actions}>
-          <button type="button" onClick={handleClearGuestData} data-testid="clear-guest-data-btn">Clear Guest Data</button>
+          {hydrated && <button type="button" onClick={handleClearGuestData} data-testid="clear-guest-data-btn">Clear Guest Data</button>}
         </div>
       </footer>
     </main>
