@@ -32,6 +32,10 @@ test('Wrong answer, new question, correct answer and clearing a shared device', 
   await page.reload();
   await expect(page.locator('main footer')).toContainText('1 correct / 1 attempted');
   await page.goto('/');
+  await expect(page.locator('#main-content[data-hydrated="true"]')).toBeVisible();
+  await expect(page.locator('#main-content')).toHaveCount(1);
+  await expect(page.getByRole('main')).toHaveCount(1);
+  await expect(page.getByTestId('clear-guest-data-btn')).toHaveCount(1);
   await page.getByTestId('clear-guest-data-btn').click();
   await expect.poll(()=>page.evaluate(()=>localStorage.getItem('lyceum_story_checks_v1'))).toBeNull();
 });
