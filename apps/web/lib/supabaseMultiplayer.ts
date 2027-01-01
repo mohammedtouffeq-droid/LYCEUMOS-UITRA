@@ -2,6 +2,7 @@
 
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import {
+  persistScholarSession,
   SCHOLAR_CACHE_KEY,
   SESSION_TOKEN_KEY,
   fetchCurrentScholar,
@@ -168,18 +169,7 @@ export function computeRankProgress(rpRaw = 150): {
 }
 
 export function persistExternalScholarSession(token: string, profile: ExtendedScholarProfile) {
-  if (typeof window === 'undefined') return;
-  try {
-    localStorage.setItem(SESSION_TOKEN_KEY, token);
-    localStorage.setItem(SCHOLAR_CACHE_KEY, JSON.stringify(profile));
-    localStorage.setItem('lyceum_username', profile.username);
-    localStorage.setItem('lyceum_display_name', profile.display_name);
-    localStorage.setItem(
-      'lyceum_user',
-      JSON.stringify({ user_id: profile.username, id: profile.id, name: profile.display_name })
-    );
-    window.dispatchEvent(new Event('lyceum-auth-changed'));
-  } catch {}
+  persistScholarSession(token,profile);
 }
 
 export function buildGoogleOAuthUrl(): string {
@@ -211,6 +201,7 @@ export async function requestSixDigitEmailOtp(email: string): Promise<{
   });
   const data = await res.json();
   if (!res.ok || data.error) throw new Error(data.error || 'Could not send OTP.');
+  if (data.smtpSent !== true) throw new Error('Email delivery was not confirmed. Use a password or try again later.');
   return data;
 }
 
@@ -218,14 +209,15 @@ export async function verifySixDigitEmailOtp(
   email: string,
   code: string,
   displayName?: string
-): Promise<{ profile: ExtendedScholarProfile; isNew: boolean }> {
+): Promise<{ profile?: ExtendedScholarProfile; isNew: boolean; workspace?:boolean }> {
   const res = await fetch('/api/auth/otp', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ action: 'verify', email, code, displayName }),
   });
   const data = await res.json();
-  if (!res.ok || data.error || !data.token) {
+  if (res.ok && data.workspace===true) return {workspace:true,isNew:Boolean(data.isNew)};
+  if (!res.ok || data.error || !data.token || !data.profile?.id) {
     throw new Error(data.error || 'Invalid or expired 6-digit OTP.');
   }
   persistExternalScholarSession(data.token, data.profile as ExtendedScholarProfile);

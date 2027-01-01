@@ -42,26 +42,16 @@ export async function POST(req: NextRequest) {
           });
           const data = await up.json();
           if (!up.ok || !data?.token) {
-            return NextResponse.json({ error: data?.detail || 'Invalid or expired 6-digit OTP code.' }, { status: up.status || 401 });
+            return NextResponse.json({ error: data?.detail || 'Invalid or expired 6-digit OTP code.' }, { status: up.ok ? 401 : up.status });
           }
-          const res = NextResponse.json({
-            ok: true,
-            token: data.token,
-            isNew: Boolean(data.is_new),
-            profile: {
-              id: data.user_id,
-              username: data.user_id,
-              display_name: data.name,
-              email: data.email,
-              role: data.role,
-            },
-          });
+          const res = NextResponse.json({ok:true,workspace:true,isNew:Boolean(data.is_new)}, {headers:{'Cache-Control':'private, no-store'}});
           res.cookies.set('lyceum_school_session', data.token, {
             httpOnly: true,
             sameSite: 'strict',
             path: '/api/school',
             secure: !isLocal || req.nextUrl.protocol === 'https:',
           });
+          res.cookies.set('lyceum_session',data.token,{httpOnly:true,sameSite:'lax',path:'/api',secure:!isLocal||req.nextUrl.protocol==='https:'});
           return res;
         }
       }

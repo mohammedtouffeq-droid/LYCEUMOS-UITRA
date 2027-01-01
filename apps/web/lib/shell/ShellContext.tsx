@@ -13,7 +13,10 @@ import {usePathname} from 'next/navigation';
 
 export type LayoutMode = 'default' | 'minimal' | 'immersive' | 'focused';
 
+type NavigationMode = 'wide' | 'rail' | 'hidden';
 export interface ShellContextValue {
+  navigation: NavigationMode;
+  chooseNavigation: (mode: NavigationMode) => void;
   layoutMode: LayoutMode;
   setLayoutMode: Dispatch<SetStateAction<LayoutMode>>;
   sidebarOpen: boolean;
@@ -45,6 +48,17 @@ export interface ShellProviderProps {
 export function ShellProvider({children, initialMode}: ShellProviderProps) {
   const pathname = usePathname();
   const [layoutMode, setLayoutMode] = useState<LayoutMode>(() => initialMode ?? getInitialLayoutMode(pathname));
+  const [navigation, setNavigation] = useState<NavigationMode>('wide');
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem('lyceum_navigation');
+      if (stored === 'rail' || stored === 'hidden') setNavigation(stored);
+    } catch {}
+  }, []);
+  function chooseNavigation(mode:NavigationMode) {
+    setNavigation(mode);
+    try { localStorage.setItem('lyceum_navigation',mode); } catch {}
+  }
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
   const [readingMode, setReadingMode] = useState<boolean>(false);
   const [secondaryContent, setSecondaryContent] = useState<ReactNode | null>(null);
@@ -64,6 +78,7 @@ export function ShellProvider({children, initialMode}: ShellProviderProps) {
   return (
     <ShellContext.Provider
       value={{
+        navigation, chooseNavigation,
         layoutMode,
         setLayoutMode,
         sidebarOpen,

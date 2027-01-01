@@ -124,7 +124,10 @@ export default function School() {
       if (!path.endsWith('/draft')) form?.reset();
       if (path.startsWith('institutions/') && form?.parentElement instanceof HTMLDetailsElement)
         form.parentElement.open = false;
-      if (path === 'login' || path === 'logout') broadcast.current?.postMessage('session');
+      if (['login','logout','otp-verify'].includes(path)) {
+        broadcast.current?.postMessage('session');
+        window.dispatchEvent(new Event('lyceum-session'));
+      }
       if (path === 'logout') { clear(); return; }
       setNotice(message);
       await load(path.startsWith('institutions/') ? result.id : space?.id, false, identity?.user);
@@ -291,7 +294,7 @@ export default function School() {
       <div className={css.stack}>
         <form className={css.card} onSubmit={action('login','')}>
           <h2>School sign in</h2>
-          <p>Use the Lyceum account your school enrolled. Guest profiles and social sign-ins are separate.</p>
+          <p>Use the Lyceum account your school enrolled. Your school determines which classes you can open.</p>
           <label>School user ID<input name="user_id" required autoComplete="username" maxLength={150}/></label>
           <label>Password<input type="password" required name="password" autoComplete="current-password" maxLength={128}/></label>
           <button className={css.primary}>Sign in to school</button>
@@ -307,11 +310,11 @@ export default function School() {
             <label>6-digit code<input name="code" required pattern="\d{6}" maxLength={6} placeholder="123456"/></label>
             <button className={css.primary}>Verify code & sign in</button>
           </form>
-          <p><Link href="/login?next=/school">Or sign in with Google on the unified login page →</Link></p>
+          <p><Link href="/login?next=/school">Open Lyceum account options →</Link></p>
         </details>
         <details className={css.card}>
           <summary>Account recovery</summary>
-          <form onSubmit={(ev) => void handlePublicRecovery(ev, 'recovery/request', 'If an account matches this email, recovery instructions have been issued.')}>
+          <form onSubmit={(ev) => void handlePublicRecovery(ev, 'recovery/request', 'Request received. Email delivery depends on your school configuration.')}>
             <label>Account email<input type="email" name="email" required maxLength={200} placeholder="student@school.edu"/></label>
             <button>Request recovery token</button>
           </form>

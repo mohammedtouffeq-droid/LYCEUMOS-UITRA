@@ -23,58 +23,39 @@ export type NavigationGroup = {
 };
 
 export const DEFAULT_NAV_GROUPS: NavigationGroup[] = [
-  {
-    id: 'student-core',
-    labelKey: 'nav.groupLearn',
-    labelOverride: 'Core Learning',
-    items: [
-      {href: '/', labelKey: 'nav.dashboard', labelOverride: 'Home', icon: 'home'},
-      {href: '/today', labelKey: 'nav.dashboard', labelOverride: 'Today Plan', icon: 'clock'},
-      {href: '/stories', labelKey: 'nav.curriculum', labelOverride: 'Study Stories', icon: 'video'},
-      {href: '/learn', labelKey: 'nav.curriculum', labelOverride: 'Learn', icon: 'book'},
-      {href: '/knowledge-world', labelKey: 'nav.curriculum', labelOverride: 'Knowledge World', icon: 'network'},
-      {href: '/tutor', labelKey: 'nav.aiTutor', labelOverride: 'AI Tutor', icon: 'sparkles'},
-    ],
-  },
-  {
-    id: 'practice-labs',
-    labelKey: 'nav.groupLearn',
-    labelOverride: 'Practice & Labs',
-    items: [
-      {href: '/practice', labelKey: 'nav.practice', labelOverride: 'Practice', icon: 'check'},
-      {href: '/exams', labelKey: 'nav.practice', labelOverride: 'Mock Exams', icon: 'square'},
-      {href: '/flashcards', labelKey: 'nav.practice', labelOverride: 'Flashcards', icon: 'layers'},
-      {href: '/progress', labelKey: 'nav.dashboard', labelOverride: 'Progress', icon: 'award'},
-      {href: '/graphing', labelKey: 'nav.curriculum', labelOverride: 'Graphing Lab', icon: 'compass'},
-      {href: '/labs', labelKey: 'nav.curriculum', labelOverride: 'STEM Labs', icon: 'rocket'},
-      {href: '/quest', labelKey: 'nav.practice', labelOverride: 'Coding Quest', icon: 'award'},
-      {href: '/codex', labelKey: 'nav.curriculum', labelOverride: 'CoderX Lab', icon: 'code'},
-      {href: '/whiteboard', labelKey: 'nav.curriculum', labelOverride: 'Whiteboard', icon: 'square'},
-    ],
-  },
-  {
-    id: 'community-campus',
-    labelKey: 'nav.groupConnect',
-    labelOverride: 'Community & Campus',
-    items: [
-      {href: '/doubt-world', labelKey: 'nav.social', labelOverride: 'Doubts', icon: 'message'},
-      {href: '/study-rooms', labelKey: 'nav.studyRooms', labelOverride: 'Study Rooms', icon: 'users'},
-      {href: '/arena', labelKey: 'nav.social', labelOverride: 'Arena & Channels', icon: 'award'},
-      {href: '/school', labelKey: 'nav.teacher', labelOverride: 'School & Teachers', icon: 'cap'},
-      {href: '/parent', labelKey: 'nav.dashboard', labelOverride: 'Parent Digest', icon: 'heart'},
-    ],
-  },
-  {
-    id: 'manage',
-    labelKey: 'nav.groupManage',
-    labelOverride: 'Preferences',
-    items: [
-      {href: '/onboarding', labelKey: 'nav.controlCenter', labelOverride: 'Study Plan', icon: 'compass'},
-      {href: '/settings/timetable', labelKey: 'nav.dashboard', labelOverride: 'Timetable', icon: 'clock'},
-      {href: '/settings', labelKey: 'nav.controlCenter', labelOverride: 'Settings', icon: 'sliders'},
-      {href: '/account', labelKey: 'nav.accountAccess', labelOverride: 'Account', icon: 'user'},
-    ],
-  },
+  {id: 'student-core', labelKey: 'nav.groupLearn', labelOverride: 'Workspace', items: [
+    {href: '/', labelKey: 'nav.dashboard', labelOverride: 'Home', icon: 'home'},
+    {href: '/learn', labelKey: 'nav.curriculum', labelOverride: 'Learn', icon: 'book'},
+    {href: '/tutor', labelKey: 'nav.aiTutor', labelOverride: 'AI Tutor', icon: 'sparkles'},
+    {href: '/practice', labelKey: 'nav.practice', labelOverride: 'Practice', icon: 'check'},
+    {href: '/study-rooms', labelKey: 'nav.studyRooms', labelOverride: 'Study Rooms', icon: 'users'},
+    {href: '/progress', labelKey: 'nav.dashboard', labelOverride: 'Progress', icon: 'award'},
+  ]},
+  {id: 'plan', labelKey: 'nav.groupLearn', labelOverride: 'My week', items: [
+    {href: '/today', labelKey: 'nav.dashboard', labelOverride: 'Today Plan', icon: 'clock'},
+    {href: '/settings/timetable', labelKey: 'nav.dashboard', labelOverride: 'Timetable', icon: 'clock'},
+    {href: '/flashcards', labelKey: 'nav.practice', labelOverride: 'Flashcards', icon: 'layers'},
+    {href: '/exams', labelKey: 'nav.practice', labelOverride: 'Mock Exams', icon: 'square'},
+  ]},
+  {id: 'practice-labs', labelKey: 'nav.groupLearn', labelOverride: 'Explore & labs', items: [
+    {href: '/stories', labelKey: 'nav.curriculum', labelOverride: 'Study Stories', icon: 'video'},
+    {href: '/knowledge-world', labelKey: 'nav.curriculum', labelOverride: 'Knowledge World', icon: 'network'},
+    {href: '/graphing', labelKey: 'nav.curriculum', labelOverride: 'Graphing Lab', icon: 'compass'},
+    {href: '/labs', labelKey: 'nav.curriculum', labelOverride: 'STEM Labs', icon: 'rocket'},
+    {href: '/quest', labelKey: 'nav.practice', labelOverride: 'Coding Quest', icon: 'award'},
+    {href: '/codex', labelKey: 'nav.curriculum', labelOverride: 'CoderX Lab', icon: 'code'},
+    {href: '/whiteboard', labelKey: 'nav.curriculum', labelOverride: 'Whiteboard', icon: 'square'},
+  ]},
+  {id: 'community-campus', labelKey: 'nav.groupConnect', labelOverride: 'Community', items: [
+    {href: '/doubt-world', labelKey: 'nav.social', labelOverride: 'Doubts', icon: 'message'},
+    {href: '/arena', labelKey: 'nav.social', labelOverride: 'Arena & Channels', icon: 'award'},
+    {href: '/school', labelKey: 'nav.teacher', labelOverride: 'School & Teachers', icon: 'cap'},
+    {href: '/parent', labelKey: 'nav.dashboard', labelOverride: 'Parent Digest', icon: 'heart'},
+  ]},
+  {id: 'manage', labelKey: 'nav.groupManage', labelOverride: 'Preferences', items: [
+    {href: '/onboarding', labelKey: 'nav.controlCenter', labelOverride: 'Study Plan', icon: 'compass'},
+    {href: '/account', labelKey: 'nav.accountAccess', labelOverride: 'Account', icon: 'user'},
+  ]},
 ];
 
 export const INSTITUTIONAL_NAV_GROUP: NavigationGroup = {
@@ -103,7 +84,8 @@ export function AppSidebar({groups = DEFAULT_NAV_GROUPS, headerSlot, footerSlot}
   const {sidebarOpen, setSidebarOpen, isMinimal} = useShell();
 
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(
-    () => new Set(groups.map(group => group.id)),
+    () => new Set(groups.filter(group => group.id === 'student-core' ||
+      group.items.some(item => routeIsActive(path, item.href))).map(group => group.id)),
   );
 
   const drawerRef = useRef<HTMLElement>(null);
@@ -111,7 +93,16 @@ export function AppSidebar({groups = DEFAULT_NAV_GROUPS, headerSlot, footerSlot}
 
   useEffect(() => {
     setSidebarOpen(false);
-  }, [path, setSidebarOpen]);
+    const current = groups.find(g => g.items.some(i => routeIsActive(path, i.href)));
+    if (current) setExpandedGroups(prev => new Set(prev).add(current.id));
+  }, [groups, path, setSidebarOpen]);
+
+  useEffect(() => {
+    const desktop = matchMedia('(min-width: 901px)');
+    const change = () => { if (desktop.matches) setSidebarOpen(false); };
+    desktop.addEventListener('change', change);
+    return () => desktop.removeEventListener('change', change);
+  }, [setSidebarOpen]);
 
   useEffect(() => {
     if (!sidebarOpen) return;
@@ -218,7 +209,7 @@ export function AppSidebar({groups = DEFAULT_NAV_GROUPS, headerSlot, footerSlot}
           {groups.map(group => {
             const expanded = expandedGroups.has(group.id);
             return (
-              <section className="nav-group" key={group.id}>
+              <section className="nav-group" data-group={group.id} key={group.id}>
                 <button
                   className="nav-group-toggle"
                   type="button"
@@ -241,6 +232,8 @@ export function AppSidebar({groups = DEFAULT_NAV_GROUPS, headerSlot, footerSlot}
                         className={active ? 'active' : ''}
                         aria-current={active ? 'page' : undefined}
                         key={item.href}
+                        aria-label={item.labelOverride || t(item.labelKey)}
+                        title={item.labelOverride || t(item.labelKey)}
                         href={item.href}
                       >
                         <Icon name={item.icon} size={16} />
@@ -258,9 +251,7 @@ export function AppSidebar({groups = DEFAULT_NAV_GROUPS, headerSlot, footerSlot}
 
         <div className="sidebar-bottom">
           <LanguageSwitcher className="select sidebar-language" showLanguageName />
-          <span style={{fontSize: 11, letterSpacing: '0.02em', opacity: 0.65}}>
-            Lyceum OS · 100% Free
-          </span>
+          <Link href="/settings" title="Settings" aria-label="Settings"><Icon name="sliders" size={17}/><span>Settings</span></Link>
         </div>
       </aside>
     </>

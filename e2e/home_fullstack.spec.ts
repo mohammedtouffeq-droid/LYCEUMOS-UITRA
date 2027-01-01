@@ -40,17 +40,23 @@ test.describe('Lyceum OS Full Interactive Journey (Unmocked Next.js Runtime)', (
     await expect(feynmanTab).toBeVisible();
     await feynmanTab.click();
 
-    const textarea = page.locator('textarea').first();
+    const textarea = page.getByLabel('Teach-back explanation');
     await expect(textarea).toBeVisible();
     await textarea.fill(
       'Newton second law states that net force equals mass times acceleration, F = m * a, and kinetic friction opposes relative sliding motion proportional to normal force.'
     );
     const evalBtn = page.getByRole('button', { name: /Evaluate|Grade|Analyze/i }).first();
+    const response = page.waitForResponse(r => r.url().endsWith('/api/tutor/feynman') && r.request().method() === 'POST');
     await evalBtn.click();
-
-    await expect(page.locator('body')).toContainText(/\/100|Score|Strength|Synthesis|Verdict/i, {
-      timeout: 15000,
-    });
+    const result = await response;
+    expect(result.ok()).toBe(true);
+    const { gaps } = await result.json();
+    expect(gaps).toContainEqual(expect.stringMatching(/boundary condition/i));
+    const review = page.getByRole('status').filter({hasText:'Structure review'});
+    await expect(review).toContainText(gaps.join(' '));
+    await expect(review).not.toContainText(/\/100|First-Principles Mastery/i);
+    await textarea.fill('The net force changes.');
+    await expect(review).toHaveCount(0);
   });
 
   test('4. Practice Arena renders questions and evaluates answers', async ({ page }) => {
