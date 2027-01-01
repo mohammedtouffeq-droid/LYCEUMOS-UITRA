@@ -9,6 +9,10 @@ const packs = listCurriculumPacks();
 const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 export default function PackExplorer() {
+  const [filter,filterBy]=useState('');
+  const countries=new Intl.DisplayNames(['en'],{type:'region'});
+  const matches=packs.filter(p=> [p.name,p.country,p.country==='INT'?'International':countries.of(p.country),p.region,p.level]
+    .join(' ').toLowerCase().includes(filter.trim().toLowerCase()));
   const [packId, setPackId] = useState('in-telangana-ssc-10');
   const [topicId, setTopicId] = useState('ratios');
   const [picked, setPicked] = useState<number | null>(null);
@@ -29,6 +33,7 @@ export default function PackExplorer() {
     setTopicId(id);
   }
   useEffect(() => {
+    if(location.hash==='#topics')requestAnimationFrame(()=>document.getElementById('topics')?.scrollIntoView({block:'start'}));
     const p = new URLSearchParams(window.location.search);
     let stored: { pack?: string; topic?: string; progress?: Record<string, boolean> } | null = null;
     try { stored = JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch {}
@@ -50,8 +55,14 @@ export default function PackExplorer() {
   const completed = topics.filter(t => progress[packId + ':' + t.id] === true).length;
 
   return (
-    <section id="topics" className="card" style={{ padding: 18, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
+    <section id="topics" className="card" style={{ scrollMarginTop: 100, padding: 18, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
       <h2 className="ly-serif" style={{ margin: 0 }}>Study by syllabus</h2>
+      <small>Selected topics only · {packs.length} packs. Search by country, state, board or grade.</small>
+      <input className="input" type="search" aria-label="Find a syllabus" style={{width:'100%',minWidth:0}} value={filter} onChange={e=>filterBy(e.target.value)} placeholder="Try Telangana or Singapore" />
+      {filter.trim()&&<div style={{display:'flex',flexWrap:'wrap',gap:8}}>
+        {!matches.length && <small>No matching pack yet. Try a country or board.</small>}
+        {matches.map(p=><button className="btn btn-ghost" key={p.id} style={{whiteSpace:'normal',maxWidth:'100%'}} onClick={()=>{setPackId(p.id);select('');filterBy('')}}>{p.name}</button>)}
+      </div>}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: 10 }}>
         <select className="select" aria-label="Curriculum pack" value={pack.id} style={{ width: '100%', minWidth: 0 }}
           onChange={e => { setPackId(e.target.value); select(''); }}>
@@ -112,6 +123,7 @@ export default function PackExplorer() {
       ) : <p>Only the syllabus outline is available for this topic. A worked example is still needed.</p>}
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
         <Link className="btn btn-primary" href={'/study-rooms?goal=' + encodeURIComponent('Practise ' + current.unit + ' · ' + current.topic)}>Study together</Link>
+        <Link className="btn btn-ghost" href={'/settings/timetable?'+new URLSearchParams({task:current.topic.slice(0,64),pack:pack.id,topic:current.id})}>Schedule this topic</Link>
         {lesson && <Link className="btn btn-ghost" href={'/tutor?pack=' + encodeURIComponent(pack.id) + '&topic=' + current.id}>Ask about this lesson</Link>}
       </div>
     </section>

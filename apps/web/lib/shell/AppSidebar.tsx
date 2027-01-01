@@ -47,6 +47,7 @@ export const DEFAULT_NAV_GROUPS: NavigationGroup[] = [
       {href: '/progress', labelKey: 'nav.dashboard', labelOverride: 'Progress', icon: 'award'},
       {href: '/graphing', labelKey: 'nav.curriculum', labelOverride: 'Graphing Lab', icon: 'compass'},
       {href: '/labs', labelKey: 'nav.curriculum', labelOverride: 'STEM Labs', icon: 'rocket'},
+      {href: '/quest', labelKey: 'nav.practice', labelOverride: 'Coding Quest', icon: 'award'},
       {href: '/codex', labelKey: 'nav.curriculum', labelOverride: 'CoderX Lab', icon: 'code'},
       {href: '/whiteboard', labelKey: 'nav.curriculum', labelOverride: 'Whiteboard', icon: 'square'},
     ],
@@ -69,6 +70,7 @@ export const DEFAULT_NAV_GROUPS: NavigationGroup[] = [
     labelOverride: 'Preferences',
     items: [
       {href: '/onboarding', labelKey: 'nav.controlCenter', labelOverride: 'Study Plan', icon: 'compass'},
+      {href: '/settings/timetable', labelKey: 'nav.dashboard', labelOverride: 'Timetable', icon: 'clock'},
       {href: '/settings', labelKey: 'nav.controlCenter', labelOverride: 'Settings', icon: 'sliders'},
       {href: '/account', labelKey: 'nav.accountAccess', labelOverride: 'Account', icon: 'user'},
     ],
