@@ -1,3 +1,4 @@
+import {selectedExamples,selectedPacks} from './curriculum/expansion';
 import bundle from './curriculum/lessons.json';
 import packsData from './curriculum/packs.json';
 import type { CompositeLesson, LearningBlock } from './content/types';
@@ -20,7 +21,7 @@ export interface CurriculumPack {
   }>;
 }
 
-const allPacks: CurriculumPack[] = (packsData as any).packs || [];
+const allPacks: CurriculumPack[] = [...packsData.packs, ...selectedPacks];
 
 export function listCurriculumPacks() {
   return allPacks.map(p => ({
@@ -75,7 +76,7 @@ const lessons: Record<string, typeof bundle.lessons.photosynthesis> = bundle.les
 
 export function getExample(packId: string, slug: string) {
   const key = links[packId + ':' + slug];
-  return key ? lessons[key] : undefined;
+  return key ? lessons[key] : selectedExamples[packId + ':' + slug];
 }
 
 export function generateCompositeLesson(packId: string, topicSlug: string): CompositeLesson | null {

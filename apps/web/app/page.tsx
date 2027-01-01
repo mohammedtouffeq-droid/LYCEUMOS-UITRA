@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import { NextActivity } from '../components/PlanClock';
 import ui from './home.module.css';
 import Icon from '../components/Icons';
 import Link from 'next/link';
@@ -198,6 +199,7 @@ export default function PersonalizedHomePage() {
           
         </div>
       </header>
+      <NextActivity />
       <section className={ui.lesson} aria-label="Continue learning" data-testid="home-continue-learning">
         <div className={ui.kicker}><Icon name="book" size={16}/> Continue Learning</div>
         <h2>Matrices</h2>
@@ -217,6 +219,8 @@ export default function PersonalizedHomePage() {
         <div className={ui.row}>
           <h2>Study Tools</h2>
           <div className={ui.actions}>
+            <Link href="/settings/timetable">My timetable</Link>
+            <Link href="/quest">Coding quest</Link>
             <Link href="/today">Today &amp; Galti Notebook</Link>
             <Link href="/learn/journeys">Chapter journeys</Link>
             <Link href="/exams">Mock exams</Link>

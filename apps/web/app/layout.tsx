@@ -1,6 +1,7 @@
 import './globals.css';
 import './observatory.css';
 import type { Metadata, Viewport } from 'next';
+import PlanClock from '../components/PlanClock';
 import Shell from '../components/Shell';
 import OfflineSyncBootstrap from '../components/OfflineSyncBootstrap';
 import { I18nProvider } from '../i18n';
@@ -33,15 +34,6 @@ if (typeof window !== "undefined") {
       } catch (e) {}
     }, 600);
   });
-  if ("caches" in window) {
-    caches.keys().then(function(keys) {
-      keys.forEach(function(k) {
-        if (k.indexOf("v29") === -1) {
-          caches.delete(k);
-        }
-      });
-    });
-  }
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.getRegistrations().then(function(regs) {
       regs.forEach(function(r) { r.update(); });
@@ -63,6 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <LiveRegionProvider>
               <Shell>{children}</Shell>
               <OfflineSyncBootstrap />
+              <PlanClock />
             </LiveRegionProvider>
           </ThemeProvider>
         </I18nProvider>

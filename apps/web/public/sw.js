@@ -1,5 +1,5 @@
-const CACHE = 'lyceum-shell-v30';
-const RUNTIME = 'lyceum-runtime-v30';
+const CACHE = 'lyceum-shell-v31';
+const RUNTIME = 'lyceum-runtime-v31';
 const SHARE_CACHE = 'lyceum-share-v29';
 const SHELL = ['/', '/manifest.webmanifest', '/learn', '/practice'];
 
@@ -106,4 +106,15 @@ self.addEventListener('periodicsync', (e) => {
       for (const c of clients) c.postMessage({ type: 'LYCEUM_SR_REFRESH' });
     })()
   );
+});
+
+
+self.addEventListener('notificationclick', event => {
+  if (event.notification.tag !== 'lyceum-timetable') return;
+  event.notification.close();
+  const url = new URL('/settings/timetable', self.location.origin).href;
+  event.waitUntil(self.clients.matchAll({type:'window', includeUncontrolled:true}).then(windows => {
+    const planner = windows.find(w => w.url === url);
+    return planner ? planner.focus() : self.clients.openWindow(url);
+  }));
 });

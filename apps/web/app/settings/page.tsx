@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+import plan from './timetable/plan.module.css';
 import React, {useEffect, useState} from 'react';
 import {
   useTheme,
@@ -58,6 +60,10 @@ export default function SettingsPage() {
 
   return (
     <div style={{display: 'flex', flexDirection: 'column', gap: 18, maxWidth: 920, margin: '0 auto'}}>
+      <div className={plan.next}>
+        <div><strong>24-hour timetable</strong><small>Repeat activities, choose reminders and review your week.</small></div>
+        <Link href="/settings/timetable">Open timetable →</Link>
+      </div>
       {/* 6 Monochrome Themes */}
       <section className="card" style={{padding: 22, display: 'flex', flexDirection: 'column', gap: 14}}>
         <div>
