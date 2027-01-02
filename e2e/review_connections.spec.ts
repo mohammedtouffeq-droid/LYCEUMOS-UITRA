@@ -45,10 +45,22 @@ test('Phone review explains a sign error, changes the problem and distinguishes 
   await expect(page.getByText(/You used a hint/)).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await page.goto('/');
+  const guestAttempts=()=>page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('lyceum_checks_v1:guest:event:')).length);
+  expect(await guestAttempts()).toBe(2);
   await page.getByTestId('clear-guest-data-btn').click();
+  await expect.poll(guestAttempts).toBe(0);
   await page.goto('/review');
-  await expect(page.getByText(/0 attempts · 0 review/)).toBeVisible();
+  await emptyHistory(page);
 });
+
+async function emptyHistory(page:Page,account?:string){
+  // Wait for identity and local state before checking the counter. The server renders zero first.
+  const main=page.locator('#main-content');
+  await expect(main.getByLabel('Your answer')).toBeEditable();
+  await expect(main.getByText(account?'checks for @'+account+' on this browser':'Guest checks stay on this device')).toBeVisible();
+  await expect(main.getByText('0 attempts · 0 review answers correct without hints',{exact:true})).toBeVisible();
+}
+
 test('Guest and missing request header cannot reach study actions',async({page,request})=>{
   await page.goto('/connections');
   await expect(page.getByText('Use your Lyceum student account')).toBeVisible();
@@ -76,7 +88,7 @@ if(process.env.LYCEUM_ISOLATED_E2E==='1'){
     await page.getByRole('button',{name:/A\s*11/}).click();
     await auth(page,name,pwd);
     await page.goto('/review');
-    await expect(page.getByText(/0 attempts · 0 review/)).toBeVisible();
+    await emptyHistory(page,name);
     await page.getByText('Enable check sync').click();
     await expect(page.getByText('Saved to account')).toBeVisible({timeout:20000});
     await page.context().setOffline(true);
@@ -98,14 +110,15 @@ if(process.env.LYCEUM_ISOLATED_E2E==='1'){
     await page.getByText('Shared browser').click();
     await page.getByText('Remove synced copies here').click();
     await expect(page.getByText('Removed 2 local copies.',{exact:false})).toBeVisible();
-    await expect(page.getByText(/0 attempts · 0 review/)).toBeVisible();
+    await page.reload();
+    await emptyHistory(page,name);
     await page.getByText('Enable check sync').click();
     await expect(page.getByText(/2 attempts · 1 review/)).toBeVisible();
     await page.request.post('/api/school/logout',{headers,data:{}});
     await auth(page,name+'b',pwd);
     expect((await api(page,name,'pull')).status()).toBe(409);
     await page.goto('/review');
-    await expect(page.getByText(/0 attempts · 0 review/)).toBeVisible();
+    await emptyHistory(page,name+'b');
     await second.close();
   });
   test('Two classmates, consent, DM, unfollow, circle membership and block',async({page,browser})=>{
