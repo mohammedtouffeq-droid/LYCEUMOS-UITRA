@@ -28,6 +28,27 @@ export function combine(...lists:Attempt[][]){
 }
 
 const day=86400000;
+
+// Compare different questions. A guided attempt never supplies recall evidence.
+export function recall(events:Attempt[],now=Date.now()){
+  let first:Attempt|undefined;
+  let followUp:Attempt|undefined;
+  for(const e of events){
+    if(e.kind!=='review'||e.at>now)continue;
+    if(!first){
+      if(e.correct&&!e.assisted)first=e;
+      continue;
+    }
+    if(e.at-first.at<2*day || e.assisted)continue;
+    if(exercise(e.topic,e.variant).prompt===exercise(first.topic,first.variant).prompt)continue;
+    followUp=e;
+    break;
+  }
+  const dueAt=first?first.at+2*day:0;
+  const state=!first?'start':followUp?(followUp.correct?'retained':'missed'):now>=dueAt?'due':'waiting';
+  return {state,dueAt,first,followUp};
+}
+
 export function plan(history:Attempt[],now=Date.now()) {
   return stories.map((story,index)=>{
     const events=history.filter(a=>a.topic===story.slug);
@@ -40,15 +61,22 @@ export function plan(history:Attempt[],now=Date.now()) {
       }
     }
     const repair=last && (!last.correct||last.assisted);
-    const due=!!last && !repair && next<=now;
+    const memory=recall(events,now);
+    const due=!!last && !repair && (next<=now||memory.state==='due');
     const priority=repair?0:due?1:!last?2:3;
     const reason=!last?'Try a first check to find your starting point.':
       !last.correct?'Your last answer missed this idea. Try a different example.':
       last.assisted?'You used a hint. Try a fresh example on your own.':
+      memory.state==='due'?'48 hours have passed. Try a different question without a hint.':
       due?'Time for a spaced check. Can you recall it without help?':
       'Independent check passed. Next review '+new Date(next).toLocaleDateString()+'.';
-    const variant=events.filter(e=>e.kind==='review').length;
-    return {story,index,last,reason,priority,next,variant,streak,count:events.length};
+    const previous=events.filter(e=>e.kind==='review').at(-1);
+    let variant=previous?(previous.variant+1)%100000:0;
+    if(memory.state==='due'&&memory.first){
+      const avoid=[memory.first,previous].map(e=>e&&exercise(story.slug,e.variant).prompt);
+      while(avoid.includes(exercise(story.slug,variant).prompt))variant=(variant+1)%100000;
+    }
+    return {story,index,last,reason,priority,next,variant,streak,count:events.length,memory};
   }).sort((a,b)=>a.priority-b.priority||a.next-b.next||(a.last?.at||0)-(b.last?.at||0)||a.index-b.index);
 }
 
@@ -64,8 +92,12 @@ export function exercise(topic:string,n:number){
         a+' × '+c+' − '+b+' × '+(a-1)+' = '+ad+' − '+bc+' = '+(ad-bc),
         [[ad+bc,'You added the two diagonal products. Subtract the second one.'],[bc-ad,'The subtraction is reversed. Start with the main diagonal.']]);
     }
-    case 'motion':return make('A '+a+' kg cart experiences a net force of '+(a*b)+' N. Find its acceleration in m/s².',b,
-      (a*b)+' ÷ '+a+' = '+b+' m/s²',[[a*a*b,'You multiplied by mass. Divide the net force by mass instead.']]);
+    case 'motion':{
+      const acceleration=3+((n*5+Math.floor(n/8))%11);
+      const force=a*acceleration;
+      return make('A '+a+' kg cart experiences a net force of '+force+' N. Find its acceleration in m/s².',acceleration,
+        force+' ÷ '+a+' = '+acceleration+' m/s²',[[a*force,'You multiplied by mass. Divide the net force by mass instead.']]);
+    }
     case 'atoms':return make('A nucleus has mass number '+(a+b+6)+' and '+(b+3)+' protons. How many neutrons?',a+3,
       (a+b+6)+' − '+(b+3)+' = '+(a+3),[[a+b+6,'Mass number already includes the protons.']]);
     case 'dna':{

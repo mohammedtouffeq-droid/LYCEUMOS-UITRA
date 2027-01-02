@@ -52,3 +52,9 @@
 .stage details[open] summary{margin-bottom:10px}
 .stage .danger{border-color:#c86179}
 @media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}.stage,.stack{gap:14px}}
+.track{display:flex;gap:5px}
+.track span{height:8px;flex:1;border-radius:8px;background:var(--line)}
+.track span[data-state=waiting]{background:#8494d3}
+.track span[data-state=due]{background:#e3b453}
+.track span[data-state=retained]{background:#32b79b}
+.track span[data-state=missed]{background:#d97691}

@@ -1,5 +1,5 @@
 import {test,expect,type Page} from '@playwright/test';
-import {exercise,grade,combine,plan,topics,type Attempt} from '../apps/web/features/review/model';
+import {exercise,grade,combine,plan,recall,topics,type Attempt} from '../apps/web/features/review/model';
 
 test.use({serviceWorkers:'block'});
 test('Evidence, distinct retries, hints, scheduling and deterministic merge',()=>{
@@ -26,6 +26,37 @@ test('Evidence, distinct retries, hints, scheduling and deterministic merge',()=
   expect(grade(exercise('trig',0),'8/10')?.correct).toBe(true);
   expect(grade(exercise('determinants',0),'11')?.reason).toContain('added');
 });
+test('48-hour evidence requires another question without help and retains the first result',()=>{
+  const t=Date.now()-4*86400000;
+  const first:Attempt={id:crypto.randomUUID(),kind:'review',at:t,assisted:false,correct:true,topic:'motion',variant:0};
+  const later={...first,id:crypto.randomUUID(),variant:1,at:t+2*86400000};
+  expect(recall([first],later.at-1).state).toBe('waiting');
+  expect(recall([first],later.at).state).toBe('due');
+  expect(recall([first,{...later,assisted:true}]).state).toBe('due');
+  expect(recall([first,{...later,variant:0}]).state).toBe('due');
+  expect(recall([first,{...later,kind:'story'}]).state).toBe('due');
+  expect(recall([first,{...later,correct:false},{...later,at:later.at+1,variant:2}]).state).toBe('missed');
+  expect(recall([first,later]).state).toBe('retained');
+  expect(exercise('motion',0).answer).not.toBe(exercise('motion',1).answer);
+});
+test('Active recall shows real progress after 48 hours, and practice filters work',async({page})=>{
+  const start=Date.now()-86400000*3;
+  await page.clock.setFixedTime(start);
+  await page.goto('/review?topic=determinants');
+  await page.getByLabel('Your answer').fill('5');
+  await page.getByText('Check answer',{exact:true}).click();
+  await expect(page.getByText('0 ready',{exact:true})).toBeVisible();
+  await expect(page.getByText(/Next up · Follow the diagonals/)).toBeVisible();
+  await page.clock.setFixedTime(start+2*86400000);
+  await page.reload();
+  await page.getByRole('button',{name:'Recall · Follow the diagonals'}).click();
+  await page.getByLabel('Your answer').fill('9');
+  await page.getByText('Check answer',{exact:true}).click();
+  await expect(page.getByText(/1 of 1 delayed checks correct/)).toBeVisible();
+  await page.getByText('Needs practice',{exact:true}).click();
+  await expect(page.getByText(/No topics in this view/)).toBeVisible();
+});
+
 test('Phone review explains a sign error, changes the problem and distinguishes hints',async({page})=>{
   await page.setViewportSize({width:320,height:740});
   await page.goto('/review');
@@ -38,6 +69,8 @@ test('Phone review explains a sign error, changes the problem and distinguishes 
   await page.getByText('Try a fresh example').click();
   await expect(page.getByText('Find det [[3, 3], [2, 5]].')).toBeVisible();
   await page.getByText('Give me a hint').click();
+  await page.getByText('Roman Hindi hint').click();
+  await expect(page.getByText(/Pehle top-left/)).toBeVisible();
   await check('9');
   await expect(page.getByText('Correct with a hint')).toBeVisible();
   await expect(page.getByText(/2 attempts · 0 review/)).toBeVisible();
@@ -137,6 +170,9 @@ if(process.env.LYCEUM_ISOLATED_E2E==='1'){
     await other.getByText('Accept',{exact:true}).click();
     await expect(other.getByText('Message @'+a)).toBeVisible();
     await page.getByText('Refresh',{exact:true}).click();
+    await page.getByLabel('Find a connection').fill('notaclassmate');
+    await expect(page.getByText('No matching connections.')).toBeVisible();
+    await page.getByLabel('Find a connection').fill('@'+b);
     await page.getByText('Message @'+b).click();
     await page.getByText('Send prompt').click();
     await expect(page.getByText('Prompt sent.')).toBeVisible();
@@ -159,11 +195,25 @@ if(process.env.LYCEUM_ISOLATED_E2E==='1'){
     expect(await other.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
     expect((await api(other,b,'post',{topic,id,prompt:1})).status()).toBe(200);
     expect((await (await api(page,a,'thread',{topic,id})).json())[0].prompt).toBe(1);
+    const messageId=(await (await api(page,a,'thread',{topic,id})).json())[0].id;
+    expect((await api(other,b,'reportMessage',{topic,id,messageId})).status()).toBe(403);
+    expect((await api(page,a,'blockMember',{topic,id,messageId,target:b})).status()).toBe(403);
+    expect((await api(page,a,'reportMessage',{topic,id,messageId:messageId+101})).status()).toBe(403);
+    await page.getByRole('button',{name:'Topic circles'}).click();
+    await page.getByLabel('Circle topic').selectOption(topic);
+    await page.getByText('View discussion').click();
+    await page.getByText('Message safety').click();
+    await page.getByText('Report message',{exact:true}).click();
+    await expect(page.getByText('Message reported.')).toBeVisible();
+    await page.getByText('Message safety').click();
+    await page.getByText('Block sender',{exact:true}).click();
+    await expect(page.getByText('No study prompts yet.')).toBeVisible();
+    expect(await (await api(page,a,'thread',{topic,id})).json()).toEqual([]);
     await other.getByRole('button',{name:'Leave circle'}).click();
     await expect(other.getByText('Join circle')).toBeVisible();
     expect((await api(other,b,'post',{topic,id,prompt:1})).status()).toBe(403);
-    expect((await api(page,a,'report',{target:b})).status()).toBe(200);
-    expect((await api(page,a,'block',{target:b})).status()).toBe(200);
+    expect((await api(other,b,'report',{target:a})).status()).toBe(200);
+    expect((await api(other,b,'block',{target:a})).status()).toBe(200);
     expect((await api(page,a,'follow',{target:b})).status()).toBe(422);
     await other.close();
   });

@@ -12,8 +12,8 @@ export type ConnectionList={connected:string[];blocked:string[];incoming:{id:num
 export type Room={id:number;topic:string;joined:boolean;count:number};
 export type Message={id:number;own:boolean;topic:string;prompt:number;at:string};
 export type StudyAction='pull'|'append'|'contacts'|'follow'|'unfollow'|'accept'|'decline'|'block'|'report'|
-  'direct'|'send'|'rooms'|'create'|'join'|'leave'|'thread'|'post';
-export type StudyBody={target?:string;topic?:string;prompt?:number;id?:number;attempt?:Attempt};
+  'direct'|'send'|'rooms'|'create'|'join'|'leave'|'thread'|'post'|'reportMessage'|'blockMember';
+export type StudyBody={target?:string;messageId?:number;topic?:string;prompt?:number;id?:number;attempt?:Attempt};
 export async function study<T>(actor:string,action:StudyAction,values:StudyBody={}):Promise<T>{
   const r=await fetch('/api/study',{method:'POST',credentials:'same-origin',cache:'no-store',
     headers:{'Content-Type':'application/json','X-Lyceum-Study':'1'},
