@@ -112,7 +112,12 @@ test('Hint, fresh retry, persistent XP, no repeat farming',async({page})=>{
   await page.reload({waitUntil:'domcontentloaded'});
   await expect(page.getByText('10 / 120 XP',{exact:true})).toBeVisible();
   await button('Challenge 1').click();
-  await solve(String(await page.getByLabel('Array positions and values').locator('b').count()-1));
+  await expect(button('Challenge 1')).toHaveAttribute('aria-pressed','true');
+  const challenge=page.locator('#main-content #challenge');
+  await expect(challenge.getByText('last = len(A) − 1',{exact:true})).toBeVisible();
+  const values=challenge.getByLabel('Array positions and values').locator('b');
+  await expect(values.last()).toBeVisible();
+  await solve(String(await values.count()-1));
   await expect(page.getByText('Correct again',{exact:true})).toBeVisible();
   await expect(page.getByText('10 / 120 XP',{exact:true})).toBeVisible();
   await expect(page.getByText('Revision queue · 0')).toBeVisible();
