@@ -1,5 +1,7 @@
 'use client';
 
+import {useChecks} from '../../features/review/Checks';
+import {useSession} from '../../features/accounts/Session';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { RESOURCE_REGISTRY } from '../../lib/resourceRegistry';
@@ -14,7 +16,8 @@ const palette = ['#7064ff','#0c829a','#9b4ea7','#2b8576','#5962c8','#b14a70','#0
 const videos = RESOURCE_REGISTRY.filter(v => v.youtubeId && v.verificationStatus === 'metadata_verified' && v.embedAvailability === 'permitted_iframe');
 const letters = ['A','B','C'];
 
-function Challenge({story, teacher, onResult}: {story: Story; teacher: boolean; onResult: (correct:boolean)=>void}) {
+function Challenge({story, teacher, onResult}: {story: Story; teacher: boolean; onResult: (correct:boolean,round:number)=>void}) {
+  const {ready}=useChecks();
   const [round, setRound] = useState(0);
   const [choice, pick] = useState<number | null>(null);
   const [votes, setVotes] = useState(['','','']);
@@ -34,7 +37,7 @@ function Challenge({story, teacher, onResult}: {story: Story; teacher: boolean; 
       return teacher ? <label className={css.row} data-result={result} key={i}>{label}
         <input type="text" inputMode="numeric" aria-label={'Votes for '+letters[i]} value={votes[i]} placeholder="0" disabled={revealed}
           onChange={e=>{const val=e.target.value; if (/^\d{0,4}$/.test(val)) setVotes(votes.map((v,k)=>k===i?val:v))}}/></label>
-        : <button key={i} type="button" className={css.row} data-result={result} disabled={revealed} onClick={()=>{pick(i);onResult(i===answer)}}>{label}</button>;
+        : <button key={i} type="button" className={css.row} data-result={result} disabled={revealed||!ready} onClick={()=>{pick(i);onResult(i===answer,round)}}>{label}</button>;
     })}
     {teacher && !revealed && <button className={css.accent} onClick={()=>pick(answer)}>Reveal answer{total>0?' · '+total+' votes':''}</button>}
     {revealed && <div role="status" className={css.feedback}>
@@ -50,7 +53,7 @@ function Challenge({story, teacher, onResult}: {story: Story; teacher: boolean; 
   </section>
 }
 
-function Card({story, index, teacher, roman, onResult}: {story:Story;index:number;teacher:boolean;roman:boolean;onResult:(correct:boolean)=>void}) {
+function Card({story, index, teacher, roman, onResult}: {story:Story;index:number;teacher:boolean;roman:boolean;onResult:(correct:boolean,round:number)=>void}) {
   const list = story.videos.map(id=>videos.find(v=>v.id===id)).filter(v=>v!==undefined);
   const [playing,setPlaying] = useState(false);
   const [selected,select] = useState(0);
@@ -97,7 +100,9 @@ export default function Stories() {
   const [index,setIndex]=useState(0);
   const [teacher,setTeacher]=useState(false);
   const [roman,setRoman]=useState(false);
-  const [results,setResults]=useState<Record<string,boolean>>({});
+  const {user}=useSession();
+  const {events,ready,record,status}=useChecks();
+  const [guestResults,setResults]=useState<Record<string,boolean>>({});
   const [persistent,setPersistent]=useState(true);
   const touch=useRef<{x:number;y:number}|null>(null);
   const top=useRef<HTMLDivElement>(null);
@@ -118,6 +123,7 @@ export default function Stories() {
     window.history.replaceState(null,'','/stories?lesson='+stories[i].slug+(teacher?'&mode=teacher':''));
     top.current?.scrollIntoView({block:'start'});
   }
+  const results=!ready?{}:user?Object.fromEntries(events.filter(e=>e.kind==='story').map(e=>[e.topic,e.correct])):guestResults;
   const retry=stories.findIndex(s=>results[s.slug]===false);
   return <div className={css.page}>
     <header className={css.top}>
@@ -142,14 +148,17 @@ export default function Stories() {
         <span aria-live="polite">{index+1} / {stories.length}</span>
         <button aria-label="Next story" disabled={index===stories.length-1} onClick={()=>go(index+1)}>→</button>
       </nav>
-      <Card key={story.slug} story={story} index={index} roman={roman} teacher={teacher} onResult={correct=>{
-        const next={...results,[story.slug]:correct}; setResults(next);
+      <Card key={[story.slug,user?.username].join(':')} story={story} index={index} roman={roman} teacher={teacher} onResult={(correct,round)=>{
+        record({kind:'story',correct,topic:story.slug,variant:round,assisted:true});
+        if(user||!ready)return;
+        const next={...guestResults,[story.slug]:correct}; setResults(next);
         try{localStorage.setItem(KEY,JSON.stringify(next));setPersistent(true)}catch{setPersistent(false)}
       }}/>
     </div>
     <footer className={css.top}>
       {teacher ? <span>Teacher mode · Show of hands only. No remote submissions.</span> :
-        <span>Latest checks · {Object.values(results).filter(Boolean).length} correct / {Object.keys(results).length} attempted · {persistent?'This device':'This visit only'}</span>}
+        <span>Latest checks · {Object.values(results).filter(Boolean).length} correct / {Object.keys(results).length} attempted · {user||!ready?status:persistent?'This device':'This visit only'}</span>}
+      {!teacher&&<Link href={'/review?topic='+story.slug}>Practise a fresh example</Link>}
       {!teacher && retry!==-1 && <button onClick={()=>go(retry)} disabled={retry===index}>{retry===index?'Review this story':'Review a mistake'}</button>}
       <button className={css.accent} onClick={()=>go((index+1)%stories.length)}>{index===stories.length-1?'Back to first story':'Next story →'}</button>
     </footer>

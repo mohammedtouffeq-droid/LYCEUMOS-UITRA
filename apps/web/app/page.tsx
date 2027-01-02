@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import {ReviewLink} from '../features/review/ReviewLink';
 import { NextActivity } from '../components/PlanClock';
 import ui from './home.module.css';
 import Icon from '../components/Icons';
@@ -215,6 +216,7 @@ export default function PersonalizedHomePage() {
           <Link href={buildContextHref('/learn', activeCtx)}>Browse Chapters</Link>
         </div>
       </section>
+      <ReviewLink />
       <section className={ui.shortcuts} aria-label="Secondary study tools">
         <div className={ui.row}>
           <h2>Study Tools</h2>

@@ -293,7 +293,7 @@ export const GUEST_DEVICE_STORAGE_KEYS = [
   'lyceum_classroom_demo_persona_v1',
 ] as const;
 
-export const GUEST_DEVICE_STORAGE_PREFIXES = ['lyceum_lecture_notes_'] as const;
+export const GUEST_DEVICE_STORAGE_PREFIXES = ['lyceum_lecture_notes_', 'lyceum_checks_v1:guest:'] as const;
 
 export function clearAllGuestLearningData(): void {
   if (typeof window === 'undefined') return;

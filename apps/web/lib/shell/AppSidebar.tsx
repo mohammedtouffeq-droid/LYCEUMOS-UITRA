@@ -32,12 +32,14 @@ export const DEFAULT_NAV_GROUPS: NavigationGroup[] = [
     {href: '/progress', labelKey: 'nav.dashboard', labelOverride: 'Progress', icon: 'award'},
   ]},
   {id: 'plan', labelKey: 'nav.groupLearn', labelOverride: 'My week', items: [
+    {href: '/review', labelKey: 'nav.practice', labelOverride: 'My review', icon: 'check'},
     {href: '/today', labelKey: 'nav.dashboard', labelOverride: 'Today Plan', icon: 'clock'},
     {href: '/settings/timetable', labelKey: 'nav.dashboard', labelOverride: 'Timetable', icon: 'clock'},
     {href: '/flashcards', labelKey: 'nav.practice', labelOverride: 'Flashcards', icon: 'layers'},
     {href: '/exams', labelKey: 'nav.practice', labelOverride: 'Mock Exams', icon: 'square'},
   ]},
   {id: 'practice-labs', labelKey: 'nav.groupLearn', labelOverride: 'Explore & labs', items: [
+    {href: '/connections', labelKey: 'nav.studyRooms', labelOverride: 'Study connections', icon: 'users'},
     {href: '/stories', labelKey: 'nav.curriculum', labelOverride: 'Study Stories', icon: 'video'},
     {href: '/knowledge-world', labelKey: 'nav.curriculum', labelOverride: 'Knowledge World', icon: 'network'},
     {href: '/graphing', labelKey: 'nav.curriculum', labelOverride: 'Graphing Lab', icon: 'compass'},
