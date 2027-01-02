@@ -1,6 +1,6 @@
 # Lyceum • What should a learner remember two days later?
 
-1 January 2027 · Product decisions and engineering sequence
+2 January 2027 · Product decisions and engineering sequence
 [Live app](https://lyceumos-uitra-murex.vercel.app/) · [Release instructions](./LYCEUM_HANDOFF.md)
 
 Build around a repeatable outcome. A learner who got stuck on a question can explain the mistake, solve a different example unaided and show what they remember two days later. Measure that outcome before adding a larger library or paying for compute.
@@ -26,6 +26,12 @@ The new planner and quest save on this browser, shared by anyone using the same 
 4. Review prioritizes misses, guided attempts, due topics, then new topics. A successful independent check advances a 1, 3, 7 or 14 day interval. Repeating early does not extend the interval. The timer uses device time. This is a practice recommendation for eight topics, not an exam score.
 5. Open [Study connections](https://lyceumos-uitra-murex.vercel.app/connections). Request a classmate by username and accept on the other account. Share a lesson prompt, report unwanted contact or unfollow. The new view limits messages to preset prompts. Unfollow ends both directions. Blocks apply to the new view. Existing backend clients and the separate Study Rooms service do not share all these controls.
 6. Topic circles use the existing FastAPI rooms. They are open to other accounts. Joining is required for the thread. Other clients may expose member names. Keep participation voluntary. Before any school pilot, require institution-level membership, age and consent policies, moderation, server-wide block enforcement and a review of data retention.
+
+### Review and connection updates
+
+My review now tracks first delayed recall per topic, separately from daily scheduling. After a correct independent review, come back at least 48 hours later. The first unaided answer to a different question records the outcome, including a miss. Story answers and hints never substitute for that evidence. Use Needs practice or Due now to narrow the list. Choose Roman Hindi after opening a hint or missing a question. Timing uses the device clock.
+
+Study connections can filter existing connections and open a private practice question from a shared prompt. A circle member can report a message or block its sender under Message safety. The server resolves the sender from a visible message in the joined room. Reporting stores a reference, with no guaranteed response time. No moderator inbox or institutional verification is implied. Other clients may have different safety controls. Never post personal details.
 
 Run the two-account Playwright cases only with a disposable, isolated FastAPI at loopback port 8728, a local database and a loopback Next server. Set LYCEUM_ISOLATED_E2E=1 and LYCEUM_BACKEND_URL=http://127.0.0.1:8728 in that test environment only. Leave LYCEUM_BACKEND_URL_OVERRIDE unset. The ordinary release suite excludes account creation.
 

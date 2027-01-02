@@ -22,7 +22,7 @@ export async function POST(req:NextRequest){
   if(raw.length>3000)return error(413,'Request too large.');
   const input=await Promise.resolve().then(()=>JSON.parse(raw)).catch(()=>null);
   if(!input||typeof input.actor!=='string')return error(400,'Missing account.');
-  const {actor,action,target,id,topic,prompt,attempt}:StudyBody&{actor:string;action:StudyAction}=input;
+  const {actor,action,target,id,messageId,topic,prompt,attempt}:StudyBody&{actor:string;action:StudyAction}=input;
   const invalid=()=>error(422,'Check the topic, username or selection.');
   try{
     const origin=backendOrigin();
@@ -86,6 +86,10 @@ export async function POST(req:NextRequest){
     if(action==='send'||action==='post'){
       if(!topic||!topics.includes(topic)||typeof prompt!=='number'||!Number.isInteger(prompt)||!prompts[prompt])return invalid();
     }
+    async function blockAccount(name:string){
+      await call('advanced/social/block','POST',{target_id:name});
+      if(connected.includes(name))await call('advanced/social/follow','DELETE',{target_id:name});
+    }
     function messages(rows:Record<string,unknown>[],room=false){
       return rows.flatMap(row=>{
         const sender=room?row.user_id:row.sender_id;
@@ -98,7 +102,7 @@ export async function POST(req:NextRequest){
         return p<0?[]:[{id:row.id,own:sender===actor,topic:slug,prompt:p,at:row.created_at}];
       });
     }
-    if(['rooms','create','join','leave','post','thread'].includes(action)){
+    if(['rooms','create','join','leave','post','thread','reportMessage','blockMember'].includes(action)){
       if(!topic||!topics.includes(topic))return invalid();
       const rows=(await call('study-rooms?topic='+encodeURIComponent(topic))).rooms;
       const rooms=rows.filter((r:{topic:string;title:string})=>r.topic===topic&&r.title===roomName(topic));
@@ -115,19 +119,33 @@ export async function POST(req:NextRequest){
       if(action==='join'){await call(path+'/join','POST');return response({ok:true})}
       if(!room.joined)return error(403,'Join the circle first.');
       if(action==='leave'){await call(path+'/leave','DELETE');return response({ok:true})}
-      if(action==='thread')return response(messages((await call(path+'/messages')).messages,true));
+      if(action==='thread'||action==='reportMessage'||action==='blockMember'){
+        const rows=(await call(path+'/messages')).messages as Record<string,unknown>[];
+        const shown=messages(rows,true).filter(m=>m.topic===topic);
+        if(action==='thread')return response(shown);
+        // Derive the sender from the member-visible thread, never a provided account.
+        if(target!==undefined||!validId(messageId)||!shown.some(m=>m.id===messageId&&!m.own))return error(403,'Message unavailable.');
+        const author=rows.find(row=>row.id===messageId)?.user_id;
+        if(!handle(author)||!allowed(author))return error(403,'Member unavailable.');
+        if(action==='blockMember')await blockAccount(author);
+        else await call('study-rooms/safety','POST',{action:'report',target_user_id:author,room_id:id,
+          reason:'Review study prompt '+messageId+' in circle '+id});
+        return response({ok:true});
+      }
+      if(action!=='post')return invalid();
       await call(path+'/messages','POST',{message:packet(topic,prompt!)});
       return response({ok:true});
     }
     if(!target||!allowed(target))return invalid();
     if(action==='follow'){
+      if(connected.includes(target)||snap.follow_requests_outgoing.some((r:{receiver_id:string})=>r.receiver_id===target))
+        return error(409,'Already connected or awaiting a reply.');
       if(incoming.some((r:{from:string})=>r.from===target))return error(409,'Review the incoming request first.');
       await call('advanced/social/follow','POST',{target_id:target});
     }else if(action==='report'){
       await call('study-rooms/safety','POST',{action:'report',target_user_id:target,reason:'Study contact reported for review'});
     }else if(action==='block'){
-      await call('advanced/social/block','POST',{target_id:target});
-      if(connected.includes(target))await call('advanced/social/follow','DELETE',{target_id:target});
+      await blockAccount(target);
     }else if(!connected.includes(target)){
       return error(403,'A mutual connection is required.');
     }else if(action==='unfollow'){

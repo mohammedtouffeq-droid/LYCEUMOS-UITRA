@@ -20,6 +20,7 @@ export default function Connections(){
 }
 
 function Workspace({actor}:{actor:string}){
+  const [contactFilter,filter]=useState('');
   const [contacts,show]=useState<ConnectionList>();
   const [rooms,list]=useState<Room[]>();
   const [topic,select]=useState(stories[0].slug);
@@ -28,9 +29,12 @@ function Workspace({actor}:{actor:string}){
   const [messages,display]=useState<Message[]>([]);
   const [busy,wait]=useState(false);
   const [notice,say]=useState('');
+  const [safety,confirmSafety]=useState(0);
   const [choice,choose]=useState(0);
   const [groups,switchView]=useState(false);
   const generation=useRef(0);
+  const threadKey=groups?'room:'+topic+':'+discussion:'peer:'+peer;
+  const [loadedKey,markLoaded]=useState('');
   const lock=useRef(false);
   const lesson=stories.find(s=>s.slug===topic)!;
   const partner=groups?'':peer;
@@ -45,14 +49,14 @@ function Workspace({actor}:{actor:string}){
         list(rows);
         if(!rows.some(r=>r.id===room&&r.joined)){setDiscussion(0);display([]);return}
         const chat=await study<Message[]>(actor,'thread',{topic,id:room});
-        if(id===generation.current)display(chat);
+        if(id===generation.current){display(chat);markLoaded(threadKey)}
       }else{
         const people=await study<ConnectionList>(actor,'contacts');
         if(id!==generation.current)return;
         show(people);
         if(!people.connected.includes(partner)){open('');display([]);return}
         const chat=await study<Message[]>(actor,'direct',{target:partner});
-        if(id===generation.current)display(chat);
+        if(id===generation.current){display(chat);markLoaded(threadKey)}
       }
     }catch{
       if(id===generation.current){
@@ -62,7 +66,7 @@ function Workspace({actor}:{actor:string}){
     }
   }
   useEffect(()=>{
-    display([]);say('');show(undefined);list(undefined);
+    display([]);markLoaded('');confirmSafety(0);say('');show(undefined);list(undefined);
     void load();
     function refresh(){if(!lock.current&&document.visibilityState==='visible')void load()}
     window.addEventListener('focus',refresh);
@@ -75,7 +79,7 @@ function Workspace({actor}:{actor:string}){
     ++generation.current;
     try{
       await study(actor,action,data);
-      say(confirmation);
+      confirmSafety(0);say(confirmation);
       await load();
     }catch(e){
       say(e instanceof Error&&e.name==='Error'?e.message:'Could not confirm. Refresh before trying again.');
@@ -83,6 +87,7 @@ function Workspace({actor}:{actor:string}){
       await load();
     }finally{lock.current=false;wait(false)}
   }
+  const visibleContacts=contacts?.connected.filter(n=>n.toLowerCase().includes(contactFilter.trim().toLowerCase().replace(/^@/,'')));
   const thread=groups?rooms?.some(r=>r.id===room&&r.joined):contacts?.connected.includes(partner);
   return <>
     <div className={css.row}>
@@ -122,12 +127,15 @@ function Workspace({actor}:{actor:string}){
                 {contacts?.incoming.map(req=><div key={req.id} className={css.note}><strong>@{req.from} wants to connect</strong>
                   <div className={css.actions}>
                     <button disabled={busy} onClick={()=>act('accept',{id:req.id},'Connected.')}>Accept</button>
+                    <button disabled={busy} onClick={()=>act('report',{target:req.from},'Report recorded.')}>Report request</button>
                     <button disabled={busy} onClick={()=>act('decline',{id:req.id},'Declined.')}>Decline</button>
                     <button disabled={busy} onClick={()=>act('block',{target:req.from},'Blocked in Study connections.')}>Block</button>
                   </div></div>)}
                 {contacts?.pending.map(name=><p key={name}>Pending · @{name}</p>)}
                 {contacts&&<h2>Mutual followers · {contacts.connected.length}</h2>}
-                {contacts?.connected.map(name=><div className={css.row} key={name}>
+                {!!contacts?.connected.length&&<label>Find a connection<input value={contactFilter} maxLength={51} onChange={e=>filter(e.target.value)} autoComplete="off"/></label>}
+                {!!contacts?.connected.length&&visibleContacts?.length===0&&<p>No matching connections.</p>}
+                {visibleContacts?.map(name=><div className={css.row} key={name}>
                   <button className={partner===name?css.primary:''} disabled={busy} onClick={()=>open(name)}>Message @{name}</button>
                   <button disabled={busy} onClick={()=>act('unfollow',{target:name},'Connection removed.')}>Unfollow @{name}</button>
                 </div>)}
@@ -140,17 +148,28 @@ function Workspace({actor}:{actor:string}){
             <h2>{groups?'Circle '+room:'@'+partner}</h2>
             <p>Only study prompts appear here. Your answers and scores stay private.</p>
             <div className={css.list} aria-live="polite">
-              {!messages.length&&<p>No study prompts yet.</p>}
-              {messages.slice(-20).map(m=><div key={m.id} className={css.reply} data-own={m.own}>
+              {loadedKey!==threadKey?<p>Loading discussion…</p>:!messages.length&&<p>No study prompts yet.</p>}
+              {loadedKey===threadKey&&messages.slice(-20).map(m=><div key={m.id} className={css.reply} data-own={m.own}>
                 <small>{m.own?'You':groups?'Member':'@'+partner} · {new Date(m.at).toLocaleString()}</small>
                 <span>{prompts[m.prompt]}</span>
                 <Link href={'/stories?lesson='+m.topic}>{stories.find(s=>s.slug===m.topic)?.title} →</Link>
+                <Link href={'/review?topic='+m.topic}>Practise privately →</Link>
+                {groups&&!m.own&&<div>
+                  <button disabled={busy} aria-expanded={safety===m.id} onClick={()=>confirmSafety(safety===m.id?0:m.id)}>Message safety</button>
+                  {safety===m.id&&<div className={css.stack}>
+                    <p>Report sends the circle and message reference for review. Blocking hides this sender here and ends a mutual connection. Other services may still show your posts. There is no undo here.</p>
+                    <div className={css.actions}>
+                      <button disabled={busy} onClick={()=>act('reportMessage',{topic,id:room,messageId:m.id},'Message reported.')}>Report message</button>
+                      <button className={css.danger} disabled={busy} onClick={()=>act('blockMember',{topic,id:room,messageId:m.id},'Sender blocked.')}>Block sender</button>
+                    </div>
+                  </div>}
+                </div>}
               </div>)}
             </div>
             {!groups&&<label>Lesson<select disabled={busy} value={topic} onChange={e=>select(e.target.value)}>{stories.map(s=><option key={s.slug} value={s.slug}>{s.title}</option>)}</select></label>}
             <label>Study prompt<select disabled={busy} value={choice} onChange={e=>choose(Number(e.target.value))}>{prompts.map((p,i)=><option key={p} value={i}>{p}</option>)}</select></label>
             <p>{prompts[choice]}</p>
-            <button className={css.primary} disabled={busy} onClick={()=>act(groups?'post':'send',{topic,prompt:choice,...(groups?{id:room}:{target:partner})},'Prompt sent.')}>Send prompt</button>
+            <button className={css.primary} disabled={busy||loadedKey!==threadKey} onClick={()=>act(groups?'post':'send',{topic,prompt:choice,...(groups?{id:room}:{target:partner})},'Prompt sent.')}>Send prompt</button>
             {!groups&&<details><summary>Safety controls</summary>
               <p>Block hides this contact here and ends your connection. Reporting sends the username for review.</p>
               <div className={css.actions}><button disabled={busy} onClick={()=>act('report',{target:partner},'Report recorded.')}>Report</button>

@@ -13,6 +13,7 @@ function Question({entry,advance}:{entry:ReturnType<typeof plan>[number];advance
   const [{story,variant,reason}]=useState(entry);
   const [hint,reveal]=useState(false);
   const [result,setResult]=useState<ReturnType<typeof grade>>(null);
+  const [roman,translate]=useState(false);
   const [error,setError]=useState('');
   const question=exercise(story.slug,variant);
   function submit(e:FormEvent<HTMLFormElement>){
@@ -36,12 +37,14 @@ function Question({entry,advance}:{entry:ReturnType<typeof plan>[number];advance
         {!hint&&<button type="button" onClick={()=>reveal(true)}>Give me a hint</button>}
       </div>}
     </form>
-    {hint&&!result&&<div className={css.note}><strong>{story.rule}</strong><p>{story.cue}</p><small>This attempt will count as guided practice.</small></div>}
+    {hint&&!result&&<div className={css.note}><strong>{story.rule}</strong><p>{roman?story.hindi:story.cue}</p>
+        <button type="button" onClick={()=>translate(!roman)}>{roman?'English hint':'Roman Hindi hint'}</button><small>This attempt will count as guided practice.</small></div>}
     {result&&<>
       <div role="status" className={css.note} data-success={result.correct}>
         <strong>{result.correct?hint?'Correct with a hint':'Correct without a hint':'Try a different approach'}</strong>
         {!result.correct&&<p>{result.reason||story.cue}</p>}
         <p>{question.work}</p>
+        {!result.correct&&<details><summary>Explain in Roman Hindi</summary><p>{story.hindi}</p></details>}
       </div>
       <div className={css.actions}>
         <button className={css.primary} onClick={()=>advance(!result.correct||hint?story.slug:undefined)}>
@@ -62,7 +65,20 @@ function ReviewWorkspace(){
   const {user}=useSession();
   const [selected,select]=useState('');
   const [round,setRound]=useState(0);
+  const [,refreshClock]=useState(0);
+  useEffect(()=>{
+    const update=()=>refreshClock(n=>n+1);
+    const timer=setInterval(update,60000);
+    document.addEventListener('visibilitychange',update);
+    return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',update)};
+  },[]);
   const rows=plan(events);
+  const due=rows.filter(r=>r.memory.state==='due');
+  const measured=rows.filter(r=>r.memory.followUp);
+  const retained=measured.filter(r=>r.memory.state==='retained');
+  const pending=rows.filter(r=>r.memory.state==='waiting').sort((a,b)=>a.memory.dueAt-b.memory.dueAt);
+  const [filter,chooseFilter]=useState('all');
+  const filtered=rows.filter(r=>filter==='all'||filter==='due'&&r.priority===1||filter==='retry'&&r.priority===0);
   const current=rows.find(e=>e.story.slug===selected)||rows[0];
   const [pinned,pin]=useState('');
   useEffect(()=>{
@@ -86,6 +102,18 @@ function ReviewWorkspace(){
     <div className={css.grid}>
       <div className={css.stack}>
         {ready&&!waiting?<Question key={[user?.username,active.story.slug,round].join(':')} entry={active} advance={advance}/>:<p>{status}</p>}
+        <section className={css.panel} aria-label="48-hour recall">
+          <div className={css.row}><h2>48-hour recall</h2><small>{due.length} ready</small></div>
+          <p>Can you solve a different question two days later? Your first correct answer without a hint starts the clock for that topic.</p>
+          {ready&&<><div className={css.track} aria-label="Recall by topic">
+            {rows.map(r=><span key={r.story.slug} data-state={r.memory.state} title={r.story.title+' · '+r.memory.state}/>)}
+          </div>
+          <small>{measured.length?retained.length+' of '+measured.length+' delayed checks correct':'No delayed checks yet'} · {pending.length} waiting</small>
+          {due.map(r=><button key={r.story.slug} onClick={()=>advance(r.story.slug)}>Recall · {r.story.title}</button>)}
+          {pending.length>0&&<p>Next up · {pending[0].story.title} · {new Date(pending[0].memory.dueAt).toLocaleString()}</p>}
+          {!!measured.length&&<details><summary>First delayed answers</summary>{measured.map(r=><p key={r.story.slug}>{r.story.title} · {r.memory.followUp?.correct?'Correct':'Missed'} · {new Date(r.memory.followUp!.at).toLocaleDateString()}</p>)}</details>}</>}
+          <small>Only independent My review answers count. The first different question answered without a hint after 48 hours sets the result. Timing follows your device clock.</small>
+        </section>
         <section className={css.panel}>
           <div className={css.row}><h2>Check history</h2><small role="status">{status}</small></div>
           <p>{events.length} {events.length===1?'attempt':'attempts'} · {independent} review {independent===1?'answer':'answers'} correct without hints</p>
@@ -107,7 +135,11 @@ function ReviewWorkspace(){
       <section className={css.panel}>
         <h2>What to practise</h2>
         <p>Missed or guided questions come first, then due reviews. Successful checks are spaced 1, 3, 7 and 14 days apart.</p>
-        <div className={css.list}>{rows.map(r=><button key={r.story.slug} className={css.topic} aria-pressed={r.story.slug===active.story.slug} onClick={()=>advance(r.story.slug)}>
+        <div className={css.actions} aria-label="Practice filters">
+          {['all','retry','due'].map(f=><button key={f} className={filter===f?css.primary:''} aria-pressed={filter===f} onClick={()=>chooseFilter(f)}>{f==='all'?'All topics':f==='retry'?'Needs practice':'Due now'}</button>)}
+        </div>
+        {!filtered.length&&<p>No topics in this view. Select All topics to keep practising.</p>}
+        <div className={css.list}>{filtered.map(r=><button key={r.story.slug} className={css.topic} aria-pressed={r.story.slug===active.story.slug} onClick={()=>advance(r.story.slug)}>
           {r.story.title}<small>{['Retry','Due','New','Later'][r.priority]}</small>
         </button>)}</div>
         <Link href="/progress">All progress →</Link>
