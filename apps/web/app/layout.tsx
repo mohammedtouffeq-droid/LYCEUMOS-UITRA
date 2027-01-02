@@ -3,6 +3,7 @@ import './observatory.css';
 import type { Metadata, Viewport } from 'next';
 import PlanClock from '../components/PlanClock';
 import {SessionProvider} from '../features/accounts/Session';
+import {ChecksProvider} from '../features/review/Checks';
 import Shell from '../components/Shell';
 import OfflineSyncBootstrap from '../components/OfflineSyncBootstrap';
 import { I18nProvider } from '../i18n';
@@ -54,7 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <I18nProvider>
           <ThemeProvider>
             <LiveRegionProvider>
-              <SessionProvider><Shell>{children}</Shell></SessionProvider>
+              <SessionProvider><ChecksProvider><Shell>{children}</Shell></ChecksProvider></SessionProvider>
               <OfflineSyncBootstrap />
               <PlanClock />
             </LiveRegionProvider>

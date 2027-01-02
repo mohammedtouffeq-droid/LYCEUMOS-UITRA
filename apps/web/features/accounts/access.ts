@@ -22,7 +22,7 @@ export function notifySession(){
   }
 }
 
-const destinations=['/','/today','/learn','/learn/matrices','/learn/journeys','/practice','/tutor','/progress','/stories',
+const destinations=['/','/review','/connections','/today','/learn','/learn/matrices','/learn/journeys','/practice','/tutor','/progress','/stories',
   '/study-rooms','/settings/timetable','/quest','/settings','/codex','/flashcards','/exams','/knowledge-world',
   '/arena','/school','/account','/doubt-world','/labs','/graphing','/whiteboard','/onboarding','/parent'];
 export function destination(value:string|null){

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import {ReviewLink} from '../../features/review/ReviewLink';
 import Link from 'next/link';
 import {
   computeCurrentStreak,
@@ -92,6 +93,7 @@ export default function ProgressPage() {
             : 'Complete onboarding or study a lesson to record genuine progress on this device.'}
         </p>
       </header>
+      <ReviewLink/>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px' }}>
         <section style={cardStyle}>

@@ -46,11 +46,11 @@ export function AccountControls(){
     </div>
     {user?<div className={ui.controls}>
       <p>@{user.username} · {user.role} · Verified session</p>
-      <p>On this browser, Lyceum remembers the last study page for this account. Lesson progress and the timetable are still device-local and may be visible to others on this browser.</p>
+      <p>On this browser, Lyceum remembers the last study page for this account. Study Stories and review checks have optional account sync. Other lesson progress and the timetable are still device-local and may be visible to others on this browser.</p>
       <div className={ui.line}>
         {resume&&<><Link href={resume}>Resume last page · {resume.slice(1).replace(/[-/]/g,' ')}</Link>
           <button onClick={()=>{forgetPosition(user.username);hide(true)}}>Forget last page</button></>}
-        <Link href="/school">School workspace</Link>
+        <Link href="/review">Review &amp; sync</Link><Link href="/connections">Study connections</Link><Link href="/school">School workspace</Link>
       </div>
       <details><summary>Change password</summary>
         <form className={ui.form} onSubmit={change}>
