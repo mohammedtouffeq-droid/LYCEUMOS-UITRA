@@ -21,3 +21,11 @@ The recorded source expiry is 7 January 2027 at 21:06 IST. Ahmed should confirm 
 ## Decision and rollback
 
 Only Ahmed can approve production cutover. Keep writes frozen during endpoint change and initial smoke checks. Before reopening writes, rollback can redirect the backend to the intact source after checking connectivity. Once any new writes have reached the destination, stop writers and reconcile changes before reverting. A blind rollback can lose those writes. Record each decision, timings and redacted test results.
+
+## Existing health check in the dedicated destination
+
+On 2 January the dedicated PostgreSQL 17 target had no public tables, types or relations, but it had one postgres-owned, security-definer health function. The default preflight rejects it. Never drop the function to pass this check. The separate study-rooms project is out of scope.
+
+After explicit destination approval, a maintainer can enable the narrowly scoped guard for this specific function by setting the libpq session option `-c lyceum.allow_verified_ping=on` in PGOPTIONS only for the maintenance session. Preserve and restore any prior PGOPTIONS. The guard compares the complete PostgreSQL function definition fingerprint, name, signature, owner, return type and client privileges without calling the function. It still rejects other objects, schema access by either client role, or a changed definition. Leave the option unset for a pristine target. If it fails, stop and recheck the destination. Setting this option does not freeze source writes, authenticate the target or approve a cutover.
+
+The deployed server has a different schema from newer development branches. Match the source snapshot to the deployed revision. For the owner-run read-only snapshot and evidence checklist see [recovery operations](../infrastructure/backup/README.md). Check that the destination contains zero relations, that API clients cannot reach the schema, and that the health function is still unchanged after restoring. Do not include passwords in commands or URLs on process command lines. Use a protected libpq service definition and password file for the maintenance connection.
